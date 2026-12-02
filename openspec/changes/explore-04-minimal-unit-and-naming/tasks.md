@@ -3,7 +3,7 @@
 ## 1. 可配置样本基线
 
 - [x] 1.1 创建 `spikes/unit-indexing/README.md`，说明候选单元、三种编号策略、可调情境/样本规模和指标局限均为实验设定。验收：`python -c "from pathlib import Path; s=Path('spikes/unit-indexing/README.md').read_text(encoding='utf-8'); assert all(x in s for x in ('功能切片','状态机节点','技能 ID','接口契约','个人','团队','对日','不构成标准'))"`
-- [ ] 1.2 创建 `spikes/unit-indexing/fixture.py` 与 `spikes/unit-indexing/tests/test_fixture.py`，生成可配置规模和候选类型的确定性 Mock 对象，覆盖同名、跨范围与跨语种样例。验收：`python -m unittest discover -s spikes/unit-indexing/tests -p "test_fixture.py" -v`
+- [x] 1.2 创建 `spikes/unit-indexing/fixture.py` 与 `spikes/unit-indexing/tests/test_fixture.py`，生成可配置规模和候选类型的确定性 Mock 对象，覆盖同名、跨范围与跨语种样例。验收：`python -m unittest discover -s spikes/unit-indexing/tests -p "test_fixture.py" -v`
 
 ## 2. 层级顺序号策略
 
