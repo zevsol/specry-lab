@@ -17,7 +17,7 @@
 
 ## 4. 对话流增量沉淀方案
 
-- [ ] 4.1 创建 `spikes/dataflow-sandbox/conversation_log.py` 与 `spikes/dataflow-sandbox/tests/test_conversation_log.py`，以结构化 Mock 事件追加事实增量并按需重建当前视图。验收：`python -m unittest discover -s spikes/dataflow-sandbox/tests -p "test_conversation_log.py" -v`
+- [x] 4.1 创建 `spikes/dataflow-sandbox/conversation_log.py` 与 `spikes/dataflow-sandbox/tests/test_conversation_log.py`，以结构化 Mock 事件追加事实增量并按需重建当前视图。验收：`python -m unittest discover -s spikes/dataflow-sandbox/tests -p "test_conversation_log.py" -v`
 - [ ] 4.2 扩展 `spikes/dataflow-sandbox/conversation_log.py` 与 `spikes/dataflow-sandbox/tests/test_conversation_edges.py`，覆盖重复/乱序事件、修正和待确认冲突，并与另外两种方案对照回溯步骤。验收：`python -m unittest discover -s spikes/dataflow-sandbox/tests -p "test_conversation_edges.py" -v`
 
 ## 5. 漂移探针与对照入口
