@@ -17,7 +17,7 @@
 
 ## 4. 全局节点画布体验
 
-- [ ] 4.1 创建 `spikes/ux-prototypes/canvas_flow.py` 与 `spikes/ux-prototypes/tests/test_canvas_flow.py`，输出节点/边 JSON、选择节点及展开关联的模拟事件。验收：`python -m unittest discover -s spikes/ux-prototypes/tests -p "test_canvas_flow.py" -v`
+- [x] 4.1 创建 `spikes/ux-prototypes/canvas_flow.py` 与 `spikes/ux-prototypes/tests/test_canvas_flow.py`，输出节点/边 JSON、选择节点及展开关联的模拟事件。验收：`python -m unittest discover -s spikes/ux-prototypes/tests -p "test_canvas_flow.py" -v`
 - [ ] 4.2 扩展 `spikes/ux-prototypes/canvas_flow.py` 与 `spikes/ux-prototypes/tests/test_canvas_edges.py`，覆盖孤立节点、错误关联及未确认选择；对照画布总览与局部信息遮蔽的得失。验收：`python -m unittest discover -s spikes/ux-prototypes/tests -p "test_canvas_edges.py" -v`
 
 ## 5. 隐形后台护栏体验
