@@ -28,4 +28,4 @@
 
 ## 6. 研究结论
 
-- [ ] 6.1 创建 `docs/research/topology-comparison.md`，逐项对照灵活性、复杂度、可观察性和壳子接入成本，标明证据/推断/未决项与样例限制；用中文给出非排他的暂定结论。验收：`python -m unittest discover -s spikes/topology-lab/tests -v`；`python -c "from pathlib import Path; s=Path('docs/research/topology-comparison.md').read_text(encoding='utf-8'); assert all(h in s for h in ('假设与输入','Pipeline','Blackboard','Composable Skills','成本对照','未决问题','不构成架构决定'))"`
+- [x] 6.1 创建 `docs/research/topology-comparison.md`，逐项对照灵活性、复杂度、可观察性和壳子接入成本，标明证据/推断/未决项与样例限制；用中文给出非排他的暂定结论。验收：`python -m unittest discover -s spikes/topology-lab/tests -v`；`python -c "from pathlib import Path; s=Path('docs/research/topology-comparison.md').read_text(encoding='utf-8'); assert all(h in s for h in ('假设与输入','Pipeline','Blackboard','Composable Skills','成本对照','未决问题','不构成架构决定'))"`
