@@ -131,7 +131,9 @@ jobs:
               --append-system-prompt "STRICT BOUNDARY: Only create or modify files inside docs/research/ and spikes/. Never modify workflows or root configs." \
               --dangerously-skip-permissions \
               --no-session-persistence \
-              --thinking enabled \
+              -m "DeepSeek-V4-Pro" \
+              --reasoning-effort high \
+              --thinking-budget 32000 \
               < /dev/null 2>&1 | tee "$LOG_FILE"
             EXIT_CODE=${PIPESTATUS[0]}
             set -e
