@@ -13,7 +13,7 @@
 ## 3. CLI 开发者流体验
 
 - [x] 3.1 创建 `spikes/ux-prototypes/cli_flow.py` 与 `spikes/ux-prototypes/tests/test_cli_flow.py`，用纯文本模拟摘要、命令、变更预览及人工确认，并复用共同关系输入。验收：`python -m unittest discover -s spikes/ux-prototypes/tests -p "test_cli_flow.py" -v`
-- [ ] 3.2 扩展 `spikes/ux-prototypes/cli_flow.py` 与 `spikes/ux-prototypes/tests/test_cli_edges.py`，覆盖未知命令、空参数和确认拒绝；对照命令式反馈遗漏上下文的风险。验收：`python -m unittest discover -s spikes/ux-prototypes/tests -p "test_cli_edges.py" -v`
+- [x] 3.2 扩展 `spikes/ux-prototypes/cli_flow.py` 与 `spikes/ux-prototypes/tests/test_cli_edges.py`，覆盖未知命令、空参数和确认拒绝；对照命令式反馈遗漏上下文的风险。验收：`python -m unittest discover -s spikes/ux-prototypes/tests -p "test_cli_edges.py" -v`
 
 ## 4. 全局节点画布体验
 

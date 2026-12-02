@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import shlex
 from typing import Any, Dict, List, Optional
 
 import scenario
@@ -17,14 +18,116 @@ STEP_SELECTION = "selection"
 STEP_CHANGE_PREVIEW = "change_preview"
 STEP_CONFIRMATION_PROMPT = "confirmation_prompt"
 STEP_CONFIRMATION = "confirmation"
+STEP_FEEDBACK = "feedback"
 STEP_END = "end"
 
 DECISION_CONFIRMED = "confirmed"
+DECISION_REJECTED = "rejected"
+RESOLUTION_UNKNOWN_COMMAND = "unknown_command"
+RESOLUTION_MISSING_ARGUMENTS = "missing_arguments"
 END_STATE_CONFIRMED = "confirmed"
+END_STATE_STOPPED = "stopped"
+END_STATE_NEEDS_INFO = "needs_info"
+FEEDBACK_UNKNOWN_COMMAND = "unknown_command"
+FEEDBACK_MISSING_ARGUMENTS = "missing_arguments"
+FEEDBACK_CONFIRMATION_REJECTED = "confirmation_rejected"
 PRESET_OPTION_ID = "OPT-B"
 
+_COMMAND_USAGE = {
+    "summary": ("specry summary <requirement-id>", 1),
+    "relationships": ("specry relationships <requirement-id>", 1),
+    "select": ("specry select <requirement-id> <option-id>", 2),
+    "preview": ("specry preview <confirmation-id>", 1),
+    "confirm": ("specry confirm <confirmation-id> <--yes|--no>", 2),
+}
+_OMITTED_COMMAND_CONTEXT = [
+    "requirement_summary",
+    "relationships",
+    "change_preview",
+    "risk_signal",
+]
 
-def build_steps(bundle: Optional[Dict[str, Any]] = None) -> List[Dict[str, Any]]:
+
+def _end_state_for(decision: str) -> str:
+    if decision == DECISION_CONFIRMED:
+        return END_STATE_CONFIRMED
+    if decision == DECISION_REJECTED:
+        return END_STATE_STOPPED
+    raise ValueError(f"未知确认决策：{decision}")
+
+
+def _build_command_error_steps(command: str) -> List[Dict[str, Any]]:
+    try:
+        arguments = shlex.split(command)
+    except ValueError:
+        arguments = []
+
+    usage = "specry <command>"
+    if not arguments or (arguments[0] == "specry" and len(arguments) == 1):
+        feedback_kind = FEEDBACK_MISSING_ARGUMENTS
+        resolution = RESOLUTION_MISSING_ARGUMENTS
+        end_state = END_STATE_NEEDS_INFO
+        text = "[错误] 空参数：缺少命令；未执行任何操作。"
+        end_text = "[结束] 等待补充命令及参数；未读取摘要、关系或变更预览。"
+    elif arguments[0] != "specry" or arguments[1] not in _COMMAND_USAGE:
+        feedback_kind = FEEDBACK_UNKNOWN_COMMAND
+        resolution = RESOLUTION_UNKNOWN_COMMAND
+        end_state = END_STATE_STOPPED
+        text = (
+            f"[错误] 未知命令：{command}。可用命令："
+            + "、".join(_COMMAND_USAGE)
+            + "。"
+        )
+        end_text = "[结束] 命令未执行；请修正命令后重试。"
+    else:
+        usage, required_count = _COMMAND_USAGE[arguments[1]]
+        operands = arguments[2:]
+        if len(operands) >= required_count and all(
+            operand.strip() for operand in operands[:required_count]
+        ):
+            raise ValueError("命令边界探针仅模拟未知命令或空参数")
+        feedback_kind = FEEDBACK_MISSING_ARGUMENTS
+        resolution = RESOLUTION_MISSING_ARGUMENTS
+        end_state = END_STATE_NEEDS_INFO
+        text = f"[错误] 空参数：请按 {usage} 补充必需参数；未执行任何操作。"
+        end_text = "[结束] 等待补充参数；未读取摘要、关系或变更预览。"
+
+    return [
+        {
+            "step": 1,
+            "actor": ACTOR_USER,
+            "kind": STEP_COMMAND,
+            "command": command,
+            "text": "输入待检查的 CLI 命令",
+        },
+        {
+            "step": 2,
+            "actor": ACTOR_SYSTEM,
+            "kind": STEP_FEEDBACK,
+            "feedback_kind": feedback_kind,
+            "resolution": resolution,
+            "usage": usage,
+            "omitted_context": list(_OMITTED_COMMAND_CONTEXT),
+            "text": text,
+        },
+        {
+            "step": 3,
+            "actor": ACTOR_SYSTEM,
+            "kind": STEP_END,
+            "end_state": end_state,
+            "text": end_text,
+        },
+    ]
+
+
+def build_steps(
+    bundle: Optional[Dict[str, Any]] = None,
+    decision: str = DECISION_CONFIRMED,
+    command: Optional[str] = None,
+) -> List[Dict[str, Any]]:
+    _end_state_for(decision)
+    if command is not None:
+        return _build_command_error_steps(command)
     if bundle is None:
         bundle = scenario.build_scenario_bundle()
 
@@ -66,7 +169,7 @@ def build_steps(bundle: Optional[Dict[str, Any]] = None) -> List[Dict[str, Any]]
         + [f"[不确定] {risk.id}：{risk.summary}"]
     )
 
-    return [
+    steps = [
         {
             "step": 1,
             "actor": ACTOR_USER,
@@ -168,10 +271,47 @@ def build_steps(bundle: Optional[Dict[str, Any]] = None) -> List[Dict[str, Any]]
             "actor": ACTOR_USER,
             "kind": STEP_CONFIRMATION,
             "confirmation_id": confirmation.id,
-            "decision": DECISION_CONFIRMED,
-            "command": f"specry confirm {confirmation.id} --yes",
-            "text": "人工确认登记预览中的影响",
+            "decision": decision,
+            "command": (
+                f"specry confirm {confirmation.id} "
+                f"{'--yes' if decision == DECISION_CONFIRMED else '--no'}"
+            ),
+            "text": (
+                "人工确认登记预览中的影响"
+                if decision == DECISION_CONFIRMED
+                else "人工拒绝登记预览中的影响"
+            ),
         },
+    ]
+    if decision == DECISION_REJECTED:
+        steps.extend(
+            [
+                {
+                    "step": 11,
+                    "actor": ACTOR_SYSTEM,
+                    "kind": STEP_FEEDBACK,
+                    "feedback_kind": FEEDBACK_CONFIRMATION_REJECTED,
+                    "confirmation_id": confirmation.id,
+                    "affected_node_ids": list(confirmation.affected_node_ids),
+                    "risk_signal_id": risk.id,
+                    "text": (
+                        f"[已拒绝] 未登记 {confirmation.id} 的 "
+                        f"{len(confirmation.affected_node_ids)} 个节点影响；"
+                        f"风险 {risk.id} 仍需人工复核。"
+                    ),
+                },
+                {
+                    "step": 12,
+                    "actor": ACTOR_SYSTEM,
+                    "kind": STEP_END,
+                    "end_state": END_STATE_STOPPED,
+                    "text": "[结束] 确认已拒绝，未登记影响；可重新预览后再决定。",
+                },
+            ]
+        )
+        return steps
+
+    steps.append(
         {
             "step": 11,
             "actor": ACTOR_SYSTEM,
@@ -181,35 +321,63 @@ def build_steps(bundle: Optional[Dict[str, Any]] = None) -> List[Dict[str, Any]]
                 f"[结束] 已人工确认 {chosen.id}，影响仅登记为模拟结果；"
                 f"风险 {risk.id} 仍需人工复核。"
             ),
-        },
-    ]
+        }
+    )
+    return steps
 
 
-def run(bundle: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+def run(
+    bundle: Optional[Dict[str, Any]] = None,
+    decision: str = DECISION_CONFIRMED,
+    command: Optional[str] = None,
+) -> Dict[str, Any]:
+    end_state = _end_state_for(decision)
     if bundle is None:
         bundle = scenario.build_scenario_bundle()
+
+    steps = build_steps(bundle, decision, command)
+    if command is not None:
+        feedback = _step_by_kind(steps, STEP_FEEDBACK)
+        resolution = feedback["resolution"]
+        end_state = steps[-1]["end_state"]
+        selected_option_id = None
+        confirmation_id = None
+    else:
+        resolution = decision
+        selected_option_id = PRESET_OPTION_ID
+        confirmation_id = bundle["confirmation_branch"].id
 
     return {
         "form": "cli",
         "version": bundle["version"],
         "requirement_id": bundle["requirement"].id,
-        "selected_option_id": PRESET_OPTION_ID,
-        "confirmation_id": bundle["confirmation_branch"].id,
-        "resolution": DECISION_CONFIRMED,
-        "end_state": END_STATE_CONFIRMED,
-        "steps": build_steps(bundle),
+        "selected_option_id": selected_option_id,
+        "confirmation_id": confirmation_id,
+        "resolution": resolution,
+        "end_state": end_state,
+        "steps": steps,
     }
 
 
-def render_text(bundle: Optional[Dict[str, Any]] = None) -> str:
+def render_text(
+    bundle: Optional[Dict[str, Any]] = None,
+    decision: str = DECISION_CONFIRMED,
+    command: Optional[str] = None,
+) -> str:
     return "\n".join(
         f"$ {step['command']}" if step["actor"] == ACTOR_USER else step["text"]
-        for step in build_steps(bundle)
+        for step in build_steps(bundle, decision, command)
     )
 
 
-def serialize(bundle: Optional[Dict[str, Any]] = None) -> str:
-    return json.dumps(run(bundle), sort_keys=True, ensure_ascii=False)
+def serialize(
+    bundle: Optional[Dict[str, Any]] = None,
+    decision: str = DECISION_CONFIRMED,
+    command: Optional[str] = None,
+) -> str:
+    return json.dumps(
+        run(bundle, decision, command), sort_keys=True, ensure_ascii=False
+    )
 
 
 def _step_by_kind(steps: List[Dict[str, Any]], kind: str) -> Dict[str, Any]:
