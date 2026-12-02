@@ -2,12 +2,12 @@
 
 ## 1. 共用体验情境
 
-- [ ] 1.1 创建 `spikes/ux-prototypes/README.md`，说明四种形态是非穷尽体验假设、共同输入和本地会话脚本运行方式。验收：`python -c "from pathlib import Path; s=Path('spikes/ux-prototypes/README.md').read_text(encoding='utf-8'); assert all(x in s for x in ('对话','CLI','画布','后台护栏','不代表最终产品'))"`
-- [ ] 1.2 创建 `spikes/ux-prototypes/scenario.py` 与 `spikes/ux-prototypes/tests/test_scenario.py`，提供同一 Mock 需求、分支选项、人工确认、关联节点及风险信号。验收：`python -m unittest discover -s spikes/ux-prototypes/tests -p "test_scenario.py" -v`
+- [x] 1.1 创建 `spikes/ux-prototypes/README.md`，说明四种形态是非穷尽体验假设、共同输入和本地会话脚本运行方式。验收：`python -c "from pathlib import Path; s=Path('spikes/ux-prototypes/README.md').read_text(encoding='utf-8'); assert all(x in s for x in ('对话','CLI','画布','后台护栏','不代表最终产品'))"`
+- [x] 1.2 创建 `spikes/ux-prototypes/scenario.py` 与 `spikes/ux-prototypes/tests/test_scenario.py`，提供同一 Mock 需求、分支选项、人工确认、关联节点及风险信号。验收：`python -m unittest discover -s spikes/ux-prototypes/tests -p "test_scenario.py" -v`
 
 ## 2. 对话分诊体验
 
-- [ ] 2.1 创建 `spikes/ux-prototypes/dialogue.py` 与 `spikes/ux-prototypes/tests/test_dialogue.py`，输出逐轮信息、选择项、确认动作和结束状态，并与共同情境对照。验收：`python -m unittest discover -s spikes/ux-prototypes/tests -p "test_dialogue.py" -v`
+- [x] 2.1 创建 `spikes/ux-prototypes/dialogue.py` 与 `spikes/ux-prototypes/tests/test_dialogue.py`，输出逐轮信息、选择项、确认动作和结束状态，并与共同情境对照。验收：`python -m unittest discover -s spikes/ux-prototypes/tests -p "test_dialogue.py" -v`
 - [ ] 2.2 扩展 `spikes/ux-prototypes/dialogue.py` 与 `spikes/ux-prototypes/tests/test_dialogue_edges.py`，模拟拒绝、取消和缺失回答；对照它们分别造成的停止、等待或补充信息反馈。验收：`python -m unittest discover -s spikes/ux-prototypes/tests -p "test_dialogue_edges.py" -v`
 
 ## 3. CLI 开发者流体验
