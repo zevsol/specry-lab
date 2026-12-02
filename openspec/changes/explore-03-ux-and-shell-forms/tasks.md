@@ -7,7 +7,7 @@
 
 ## 2. 对话分诊体验
 
-- [ ] 2.1 创建 `spikes/ux-prototypes/dialogue.py` 与 `spikes/ux-prototypes/tests/test_dialogue.py`，输出逐轮信息、选择项、确认动作和结束状态，并与共同情境对照。验收：`python -m unittest discover -s spikes/ux-prototypes/tests -p "test_dialogue.py" -v`
+- [x] 2.1 创建 `spikes/ux-prototypes/dialogue.py` 与 `spikes/ux-prototypes/tests/test_dialogue.py`，输出逐轮信息、选择项、确认动作和结束状态，并与共同情境对照。验收：`python -m unittest discover -s spikes/ux-prototypes/tests -p "test_dialogue.py" -v`
 - [ ] 2.2 扩展 `spikes/ux-prototypes/dialogue.py` 与 `spikes/ux-prototypes/tests/test_dialogue_edges.py`，模拟拒绝、取消和缺失回答；对照它们分别造成的停止、等待或补充信息反馈。验收：`python -m unittest discover -s spikes/ux-prototypes/tests -p "test_dialogue_edges.py" -v`
 
 ## 3. CLI 开发者流体验
