@@ -11,6 +11,10 @@
 ``inspect_state`` 以 ``needs_confirmation`` 呈现，供后续人工判断；常规的自动传播
 （synced -> stale）会在操作轨迹中逐条列出，不留隐式改动。
 
+每次 ``apply_change`` 在轨迹里额外记录 ``explicit_edit_count``——本次变更后仍需人工
+显式编辑/确认的对象数，口径为「过期标记数 + 未知引用数」，各计 1；事实字段本身由
+本次变更直接写入，不重复计入。该计数只表示本实验中的显式修改步骤，不外推生产工时。
+
 本模块不访问网络、不调用 LLM 或付费 API。所有视图返回深拷贝，调用方对视图的修改
 不会反向污染事实源；序列化固定键顺序，重复序列化得到完全相同的字节。
 """
@@ -57,6 +61,15 @@ def _add_relation(
     rel = {"type": rel_type, "from": source, "to": target}
     if rel not in relations:
         relations.append(rel)
+
+
+def _explicit_edit_count(propagated: List[str], missing_relations: List[str]) -> int:
+    """需要显式编辑/确认的对象数：过期标记与未知引用各计 1。
+
+    该口径只统计本次变更后仍需人工处理的对象；事实字段本身由本次变更直接写入，
+    不重复计入。只表示本实验中的显式修改步骤，不外推生产工作量。
+    """
+    return len(propagated) + len(missing_relations)
 
 
 def _requirement_node(fact: fixture.RequirementFact) -> Dict[str, Any]:
@@ -237,6 +250,13 @@ class JsonGraph:
         4. 引用了图谱中不存在的需求或标记时，记入 ``missing_relations``，不崩溃、
            不静默跳过。
 
+        轨迹字段：
+        - ``updated``：事实字段是否被写入；
+        - ``propagated``：被自动标记为 stale 的实现标记（需人工改实现以重新同步）；
+        - ``missing_relations``：引用但图谱中不存在的需求/标记 id（需人工补全或确认）；
+        - ``explicit_edit_count``：本次变更后仍需显式编辑的对象数 = 过期标记 + 未知
+          引用，各计 1；事实字段本身由本次变更写入，不重复计入。
+
         轨迹仅记录本实验中的显式修改步骤，不代表生产工作量。
         """
         ev = _coerce_change(event)
@@ -247,6 +267,7 @@ class JsonGraph:
             "updated": False,
             "propagated": [],
             "missing_relations": [],
+            "explicit_edit_count": 0,
         }
         nodes = self._graph["nodes"]
 
@@ -254,6 +275,9 @@ class JsonGraph:
         if requirement is None or requirement.get("type") != NODE_REQUIREMENT:
             trace["missing_relations"].append(ev["requirement_id"])
             self._record_change_node(ev, add_modifies=False, add_affects=False)
+            trace["explicit_edit_count"] = _explicit_edit_count(
+                trace["propagated"], trace["missing_relations"]
+            )
             return trace
 
         _apply_field(requirement, ev["field"], ev["new_value"])
@@ -269,6 +293,9 @@ class JsonGraph:
                 marker["status"] = fixture.STATUS_STALE
                 trace["propagated"].append(marker_id)
 
+        trace["explicit_edit_count"] = _explicit_edit_count(
+            trace["propagated"], trace["missing_relations"]
+        )
         return trace
 
     def _record_change_node(

@@ -8,7 +8,7 @@
 ## 2. 结构化 JSON / 图谱方案
 
 - [x] 2.1 创建 `spikes/dataflow-sandbox/json_graph.py` 与 `spikes/dataflow-sandbox/tests/test_json_graph.py`，用 JSON 风格节点/关系保存共同 fixture 并生成只读视图。验收：`python -m unittest discover -s spikes/dataflow-sandbox/tests -p "test_json_graph.py" -v`
-- [ ] 2.2 扩展 `spikes/dataflow-sandbox/json_graph.py` 与 `spikes/dataflow-sandbox/tests/test_json_graph_edges.py`，验证事实修改后的关系传播、重复更新幂等及未知引用错误，并记录需要显式编辑的对象数。验收：`python -m unittest discover -s spikes/dataflow-sandbox/tests -p "test_json_graph_edges.py" -v`
+- [x] 2.2 扩展 `spikes/dataflow-sandbox/json_graph.py` 与 `spikes/dataflow-sandbox/tests/test_json_graph_edges.py`，验证事实修改后的关系传播、重复更新幂等及未知引用错误，并记录需要显式编辑的对象数。验收：`python -m unittest discover -s spikes/dataflow-sandbox/tests -p "test_json_graph_edges.py" -v`
 
 ## 3. Markdown + 局部元数据方案
 
