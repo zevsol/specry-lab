@@ -123,7 +123,7 @@ jobs:
 
             set +e
             CI=true \
-            QODER_PERSONAL_ACCESS_TOKEN="$TOKEN" \
+            QODERCN_PERSONAL_ACCESS_TOKEN="$TOKEN" \
             QODERCN_CONFIG_DIR="$CONFIG_DIR" \
             qoderclicn \
               --config-dir "$CONFIG_DIR" \
