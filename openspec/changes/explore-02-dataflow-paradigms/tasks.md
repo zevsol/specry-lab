@@ -28,4 +28,4 @@
 
 ## 6. 评估报告
 
-- [ ] 6.1 创建 `docs/research/dataflow-paradigms.md`，记录共同样例、人工操作计数口径、维护啰嗦度、变更传播、漂移探针可见性、结论与生产外推限制；不选择默认事实源。验收：`python -m unittest discover -s spikes/dataflow-sandbox/tests -v`；`python -c "from pathlib import Path; s=Path('docs/research/dataflow-paradigms.md').read_text(encoding='utf-8'); assert all(h in s for h in ('共同样例','方案对照','维护步骤','代码脱节','评估结论','未决问题'))"`
+- [x] 6.1 创建 `docs/research/dataflow-paradigms.md`，记录共同样例、人工操作计数口径、维护啰嗦度、变更传播、漂移探针可见性、结论与生产外推限制；不选择默认事实源。验收：`python -m unittest discover -s spikes/dataflow-sandbox/tests -v`；`python -c "from pathlib import Path; s=Path('docs/research/dataflow-paradigms.md').read_text(encoding='utf-8'); assert all(h in s for h in ('共同样例','方案对照','维护步骤','代码脱节','评估结论','未决问题'))"`
