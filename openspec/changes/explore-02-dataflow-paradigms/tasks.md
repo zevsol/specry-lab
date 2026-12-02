@@ -22,7 +22,7 @@
 
 ## 5. 漂移探针与对照入口
 
-- [ ] 5.1 创建 `spikes/dataflow-sandbox/drift_probe.py` 与 `spikes/dataflow-sandbox/tests/test_drift_probe.py`，只依据显式 Mock 关联发现过期、缺失或不一致标记，并证明未登记的关系不可被探针推断。验收：`python -m unittest discover -s spikes/dataflow-sandbox/tests -p "test_drift_probe.py" -v`
+- [x] 5.1 创建 `spikes/dataflow-sandbox/drift_probe.py` 与 `spikes/dataflow-sandbox/tests/test_drift_probe.py`，只依据显式 Mock 关联发现过期、缺失或不一致标记，并证明未登记的关系不可被探针推断。验收：`python -m unittest discover -s spikes/dataflow-sandbox/tests -p "test_drift_probe.py" -v`
 - [ ] 5.2 创建 `spikes/dataflow-sandbox/runner.py` 与 `spikes/dataflow-sandbox/tests/test_comparison.py`，对共同事件输出三方案的变更轨迹、人工操作计数、视图结果与漂移可见性。验收：`python -m unittest discover -s spikes/dataflow-sandbox/tests -p "test_comparison.py" -v`
 - [ ] 5.3 创建 `spikes/dataflow-sandbox/cli.py` 与 `spikes/dataflow-sandbox/tests/test_cli.py`，提供本地单方案/并列演示入口，验证未知方案时报错且不访问外部服务。验收：`python -m unittest discover -s spikes/dataflow-sandbox/tests -p "test_cli.py" -v`
 
