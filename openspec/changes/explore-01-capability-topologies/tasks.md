@@ -18,7 +18,7 @@
 ## 4. Composable Skills 对照样例
 
 - [x] 4.1 创建 `spikes/topology-lab/skills.py` 与 `spikes/topology-lab/tests/test_skills.py`，模拟按需求选择并组合假设动作，验证最终语义状态可与前两种拓扑比较。验收：`python -m unittest discover -s spikes/topology-lab/tests -p "test_skills.py" -v`
-- [ ] 4.2 扩展 `spikes/topology-lab/skills.py` 与 `spikes/topology-lab/tests/test_skills_edges.py`，覆盖动作缺失、组合顺序不兼容和可替换动作，并记录其配置/选择成本。验收：`python -m unittest discover -s spikes/topology-lab/tests -p "test_skills_edges.py" -v`
+- [x] 4.2 扩展 `spikes/topology-lab/skills.py` 与 `spikes/topology-lab/tests/test_skills_edges.py`，覆盖动作缺失、组合顺序不兼容和可替换动作，并记录其配置/选择成本。验收：`python -m unittest discover -s spikes/topology-lab/tests -p "test_skills_edges.py" -v`
 
 ## 5. 壳子接入与横向比较
 

@@ -80,8 +80,31 @@ class FailureRecord:
 
 
 @dataclass(frozen=True)
+class CompositionCost:
+    """一次组合的配置/选择成本，供对照动作缺失、顺序不兼容与可替换动作的代价。
+
+    ``catalog_size`` 与 ``dependency_edges`` 衡量配置成本（需要声明多少动作与
+    依赖边）；``selected_count`` 与 ``skipped_count`` 衡量选择成本（决策需要
+    显式排除多少可用动作）。数字只用于 toy 级对照，不推断生产复杂度。
+    """
+
+    catalog_size: int
+    selected_count: int
+    skipped_count: int
+    dependency_edges: int
+
+    def as_dict(self) -> Dict[str, object]:
+        return {
+            "catalog_size": self.catalog_size,
+            "selected_count": self.selected_count,
+            "skipped_count": self.skipped_count,
+            "dependency_edges": self.dependency_edges,
+        }
+
+
+@dataclass(frozen=True)
 class SkillsResult:
-    """一次运行的最终结果：成功与否、错误信息、最终状态、选择、轨迹与失败片段。"""
+    """一次运行的最终结果：成功与否、错误信息、最终状态、选择、轨迹、失败片段与成本。"""
 
     ok: bool
     error: str
@@ -91,6 +114,7 @@ class SkillsResult:
     rationale: Tuple[Tuple[str, str], ...]
     trajectory: Tuple[SkillTrace, ...]
     failures: Tuple[FailureRecord, ...]
+    cost: CompositionCost
 
     def as_dict(self) -> Dict[str, object]:
         return {
@@ -102,7 +126,12 @@ class SkillsResult:
             "rationale": [list(pair) for pair in self.rationale],
             "trajectory": [trace.as_dict() for trace in self.trajectory],
             "failures": [record.as_dict() for record in self.failures],
+            "cost": self.cost.as_dict(),
         }
+
+
+class UnknownSkillError(KeyError):
+    """组合引用了不在目录中的动作，属于配置缺失，与「依赖无法满足」相区分。"""
 
 
 class Composer:
@@ -136,6 +165,27 @@ class Composer:
     def skills(self) -> Tuple[Skill, ...]:
         return tuple(self._skills)
 
+    def composition_cost(self, selected: Tuple[str, ...]) -> CompositionCost:
+        """按给定选中动作集计算配置/选择成本（不执行、不排序）。
+
+        与 ``order`` / ``run`` 解耦，使动作缺失或顺序不兼容等无法产生结果的场景
+        也能被量化：``selected_count`` 按调用方请求计数，``dependency_edges`` 只
+        累计真实存在动作的输入键数，缺失动作的依赖无法声明故不计入。
+        """
+        by_name = {skill.name: skill for skill in self._skills}
+        dependency_edges = 0
+        for name in selected:
+            skill = by_name.get(name)
+            if skill is not None:
+                dependency_edges += len(skill.inputs)
+        selected_in_catalog = [name for name in selected if name in by_name]
+        return CompositionCost(
+            catalog_size=len(self._skills),
+            selected_count=len(selected),
+            skipped_count=len(by_name) - len(set(selected_in_catalog)),
+            dependency_edges=dependency_edges,
+        )
+
     def select(self, raw: str) -> Selection:
         """按需求与输入分支选择动作：成功分支跳过失败校验，失败分支跳过摘要与建议。
 
@@ -164,6 +214,9 @@ class Composer:
         标记为就绪，直到选中集合耗尽。该顺序由依赖关系推导，而非硬编码的连接顺序。
         """
         by_name = {skill.name: skill for skill in self._skills}
+        missing = [name for name in selected if name not in by_name]
+        if missing:
+            raise UnknownSkillError("未在目录中的动作：" + ", ".join(missing))
         available = {"raw"}
         remaining = list(selected)
         ordered: List[str] = []
@@ -194,6 +247,7 @@ class Composer:
         return self._execute(raw, selection)
 
     def _execute(self, raw: str, selection: Selection) -> SkillsResult:
+        cost = self.composition_cost(selection.selected)
         state = fresh_state()
         state.set("raw", raw)
         by_name = {skill.name: skill for skill in self._skills}
@@ -227,6 +281,7 @@ class Composer:
             rationale=selection.rationale,
             trajectory=tuple(trajectory),
             failures=tuple(failures),
+            cost=cost,
         )
 
 
