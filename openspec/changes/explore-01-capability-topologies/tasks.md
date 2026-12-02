@@ -24,7 +24,7 @@
 
 - [x] 5.1 创建 `spikes/topology-lab/shell_adapters.py` 与 `spikes/topology-lab/tests/test_shell_adapters.py`，用纯 Mock 适配请求/响应、逐轮输入、节点选择及 IDE 检查事件等调用形状；比较每类适配所需转换点，不把它们固化为产品形态。验收：`python -m unittest discover -s spikes/topology-lab/tests -p "test_shell_adapters.py" -v`
 - [x] 5.2 创建 `spikes/topology-lab/runner.py` 与 `spikes/topology-lab/tests/test_equivalence.py`，使用同一 fixture 运行三种拓扑并汇总最终状态、轨迹差异和失败结果。验收：`python -m unittest discover -s spikes/topology-lab/tests -p "test_equivalence.py" -v`
-- [ ] 5.3 创建 `spikes/topology-lab/cli.py` 与 `spikes/topology-lab/tests/test_cli.py`，提供选择某一拓扑或并列运行全部拓扑的本地入口，并验证未知选项返回可读错误。验收：`python -m unittest discover -s spikes/topology-lab/tests -p "test_cli.py" -v`
+- [x] 5.3 创建 `spikes/topology-lab/cli.py` 与 `spikes/topology-lab/tests/test_cli.py`，提供选择某一拓扑或并列运行全部拓扑的本地入口，并验证未知选项返回可读错误。验收：`python -m unittest discover -s spikes/topology-lab/tests -p "test_cli.py" -v`
 
 ## 6. 研究结论
 
