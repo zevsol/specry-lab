@@ -2,7 +2,7 @@
 
 ## 1. 共同比较基线
 
-- [ ] 1.1 创建 `spikes/dataflow-sandbox/README.md`，说明三种事实源为待比较假设、共同 Mock 输入和不固定文档数量/格式的原则。验收：`python -c "from pathlib import Path; s=Path('spikes/dataflow-sandbox/README.md').read_text(encoding='utf-8'); assert all(x in s for x in ('JSON','Markdown','对话流','不预设','Mock'))"`
+- [x] 1.1 创建 `spikes/dataflow-sandbox/README.md`，说明三种事实源为待比较假设、共同 Mock 输入和不固定文档数量/格式的原则。验收：`python -c "from pathlib import Path; s=Path('spikes/dataflow-sandbox/README.md').read_text(encoding='utf-8'); assert all(x in s for x in ('JSON','Markdown','对话流','不预设','Mock'))"`
 - [ ] 1.2 创建 `spikes/dataflow-sandbox/fixture.py` 与 `spikes/dataflow-sandbox/tests/test_fixture.py`，提供可替换的需求事实、实现状态、修改事件和一条冲突记录，并验证 fixture 可重复序列化。验收：`python -m unittest discover -s spikes/dataflow-sandbox/tests -p "test_fixture.py" -v`
 
 ## 2. 结构化 JSON / 图谱方案
