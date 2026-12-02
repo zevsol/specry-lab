@@ -4,15 +4,15 @@ on:
   workflow_dispatch:
     inputs:
       spike_id:
-        description: 'Spike ID (e.g., SPIKE-01)'
+        description: "Spike ID (e.g., SPIKE-01)"
         required: true
-        default: 'SPIKE-01'
+        default: "SPIKE-01"
       start_seat:
-        description: 'Start from seat number (1-14)'
+        description: "Start from seat number (1-14)"
         required: true
-        default: '1'
+        default: "1"
       task_prompt:
-        description: 'Detailed research & prototype instruction'
+        description: "Detailed research & prototype instruction"
         required: true
 
 permissions:
@@ -145,7 +145,7 @@ jobs:
       - name: Open Pull Request for Verification
         uses: peter-evans/create-pull-request@v6
         with:
-          commit-message: 'spike(${{ github.event.inputs.spike_id }}): add research and prototype'
-          branch: 'spike/${{ github.event.inputs.spike_id }}'
-          title: '[${{ github.event.inputs.spike_id }}] Specry Spike Deliverable'
-          body: 'Verify against Specry_Spike_Baseline gates before merging.'
+          commit-message: "spike(${{ github.event.inputs.spike_id }}): add research and prototype"
+          branch: "spike/${{ github.event.inputs.spike_id }}"
+          title: "[${{ github.event.inputs.spike_id }}] Specry Spike Deliverable"
+          body: "Verify against Specry_Spike_Baseline gates before merging."
