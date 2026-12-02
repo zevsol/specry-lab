@@ -218,6 +218,59 @@ def serialize(
     )
 
 
+def simulate_notifications(
+    risk_events: Optional[List[Dict[str, Any]]] = None,
+    actual_risk_ids: Optional[List[str]] = None,
+    notify: bool = True,
+) -> Dict[str, Any]:
+    """按显式事件模拟提醒；漏报表示实际风险未获得可见提醒。"""
+    events = [] if risk_events is None else risk_events
+    registered_risk_ids: List[str] = []
+    prompted_risk_ids: List[str] = []
+    duplicate_risk_ids: List[str] = []
+
+    for risk_event in events:
+        risk_id = risk_event["risk_signal_id"]
+        if risk_id in registered_risk_ids:
+            duplicate_risk_ids.append(risk_id)
+            continue
+        registered_risk_ids.append(risk_id)
+        if notify:
+            prompted_risk_ids.append(risk_id)
+
+    if actual_risk_ids is None:
+        actual = list(registered_risk_ids)
+    else:
+        actual = list(dict.fromkeys(actual_risk_ids))
+
+    return {
+        "notify": notify,
+        "registered_risk_ids": registered_risk_ids,
+        "actual_risk_ids": actual,
+        "prompted_risk_ids": prompted_risk_ids,
+        "duplicate_risk_ids": duplicate_risk_ids,
+        "suppressed_duplicate_count": len(duplicate_risk_ids),
+        "interruption_count": len(prompted_risk_ids),
+        "missed_risk_ids": [
+            risk_id for risk_id in actual if risk_id not in prompted_risk_ids
+        ],
+        "unregistered_risk_ids": [
+            risk_id for risk_id in actual if risk_id not in registered_risk_ids
+        ],
+    }
+
+
+def compare_notification_modes(
+    risk_events: Optional[List[Dict[str, Any]]] = None,
+    actual_risk_ids: Optional[List[str]] = None,
+) -> Dict[str, Dict[str, Any]]:
+    """并列返回静默与可见提醒的打扰和漏报结果，不赋予主观权重。"""
+    return {
+        "silent": simulate_notifications(risk_events, actual_risk_ids, notify=False),
+        "visible": simulate_notifications(risk_events, actual_risk_ids, notify=True),
+    }
+
+
 def cross_check(bundle: Optional[Dict[str, Any]] = None) -> Dict[str, bool]:
     if bundle is None:
         bundle = scenario.build_scenario_bundle()
