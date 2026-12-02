@@ -22,7 +22,8 @@
   事件（把字段改动落到事实），但**不会**自动把受影响的同步标记置为 ``stale``；需要人
   后续追加 ``marker_correct`` 事件（``record_marker_status``）才能消除漂移。这与
   markdown 方案的 ``manual_edits_required`` 语义一致，区别在于这里用一条新事件表达。
-- 冲突不默默覆盖：``conflict`` 事件以 ``needs_confirmation`` 呈现，供后续人工判断。
+- 冲突不默默覆盖：``conflict`` 事件以 ``needs_confirmation`` 呈现，供后续人工判断；可通过
+  ``record_conflict`` 追加新的待确认冲突（按 id 去重），不改变任何事实或标记状态。
 
 ``explicit_edit_count`` 口径：``len(manual_edits_required) + len(missing_relations)``，
 与 json 方案的 ``len(propagated) + len(missing_relations)``、markdown 方案的
@@ -33,8 +34,11 @@
 探针只检查**被记录的关系**（change 事件里的 ``related_marker_ids``），不解析也不运行
 真实代码；未登记的关系对本方案不可见（见 ``fixture.py`` 的说明）。
 
-本模块不访问网络、不调用 LLM 或付费 API；事件顺序固定、重复事件按 id 去重，因此重复
-重放与重复序列化得到完全相同的结果；所有视图返回深拷贝。
+本模块不访问网络、不调用 LLM 或付费 API；重复事件按 id 去重，因此重复重放与重复序列化
+得到完全相同的结果；所有视图返回深拷贝。事件流按**到达顺序**追加，修正事件（
+``fact_correct`` / ``marker_correct``）可能先于目标事实/标记到达：重放时先挂起，待目标
+出现后按到达顺序应用；目标始终未出现的修正记入 ``dangling_corrections``，由
+``inspect_state`` 暴露，不静默丢弃。
 """
 
 from __future__ import annotations
@@ -82,6 +86,22 @@ def _coerce_change(event: Any) -> Dict[str, Any]:
         if key not in data:
             raise ValueError(f"event 缺少必需字段: {key}")
     data["related_marker_ids"] = list(data.get("related_marker_ids", []))
+    return data
+
+
+def _coerce_conflict(conflict: Any) -> Dict[str, Any]:
+    """接受 fixture.ConflictRecord 或等价的 dict，返回规范化的冲突字典。"""
+    if hasattr(conflict, "as_dict"):
+        data = conflict.as_dict()
+    elif isinstance(conflict, dict):
+        data = dict(conflict)
+    else:
+        raise TypeError("conflict 必须是 fixture.ConflictRecord 或 dict")
+
+    for key in ("id", "requirement_id", "source_a", "source_b", "summary"):
+        if key not in data:
+            raise ValueError(f"conflict 缺少必需字段: {key}")
+    data.setdefault("resolution", fixture.RESOLUTION_NEEDS_CONFIRMATION)
     return data
 
 
@@ -153,19 +173,35 @@ def replay(events: List[Dict[str, Any]]) -> Dict[str, Any]:
     返回：
     - ``version``：基线版本标签；
     - ``facts`` / ``markers`` / ``changes`` / ``conflicts``：以 id 为键、按首次出现
-      顺序排列的当前状态映射。
+      顺序排列的当前状态映射；
+    - ``dangling_corrections``：目标事实/标记始终未出现的修正事件，供漂移探针暴露。
 
     重放规则：
     - ``fact_add`` / ``marker_add`` / ``change`` / ``conflict``：按 id 覆盖（重复写入
       不产生重复条目，最后一次写入胜出）；
-    - ``fact_correct``：把字段修正落到目标事实（事实不存在时忽略）；
-    - ``marker_correct``：把状态修正落到目标标记（标记不存在时忽略）。
+    - ``fact_correct``：把字段修正落到目标事实；目标事实尚未出现时挂起，待其出现后
+      按到达顺序应用；始终未出现则记入 ``dangling_corrections``；
+    - ``marker_correct``：把状态修正落到目标标记；目标标记尚未出现时同样挂起，规则
+      与 ``fact_correct`` 一致。
     """
     facts: Dict[str, Dict[str, Any]] = {}
     markers: Dict[str, Dict[str, Any]] = {}
     changes: Dict[str, Dict[str, Any]] = {}
     conflicts: Dict[str, Dict[str, Any]] = {}
     version = fixture.FIXTURE_VERSION
+
+    pending_fact: Dict[str, List[Dict[str, Any]]] = {}
+    pending_marker: Dict[str, List[Dict[str, Any]]] = {}
+
+    def _apply_pending_fact(fact_id: str) -> None:
+        for correction in pending_fact.pop(fact_id, []):
+            _apply_field(facts[fact_id], correction["field"], correction["new_value"])
+
+    def _apply_pending_marker(marker_id: str) -> None:
+        for correction in pending_marker.pop(marker_id, []):
+            markers[marker_id]["status"] = correction["status"]
+            if "note" in correction:
+                markers[marker_id]["note"] = correction["note"]
 
     for event in events:
         etype = event.get("type")
@@ -179,10 +215,16 @@ def replay(events: List[Dict[str, Any]]) -> Dict[str, Any]:
                 "acceptance_criteria": list(event.get("acceptance_criteria", [])),
                 "version": event.get("version", version),
             }
+            _apply_pending_fact(event["id"])
         elif etype == EVENT_FACT_CORRECT:
-            fact = facts.get(event["requirement_id"])
-            if fact is not None:
-                _apply_field(fact, event["field"], event["new_value"])
+            if event["requirement_id"] in facts:
+                _apply_field(
+                    facts[event["requirement_id"]], event["field"], event["new_value"]
+                )
+            else:
+                pending_fact.setdefault(event["requirement_id"], []).append(
+                    {"field": event["field"], "new_value": event["new_value"]}
+                )
         elif etype == EVENT_MARKER_ADD:
             markers[event["id"]] = {
                 "id": event["id"],
@@ -190,12 +232,17 @@ def replay(events: List[Dict[str, Any]]) -> Dict[str, Any]:
                 "status": event["status"],
                 "note": event.get("note", ""),
             }
+            _apply_pending_marker(event["id"])
         elif etype == EVENT_MARKER_CORRECT:
-            marker = markers.get(event["id"])
-            if marker is not None:
-                marker["status"] = event["status"]
+            if event["id"] in markers:
+                markers[event["id"]]["status"] = event["status"]
                 if "note" in event:
-                    marker["note"] = event["note"]
+                    markers[event["id"]]["note"] = event["note"]
+            else:
+                correction: Dict[str, Any] = {"status": event["status"]}
+                if "note" in event:
+                    correction["note"] = event["note"]
+                pending_marker.setdefault(event["id"], []).append(correction)
         elif etype == EVENT_CHANGE:
             changes[event["id"]] = {
                 "id": event["id"],
@@ -215,12 +262,19 @@ def replay(events: List[Dict[str, Any]]) -> Dict[str, Any]:
                 "resolution": event["resolution"],
             }
 
+    dangling_corrections: List[Dict[str, str]] = []
+    for fact_id in pending_fact:
+        dangling_corrections.append({"type": EVENT_FACT_CORRECT, "target": fact_id})
+    for marker_id in pending_marker:
+        dangling_corrections.append({"type": EVENT_MARKER_CORRECT, "target": marker_id})
+
     return {
         "version": version,
         "facts": facts,
         "markers": markers,
         "changes": changes,
         "conflicts": conflicts,
+        "dangling_corrections": dangling_corrections,
     }
 
 
@@ -425,6 +479,32 @@ class ConversationLog:
             "updated": True,
         }
 
+    def record_conflict(self, conflict: Any) -> Dict[str, Any]:
+        """记录一条待确认冲突：追加 ``conflict`` 事件（按 id 去重），不默默覆盖事实。
+
+        冲突只以 ``needs_confirmation`` 呈现，不改变任何事实或标记状态；重复记录同一
+        conflict id 只更新内容、不重复追加事件，事件流保持确定。返回操作轨迹：
+        ``conflict_id`` / ``requirement_id`` / ``resolution``。
+        """
+        ev = _coerce_conflict(conflict)
+        _replace_or_append(
+            self._events,
+            {
+                "type": EVENT_CONFLICT,
+                "id": ev["id"],
+                "requirement_id": ev["requirement_id"],
+                "source_a": ev["source_a"],
+                "source_b": ev["source_b"],
+                "summary": ev["summary"],
+                "resolution": ev["resolution"],
+            },
+        )
+        return {
+            "conflict_id": ev["id"],
+            "requirement_id": ev["requirement_id"],
+            "resolution": ev["resolution"],
+        }
+
     # ------------------------------------------------------------------
     # 漂移探针
     # ------------------------------------------------------------------
@@ -437,7 +517,8 @@ class ConversationLog:
         - ``drifted_markers``：仍为 synced 却被变更事件显式关联的标记（标记与事实脱节）；
         - ``stale_markers`` / ``missing_markers``：当前状态为 stale / missing 的标记；
         - ``conflicts``：需要人工确认的冲突记录；
-        - ``missing_relations``：被引用但重建状态中不存在的需求/标记 id。
+        - ``missing_relations``：被引用但重建状态中不存在的需求/标记 id（含目标始终
+          未出现的悬空修正）。
         """
         state = self._state()
         facts = state["facts"]
@@ -474,6 +555,9 @@ class ConversationLog:
         for conflict in conflicts.values():
             if conflict["requirement_id"] not in req_set:
                 missing.add(conflict["requirement_id"])
+
+        for correction in state.get("dangling_corrections", []):
+            missing.add(correction["target"])
 
         stale_markers = sorted(
             m["id"] for m in markers.values() if m["status"] == fixture.STATUS_STALE
