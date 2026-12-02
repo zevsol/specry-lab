@@ -22,7 +22,7 @@
 
 ## 5. 隐形后台护栏体验
 
-- [ ] 5.1 创建 `spikes/ux-prototypes/background_guard.py` 与 `spikes/ux-prototypes/tests/test_background_guard.py`，依据显式 Mock 风险事件输出触发依据、提示时机和用户后续动作。验收：`python -m unittest discover -s spikes/ux-prototypes/tests -p "test_background_guard.py" -v`
+- [x] 5.1 创建 `spikes/ux-prototypes/background_guard.py` 与 `spikes/ux-prototypes/tests/test_background_guard.py`，依据显式 Mock 风险事件输出触发依据、提示时机和用户后续动作。验收：`python -m unittest discover -s spikes/ux-prototypes/tests -p "test_background_guard.py" -v`
 - [ ] 5.2 扩展 `spikes/ux-prototypes/background_guard.py` 与 `spikes/ux-prototypes/tests/test_background_edges.py`，模拟无风险、重复告警和漏掉未登记风险，并对照静默与可见提醒的打扰/漏报代价。验收：`python -m unittest discover -s spikes/ux-prototypes/tests -p "test_background_edges.py" -v`
 
 ## 6. 并列播放与研究结论
