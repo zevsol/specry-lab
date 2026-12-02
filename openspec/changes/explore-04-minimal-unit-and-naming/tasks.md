@@ -8,7 +8,7 @@
 ## 2. 层级顺序号策略
 
 - [x] 2.1 创建 `spikes/unit-indexing/hierarchical.py` 与 `spikes/unit-indexing/tests/test_hierarchical.py`，实现可替换的范围路径加顺序号编号样例。验收：`python -m unittest discover -s spikes/unit-indexing/tests -p "test_hierarchical.py" -v`
-- [ ] 2.2 扩展 `spikes/unit-indexing/hierarchical.py` 与 `spikes/unit-indexing/tests/test_hierarchical_edges.py`，用插入、移动和重名输入对比编号碰撞与重排影响。验收：`python -m unittest discover -s spikes/unit-indexing/tests -p "test_hierarchical_edges.py" -v`
+- [x] 2.2 扩展 `spikes/unit-indexing/hierarchical.py` 与 `spikes/unit-indexing/tests/test_hierarchical_edges.py`，用插入、移动和重名输入对比编号碰撞与重排影响。验收：`python -m unittest discover -s spikes/unit-indexing/tests -p "test_hierarchical_edges.py" -v`
 
 ## 3. 语义路径标识策略
 
