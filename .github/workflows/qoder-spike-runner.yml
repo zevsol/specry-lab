@@ -1,46 +1,46 @@
-name: Specry Spike Unattended Runner
+name: Specry OpenSpec Unattended Queue Runner
 
 on:
   workflow_dispatch:
     inputs:
-      spike_id:
-        description: 'Spike ID (e.g., SPIKE-01)'
-        required: true
-        default: 'SPIKE-01'
       start_seat:
-        description: 'Start from seat number (1-14)'
-        required: true
-        default: '1'
-      task_prompt:
-        description: 'Detailed research & prototype instruction'
-        required: true
+        description: "起始坐席编号 (1-14，默认从第1个开始)"
+        required: false
+        default: "1"
+      model:
+        description: "指定模型名称 (默认 DeepSeek-V4-Pro)"
+        required: false
+        default: "DeepSeek-V4-Pro"
+      max_tasks:
+        description: "单次最多执行几条任务 (0 = 不限制，一直跑到清空或超时接力)"
+        required: false
+        default: "0"
 
 permissions:
   contents: write
   pull-requests: write
+  actions: write
 
 jobs:
-  run-spike:
+  run-openspec-queue:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 350
 
     steps:
       - name: Checkout specry-lab
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Install Qoder CN CLI for Linux
         run: |
           set -euo pipefail
-          # Fetch latest version and file list from official CN manifest
           VERSION=$(curl -fsSL "https://static.qoder.com.cn/qoder-cli-cn/channels/manifest.json" | jq -r '.latest')
           echo "Latest Qoder CN CLI version: ${VERSION}"
 
           MANIFEST_JSON=$(curl -fsSL "https://static.qoder.com.cn/qoder-cli-cn/channels/${VERSION}/manifest.json")
-
-          # Prefer standard glibc build (exclude musl) for Ubuntu runner
           LINUX_URL=$(echo "$MANIFEST_JSON" | jq -r '.files[].url | select(test("linux.*(x64|amd64|x86_64)"; "i")) | select(test("musl"; "i") | not) | select(test("\\.(sha256|sig|asc)$"; "i") | not)' | head -n 1)
 
-          # Fallback to musl build and install musl runtime if no glibc build exists
           if [ -z "$LINUX_URL" ]; then
             LINUX_URL=$(echo "$MANIFEST_JSON" | jq -r '.files[].url | select(test("linux.*(x64|amd64|x86_64)"; "i")) | select(test("\\.(sha256|sig|asc)$"; "i") | not)' | head -n 1)
             if echo "$LINUX_URL" | grep -qi "musl"; then
@@ -48,13 +48,6 @@ jobs:
             fi
           fi
 
-          if [ -z "$LINUX_URL" ]; then
-            echo "Failed to detect Linux x64 URL. Available URLs:"
-            echo "$MANIFEST_JSON" | jq -r '.files[].url'
-            exit 1
-          fi
-
-          echo "Downloading: ${LINUX_URL}"
           mkdir -p /tmp/qoder-install "$HOME/.local/bin"
           curl -fsSL "$LINUX_URL" -o /tmp/qoder-pkg
 
@@ -67,19 +60,28 @@ jobs:
           fi
 
           BIN_PATH=$(find /tmp/qoder-install -type f \( -name "qoderclicn" -o -name "qodercn" -o -name "qodercli" \) | head -n 1)
-          if [ -z "$BIN_PATH" ]; then
-            echo "Executable not found. Extracted files:"
-            find /tmp/qoder-install -maxdepth 3
-            exit 1
-          fi
-
           chmod +x "$BIN_PATH"
           cp "$BIN_PATH" "$HOME/.local/bin/qoderclicn"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           "$HOME/.local/bin/qoderclicn" -v
 
-      - name: Execute spike with 14-seat failover
+      - name: Prepare working branch
+        run: |
+          git config user.name "specry-bot"
+          git config user.email "specry-bot@users.noreply.github.com"
+          WORK_BRANCH="feat/openspec-explore-runner"
+          if git ls-remote --exit-code --heads origin "$WORK_BRANCH" >/dev/null 2>&1; then
+            git fetch origin "$WORK_BRANCH"
+            git checkout -B "$WORK_BRANCH" "origin/$WORK_BRANCH"
+            # Sync any new OpenSpec tasks pushed to main without overwriting completed progress
+            git merge origin/main --no-edit -X ours || true
+          else
+            git checkout -b "$WORK_BRANCH"
+          fi
+
+      - name: Execute OpenSpec queue across 14 seats
         env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TOKEN_1: ${{ secrets.QODER_TOKEN_1 }}
           TOKEN_2: ${{ secrets.QODER_TOKEN_2 }}
           TOKEN_3: ${{ secrets.QODER_TOKEN_3 }}
@@ -94,68 +96,205 @@ jobs:
           TOKEN_12: ${{ secrets.QODER_TOKEN_12 }}
           TOKEN_13: ${{ secrets.QODER_TOKEN_13 }}
           TOKEN_14: ${{ secrets.QODER_TOKEN_14 }}
-          START_SEAT: ${{ github.event.inputs.start_seat }}
-          SPIKE_ID: ${{ github.event.inputs.spike_id }}
-          TASK_PROMPT: ${{ github.event.inputs.task_prompt }}
+          START_SEAT: ${{ github.event.inputs.start_seat || '1' }}
+          MODEL_NAME: ${{ github.event.inputs.model || 'DeepSeek-V4-Pro' }}
+          MAX_TASKS: ${{ github.event.inputs.max_tasks || '0' }}
         run: |
-          TOKENS=(
-            "$TOKEN_1" "$TOKEN_2" "$TOKEN_3" "$TOKEN_4" "$TOKEN_5"
-            "$TOKEN_6" "$TOKEN_7" "$TOKEN_8" "$TOKEN_9" "$TOKEN_10"
-            "$TOKEN_11" "$TOKEN_12" "$TOKEN_13" "$TOKEN_14"
+          python3 - <<'PY'
+          import glob
+          import json
+          import os
+          import re
+          import subprocess
+          import time
+
+          WORK_BRANCH = "feat/openspec-explore-runner"
+          MAX_RUNTIME_SECONDS = 5 * 3600  # 5 hours soft limit before clean relay
+          QUOTA_PATTERN = re.compile(
+              r"(quota|rate\s*limit|exceeded|insufficient|unauthorized|rejected|额度|上限|不足|欠费|余额)",
+              re.IGNORECASE,
           )
-          SUCCESS=false
-          START_IDX=$((START_SEAT - 1))
+          TASK_RE = re.compile(r"^(\s*-\s*)\[\s*\](\s+.+)$")
 
-          for i in "${!TOKENS[@]}"; do
-            [ "$i" -lt "$START_IDX" ] && continue
+          start_time = time.time()
+          current_seat = max(1, min(14, int(os.environ.get("START_SEAT", "1") or "1")))
+          model_name = os.environ.get("MODEL_NAME", "DeepSeek-V4-Pro") or "DeepSeek-V4-Pro"
+          max_tasks = int(os.environ.get("MAX_TASKS", "0") or "0")
+          tokens = {i: os.environ.get(f"TOKEN_{i}", "").strip() for i in range(1, 15)}
 
-            TOKEN="${TOKENS[$i]}"
-            [ -z "$TOKEN" ] && continue
+          def find_next_task():
+              for path in sorted(glob.glob("openspec/changes/*/tasks.md")):
+                  with open(path, "r", encoding="utf-8") as f:
+                      lines = f.readlines()
+                  for idx, line in enumerate(lines):
+                      m = TASK_RE.match(line)
+                      if m:
+                          return path, idx, m.group(1), m.group(2).strip()
+              return None
 
-            SEAT_NUM=$((i + 1))
-            CONFIG_DIR="/tmp/qoder_seat_${SEAT_NUM}"
-            LOG_FILE="/tmp/qoder_seat_${SEAT_NUM}.log"
-            mkdir -p "$CONFIG_DIR"
+          def update_task_line(path, idx, prefix, suffix, mark):
+              with open(path, "r", encoding="utf-8") as f:
+                  lines = f.readlines()
+              lines[idx] = f"{prefix}[{mark}]{suffix}\n"
+              with open(path, "w", encoding="utf-8") as f:
+                  f.writelines(lines)
 
-            echo '{"general":{"enableAutoUpdate":false}}' > "${CONFIG_DIR}/settings.json"
+          def commit_and_push(msg):
+              subprocess.run(
+                  ["bash", "-lc", "git add -A docs/research spikes openspec/changes 2>/dev/null || true"],
+                  check=False,
+              )
+              diff = subprocess.run(["git", "diff", "--cached", "--quiet"])
+              if diff.returncode != 0:
+                  subprocess.run(["git", "commit", "-m", msg], check=True)
+                  subprocess.run(["git", "push", "-u", "origin", WORK_BRANCH], check=True)
 
-            echo "=== Running ${SPIKE_ID} on Seat #${SEAT_NUM} ==="
+          def run_on_seat(seat, change_dir, task_text):
+              token = tokens.get(seat, "")
+              if not token:
+                  return "EMPTY_TOKEN", ""
 
-            set +e
-            CI=true \
-            QODERCN_PERSONAL_ACCESS_TOKEN="$TOKEN" \
-            QODERCN_CONFIG_DIR="$CONFIG_DIR" \
-            qoderclicn \
-              --config-dir "$CONFIG_DIR" \
-              -p "Use the spike-explorer skill to execute ${SPIKE_ID}: ${TASK_PROMPT}" \
-              --append-system-prompt "STRICT BOUNDARY: Only create or modify files inside docs/research/ and spikes/. Never modify workflows or root configs." \
-              --dangerously-skip-permissions \
-              --no-session-persistence \
-              -m "DeepSeek-V4-Pro" \
-              --reasoning-effort high \
-              --thinking-budget 32000 \
-              < /dev/null 2>&1 | tee "$LOG_FILE"
-            EXIT_CODE=${PIPESTATUS[0]}
-            set -e
+              cfg_dir = f"/tmp/qoder_seat_{seat}"
+              os.makedirs(cfg_dir, exist_ok=True)
+              with open(os.path.join(cfg_dir, "settings.json"), "w", encoding="utf-8") as f:
+                  json.dump({"general": {"enableAutoUpdate": False}}, f)
 
-            if [ $EXIT_CODE -eq 0 ] && ! grep -qiE "quota|rate limit|exceeded|insufficient|unauthorized|额度|上限|不足" "$LOG_FILE"; then
-              echo "=== Seat #${SEAT_NUM} completed ${SPIKE_ID} ==="
-              SUCCESS=true
-              break
-            else
-              echo "=== Seat #${SEAT_NUM} stopped (code: $EXIT_CODE), rotating to next seat... ==="
-            fi
-          done
+              prompt = (
+                  f"请先阅读 `{change_dir}/proposal.md` 与 `{change_dir}/design.md` 了解探索背景与可替换假设前提，"
+                  f"然后严格且仅完成这一条子任务：\n\n{task_text}\n\n"
+                  f"要求：1. 所有报告写入 `docs/research/`，所有实验原型与单测写入 `spikes/`；"
+                  f"2. 必须运行本条任务指定的本地验收/单元测试命令并确保 100% 通过；"
+                  f"3. 严禁修改 `openspec/`、`.github/` 或根目录配置文件。"
+              )
 
-          if [ "$SUCCESS" = false ]; then
-            echo "All seats from #${START_SEAT} to #14 failed or exhausted."
-            exit 1
-          fi
+              env = os.environ.copy()
+              env["CI"] = "true"
+              env["QODERCN_PERSONAL_ACCESS_TOKEN"] = token
+              env["QODERCN_CONFIG_DIR"] = cfg_dir
 
-      - name: Open Pull Request for Verification
-        uses: peter-evans/create-pull-request@v6
-        with:
-          commit-message: 'spike(${{ github.event.inputs.spike_id }}): add research and prototype'
-          branch: 'spike/${{ github.event.inputs.spike_id }}'
-          title: '[${{ github.event.inputs.spike_id }}] Specry Spike Deliverable'
-          body: 'Verify against Specry_Spike_Baseline gates before merging.'
+              cmd = [
+                  "qoderclicn",
+                  "--config-dir", cfg_dir,
+                  "-m", model_name,
+                  "--reasoning-effort", "high",
+                  "--thinking-budget", "32000",
+                  "-p", prompt,
+                  "--append-system-prompt",
+                  "STRICT BOUNDARY: Only create or modify files inside docs/research/ and spikes/. Never modify openspec/, .github/, or root configs.",
+                  "--dangerously-skip-permissions",
+                  "--no-session-persistence",
+              ]
+
+              proc = subprocess.run(
+                  cmd,
+                  stdin=subprocess.DEVNULL,
+                  stdout=subprocess.PIPE,
+                  stderr=subprocess.STDOUT,
+                  text=True,
+                  encoding="utf-8",
+                  errors="replace",
+                  env=env,
+                  timeout=1800,  # 30 min max per single micro-task
+              )
+              output = proc.stdout or ""
+              print(output[-4000:])  # Print tail to Actions log
+
+              if proc.returncode == 0 and not QUOTA_PATTERN.search(output):
+                  return "SUCCESS", output
+              if QUOTA_PATTERN.search(output):
+                  return "QUOTA_OR_AUTH", output
+              return "TASK_ERROR", output
+
+          completed_count = 0
+          need_relay = False
+
+          while True:
+              if max_tasks > 0 and completed_count >= max_tasks:
+                  print(f"Reached max_tasks ({max_tasks}), stopping cleanly.")
+                  break
+
+              if time.time() - start_time > MAX_RUNTIME_SECONDS:
+                  print("Approaching 5h runtime limit, triggering clean relay...")
+                  need_relay = True
+                  break
+
+              item = find_next_task()
+              if not item:
+                  print("=== ALL OPENSPEC TASKS COMPLETED! ===")
+                  break
+
+              task_path, line_idx, prefix, task_text = item
+              change_dir = os.path.dirname(task_path)
+              change_name = os.path.basename(change_dir)
+              print(f"\n==========================================")
+              print(f"[{change_name}] Next Task: {task_text}")
+              print(f"==========================================")
+
+              task_done = False
+              non_quota_failures = 0
+
+              while current_seat <= 14:
+                  print(f"--- Trying Seat #{current_seat} (Model: {model_name}) ---")
+                  try:
+                      status, _ = run_on_seat(current_seat, change_dir, task_text)
+                  except subprocess.TimeoutExpired:
+                      status = "TASK_ERROR"
+                      print(f"Seat #{current_seat} timed out after 30 minutes.")
+
+                  if status == "SUCCESS":
+                      print(f"=== Seat #{current_seat} SUCCEEDED ===")
+                      update_task_line(task_path, line_idx, prefix, f" {task_text}", "x")
+                      commit_and_push(f"chore({change_name}): complete task via seat-{current_seat}")
+                      completed_count += 1
+                      task_done = True
+                      break
+                  elif status in ("EMPTY_TOKEN", "QUOTA_OR_AUTH"):
+                      print(f"=== Seat #{current_seat} unavailable ({status}), rotating to #{current_seat + 1} ===")
+                      current_seat += 1
+                  else:
+                      non_quota_failures += 1
+                      print(f"=== Seat #{current_seat} hit task error (#{non_quota_failures}) ===")
+                      if non_quota_failures >= 2:
+                          # Mark task as failed [!] and skip so the queue keeps moving
+                          update_task_line(
+                              task_path,
+                              line_idx,
+                              prefix,
+                              f" {task_text} <!-- FAILED: check Actions log -->",
+                              "!",
+                          )
+                          commit_and_push(f"chore({change_name}): mark failed task and continue queue")
+                          completed_count += 1
+                          task_done = True
+                          break
+                      current_seat += 1
+
+              if not task_done and current_seat > 14:
+                  print("All 14 seats exhausted or unavailable. Stopping queue.")
+                  break
+
+          # Ensure a PR exists for review
+          subprocess.run(
+              [
+                  "gh", "pr", "create",
+                  "--base", "main",
+                  "--head", WORK_BRANCH,
+                  "--title", "[Specry Phase-0] OpenSpec Exploration Deliverables",
+                  "--body", "Automated deliverables generated by 14-seat Qoder queue runner.",
+              ],
+              check=False,
+          )
+
+          # Relay to a fresh runner if tasks remain and seats are still alive
+          if need_relay and find_next_task() and current_seat <= 14:
+              print(f"Dispatching next relay run starting from Seat #{current_seat}...")
+              subprocess.run(
+                  [
+                      "gh", "workflow", "run", "qoder-spike-runner.yml",
+                      "-f", f"start_seat={current_seat}",
+                      "-f", f"model={model_name}",
+                      "-f", f"max_tasks={max_tasks}",
+                  ],
+                  check=False,
+              )
+          PY
