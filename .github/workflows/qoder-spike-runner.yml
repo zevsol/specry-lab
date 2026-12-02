@@ -111,7 +111,7 @@ jobs:
           WORK_BRANCH = "feat/openspec-explore-runner"
           MAX_RUNTIME_SECONDS = 5 * 3600  # 5 hours soft limit before clean relay
           QUOTA_PATTERN = re.compile(
-              r"(quota|rate\s*limit|exceeded|insufficient|unauthorized|rejected|额度|上限|不足|欠费|余额)",
+              r"(QoderAuthError|rate\s*limit\s*exceeded|quota\s*exceeded|insufficient_quota|HTTP\s*(401|403|429)|额度不足|超出额度|余额不足)",
               re.IGNORECASE,
           )
           TASK_RE = re.compile(r"^(\s*-\s*)\[\s*\](\s+.+)$")
