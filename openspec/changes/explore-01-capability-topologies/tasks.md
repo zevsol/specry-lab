@@ -2,18 +2,18 @@
 
 ## 1. 共用实验基线
 
-- [ ] 1.1 创建 `spikes/topology-lab/README.md`，说明三种拓扑是可替换假设、共用 Mock 基线及本地运行方式，并列出对照维度。验收：`python -c "from pathlib import Path; s=Path('spikes/topology-lab/README.md').read_text(encoding='utf-8'); assert all(x in s for x in ('Pipeline','Blackboard','Composable Skills','假设','不构成'))"`
-- [ ] 1.2 创建 `spikes/topology-lab/fixtures.py` 与 `spikes/topology-lab/tests/test_fixtures.py`，提供同一合成需求、假设动作表及可复用 Mock 状态，并验证 fixture 稳定且不访问网络。验收：`python -m unittest discover -s spikes/topology-lab/tests -p "test_fixtures.py" -v`
+- [x] 1.1 创建 `spikes/topology-lab/README.md`，说明三种拓扑是可替换假设、共用 Mock 基线及本地运行方式，并列出对照维度。验收：`python -c "from pathlib import Path; s=Path('spikes/topology-lab/README.md').read_text(encoding='utf-8'); assert all(x in s for x in ('Pipeline','Blackboard','Composable Skills','假设','不构成'))"`
+- [x] 1.2 创建 `spikes/topology-lab/fixtures.py` 与 `spikes/topology-lab/tests/test_fixtures.py`，提供同一合成需求、假设动作表及可复用 Mock 状态，并验证 fixture 稳定且不访问网络。验收：`python -m unittest discover -s spikes/topology-lab/tests -p "test_fixtures.py" -v`
 
 ## 2. Pipeline 对照样例
 
-- [ ] 2.1 创建 `spikes/topology-lab/pipeline.py` 与 `spikes/topology-lab/tests/test_pipeline.py`，模拟有序状态传递并输出阶段轨迹；记录 Pipeline 的连接顺序。验收：`python -m unittest discover -s spikes/topology-lab/tests -p "test_pipeline.py" -v`
-- [ ] 2.2 扩展 `spikes/topology-lab/pipeline.py` 与 `spikes/topology-lab/tests/test_pipeline_failures.py`，用注入 Mock 覆盖中间动作失败、短路与替换一步的影响，并与 happy path 轨迹对照。验收：`python -m unittest discover -s spikes/topology-lab/tests -p "test_pipeline_failures.py" -v`
+- [x] 2.1 创建 `spikes/topology-lab/pipeline.py` 与 `spikes/topology-lab/tests/test_pipeline.py`，模拟有序状态传递并输出阶段轨迹；记录 Pipeline 的连接顺序。验收：`python -m unittest discover -s spikes/topology-lab/tests -p "test_pipeline.py" -v`
+- [x] 2.2 扩展 `spikes/topology-lab/pipeline.py` 与 `spikes/topology-lab/tests/test_pipeline_failures.py`，用注入 Mock 覆盖中间动作失败、短路与替换一步的影响，并与 happy path 轨迹对照。验收：`python -m unittest discover -s spikes/topology-lab/tests -p "test_pipeline_failures.py" -v`
 
 ## 3. Blackboard / 事件驱动对照样例
 
-- [ ] 3.1 创建 `spikes/topology-lab/blackboard.py` 与 `spikes/topology-lab/tests/test_blackboard.py`，模拟共享状态写入、订阅和事件消费，并记录消费轨迹。验收：`python -m unittest discover -s spikes/topology-lab/tests -p "test_blackboard.py" -v`
-- [ ] 3.2 扩展 `spikes/topology-lab/blackboard.py` 与 `spikes/topology-lab/tests/test_blackboard_edges.py`，以 Mock 覆盖重复事件、无人订阅和循环触发，并与 Pipeline 的失败表现作可复核对照。验收：`python -m unittest discover -s spikes/topology-lab/tests -p "test_blackboard_edges.py" -v`
+- [x] 3.1 创建 `spikes/topology-lab/blackboard.py` 与 `spikes/topology-lab/tests/test_blackboard.py`，模拟共享状态写入、订阅和事件消费，并记录消费轨迹。验收：`python -m unittest discover -s spikes/topology-lab/tests -p "test_blackboard.py" -v`
+- [x] 3.2 扩展 `spikes/topology-lab/blackboard.py` 与 `spikes/topology-lab/tests/test_blackboard_edges.py`，以 Mock 覆盖重复事件、无人订阅和循环触发，并与 Pipeline 的失败表现作可复核对照。验收：`python -m unittest discover -s spikes/topology-lab/tests -p "test_blackboard_edges.py" -v`
 
 ## 4. Composable Skills 对照样例
 
