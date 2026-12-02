@@ -27,5 +27,5 @@
 
 ## 6. 并列播放与研究结论
 
-- [ ] 6.1 创建 `spikes/ux-prototypes/runner.py` 与 `spikes/ux-prototypes/tests/test_runner.py`，提供单形态或四形态并列播放入口，检查相同情境下的用户动作、反馈和结束状态可对照。验收：`python -m unittest discover -s spikes/ux-prototypes/tests -p "test_runner.py" -v`
+- [x] 6.1 创建 `spikes/ux-prototypes/runner.py` 与 `spikes/ux-prototypes/tests/test_runner.py`，提供单形态或四形态并列播放入口，检查相同情境下的用户动作、反馈和结束状态可对照。验收：`python -m unittest discover -s spikes/ux-prototypes/tests -p "test_runner.py" -v`
 - [ ] 6.2 创建 `docs/research/ux-form-factors.md`，按适用人群假设、信息架构、决策负担、反馈速度、瓶颈和待真人验证问题对比四种形态，不宣布唯一产品形态。验收：`python -m unittest discover -s spikes/ux-prototypes/tests -v`；`python -c "from pathlib import Path; s=Path('docs/research/ux-form-factors.md').read_text(encoding='utf-8'); assert all(h in s for h in ('对话分诊','CLI','节点画布','后台护栏','适用人群','体验瓶颈','真人验证','不构成产品决定'))"`
