@@ -12,7 +12,7 @@
 
 ## 3. Markdown + 局部元数据方案
 
-- [ ] 3.1 创建 `spikes/dataflow-sandbox/markdown_hybrid.py` 与 `spikes/dataflow-sandbox/tests/test_markdown_hybrid.py`，用普通文本和局部结构化标记表达同一 fixture，并提取实验视图。验收：`python -m unittest discover -s spikes/dataflow-sandbox/tests -p "test_markdown_hybrid.py" -v`
+- [x] 3.1 创建 `spikes/dataflow-sandbox/markdown_hybrid.py` 与 `spikes/dataflow-sandbox/tests/test_markdown_hybrid.py`，用普通文本和局部结构化标记表达同一 fixture，并提取实验视图。验收：`python -m unittest discover -s spikes/dataflow-sandbox/tests -p "test_markdown_hybrid.py" -v`
 - [ ] 3.2 扩展 `spikes/dataflow-sandbox/markdown_hybrid.py` 与 `spikes/dataflow-sandbox/tests/test_markdown_edges.py`，覆盖缺失标记、重复引用、手工文本与结构化标记冲突，并对照 JSON 方案的显式更新步骤。验收：`python -m unittest discover -s spikes/dataflow-sandbox/tests -p "test_markdown_edges.py" -v`
 
 ## 4. 对话流增量沉淀方案
