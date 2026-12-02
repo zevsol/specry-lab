@@ -14,7 +14,8 @@ Markdown，也不声称文档状态代表真实仓库一致性。
 状态改掉（见 ``update_marker_status``）。因此 ``apply_change`` 的轨迹用
 ``manual_edits_required`` 报告「本次变更后仍需人工编辑的同步标记」，而非 json 方案
 的 ``propagated``。冲突同样不默默覆盖，由 ``inspect_state`` 以 ``needs_confirmation``
-呈现。
+呈现；此外 ``inspect_state`` 检测标题（手工文本）与 requirement 注释（结构化标记）
+的 id 不一致（``text_marker_conflicts``），只呈现、不覆盖任何一层。
 
 ``explicit_edit_count`` 口径：``len(manual_edits_required) + len(missing_relations)``，
 与 json 方案的 ``len(propagated) + len(missing_relations)`` 对应，都表示「本次变更后
@@ -163,6 +164,45 @@ def _parse_requirement_body(
                     break
     req["acceptance_criteria"] = criteria
     return req, idx
+
+
+def _extract_heading_id(line: str) -> Optional[str]:
+    """按约定 ``## <id> <title>`` 从标题行取第一个空白分隔 token 作为标题中的 id。
+
+    无法识别为标题或标题为空时返回 None（此时不判定为冲突）。
+    """
+    stripped = line.strip()
+    if not stripped.startswith("#"):
+        return None
+    body = stripped.lstrip("#").strip()
+    if not body:
+        return None
+    return body.split(None, 1)[0]
+
+
+def _detect_text_marker_conflicts(lines: List[str]) -> List[Dict[str, str]]:
+    """找出标题（手工文本）与 requirement 注释（结构化标记）就 id 不一致的记录。
+
+    约定：每条 requirement 注释之后紧跟一行 ``## <id> <title>``；若标题行第一个
+    token 与注释 ``id`` 不一致，说明人直接编辑了散文却未同步结构化标记（或反之），
+    记入待确认，不默默覆盖任何一层。
+    """
+    conflicts: List[Dict[str, str]] = []
+    total = len(lines)
+    idx = 0
+    while idx < total:
+        parsed = _parse_comment(lines[idx].strip())
+        if parsed is not None and parsed[0] == KIND_REQUIREMENT:
+            comment_id = _parse_attrs(parsed[1]).get("id", "")
+            j = _skip_blank(lines, idx + 1)
+            if j < total:
+                heading_id = _extract_heading_id(lines[j])
+                if comment_id and heading_id is not None and heading_id != comment_id:
+                    conflicts.append(
+                        {"requirement_id": comment_id, "heading_id": heading_id}
+                    )
+        idx += 1
+    return conflicts
 
 
 def parse(document: str) -> Dict[str, Any]:
@@ -508,7 +548,8 @@ class MarkdownHybrid:
             for marker_id in ev["related_marker_ids"]:
                 marker = marker_by_id.get(marker_id)
                 if marker is None:
-                    trace["missing_relations"].append(marker_id)
+                    if marker_id not in trace["missing_relations"]:
+                        trace["missing_relations"].append(marker_id)
                 elif (
                     marker["status"] == fixture.STATUS_SYNCED
                     and marker_id not in trace["manual_edits_required"]
@@ -557,7 +598,9 @@ class MarkdownHybrid:
         - ``drifted_markers``：仍为 synced 却被变更事件显式关联的标记（标记与事实脱节）；
         - ``stale_markers`` / ``missing_markers``：当前状态为 stale / missing 的标记；
         - ``conflicts``：需要人工确认的冲突记录；
-        - ``missing_relations``：被引用但文档中不存在的需求/标记 id。
+        - ``missing_relations``：被引用但文档中不存在的需求/标记 id；
+        - ``text_marker_conflicts``：标题（手工文本）与 requirement 注释（结构化标记）
+          的 id 不一致记录，需要人工确认，不默默覆盖任何一层。
         """
         data = parse(self._document)
         req_ids = sorted(req["id"] for req in data["requirements"])
@@ -603,6 +646,10 @@ class MarkdownHybrid:
             if c.get("resolution") == fixture.RESOLUTION_NEEDS_CONFIRMATION
         ]
 
+        text_marker_conflicts = _detect_text_marker_conflicts(
+            [line.rstrip() for line in self._document.splitlines()]
+        )
+
         return {
             "requirements": req_ids,
             "drifted_markers": sorted(drifted),
@@ -610,4 +657,5 @@ class MarkdownHybrid:
             "missing_markers": missing_markers,
             "conflicts": conflicts,
             "missing_relations": sorted(missing),
+            "text_marker_conflicts": text_marker_conflicts,
         }
