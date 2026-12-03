@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "path_syntax": "relative-posix",
+  "cases": [
+    {
+      "id": "multiple-diagnostics-preserve-rule-and-location",
+      "path": "/a\\b\\c",
+      "expected_normalized": null,
+      "expected_diagnostics": [
+        {
+          "code": "absolute_path",
+          "path": "path",
+          "offset": 0
+        },
+        {
+          "code": "backslash_not_allowed",
+          "path": "path",
+          "offset": 2
+        },
+        {
+          "code": "backslash_not_allowed",
+          "path": "path",
+          "offset": 4
+        }
+      ]
+    },
+    {
+      "id": "valid-dot-segments-have-no-results",
+      "path": "capabilities/./en/../ja/認証",
+      "expected_normalized": "capabilities/ja/認証",
+      "expected_diagnostics": []
+    }
+  ]
+}
