@@ -1,6 +1,6 @@
 # YAML canonicalization：证据基线
 
-本文只对应 `openspec/changes/spike-12-dataflow-roundtrip/tasks.md:5` 的任务 1.1。它是可替换的 Phase-0 研究材料，不是已批准的 Specry 数据模型、生产 API 或架构决定。所有路径均相对仓库根目录；本次只阅读仓库材料，没有实现规范化器或运行行为测试。
+本文前半部分对应 `openspec/changes/spike-12-dataflow-roundtrip/tasks.md:5` 的任务 1.1，文末追加任务 1.7 的边界实验记录。它是可替换的 Phase-0 研究材料，不是已批准的 Specry 数据模型、生产 API 或架构决定。所有路径均相对仓库根目录；任务 1.1 建立基线时只阅读仓库材料，任务 1.7 的实际原型观察和测试命令另行标明。
 
 ## Evidence
 
@@ -62,7 +62,7 @@ expected = "a: 雪\nz: 2\n"
 
 ## Limitations
 
-- 本文是文档级基线；没有新增原型、夹具或测试，也没有重放 Spike-01 的测试，因此不新增任何测试通过声明。
+- 任务 1.1 的上述内容是文档级基线；该任务没有新增原型、夹具或测试，也没有重放 Spike-01 的测试，因此该部分不新增测试通过声明。
 - 证据来自既有的小型单文件合成实验和当前源码阅读，不覆盖真实项目分布、跨文件合并、版本迁移、多人编辑、性能或生产级恢复。
 - A1 只覆盖两个字符串 key、一个整数、一个 Unicode 字符串和 CRLF；它不能验证 sequence、多行字符串、注释、锚点、重复 key 或损坏编码行为。
 
@@ -70,3 +70,28 @@ expected = "a: 雪\nz: 2\n"
 
 - 假设“递归 key 排序 + LF + 单一末尾换行”足以减少非语义文本差异，并足以作为后续往返比较的起点；该假设尚无本 Spike 的对照实验支持，可能需要替换。
 - 假设先限定数据模型等价能让损失可判定；这是否满足真实作者对注释和排版的需要未验证，也不构成对 YAML 作为 Specry 最终格式的选择。
+
+## 任务 1.7：边界合成实验
+
+### 合成观察
+
+输入来自 `spikes/spike-12-dataflow-roundtrip/fixtures/yaml-canonicalization-boundary.json`，实现是 `spikes/spike-12-dataflow-roundtrip/src/yaml_canonicalization.py`，断言位于 `spikes/spike-12-dataflow-roundtrip/tests/test_yaml_canonicalization.py`。
+
+| 案例 | 合成边界 | 观察到的候选处理 |
+| --- | --- | --- |
+| `empty-value` | `empty:` 没有显式值。 | `canonicalize()` 保留该键并返回精确文本 `empty: null\n`；安全加载结果为 `{"empty": None}`，且 `C(C(source)) == C(source)`。 |
+| `unicode-codepoint-preservation` | `a` 的值是 U+0065、U+0301 两个码点，`z` 的值是非 BMP 字符 😀（U+1F600）。 | 返回 `a: e\u0301\nz: 😀\n`；测试逐码点断言分解序列和 U+1F600 未改变，并明确排除把前者改为 NFC `é`；结果幂等。 |
+
+现有通用 `safe_load`/`safe_dump` 流程已经产生上述结果，因此本任务只增加命名夹具和显式测试，没有添加边界专用实现分支。2026-12-03 在本地运行 `python -m unittest discover -s spikes/spike-12-dataflow-roundtrip/tests -v`，实际执行 5 项测试，结果为 `OK`。这些只是当前合成输入上的原型观察，不是产品采纳结论。
+
+### 限制
+
+- 本实验没有定义或测试长度、深度、整数或节点数量上限；“边界”仅指空值和所列 Unicode 码点组合。
+- 空值案例不覆盖空文档、空 sequence 或空 mapping；Unicode 案例不覆盖孤立代理项、非法标量、双向控制字符、其他规范化形式或跨 PyYAML 版本行为。
+- 精确输出断言只证明当前环境下该实现的确定性，不证明不同 YAML 解析器会产生相同文本，也不代表真实项目分布。
+
+### 未验证假设
+
+- 假设空标量显式化为 `null` 是后续比较所需的候选行为；是否应保留原始空标量样式尚未裁决。
+- 假设 canonicalization 应保留 Unicode 码点而不执行 NFC/NFD；这一数据等价选择尚未经过真实 authoring 需求验证。
+- 后续仍需独立决策这些候选行为是否进入长期契约；本实验不批准 Specry 架构、生产 API 或 YAML 作为最终格式。

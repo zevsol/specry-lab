@@ -92,3 +92,28 @@
 
 - 假设单一 `invalid-yaml` 分类足以支持后续实验；是否满足真实恢复流程所需的错误细分尚未验证。
 - 假设当前排序键适合后续诊断展示；跨 PyYAML 版本的标记位置一致性和真实项目中的多诊断需求均未验证。本契约不构成生产 API 或 Specry 架构决定。
+
+## YAML canonicalization 边界合成夹具
+
+`fixtures/yaml-canonicalization-boundary.json` 的 `cases` 数组包含两个本地合成边界案例；每个案例以 `name` 标识，并给出 `source`、精确文本 `expected` 和解析后的 `expected_data`。
+
+| `name` | 边界输入 | 预期处理 |
+| --- | --- | --- |
+| `empty-value` | `empty:` 的值为空。 | 保留 `empty` 键并显式输出 `empty: null\n`；解析值为 `None`，再次规范化结果不变。 |
+| `unicode-codepoint-preservation` | 值 `e\u0301` 由 U+0065 与组合字符 U+0301 构成，另一值 😀 是非 BMP 码点 U+1F600。 | 键排序后输出 `a: e\u0301\nz: 😀\n`；Unicode 字符保持可读，不转成 NFC `é`，重复规范化结果不变。 |
+
+### 观察结果
+
+- 现有 `canonicalize()` 的 `safe_load`/`safe_dump` 流程已满足这两个候选契约，因此本任务没有新增专用分支或改变其他输入行为。
+- `tests/test_yaml_canonicalization.py` 分别断言空值的精确输出、键和 `None` 语义，以及 Unicode 的精确输出、码点序列、非 NFC 等价和幂等性。
+- 本地命令 `python -m unittest discover -s spikes/spike-12-dataflow-roundtrip/tests -v` 实际运行 5 项测试，结果为 `OK`。
+
+### 限制
+
+- 两个案例只覆盖 mapping 中的空值、一个分解字符序列和一个非 BMP 字符；没有定义输入大小上限，也没有覆盖空文档、空 mapping、非法 Unicode、孤立代理项或所有 Unicode 规范化形式。
+- 这些结果仅对应当前本地 Python/PyYAML 环境，不能推出跨解析器、跨版本或真实项目中的一致行为。
+
+### 未验证假设
+
+- 假设保留原始 Unicode 码点而不是执行 NFC/NFD 适合后续数据流实验；是否符合作者需求尚未验证。
+- 假设显式 `null` 比保留空标量排版更适合作为候选 canonical 输出；该选择不是已批准的 Specry 架构或生产 API 契约。
