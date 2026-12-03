@@ -81,6 +81,33 @@ python -m json.tool spikes/spike-07-path-linter-portability/fixtures/windows-dri
 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v
 ```
 
+## Windows drive 与根目录语义诊断契约（任务 2.6）
+
+`src/windows_drive_与根目录语义.py` 中的 `diagnose_windows_drive_path(path)` 返回字典列表。每项包含稳定错误码 `code`、字段名 `path`、从零开始的 Python 字符串偏移 `offset`，以及以 `path[offset]` 开头的完整 `message`。结果按 `(offset, code, message)` 升序排列。
+
+| 错误码 | 触发条件 | 位置 |
+| --- | --- | --- |
+| `trailing_separator` | 去掉 anchor 后的 remainder 以 `\` 结尾，产生空尾段。 | remainder 末尾反斜杠在原输入中的偏移。 |
+| `empty_segment` | remainder 中连续的反斜杠产生空段。 | 产生该空段的反斜杠在原输入中的偏移。 |
+
+### 观察结果
+
+从仓库根目录运行 `python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v`，实际结果为 `Ran 25 tests`、`OK`。无效夹具测试精确断言 `trailing_separator`、`path`、偏移 `7` 和完整消息；合成输入 `C:\repo\\docs\` 的测试精确断言偏移 `8` 的 `empty_segment` 先于偏移 `13` 的 `trailing_separator`，并断言两次调用结果相同。七个有效夹具案例均返回空诊断列表。
+
+### 限制
+
+当前诊断只覆盖 remainder 末尾分隔符和连续反斜杠产生的空段，不表示其他输入约束均已验证。`classify_windows_drive_path` 仍只分类，不会自动依据这些诊断拒绝输入；偏移是 Python 字符串位置，不是字节偏移或显示列号。上述结果来自本地合成测试，不是 Windows 实机或文件系统验证。
+
+### 未验证假设
+
+两个错误码、字段结构和排序键仅在本 Spike 的合成测试中稳定，是否适合长期生产 API 尚未验证。对同一物理缺陷同时报告空段和末尾分隔符是否符合真实调用方需求也未验证；本契约不构成已批准的 Specry 架构。
+
+### 本地验证
+
+```sh
+python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v
+```
+
 ## POSIX dot segment 归一化有效夹具
 
 `fixtures/posix-dot-segment-归一化-valid.json` 收录证据基线 `docs/research/spike-07-path-linter-portability/topics/posix-dot-segment-归一化.md` 中的六个候选验收例。这里的 `N` 仅指该基线定义的纯词法归一化候选函数。
