@@ -168,3 +168,124 @@ def detect_spec_drift(state):
             "不要根据该结果自动同步、覆盖或修复任一侧。",
         ],
     }
+
+
+def detect_dependency_cycle(state):
+    dependencies = state.get("dependencies") if isinstance(state, dict) else None
+    invalid_evidence = []
+
+    if not isinstance(dependencies, dict):
+        invalid_evidence.append("input.dependencies")
+    else:
+        for node, node_dependencies in dependencies.items():
+            valid_node = isinstance(node, str) and bool(node)
+            node_path = f"input.dependencies.{node}" if valid_node else "input.dependencies"
+            if not valid_node:
+                invalid_evidence.append(node_path)
+            if not isinstance(node_dependencies, list):
+                invalid_evidence.append(node_path)
+                continue
+            for index, dependency in enumerate(node_dependencies):
+                if (
+                    not isinstance(dependency, str)
+                    or not dependency
+                    or dependency not in dependencies
+                ):
+                    invalid_evidence.append(f"{node_path}[{index}]")
+
+    if invalid_evidence:
+        return {
+            "category": "循环依赖",
+            "status": "insufficient_information",
+            "evidence": invalid_evidence,
+            "reason": (
+                "信息不足：dependencies 必须是对象，节点名和依赖项必须是非空字符串，"
+                "且每个依赖项都必须引用已声明节点。"
+            ),
+            "confidence": "insufficient",
+            "human_review_options": [
+                "补齐或修正有向依赖图后再评估，不把未知引用当作无依赖节点。"
+            ],
+        }
+
+    normalized = {
+        node: sorted(set(node_dependencies))
+        for node, node_dependencies in dependencies.items()
+    }
+    colors = {}
+    stack = []
+    stack_positions = {}
+    cycles = set()
+
+    def visit(node):
+        colors[node] = "visiting"
+        stack_positions[node] = len(stack)
+        stack.append(node)
+        for dependency in normalized[node]:
+            color = colors.get(dependency)
+            if color is None:
+                visit(dependency)
+            elif color == "visiting":
+                start = stack_positions[dependency]
+                cycles.add(tuple(stack[start:] + [dependency]))
+        stack.pop()
+        del stack_positions[node]
+        colors[node] = "visited"
+
+    for node in sorted(normalized):
+        if node not in colors:
+            visit(node)
+
+    if not cycles:
+        return None
+
+    dependents = {node: [] for node in normalized}
+    remaining_dependencies = {}
+    for node in sorted(normalized):
+        remaining_dependencies[node] = len(normalized[node])
+        for dependency in normalized[node]:
+            dependents[dependency].append(node)
+
+    ready = sorted(
+        node for node, count in remaining_dependencies.items() if count == 0
+    )
+    while ready:
+        node = ready.pop(0)
+        for dependent in dependents[node]:
+            remaining_dependencies[dependent] -= 1
+            if remaining_dependencies[dependent] == 0:
+                ready.append(dependent)
+                ready.sort()
+
+    blocked_nodes = sorted(
+        node for node, count in remaining_dependencies.items() if count > 0
+    )
+    cycle_paths = [list(cycle) for cycle in sorted(cycles)]
+    cycle_nodes = {node for cycle in cycle_paths for node in cycle[:-1]}
+    evidence = []
+    for cycle in cycle_paths:
+        for node in cycle[:-1]:
+            path = f"input.dependencies.{node}"
+            if path not in evidence:
+                evidence.append(path)
+    for node in blocked_nodes:
+        if node not in cycle_nodes:
+            evidence.append(f"input.dependencies.{node}")
+
+    cycle_descriptions = [" -> ".join(cycle) for cycle in cycle_paths]
+    return {
+        "category": "循环依赖",
+        "status": "detected",
+        "evidence": evidence,
+        "reason": (
+            f"检测到 {len(cycle_paths)} 个有向依赖环：{'；'.join(cycle_descriptions)}。"
+            f"阻塞节点（含环节点及传递依赖该环的节点）：{'、'.join(blocked_nodes)}。"
+        ),
+        "confidence": "high",
+        "cycles": cycle_paths,
+        "blocked_nodes": blocked_nodes,
+        "human_review_options": [
+            "人工确认应移除或反转哪条依赖，不根据环路径自动修改依赖图。",
+            "解除环后重新评估传递阻塞节点，不把阻塞关系当作修复顺序。",
+        ],
+    }
