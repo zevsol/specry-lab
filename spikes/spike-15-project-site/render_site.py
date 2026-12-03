@@ -1,0 +1,262 @@
+import json
+from html import escape
+from pathlib import Path
+
+SPIKE_ROOT = Path(__file__).resolve().parent
+SITE_ROOT = SPIKE_ROOT / "site"
+DATA_PATH = SITE_ROOT / "assets" / "data" / "01-视觉-token-和品牌基线.json"
+PAGE_PATH = SITE_ROOT / "index.html"
+TOKENS_PATH = SITE_ROOT / "assets" / "css" / "tokens.css"
+
+KIND_LABELS = {
+    "repository_fact": "仓库事实",
+    "repository_goal": "仓库目标",
+    "contract_requirement": "契约要求",
+    "design_constraint": "设计约束",
+    "scope_fact": "范围事实",
+    "local_static_observation": "本地静态观察",
+}
+
+
+def render_navigation():
+    return """<header class="site-header">
+  <div class="shell header-layout">
+    <a class="brand" href="index.html">Specry <span>Spike 15</span></a>
+    <nav aria-label="主导航">
+      <ul class="nav-list">
+        <li><a href="index.html" aria-current="page">品牌基线</a></li>
+        <li><a href="#sources">事实来源</a></li>
+        <li><a href="assets/data/01-视觉-token-和品牌基线.json">本地内容数据</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>"""
+
+
+def render_source_links(sources):
+    return "、".join(
+        f'<a class="source-link" href="../../../{escape(source["path"], quote=True)}">'
+        f'{escape(source["path"])}</a>'
+        f'<span class="source-lines">（第 {escape(source["lines"])} 行）</span>'
+        for source in sources
+    )
+
+
+def render_facts(facts):
+    items = []
+    for fact in facts:
+        kind = KIND_LABELS.get(fact["kind"], fact["kind"])
+        items.append(
+            f'<li class="evidence-item" id="{escape(fact["id"], quote=True)}">'
+            f'<p><span class="status-label">{escape(kind)}</span> '
+            f'{escape(fact["statement"])}</p>'
+            f'<p class="source-line"><span class="source-label">来源：</span>'
+            f'{render_source_links(fact["source"])}</p></li>'
+        )
+    return "".join(items)
+
+
+def render_token_groups(tokens):
+    groups = (
+        ("色彩", "color"),
+        ("字体", "typography"),
+        ("空间与形状", "space_and_shape"),
+        ("动效候选", "motion"),
+    )
+    sections = []
+    for label, key in groups:
+        rows = "".join(
+            "<tr>"
+            f'<th scope="row"><code>{escape(token["name"])}</code></th>'
+            f'<td><code>{escape(token["value"])}</code></td>'
+            f'<td>{escape(token["role"])}</td>'
+            "</tr>"
+            for token in tokens[key]
+        )
+        sections.append(
+            f'<section class="token-group" aria-labelledby="tokens-{key}">'
+            f'<h3 id="tokens-{key}">{label}</h3>'
+            '<div class="table-scroll"><table>'
+            '<thead><tr><th scope="col">Token</th><th scope="col">合成候选值</th>'
+            '<th scope="col">语义角色</th></tr></thead>'
+            f'<tbody>{rows}</tbody></table></div></section>'
+        )
+    return "".join(sections)
+
+
+def render_observations(observations):
+    return "".join(
+        f'<article class="boundary-item" id="{escape(item["id"], quote=True)}">'
+        f'<h3>{escape(item["id"])} · {escape(KIND_LABELS.get(item["kind"], item["kind"]))}</h3>'
+        f'<p>{escape(item["statement"])}</p>'
+        f'<p><strong>证据边界：</strong>{escape(item["scope"])}</p>'
+        f'<p class="source-line"><span class="source-label">来源：</span>'
+        f'{render_source_links(item["source"])}</p></article>'
+        for item in observations
+    )
+
+
+def render_unknowns(unknowns):
+    return "".join(
+        f'<li id="{escape(item["id"], quote=True)}"><p>{escape(item["question"])}</p>'
+        f'<p><strong>关闭所需：</strong>{escape(item["resolution_needed"])}</p></li>'
+        for item in unknowns
+    )
+
+
+def render_assumptions(assumptions):
+    return "".join(
+        f'<li id="{escape(item["id"], quote=True)}">{escape(item["statement"])}</li>'
+        for item in assumptions
+    )
+
+
+def collect_sources(data):
+    records = [
+        data["topic"],
+        data["visual_tokens"],
+        data["brand_baseline"],
+        *data["facts"],
+        *data["observations"],
+        *data["unknowns"],
+        *data["limitations"],
+        *data["unverified_assumptions"],
+    ]
+    sources = {}
+    for record in records:
+        for source in record["source"]:
+            entry = sources.setdefault(source["path"], [])
+            if source["lines"] not in entry:
+                entry.append(source["lines"])
+    return sources
+
+
+def render_sources(sources):
+    items = []
+    for path, lines in sources.items():
+        href = f'../../../{escape(path, quote=True)}'
+        items.append(
+            f'<li><a class="source-link" href="{href}">{escape(path)}</a>'
+            f'<span class="source-lines">（引用行：{escape("、".join(lines))}）</span></li>'
+        )
+    return "".join(items)
+
+
+def render_page(data):
+    topic = data["topic"]
+    title = topic["title"]
+    document_title = f"{title} · Specry Spike 15"
+    token_status = data["visual_tokens"]
+    brand = data["brand_baseline"]
+    sources = collect_sources(data)
+
+    return f"""<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Specry Spike 15 的可替换视觉 token 与品牌基线探索，附仓库来源和证据边界。">
+  <title>{escape(document_title)}</title>
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+{render_navigation()}
+<main id="main-content" class="shell">
+  <section class="hero" aria-labelledby="page-title">
+    <p class="eyebrow">{escape(topic["phase"])} · 可替换探索原型</p>
+    <h1 id="page-title">{escape(title)}</h1>
+    <p class="lede">用语义角色组织本地视觉候选，让 Specry 研究内容可追溯、探索边界可见。</p>
+    <p class="status-banner"><strong>状态：</strong>合成、探索性、未获品牌批准；本页不是 Specry 官方设计系统或生产架构。</p>
+  </section>
+
+  <section class="content-section" aria-labelledby="facts-title">
+    <p class="section-kicker">Repository evidence</p>
+    <h2 id="facts-title">仓库事实与契约要求</h2>
+    <p>目标与 MUST 要求是待实现或待验证的契约，不代表已经通过体验验收。</p>
+    <ol class="evidence-list">{render_facts(data["facts"])}</ol>
+  </section>
+
+  <section class="content-section" aria-labelledby="tokens-title">
+    <p class="section-kicker">Synthetic token candidates</p>
+    <h2 id="tokens-title">探索性视觉 token</h2>
+    <p>{escape(token_status["description"])}</p>
+    <p class="source-line"><span class="source-label">角色来源：</span>{render_source_links(token_status["source"])}</p>
+    {render_token_groups(token_status)}
+  </section>
+
+  <section class="content-section" aria-labelledby="brand-title">
+    <p class="section-kicker">Brand baseline</p>
+    <h2 id="brand-title">{escape(brand["name"])} 品牌文案基线</h2>
+    <p class="status-label">探索性 · 未批准</p>
+    <ul>{"".join(f"<li>{escape(principle)}</li>" for principle in brand["principles"])}</ul>
+    <p class="source-line"><span class="source-label">来源：</span>{render_source_links(brand["source"])}</p>
+  </section>
+
+  <section class="content-section" id="observations" aria-labelledby="observations-title">
+    <p class="section-kicker">Observed locally</p>
+    <h2 id="observations-title">本地观察</h2>
+    <p>本页共享导航、语义主区和 token 引用可由本地静态文件检查；以下条目保留任务 1.1 的观察范围。</p>
+    {render_observations(data["observations"])}
+  </section>
+
+  <section class="content-section" aria-labelledby="unknowns-title">
+    <p class="section-kicker">Open questions</p>
+    <h2 id="unknowns-title">Unknown / 未决问题</h2>
+    <ul class="boundary-list">{render_unknowns(data["unknowns"])}</ul>
+  </section>
+
+  <section class="content-section" id="limitations" aria-labelledby="limitations-title">
+    <p class="section-kicker">Limits of this prototype</p>
+    <h2 id="limitations-title">限制</h2>
+    <ul class="boundary-list">
+      <li>静态结构检查不能证明浏览器渲染、对比度、响应式布局或屏幕阅读器体验；这些项目需要后续独立实测。</li>
+      <li>来源链接按仓库工作树相对路径生成；GitHub Pages 发布产物中的来源可追溯方式尚未验证。</li>
+      <li>token 数值仅用于本地合成原型，不构成品牌、交互或生产架构决定。</li>
+    </ul>
+  </section>
+
+  <section class="content-section" id="assumptions" aria-labelledby="assumptions-title">
+    <p class="section-kicker">Not yet verified</p>
+    <h2 id="assumptions-title">未验证假设</h2>
+    <ul class="boundary-list">{render_assumptions(data["unverified_assumptions"])}</ul>
+  </section>
+
+  <section class="content-section" id="sources" aria-labelledby="sources-title">
+    <p class="section-kicker">Traceable sources</p>
+    <h2 id="sources-title">可见来源链接</h2>
+    <p>以下链接指向本仓库材料；显示的行号用于人工回溯，不表示外部发布页面已经可用。</p>
+    <ul class="source-list">{render_sources(sources)}</ul>
+  </section>
+</main>
+<footer class="shell site-footer">
+  <p>Specry Spike 15 · Phase-0 可替换研究原型 · 无外部运行时依赖</p>
+</footer>
+</body>
+</html>
+"""
+
+
+def render_tokens_css(data):
+    tokens = data["visual_tokens"]
+    lines = [
+        ":root {",
+        "  color-scheme: light;",
+    ]
+    for token in tokens["color"]:
+        lines.append(f'  --color-{token["name"]}: {token["value"]};')
+    for group in ("typography", "space_and_shape", "motion"):
+        for token in tokens[group]:
+            lines.append(f'  --{token["name"]}: {token["value"]};')
+    lines.append("}")
+    return "\n".join(lines) + "\n"
+
+
+def main():
+    data = json.loads(DATA_PATH.read_text(encoding="utf-8"))
+    PAGE_PATH.write_text(render_page(data), encoding="utf-8")
+    TOKENS_PATH.write_text(render_tokens_css(data), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

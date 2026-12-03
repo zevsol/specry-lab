@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Specry Spike 15 的可替换视觉 token 与品牌基线探索，附仓库来源和证据边界。">
+  <title>视觉 token 和品牌基线 · Specry Spike 15</title>
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="shell header-layout">
+    <a class="brand" href="index.html">Specry <span>Spike 15</span></a>
+    <nav aria-label="主导航">
+      <ul class="nav-list">
+        <li><a href="index.html" aria-current="page">品牌基线</a></li>
+        <li><a href="#sources">事实来源</a></li>
+        <li><a href="assets/data/01-视觉-token-和品牌基线.json">本地内容数据</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main-content" class="shell">
+  <section class="hero" aria-labelledby="page-title">
+    <p class="eyebrow">Phase-0 · 可替换探索原型</p>
+    <h1 id="page-title">视觉 token 和品牌基线</h1>
+    <p class="lede">用语义角色组织本地视觉候选，让 Specry 研究内容可追溯、探索边界可见。</p>
+    <p class="status-banner"><strong>状态：</strong>合成、探索性、未获品牌批准；本页不是 Specry 官方设计系统或生产架构。</p>
+  </section>
+
+  <section class="content-section" aria-labelledby="facts-title">
+    <p class="section-kicker">Repository evidence</p>
+    <h2 id="facts-title">仓库事实与契约要求</h2>
+    <p>目标与 MUST 要求是待实现或待验证的契约，不代表已经通过体验验收。</p>
+    <ol class="evidence-list"><li class="evidence-item" id="F-01"><p><span class="status-label">仓库事实</span> 项目名称为 Specry；本 Spike 的目标物是项目与研究展示站。</p><p class="source-line"><span class="source-label">来源：</span><a class="source-link" href="../../../openspec/changes/spike-15-project-site/proposal.md">openspec/changes/spike-15-project-site/proposal.md</a><span class="source-lines">（第 5 行）</span></p></li><li class="evidence-item" id="F-02"><p><span class="status-label">仓库目标</span> 站点目标是精致、响应式、可访问，并可静态托管到 GitHub Pages；这些是体验与部署目标，不是视觉验收结果。</p><p class="source-line"><span class="source-label">来源：</span><a class="source-link" href="../../../openspec/changes/spike-15-project-site/proposal.md">openspec/changes/spike-15-project-site/proposal.md</a><span class="source-lines">（第 5 行）</span>、<a class="source-link" href="../../../openspec/changes/spike-15-project-site/specs/project-site/spec.md">openspec/changes/spike-15-project-site/specs/project-site/spec.md</a><span class="source-lines">（第 3-5 行）</span></p></li><li class="evidence-item" id="F-03"><p><span class="status-label">契约要求</span> 页面必须区分仓库事实、探索结果、假设和未决产品选择；研究页面需要来源链接和证据边界。</p><p class="source-line"><span class="source-label">来源：</span><a class="source-link" href="../../../openspec/changes/spike-15-project-site/specs/project-site/spec.md">openspec/changes/spike-15-project-site/specs/project-site/spec.md</a><span class="source-lines">（第 9-16 行）</span></p></li><li class="evidence-item" id="F-04"><p><span class="status-label">契约要求</span> 核心导航须支持键盘，交互需要可见焦点和可访问名称，窄屏与宽屏都应可读。</p><p class="source-line"><span class="source-label">来源：</span><a class="source-link" href="../../../openspec/changes/spike-15-project-site/specs/project-site/spec.md">openspec/changes/spike-15-project-site/specs/project-site/spec.md</a><span class="source-lines">（第 27-34 行）</span></p></li><li class="evidence-item" id="F-05"><p><span class="status-label">契约要求</span> 静态产物须适配 repository project-page 路径，不依赖构建服务器或外部运行时服务。</p><p class="source-line"><span class="source-label">来源：</span><a class="source-link" href="../../../openspec/changes/spike-15-project-site/specs/project-site/spec.md">openspec/changes/spike-15-project-site/specs/project-site/spec.md</a><span class="source-lines">（第 36-43 行）</span></p></li><li class="evidence-item" id="F-06"><p><span class="status-label">设计约束</span> 本 Spike 使用仓库内容、标准库和确定性合成数据，不自行增加服务依赖；各主题须记录来源、观察、假设和限制。</p><p class="source-line"><span class="source-label">来源：</span><a class="source-link" href="../../../openspec/changes/spike-15-project-site/design.md">openspec/changes/spike-15-project-site/design.md</a><span class="source-lines">（第 19-24 行）</span></p></li><li class="evidence-item" id="F-07"><p><span class="status-label">范围事实</span> 该工作是可替换的 Phase-0 研究，不批准产品架构或生产 API。</p><p class="source-line"><span class="source-label">来源：</span><a class="source-link" href="../../../openspec/changes/spike-15-project-site/proposal.md">openspec/changes/spike-15-project-site/proposal.md</a><span class="source-lines">（第 24-26 行）</span></p></li></ol>
+  </section>
+
+  <section class="content-section" aria-labelledby="tokens-title">
+    <p class="section-kicker">Synthetic token candidates</p>
+    <h2 id="tokens-title">探索性视觉 token</h2>
+    <p>以下数值仅用于可替换的本地原型，不是 Specry 官方品牌规范；角色来自研究简报，具体数值由本任务合成。</p>
+    <p class="source-line"><span class="source-label">角色来源：</span><a class="source-link" href="../../../docs/research/spike-15-project-site/topics/01-视觉-token-和品牌基线.md">docs/research/spike-15-project-site/topics/01-视觉-token-和品牌基线.md</a><span class="source-lines">（第 33-42 行）</span></p>
+    <section class="token-group" aria-labelledby="tokens-color"><h3 id="tokens-color">色彩</h3><div class="table-scroll"><table><thead><tr><th scope="col">Token</th><th scope="col">合成候选值</th><th scope="col">语义角色</th></tr></thead><tbody><tr><th scope="row"><code>surface-page</code></th><td><code>#F5F7FB</code></td><td>页面背景</td></tr><tr><th scope="row"><code>surface-raised</code></th><td><code>#FFFFFF</code></td><td>卡片与内容表面</td></tr><tr><th scope="row"><code>text-primary</code></th><td><code>#172033</code></td><td>主要文字</td></tr><tr><th scope="row"><code>text-secondary</code></th><td><code>#445069</code></td><td>次要文字</td></tr><tr><th scope="row"><code>border-default</code></th><td><code>#C4CEDC</code></td><td>默认边界</td></tr><tr><th scope="row"><code>accent-primary</code></th><td><code>#1D4ED8</code></td><td>链接与强调</td></tr><tr><th scope="row"><code>focus-visible</code></th><td><code>#9A3412</code></td><td>可见键盘焦点</td></tr></tbody></table></div></section><section class="token-group" aria-labelledby="tokens-typography"><h3 id="tokens-typography">字体</h3><div class="table-scroll"><table><thead><tr><th scope="col">Token</th><th scope="col">合成候选值</th><th scope="col">语义角色</th></tr></thead><tbody><tr><th scope="row"><code>font-family-body</code></th><td><code>system-ui, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, sans-serif</code></td><td>本地系统正文字体栈</td></tr><tr><th scope="row"><code>font-family-code</code></th><td><code>ui-monospace, SFMono-Regular, Consolas, &#x27;Liberation Mono&#x27;, monospace</code></td><td>本地等宽代码字体栈</td></tr><tr><th scope="row"><code>font-size-body</code></th><td><code>1rem</code></td><td>正文字号</td></tr><tr><th scope="row"><code>font-size-heading</code></th><td><code>clamp(1.75rem, 4vw, 3rem)</code></td><td>响应式标题字号</td></tr><tr><th scope="row"><code>line-height-body</code></th><td><code>1.6</code></td><td>正文行高</td></tr><tr><th scope="row"><code>line-height-heading</code></th><td><code>1.2</code></td><td>标题行高</td></tr></tbody></table></div></section><section class="token-group" aria-labelledby="tokens-space_and_shape"><h3 id="tokens-space_and_shape">空间与形状</h3><div class="table-scroll"><table><thead><tr><th scope="col">Token</th><th scope="col">合成候选值</th><th scope="col">语义角色</th></tr></thead><tbody><tr><th scope="row"><code>content-max-width</code></th><td><code>72rem</code></td><td>内容最大宽度</td></tr><tr><th scope="row"><code>space-unit</code></th><td><code>0.25rem</code></td><td>间距阶梯基元</td></tr><tr><th scope="row"><code>border-width-default</code></th><td><code>1px</code></td><td>默认边框宽度</td></tr><tr><th scope="row"><code>radius-default</code></th><td><code>0.75rem</code></td><td>卡片与控件圆角</td></tr><tr><th scope="row"><code>shadow-raised</code></th><td><code>0 0.5rem 1.5rem rgb(23 32 51 / 0.08)</code></td><td>内容表面阴影</td></tr></tbody></table></div></section><section class="token-group" aria-labelledby="tokens-motion"><h3 id="tokens-motion">动效候选</h3><div class="table-scroll"><table><thead><tr><th scope="col">Token</th><th scope="col">合成候选值</th><th scope="col">语义角色</th></tr></thead><tbody><tr><th scope="row"><code>duration-normal</code></th><td><code>160ms</code></td><td>非必要短过渡的候选时长</td></tr><tr><th scope="row"><code>duration-reduced</code></th><td><code>0ms</code></td><td>prefers-reduced-motion 下的候选时长</td></tr></tbody></table></div></section>
+  </section>
+
+  <section class="content-section" aria-labelledby="brand-title">
+    <p class="section-kicker">Brand baseline</p>
+    <h2 id="brand-title">Specry 品牌文案基线</h2>
+    <p class="status-label">探索性 · 未批准</p>
+    <ul><li>名称写作 Specry，不自行扩展全称、口号或标志含义。</li><li>视觉与文案优先呈现研究可追溯、探索边界可见，不把合成演示包装成生产发现。</li><li>候选配色、字体和图形在未知项关闭前只能标注为原型选择，不能称为官方品牌规范。</li></ul>
+    <p class="source-line"><span class="source-label">来源：</span><a class="source-link" href="../../../docs/research/spike-15-project-site/topics/01-视觉-token-和品牌基线.md">docs/research/spike-15-project-site/topics/01-视觉-token-和品牌基线.md</a><span class="source-lines">（第 44-48 行）</span>、<a class="source-link" href="../../../openspec/changes/spike-15-project-site/proposal.md">openspec/changes/spike-15-project-site/proposal.md</a><span class="source-lines">（第 5 行）</span></p>
+  </section>
+
+  <section class="content-section" id="observations" aria-labelledby="observations-title">
+    <p class="section-kicker">Observed locally</p>
+    <h2 id="observations-title">本地观察</h2>
+    <p>本页共享导航、语义主区和 token 引用可由本地静态文件检查；以下条目保留任务 1.1 的观察范围。</p>
+    <article class="boundary-item" id="O-01"><h3>O-01 · 本地静态观察</h3><p>当前 change 的提案、设计和 spec delta 给出了体验与证据契约，但没有指定色值、字体、字号、间距、圆角、阴影、图标或标志资产。</p><p><strong>证据边界：</strong>仅覆盖下列已读文件，不是对整个仓库品牌资产的穷尽审计，也不是浏览器渲染观察。</p><p class="source-line"><span class="source-label">来源：</span><a class="source-link" href="../../../openspec/changes/spike-15-project-site/proposal.md">openspec/changes/spike-15-project-site/proposal.md</a><span class="source-lines">（第 1-26 行）</span>、<a class="source-link" href="../../../openspec/changes/spike-15-project-site/design.md">openspec/changes/spike-15-project-site/design.md</a><span class="source-lines">（第 1-38 行）</span>、<a class="source-link" href="../../../openspec/changes/spike-15-project-site/specs/project-site/spec.md">openspec/changes/spike-15-project-site/specs/project-site/spec.md</a><span class="source-lines">（第 1-53 行）</span></p></article><article class="boundary-item" id="O-02"><h3>O-02 · 本地静态观察</h3><p>任务 1.1 开始时，本主题研究目录没有既有文件，因此没有可继承的 Spike-15 主题级视觉 token 清单。</p><p><strong>证据边界：</strong>这是任务 1.1 开始时的目录观察，不排除其他目录存在独立原型样式。</p><p class="source-line"><span class="source-label">来源：</span><a class="source-link" href="../../../docs/research/spike-15-project-site/topics/01-视觉-token-和品牌基线.md">docs/research/spike-15-project-site/topics/01-视觉-token-和品牌基线.md</a><span class="source-lines">（第 26-31 行）</span></p></article>
+  </section>
+
+  <section class="content-section" aria-labelledby="unknowns-title">
+    <p class="section-kicker">Open questions</p>
+    <h2 id="unknowns-title">Unknown / 未决问题</h2>
+    <ul class="boundary-list"><li id="U-01"><p>是否已有获批准的 Specry 标志、图形资产、标准制图和留白规则。</p><p><strong>关闭所需：</strong>可审查的品牌资产与明确批准记录。</p></li><li id="U-02"><p>是否存在正式品牌色、语义色及浅色或深色主题要求。</p><p><strong>关闭所需：</strong>品牌决定，以及实际页面对比度和状态可辨识性检查。</p></li><li id="U-03"><p>中英文字体、代码字体、字重、字号阶梯与授权要求尚未确定。</p><p><strong>关闭所需：</strong>字体选择、许可证检查和窄屏及宽屏实渲染观察。</p></li><li id="U-04"><p>既有仓库原型的样式是否应复用，还是仅为各自实验的局部选择。</p><p><strong>关闭所需：</strong>对具体来源逐项审查；重复出现的数值本身不构成品牌批准。</p></li><li id="U-05"><p>目标受众对精致、品牌感知与内容密度的偏好未知。</p><p><strong>关闭所需：</strong>后续真人评估；当前仓库证据不足以代替用户判断。</p></li><li id="U-06"><p>候选 token 在真实页面上的对比度、缩放、焦点可见性、减少动态效果和屏幕阅读器体验尚未验证。</p><p><strong>关闭所需：</strong>后续实现后的本地浏览器与辅助技术检查。</p></li></ul>
+  </section>
+
+  <section class="content-section" id="limitations" aria-labelledby="limitations-title">
+    <p class="section-kicker">Limits of this prototype</p>
+    <h2 id="limitations-title">限制</h2>
+    <ul class="boundary-list">
+      <li>静态结构检查不能证明浏览器渲染、对比度、响应式布局或屏幕阅读器体验；这些项目需要后续独立实测。</li>
+      <li>来源链接按仓库工作树相对路径生成；GitHub Pages 发布产物中的来源可追溯方式尚未验证。</li>
+      <li>token 数值仅用于本地合成原型，不构成品牌、交互或生产架构决定。</li>
+    </ul>
+  </section>
+
+  <section class="content-section" id="assumptions" aria-labelledby="assumptions-title">
+    <p class="section-kicker">Not yet verified</p>
+    <h2 id="assumptions-title">未验证假设</h2>
+    <ul class="boundary-list"><li id="A-01">假设按语义角色组织少量 token 足以支撑首个可替换原型；是否足够需由后续页面和状态覆盖情况验证。</li><li id="A-02">假设系统字体栈能满足中英研究内容与代码标识的可读性；尚未经过字体回退和实际渲染验证。</li><li id="A-03">假设研究可追溯、边界可见适合作为本 Spike 的视觉表达重点；这只是由来源契约推导的探索方向，不是用户研究结论或品牌定位批准。</li></ul>
+  </section>
+
+  <section class="content-section" id="sources" aria-labelledby="sources-title">
+    <p class="section-kicker">Traceable sources</p>
+    <h2 id="sources-title">可见来源链接</h2>
+    <p>以下链接指向本仓库材料；显示的行号用于人工回溯，不表示外部发布页面已经可用。</p>
+    <ul class="source-list"><li><a class="source-link" href="../../../openspec/changes/spike-15-project-site/proposal.md">openspec/changes/spike-15-project-site/proposal.md</a><span class="source-lines">（引用行：24-26、5、1-26）</span></li><li><a class="source-link" href="../../../docs/research/spike-15-project-site/topics/01-视觉-token-和品牌基线.md">docs/research/spike-15-project-site/topics/01-视觉-token-和品牌基线.md</a><span class="source-lines">（引用行：33-42、44-48、26-31、54、55、56、57、58、59、79-85、83-85、87-89、90、91）</span></li><li><a class="source-link" href="../../../openspec/changes/spike-15-project-site/specs/project-site/spec.md">openspec/changes/spike-15-project-site/specs/project-site/spec.md</a><span class="source-lines">（引用行：3-5、9-16、27-34、36-43、1-53）</span></li><li><a class="source-link" href="../../../openspec/changes/spike-15-project-site/design.md">openspec/changes/spike-15-project-site/design.md</a><span class="source-lines">（引用行：19-24、1-38）</span></li></ul>
+  </section>
+</main>
+<footer class="shell site-footer">
+  <p>Specry Spike 15 · Phase-0 可替换研究原型 · 无外部运行时依赖</p>
+</footer>
+</body>
+</html>
