@@ -39,7 +39,7 @@
 - [x] 2.13 加入并发请求、截止时间竞态和重复 idempotency key 的边界；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：请求上下文隔离且终态唯一。
 - [x] 2.14 在 docs/research/spike-09-runner-reliability/comparisons/topic-02-failure-matrix.md 比较瞬时与永久失败策略；验收：每个类别有重试决定和依据。
 - [x] 2.15 在 spikes/spike-09-runner-reliability/benchmarks/topic-02-scale.py 模拟 10、100、1000 个本地请求；验收：计数、排队和失败结果输出为机器可读数据。
-- [ ] 2.16 为该主题加入 token 脱敏、stdout 截断和异常清理的安全测试；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：合成凭据片段不出现在日志输出。
+- [x] 2.16 为该主题加入 token 脱敏、stdout 截断和异常清理的安全测试；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：合成凭据片段不出现在日志输出。
 - [ ] 2.17 新增从 dispatch 到取消/收尾的端到端故障场景；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：子进程状态和 runner 终态均可预测。
 - [ ] 2.18 在 docs/research/spike-09-runner-reliability/findings/topic-02-closure.md 汇总故障注入证据与缺口；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：复现命令可执行且完整 suite 通过。
 ## 3. 幂等请求键

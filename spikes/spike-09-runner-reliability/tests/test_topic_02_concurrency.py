@@ -235,6 +235,23 @@ class Topic02ConcurrencyTests(unittest.TestCase):
                     ],
                 )
 
+    def test_late_operation_exception_preserves_expired_terminal(self):
+        request = synthetic_request("LATE-EXCEPTION", deadline=5)
+
+        def fail_after_expiry():
+            expired = self.runner.expire(request["idempotency_key"], now=5)
+            self.assertEqual(
+                "timed_out", expired["result"]["runs"][0]["outcome"]
+            )
+            raise RuntimeError("synthetic late operation failure")
+
+        with self.assertRaises(RuntimeError):
+            self.runner.execute(request, fail_after_expiry)
+
+        context = self.runner.snapshot()[request["idempotency_key"]]
+        self.assertEqual("timed_out", context["terminal_state"])
+        self.assertEqual(("timed_out",), context["terminal_history"])
+
 
 if __name__ == "__main__":
     unittest.main()
