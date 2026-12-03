@@ -200,6 +200,10 @@ def render_page(data):
     document_title = f"{title} · Specry Spike 15"
     token_status = data["visual_tokens"]
     token_group_count = sum(bool(token_status.get(key)) for _, key in TOKEN_GROUPS)
+    if token_group_count:
+        no_script_note = "全部 token 默认展开，核心内容不需要脚本。筛选的“无匹配”提示和“运行错误”后的“重试”需要 JavaScript；若本地数据为空，页面会直接显示“空数据”说明和品牌基线链接。可逐组收起或展开、使用以下链接跳转，或打开“本地内容数据”；若显示异常，可重新加载本页。"
+    else:
+        no_script_note = "当前没有可显示的 token；空数据说明和其余核心内容不需要脚本。可打开“本地内容数据”检查，更新后重新加载本页；品牌文案与事实来源仍可直接阅读。"
     brand = data["brand_baseline"]
     sources = collect_sources(data)
 
@@ -253,7 +257,18 @@ def render_page(data):
       </div>
       <output data-token-status role="status" aria-live="polite">{token_group_count} 组全部展开。</output>
     </form>
-    <noscript><p class="no-script-note"><strong>无 JavaScript：</strong>全部 token 默认展开，核心内容不需要脚本。筛选的“无匹配”提示和“运行错误”后的“重试”需要 JavaScript；若本地数据为空，页面会直接显示“空数据”说明和品牌基线链接。可逐组收起或展开、使用上方链接跳转，或打开“本地内容数据”；若显示异常，可重新加载本页。</p></noscript>
+    <noscript>
+      <p class="no-script-note"><strong>无 JavaScript：</strong>{no_script_note}</p>
+      <div class="no-script-fallback">
+        <p>无需脚本可直达：</p>
+        <ul class="nav-list">
+          <li><a href="#facts-title">阅读仓库事实</a></li>
+          <li><a href="#brand-title">阅读品牌文案基线</a></li>
+          <li><a href="#sources">查看事实来源</a></li>
+          <li><a href="assets/data/01-视觉-token-和品牌基线.json">打开本地内容数据</a></li>
+        </ul>
+      </div>
+    </noscript>
     {render_token_state(token_status)}
     {render_token_groups(token_status)}
   </section>

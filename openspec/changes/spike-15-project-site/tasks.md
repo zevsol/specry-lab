@@ -16,7 +16,7 @@
 - [x] 1.11 为该站点主题的全部事实添加来源、状态标签和仓库链接；验收：本地内容 JSON 解析成功且没有无来源事实。
 - [x] 1.12 把该主题接入本地搜索/筛选索引并测试组合条件；运行 python -m unittest discover -s spikes/spike-15-project-site/tests -v，验收：命中、无匹配和清除条件都可观察。
 - [x] 1.13 为该主题验证深链接和项目页 base path 下的相对资源；运行 python -m unittest discover -s spikes/spike-15-project-site/tests -v，验收：站点不依赖以斜线开头的根路径。
-- [ ] 1.14 补充该主题的空、加载、错误或无 JavaScript fallback；验收：核心内容无需脚本仍可阅读。
+- [x] 1.14 补充该主题的空、加载、错误或无 JavaScript fallback；验收：核心内容无需脚本仍可阅读。
 - [ ] 1.15 检查该主题控件的 keyboard order、focus visibility 和 accessible name；验收：逐项写入本地检查材料且无未声明实测。
 - [ ] 1.16 把该主题加入 Python 标准库静态 HTML/link 测试；运行 python -m unittest discover -s spikes/spike-15-project-site/tests -v，验收：标题、source、资源与内部链接断言通过。
 - [ ] 1.17 对该主题执行安全/轻量检查，禁止远程脚本、eval 和未经转义的 HTML 注入；验收：静态扫描报告和 source test 通过。

@@ -113,6 +113,9 @@
       const groups = Array.from(page.querySelectorAll("[data-token-group]"));
       const tokenRows = Array.from(page.querySelectorAll('th[scope="row"]'));
       const fallback = page.querySelector("noscript .no-script-note");
+      const fallbackLinks = Array.from(page.querySelectorAll('noscript .no-script-fallback a'));
+      const coreRegions = ["#facts-title", ".evidence-item", "#brand-title", "#sources"]
+        .map((selector) => page.querySelector(selector));
       const checks = [];
       const check = (name, condition) => checks.push({ name, passed: Boolean(condition) });
       const stateLabel = (group) => noScriptFrame.contentWindow
@@ -123,12 +126,18 @@
       check("无脚本时 20 条 token 均有可见布局", tokenRows.length === 20 && tokenRows.every((row) => row.getClientRects().length > 0 && row.getBoundingClientRect().height > 0));
       check("无脚本 fallback 说明可见", fallback && fallback.textContent.includes("核心内容不需要脚本") && fallback.getClientRects().length > 0);
       check("无脚本说明覆盖空数据、无匹配和运行错误", fallback && ["空数据", "无匹配", "运行错误", "本地内容数据"].every((text) => fallback.textContent.includes(text)));
+      check("无脚本时事实、品牌和来源核心区域可见", coreRegions.every((region) => region && region.textContent.trim() && region.getClientRects().length > 0));
+      check("无脚本 fallback 提供可见的原生内容链接", ["#facts-title", "#brand-title", "#sources", "assets/data/01-视觉-token-和品牌基线.json"].every((href) => fallbackLinks.some((link) => link.getAttribute("href") === href)) && fallbackLinks.every((link) => link.getClientRects().length > 0));
       check("默认展开状态有可见文字", groups.every((group) => stateLabel(group).includes("收起")));
 
       groups[0].querySelector("summary").click();
       await new Promise((resolve) => setTimeout(resolve, 0));
       check("无脚本时原生 summary 可收起", !groups[0].open);
       check("无脚本收起后状态文字同步", stateLabel(groups[0]).includes("展开"));
+
+      const brandFallbackLink = fallbackLinks.find((link) => link.getAttribute("href") === "#brand-title");
+      brandFallbackLink?.click();
+      check("无脚本 fallback 锚点可直接跳转", brandFallbackLink && noScriptFrame.contentWindow.location.hash === "#brand-title");
 
       noScriptResult.dataset.status = checks.every((entry) => entry.passed) ? "pass" : "fail";
       noScriptResult.textContent = checks
