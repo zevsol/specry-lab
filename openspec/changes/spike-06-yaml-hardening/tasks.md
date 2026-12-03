@@ -6,7 +6,7 @@
 - [x] 1.2 为“重复 mapping key 的拒绝与定位”新增本地有效合成夹具 spikes/spike-06-yaml-hardening/fixtures/重复-mapping-key-的拒绝与定位-valid.json，并在 spikes/spike-06-yaml-hardening/README.md 说明字段和关系；验收：python -m json.tool spikes/spike-06-yaml-hardening/fixtures/重复-mapping-key-的拒绝与定位-valid.json 可解析。
 - [x] 1.3 在 spikes/spike-06-yaml-hardening/tests/test_重复_mapping_key_的拒绝与定位.py 写预期行为测试，并在 spikes/spike-06-yaml-hardening/src/重复_mapping_key_的拒绝与定位.py 放置显式未实现 stub；运行 python -m unittest discover -s spikes/spike-06-yaml-hardening/tests -v，验收：失败点是预期行为断言而不是导入或语法错误。
 - [x] 1.4 实现 spikes/spike-06-yaml-hardening/src/重复_mapping_key_的拒绝与定位.py 中处理“重复 mapping key 的拒绝与定位”的确定性逻辑；运行 python -m unittest discover -s spikes/spike-06-yaml-hardening/tests -v，验收：前一项有效案例测试通过且结果与契约一致。
-- [ ] 1.5 新增 spikes/spike-06-yaml-hardening/fixtures/重复-mapping-key-的拒绝与定位-invalid.json 表示“重复 mapping key 的拒绝与定位”的一个明确无效输入，并记录预期拒绝原因；验收：python -m json.tool spikes/spike-06-yaml-hardening/fixtures/重复-mapping-key-的拒绝与定位-invalid.json 可解析且 README 指出无效字段。
+- [x] 1.5 新增 spikes/spike-06-yaml-hardening/fixtures/重复-mapping-key-的拒绝与定位-invalid.json 表示“重复 mapping key 的拒绝与定位”的一个明确无效输入，并记录预期拒绝原因；验收：python -m json.tool spikes/spike-06-yaml-hardening/fixtures/重复-mapping-key-的拒绝与定位-invalid.json 可解析且 README 指出无效字段。
 - [ ] 1.6 为“重复 mapping key 的拒绝与定位”定义稳定诊断码和可定位消息，并补充到 test_重复_mapping_key_的拒绝与定位.py；运行 python -m unittest discover -s spikes/spike-06-yaml-hardening/tests -v，验收：测试断言精确错误码、位置和稳定排序。
 - [ ] 1.7 增加“重复 mapping key 的拒绝与定位”至少两个边界值的合成案例并实现预期处理；运行 python -m unittest discover -s spikes/spike-06-yaml-hardening/tests -v，验收：空值、上限或 Unicode 等边界由测试明确断言。
 - [ ] 1.8 在 docs/research/spike-06-yaml-hardening/comparisons/重复-mapping-key-的拒绝与定位.md 用同一组固定合成输入比较两种处理策略；验收：表格列出输入、观察、取舍和结论限制，且本地命令可重放。
