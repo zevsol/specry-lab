@@ -495,3 +495,48 @@ python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v
 - 按预期阶段查找目标及原始字符串精确相等只是证据基线的探索性语义；长期命名空间、外部目标注册和规范化规则尚未决定。
 - 将 `null` 与空字符串分类为 `invalid_reference` 沿用 Spike 03 的局部行为，只是本 Spike 的实验选择；长期诊断码、是否与其他形状错误聚合及消息兼容性尚未验证。
 - 这些夹具及其字段关系不构成 Specry 生产 API、存储格式、诊断协议或架构的批准。
+
+## 依赖 DAG 环路
+
+有效合成夹具：`fixtures/依赖-dag-环路-valid.json`。它沿用 `docs/research/spike-08-decomposer-validator/topics/依赖-dag-环路.md` 中 Acceptance A1 的共同有效输入，仅用于任务 5.2 的可替换 Phase-0 实验。
+
+### 字段
+
+| 字段 | 类型 | 本夹具中的含义 |
+| --- | --- | --- |
+| 根值 | object | 包含 `ideas`、`architecture`、`flows`、`tasks` 四个并列数组。 |
+| `ideas[0]` | object | 包含 `id`、`statement`；ID 为 `idea.synthetic.dag`。 |
+| `architecture[0]` | object | 包含 `id`、`ideaRefs`、`kind`、`status`、`statement`；ID 为 `architecture.synthetic.dag`。 |
+| `flows[0]` | object | 包含 `id`、`architectureRefs`、`description`；ID 为 `flow.synthetic.dag`。 |
+| `tasks` | array | 包含 ID 分别为 `task.synthetic.dag.a` 和 `task.synthetic.dag.b` 的两个合成 Task。 |
+| `tasks[0].dependsOn` | array | 只包含非空字符串 `task.synthetic.dag.b`，声明 Task A 依赖 Task B。 |
+| `tasks[1]` | object | 省略可选的 `dependsOn`；其余 `flowRefs`、`description`、`assertions` 提供共同有效输入所需的合成字段。 |
+
+### 关系
+
+- `/architecture/0/ideaRefs/0`、`/flows/0/architectureRefs/0` 和两个任务的 `/flowRefs/0` 分别引用已存在的 Idea、Architecture 和 Flow ID，形成合成追溯关系；这些字段不属于本主题的任务依赖图。
+- 按证据基线的探索性工作定义，`/tasks/0/dependsOn/0` 建立有向边 `task.synthetic.dag.a → task.synthetic.dag.b`，表示 A 依赖 B；Task B 省略 `dependsOn`，因此没有出边。
+- 任务依赖图只有两个顶点和上述一条边，不存在从 B 返回 A 的路径，所以该合成图无环。两个 Task ID 唯一，且唯一依赖目标已声明，避免混入重复 ID 或未知目标问题。
+
+### 本地解析
+
+从仓库根目录运行：
+
+```bash
+python -m json.tool spikes/spike-08-decomposer-validator/fixtures/依赖-dag-环路-valid.json
+```
+
+### 观察结果
+
+- 2026-12-03 实际运行上述命令，退出码为 0，命令成功输出格式化后的 JSON；未调用外部模型、付费 API 或公网服务。
+- 夹具使用固定的本地合成数据，其字段值和关系与证据基线 Acceptance A1 的共同有效输入一致。
+
+### 限制
+
+- `python -m json.tool` 只证明 JSON 文本可解析，不证明文档符合探索性 Schema，也不检查依赖目标是否存在或图是否无环。
+- 本任务只新增有效夹具和说明，没有实现或验证任务 5.3、5.4 所述的环路检测原型与测试；当前解析结果不是校验器行为证据。
+
+### 未验证假设
+
+- 以 `A → B` 表示“A 依赖 B”以及省略 `dependsOn` 表示无出边，均只是证据基线为隔离实验暂定的工作定义；长期图方向、存储和执行语义尚未决定。
+- 该夹具及其字段关系不构成 Specry 生产 API、DAG 语义、校验器、诊断协议或架构的批准。

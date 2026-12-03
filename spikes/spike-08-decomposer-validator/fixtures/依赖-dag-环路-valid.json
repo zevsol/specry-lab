@@ -1,0 +1,59 @@
+{
+  "ideas": [
+    {
+      "id": "idea.synthetic.dag",
+      "statement": "Synthetic idea."
+    }
+  ],
+  "architecture": [
+    {
+      "id": "architecture.synthetic.dag",
+      "ideaRefs": [
+        "idea.synthetic.dag"
+      ],
+      "kind": "decision",
+      "status": "confirmed",
+      "statement": "Synthetic architecture decision."
+    }
+  ],
+  "flows": [
+    {
+      "id": "flow.synthetic.dag",
+      "architectureRefs": [
+        "architecture.synthetic.dag"
+      ],
+      "description": "Synthetic flow."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "task.synthetic.dag.a",
+      "flowRefs": [
+        "flow.synthetic.dag"
+      ],
+      "dependsOn": [
+        "task.synthetic.dag.b"
+      ],
+      "description": "Synthetic task A.",
+      "assertions": [
+        {
+          "description": "Run synthetic check A.",
+          "expected": "Synthetic check A passes."
+        }
+      ]
+    },
+    {
+      "id": "task.synthetic.dag.b",
+      "flowRefs": [
+        "flow.synthetic.dag"
+      ],
+      "description": "Synthetic task B.",
+      "assertions": [
+        {
+          "description": "Run synthetic check B.",
+          "expected": "Synthetic check B passes."
+        }
+      ]
+    }
+  ]
+}
