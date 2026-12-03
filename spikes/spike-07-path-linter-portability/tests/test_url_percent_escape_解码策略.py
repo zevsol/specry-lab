@@ -114,6 +114,74 @@ class UrlPercentEscapeDecodingTests(unittest.TestCase):
         self.assertEqual(expected, first)
         self.assertEqual(first, second)
 
+    def test_empty_path_is_rejected(self):
+        expected_diagnostic = {
+            "code": "empty_path",
+            "path": "path",
+            "offset": 0,
+            "message": (
+                "path[0]: path 为空，违反 url-percent-escape-lexical "
+                "输入必须是非空字符串的约束。"
+            ),
+        }
+
+        self.assertEqual(
+            [expected_diagnostic],
+            diagnose_url_percent_escape_path(""),
+        )
+        with self.assertRaises(ValueError) as raised:
+            decode_url_percent_escapes("")
+        self.assertEqual(
+            "path 必须是非空 url-percent-escape-lexical 字符串。",
+            str(raised.exception),
+        )
+
+    def test_code_point_length_upper_boundary(self):
+        at_limit = "docs/" + "%C3%A9" * 681 + "é" * 5
+        above_limit = at_limit + "界"
+        expected_decoded = "docs/" + "é" * 686
+        expected_diagnostic = {
+            "code": "path_too_long",
+            "path": "path",
+            "offset": 4096,
+            "message": (
+                "path[4096]: path 包含 4097 个 Unicode code point，"
+                "超过本 Spike 的 4096 上限。"
+            ),
+        }
+
+        self.assertEqual(4096, len(at_limit))
+        actual = decode_url_percent_escapes(at_limit)
+        self.assertEqual(expected_decoded, actual)
+        self.assertEqual(691, len(actual))
+        self.assertEqual([], diagnose_url_percent_escape_path(at_limit))
+        self.assertEqual(4097, len(above_limit))
+        self.assertEqual(
+            [expected_diagnostic],
+            diagnose_url_percent_escape_path(above_limit),
+        )
+        with self.assertRaises(ValueError) as raised:
+            decode_url_percent_escapes(above_limit)
+        self.assertEqual(
+            "path 长度 4097 超过本 Spike 的 4096 个 Unicode code point 上限。",
+            str(raised.exception),
+        )
+
+    def test_unicode_decoding_preserves_combining_sequences(self):
+        path = "共享/e%CC%81/%F0%9F%93%81/認証/\U0001f680"
+        expected = "共享/e\u0301/\U0001f4c1/認証/\U0001f680"
+
+        actual = decode_url_percent_escapes(path)
+        segments = actual.split("/")
+
+        self.assertEqual(expected, actual)
+        self.assertEqual("e\u0301", segments[1])
+        self.assertEqual(2, len(segments[1]))
+        self.assertNotEqual("é", segments[1])
+        self.assertEqual("\U0001f4c1", segments[2])
+        self.assertEqual(1, len(segments[2]))
+        self.assertEqual([], diagnose_url_percent_escape_path(path))
+
 
 if __name__ == "__main__":
     unittest.main()

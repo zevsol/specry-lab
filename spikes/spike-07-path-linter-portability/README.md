@@ -74,6 +74,35 @@ python -m json.tool spikes/spike-07-path-linter-portability/fixtures/url-percent
 python -m json.tool spikes/spike-07-path-linter-portability/fixtures/url-percent-escape-解码策略-invalid.json
 ```
 
+## URL percent escape 解码策略边界实验（任务 5.7）
+
+`tests/test_url_percent_escape_解码策略.py` 使用本地合成输入验证空串、原始输入长度上限两侧和 Unicode 解码。`src/url_percent_escape_解码策略.py` 中的 `MAX_PATH_CODE_POINTS = 4096` 是本实验自行声明的原始完整 `path` 上限，单位是解码前 Python `len(path)` 计数的 Unicode code point，不是解码后长度、UTF-8 字节数、操作系统路径上限或已批准的 Specry 限制。
+
+| 合成输入 | 预期处理 |
+| --- | --- |
+| 空字符串 | 解码函数抛出精确消息的 `ValueError`；诊断返回 `empty_path`，`offset = 0` 表示空输入的插入点。 |
+| `"docs/" + "%C3%A9" * 681 + "é" * 5`，原始总长 4096 | 恰好达到实验上限；输出 `"docs/" + "é" * 686`，输出长度 691，诊断列表为空。 |
+| 上一输入再追加一个 `界`，原始总长 4097 | 解码函数抛出精确消息的 `ValueError`；诊断返回 `path_too_long`，`offset = 4096`。 |
+| `共享/e%CC%81/%F0%9F%93%81/認証/🚀` | 输出 `共享/e\u0301/📁/認証/🚀`；`e\u0301` 仍为两个 code point，不执行 NFC，四字节 UTF-8 escape 解码为单个非 BMP 字符。 |
+
+### 观察结果
+
+从仓库根目录运行下方 `unittest` 命令，实际结果为 `Ran 101 tests in 1.097s`、`OK`，退出码为 `0`。三个新增测试分别精确断言空串、4096/4097 原始 code point 上限两侧和 Unicode 输入的预期处理；既有测试仍通过。耗时只是本次环境观察，不是固定断言。
+
+### 限制
+
+这些结果只覆盖本地合成字符串，不是真实文件系统、跨平台实机、真实项目分布或完整 URL 标准验证。4096/4097 边界只验证本实验常量；Unicode 案例只验证严格 UTF-8 解码和不执行 NFC，不验证 Unicode 等价或跨平台碰撞。空串和超长诊断短路返回，未验证它们与其他 percent escape 缺陷的多诊断组合。解码成功不表示路径有效、存在、可访问、位于仓库内或通过 linter。
+
+### 未验证假设
+
+该实验上限、按原始完整输入计长及空串由解码层拒绝是否适合真实调用方尚未验证。`ValueError` 与结构化诊断并行、边界诊断短路及不执行 NFC 是否适合长期 API 也未决定。双编码检测和各转换层的组合仍是证据基线中的 U01；完整观察、限制、未验证假设和复现说明见 `docs/research/spike-07-path-linter-portability/findings/url-percent-escape-解码策略-boundaries.md`。
+
+### 本地验证
+
+```sh
+python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v
+```
+
 ## 混合斜杠规范化有效夹具（任务 4.2）
 
 `fixtures/混合斜杠规范化-valid.json` 收录证据基线 `docs/research/spike-07-path-linter-portability/topics/混合斜杠规范化.md` 中 Acceptance 的六个候选验收例。这里的 `M` 仅指该基线定义的纯词法规范化候选函数；本任务不实现 `M`。

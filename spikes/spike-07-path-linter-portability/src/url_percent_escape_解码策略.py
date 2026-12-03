@@ -1,7 +1,20 @@
+MAX_PATH_CODE_POINTS = 4096
+
 _HEX_DIGITS = frozenset("0123456789abcdefABCDEF")
 _MALFORMED_DETAIL = "percent-encoding 在 '%' 后必须恰好包含两个十六进制数字。"
 _SEPARATOR_DETAIL = "percent-encoding 不得引入 '/' 或 '\\' 路径分隔符。"
 _UTF8_DETAIL = "percent-decoded 字节不是有效 UTF-8。"
+
+
+def _validate_path_bounds(path: str) -> None:
+    path_length = len(path)
+    if path_length == 0:
+        raise ValueError("path 必须是非空 url-percent-escape-lexical 字符串。")
+    if path_length > MAX_PATH_CODE_POINTS:
+        raise ValueError(
+            f"path 长度 {path_length} 超过本 Spike 的 "
+            f"{MAX_PATH_CODE_POINTS} 个 Unicode code point 上限。"
+        )
 
 
 class UrlPercentEscapeRejection(ValueError):
@@ -13,6 +26,7 @@ class UrlPercentEscapeRejection(ValueError):
 
 
 def decode_url_percent_escapes(path: str) -> str:
+    _validate_path_bounds(path)
     decoded_bytes = bytearray()
     byte_origins: list[int] = []
     index = 0
@@ -65,6 +79,26 @@ def _diagnostic(code: str, offset: int, detail: str) -> dict[str, str | int]:
 
 
 def diagnose_url_percent_escape_path(path: str) -> list[dict[str, str | int]]:
+    path_length = len(path)
+    if path_length == 0:
+        return [
+            _diagnostic(
+                "empty_path",
+                0,
+                "path 为空，违反 url-percent-escape-lexical "
+                "输入必须是非空字符串的约束。",
+            )
+        ]
+    if path_length > MAX_PATH_CODE_POINTS:
+        return [
+            _diagnostic(
+                "path_too_long",
+                MAX_PATH_CODE_POINTS,
+                f"path 包含 {path_length} 个 Unicode code point，"
+                f"超过本 Spike 的 {MAX_PATH_CODE_POINTS} 上限。",
+            )
+        ]
+
     diagnostics: list[dict[str, str | int]] = []
     decoded_bytes = bytearray()
     byte_origins: list[int] = []
