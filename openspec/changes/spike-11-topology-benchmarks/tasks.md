@@ -19,7 +19,7 @@
 - [x] 1.14 在 docs/research/spike-11-topology-benchmarks/comparisons/topic-01-fairness.md 对多个 synthetic task class 记录公平性差异；验收：指标定义和种子可复现。
 - [x] 1.15 在 spikes/spike-11-topology-benchmarks/benchmarks/topic-01-scale.py 对 10、100、1000 个节点执行调度；验收：机器可读报告含节点数、边数和失败数。
 - [x] 1.16 注入节点失败、重试失败和取消竞态；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：每个节点有且仅有一个最终状态。
-- [ ] 1.17 新增 topology 与背压/重算行为组合场景；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：依赖节点不会被重复提交且输出顺序稳定。
+- [x] 1.17 新增 topology 与背压/重算行为组合场景；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：依赖节点不会被重复提交且输出顺序稳定。
 - [ ] 1.18 在 docs/research/spike-11-topology-benchmarks/findings/topic-01-closure.md 汇总图形、seed、命令和限制；验收：独立重跑结果一致且完整 suite 通过。
 ## 2. fan-out 与 fan-in
 
