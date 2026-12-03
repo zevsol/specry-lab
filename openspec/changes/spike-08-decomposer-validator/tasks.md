@@ -52,7 +52,7 @@
 - [x] 3.6 为“unit ID 全局唯一性”定义稳定诊断码和可定位消息，并补充到 test_unit_id_全局唯一性.py；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：测试断言精确错误码、位置和稳定排序。
 - [x] 3.7 增加“unit ID 全局唯一性”至少两个边界值的合成案例并实现预期处理；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：空值、上限或 Unicode 等边界由测试明确断言。
 - [x] 3.8 在 docs/research/spike-08-decomposer-validator/comparisons/unit-id-全局唯一性.md 用同一组固定合成输入比较两种处理策略；验收：表格列出输入、观察、取舍和结论限制，且本地命令可重放。
-- [ ] 3.9 在 spikes/spike-08-decomposer-validator/benchmarks/bench_unit_id_全局唯一性.py 建立可重复规模阶梯并记录“unit ID 全局唯一性”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
+- [x] 3.9 在 spikes/spike-08-decomposer-validator/benchmarks/bench_unit_id_全局唯一性.py 建立可重复规模阶梯并记录“unit ID 全局唯一性”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 3.10 在 docs/research/spike-08-decomposer-validator/findings/unit-id-全局唯一性.md 总结“unit ID 全局唯一性”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
 - [ ] 3.11 为该主题生成固定种子的 JSON mutation corpus，覆盖字段缺失/额外字段/类型改变；验收：spikes/spike-08-decomposer-validator/fixtures/mutations/topic-03.json 可重复生成。
