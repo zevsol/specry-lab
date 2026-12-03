@@ -16,21 +16,22 @@ class UnitIdGlobalUniquenessTests(unittest.TestCase):
         with fixture_path.open(encoding="utf-8") as fixture_file:
             self.valid_document = json.load(fixture_file)
 
-    def assert_single_duplicate_diagnostic(self, document, path, duplicate_id):
+    def assert_single_duplicate_diagnostic(
+        self, document, path, duplicate_id, first_path
+    ):
         original = copy.deepcopy(document)
+        expected = [
+            {
+                "code": "duplicate_unit_id",
+                "path": path,
+                "message": (
+                    f"unit ID '{duplicate_id}' 重复，首次定义位于 {first_path}。"
+                ),
+            }
+        ]
 
-        diagnostics = validate_document(document)
-
+        self.assertEqual(expected, validate_document(document))
         self.assertEqual(original, document)
-        self.assertIsInstance(diagnostics, list)
-        self.assertEqual(1, len(diagnostics))
-        diagnostic = diagnostics[0]
-        self.assertIsInstance(diagnostic, dict)
-        self.assertIsInstance(diagnostic.get("code"), str)
-        self.assertTrue(diagnostic["code"])
-        self.assertEqual(path, diagnostic.get("path"))
-        self.assertIsInstance(diagnostic.get("message"), str)
-        self.assertIn(duplicate_id, diagnostic["message"])
 
     def test_valid_document_returns_no_diagnostics_without_mutation(self):
         document = copy.deepcopy(self.valid_document)
@@ -47,6 +48,7 @@ class UnitIdGlobalUniquenessTests(unittest.TestCase):
             document,
             "/tasks/1/id",
             "task.synthetic.unique",
+            "/tasks/0/id",
         )
 
     def test_duplicate_id_across_collections_is_diagnosed_at_task_id(self):
@@ -57,7 +59,57 @@ class UnitIdGlobalUniquenessTests(unittest.TestCase):
             document,
             "/tasks/0/id",
             "flow.synthetic.unique",
+            "/flows/0/id",
         )
+
+    def test_duplicate_diagnostics_are_sorted_by_path(self):
+        document = copy.deepcopy(self.valid_document)
+        for collection_name in ("ideas", "architecture", "flows", "tasks"):
+            document[collection_name].append(
+                copy.deepcopy(document[collection_name][0])
+            )
+        reverse_document = dict(reversed(list(copy.deepcopy(document).items())))
+        original = copy.deepcopy(document)
+        reverse_original = copy.deepcopy(reverse_document)
+        expected = [
+            {
+                "code": "duplicate_unit_id",
+                "path": "/architecture/1/id",
+                "message": (
+                    "unit ID 'architecture.synthetic.unique' 重复，"
+                    "首次定义位于 /architecture/0/id。"
+                ),
+            },
+            {
+                "code": "duplicate_unit_id",
+                "path": "/flows/1/id",
+                "message": (
+                    "unit ID 'flow.synthetic.unique' 重复，"
+                    "首次定义位于 /flows/0/id。"
+                ),
+            },
+            {
+                "code": "duplicate_unit_id",
+                "path": "/ideas/1/id",
+                "message": (
+                    "unit ID 'idea.synthetic.unique' 重复，"
+                    "首次定义位于 /ideas/0/id。"
+                ),
+            },
+            {
+                "code": "duplicate_unit_id",
+                "path": "/tasks/1/id",
+                "message": (
+                    "unit ID 'task.synthetic.unique' 重复，"
+                    "首次定义位于 /tasks/0/id。"
+                ),
+            },
+        ]
+
+        self.assertEqual(expected, validate_document(document))
+        self.assertEqual(expected, validate_document(reverse_document))
+        self.assertEqual(original, document)
+        self.assertEqual(reverse_original, reverse_document)
 
 
 if __name__ == "__main__":

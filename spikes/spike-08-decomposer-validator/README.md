@@ -327,6 +327,16 @@ python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v
 - **预期拒绝原因**：探索性工作定义把四类 unit 的 ID 放入同一个全局命名空间，因此 Flow 与 Task 使用相同 ID 违反 unit ID 全局唯一性，文档应被拒绝。
 - **可判定预期**：返回且仅返回一个重复 ID 诊断，定位到首次出现之后的 `/tasks/0/id`，消息包含重复值 `flow.synthetic.unique`，且校验不修改输入。精确诊断码和稳定排序不属于本任务的验收范围。
 
+### 稳定诊断契约（任务 3.6，探索性）
+
+以下稳定性仅属于这个可替换的 Phase-0 原型，不构成 Specry 生产诊断协议。
+
+| 条件 | `code` | `path` | `message` |
+| --- | --- | --- | --- |
+| 非空字符串 unit ID 在首次定义之后再次出现 | `duplicate_unit_id` | 当前重复记录的 `/id` RFC 6901 JSON Pointer | `unit ID '{id}' 重复，首次定义位于 {firstPath}。`，其中 `{id}` 是重复值，`{firstPath}` 是首次定义的 `/id` 路径 |
+
+首次定义按 `ideas`、`architecture`、`flows`、`tasks` 及各数组索引递增的固定遍历顺序确定；引用字段中的 ID 不参与查重。返回前全部诊断按 `path` 的字符串字典序升序排列。`tests/test_unit_id_全局唯一性.py` 对同数组与跨数组重复断言完整诊断字典，并对四组重复的精确顺序、根字段插入顺序反转后的相同结果及输入不变性作回归断言。
+
 ### 本地解析
 
 从仓库根目录运行：
