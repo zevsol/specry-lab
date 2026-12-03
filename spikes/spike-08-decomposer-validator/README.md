@@ -176,7 +176,20 @@ python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v
 
 - **无效字段**：缺失的 `tasks[0].assertions[0].expected`，JSON Pointer 为 `/tasks/0/assertions/0/expected`。
 - **预期拒绝原因**：探索性 Schema 草案要求每个任务断言对象必须同时包含 `description` 和 `expected`；该夹具的断言只保留 `description`，缺少必填字段 `expected`，因此文档应被拒绝并定位到上述路径。
-- 本任务只固定缺陷及字段位置，不提前固定任务 2.6 的稳定诊断码、完整消息或排序协议。
+- 任务 2.6 已在下节固定本原型缺失字段诊断的精确分类、消息和排序；这些约定仅用于可替换的 Phase-0 实验。
+
+### 稳定诊断契约（任务 2.6，探索性）
+
+缺失字段诊断指向缺失属性本身的 JSON Pointer，而不是只指向父对象。下表中 `{recordPath}`、`{taskPath}` 和 `{assertionPath}` 分别表示记录、任务和断言对象路径；`{label}` 是记录类别，`{field}` 是缺失字段名；`{location}` 是记录非空 `id` 的单引号形式，没有可用 `id` 时退化为记录路径，`{taskLocation}` 使用同一规则定位任务。
+
+| 条件 | `code` | `path` | `message` |
+| --- | --- | --- | --- |
+| 已检查记录缺少 `id` | `missing_id` | `{recordPath}/id` | `{label} {location} 缺少必填字段 'id'。` |
+| 已检查记录缺少其他必填字段 | `missing_required_field` | `{recordPath}/{field}` | `{label} {location} 缺少必填字段 '{field}'。` |
+| 任务缺少 `assertions` | `missing_acceptance_assertions` | `{taskPath}/assertions` | `任务 {location} 至少需要一项验收断言。` |
+| 任务断言缺少 `description` 或 `expected` | `missing_required_field` | `{assertionPath}/{field}` | `任务 {taskLocation} 的验收断言 {assertionPath} 缺少必填字段 '{field}'。` |
+
+`validate_document` 在返回前将全部诊断按 `path` 的字符串字典序升序排列。`tests/test_嵌套必填字段.py` 对 `missing_id`、普通字段缺失、深层断言字段缺失及任务断言缺失逐项断言完整诊断字典；多错误案例还断言 `/architecture/0/kind`、`/flows/0/description`、`/ideas/0/statement`、`/tasks/0/assertions/0/expected` 的精确顺序，并要求反转根字段插入顺序后结果不变。
 
 ### 本地解析
 
@@ -191,11 +204,12 @@ python -m json.tool spikes/spike-08-decomposer-validator/fixtures/嵌套必填�
 
 - 两个夹具使用固定的本地合成数据，不依赖外部模型、付费 API、公网服务或真实项目资料；有效夹具与证据基线 A1 的共同有效输入一致，无效夹具对应 A3 的单字段缺失变化。
 - 两个夹具的引用字段值均与对应目标记录的 `id` 逐项相同；任务省略了证据基线列出的三个可选引用字段，因此无效夹具的拒绝原因可单独归因于深层 `expected` 缺失。
+- 2026-12-03 运行完整本地套件，实际结果为 `Ran 42 tests in 0.779s`、`OK`。本主题的 6 项测试全部通过，其中 4 项单错误测试精确断言错误码、路径和完整消息，多错误测试精确断言 4 项诊断排序及根字段顺序变化前后的一致性。
 
 ### 限制
 
 - `python -m json.tool` 只证明 JSON 文本可解析，不证明符合或违反探索性 Schema，也不执行 Spike 03 或 Spike 08 校验器。
-- 无效夹具只覆盖一个第二层嵌套对象的必填字段缺失，不覆盖 `null`、错误类型、空字符串、多个字段同时缺失、可选性变化或完整 Schema parity；稳定诊断由后续任务单独验证。
+- 无效夹具只覆盖一个第二层嵌套对象的必填字段缺失，不覆盖 `null`、错误类型、空字符串、可选性变化或完整 Schema parity；任务 2.6 的多错误输入由测试内联合成，只覆盖四条缺失字段诊断，不证明其他错误类别或跨主题排序稳定。
 
 ### 未验证假设
 

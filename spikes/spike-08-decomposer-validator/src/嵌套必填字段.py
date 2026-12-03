@@ -117,4 +117,5 @@ def validate_document(document):
             if name == "tasks":
                 _check_assertions(record, path, diagnostics)
 
+    diagnostics.sort(key=lambda diagnostic: diagnostic["path"])
     return diagnostics
