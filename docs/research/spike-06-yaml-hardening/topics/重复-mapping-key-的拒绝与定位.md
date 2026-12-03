@@ -128,3 +128,51 @@ metadata:
 - 将 NFC 规范化等价视为重复 key 是任务 1.7 的可替换实验决策，不是已批准的 YAML 等价规则、Specry 生产 API 或长期架构；是否应采用 NFC、其他规范化形式或仅按原始标量值判重仍需独立产品决策。
 - 诊断继续使用第二次 key 的原始 Unicode 写法是否最便于用户识别和编辑器跳转尚未验证；本次只验证文本和坐标确定。
 - 空 value 重复 key 一律拒绝是否符合真实项目迁移与错误恢复需求尚未验证，不能由本合成案例外推。
+
+## 任务 1.11 mutation corpus 实验记录（2026-12-03）
+
+### 观察结果
+
+- 新增 `spikes/spike-06-yaml-hardening/src/mutation_topic_01.py`，每次构建都以固定种子 `60111` 新建局部 `random.Random`，读取 `fixtures/重复-mapping-key-的拒绝与定位-valid.json`，并使用固定算子清单、稳定序列化和 LF 末尾换行生成 `fixtures/mutations/topic-01.json`。输出不包含时间戳、耗时或进程随机标识。
+- 实际生成的 corpus 含 12 项：`exact-duplicate`、`empty-duplicate`、`unicode-normalized-duplicate`、`distinct-key-control` 各三项。三个拒绝类合计九项，期望均为拒绝且有一项 `duplicate-mapping-key` 诊断；`distinct-key-control` 的三项为有效对照。算子顺序由固定种子打乱，文件中的相邻项不保证属于同一类别。
+- `tests/test_mutation_topic_01.py` 实际验证了同进程两次构建文本相同、生成文本与落盘文件相同、种子与算子集合正确，并逐项把 corpus 重放两次，比较有效性和精确诊断码、路径、行列及逻辑 `source`。
+- 在仓库根目录实际运行 `python -m json.tool spikes/spike-06-yaml-hardening/fixtures/mutations/topic-01.json`，JSON 解析成功；运行 `python -m unittest discover -s spikes/spike-06-yaml-hardening/tests -v`，结果为 `Ran 11 tests`、`OK`。
+- 用两个独立 Python 进程连续执行同一条命令 `python spikes/spike-06-yaml-hardening/src/mutation_topic_01.py`，每次执行后读取文件字节并比较。实际结果为 `identical_bytes=True`，两次内容均为 5,139 字节，SHA-256 均为 `1fc5ed761a67317c0cbcc9ee9599e7af635519c326866c91f9cc1200a4728135`；没有调用外部模型、付费 API 或公网服务。
+
+### 复现命令
+
+在仓库根目录执行。以下本地包装命令将同一生成命令连续运行两次，直接在内存中比较两次落盘内容，不写额外比较文件：
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python - <<'PY'
+import hashlib
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+command = [sys.executable, "spikes/spike-06-yaml-hardening/src/mutation_topic_01.py"]
+output = Path("spikes/spike-06-yaml-hardening/fixtures/mutations/topic-01.json")
+environment = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
+subprocess.run(command, check=True, env=environment)
+first = output.read_bytes()
+subprocess.run(command, check=True, env=environment)
+second = output.read_bytes()
+assert first == second
+print(f"identical_bytes={first == second}")
+print(f"sha256={hashlib.sha256(second).hexdigest()}")
+PY
+```
+
+### 限制
+
+- 该 corpus 只从一个有效基线派生 12 个小型、单文档、本地合成变体，算子仅覆盖普通 key 精确重复、空 value 重复、一组 NFC/NFD 等价 key 和不同 key 对照；不覆盖带引号 key、非字符串 key、merge key、复杂 key、alias、多文档或语法错误。
+- 本次只证明当前生成器、基线夹具和本地运行时组合下的连续两次字节一致性；未验证不同 Python 版本、操作系统或未来修改后的跨版本稳定性。基线或生成规则变化时，文件内容及哈希也应重新审阅。
+- 固定种子保证可重放，不保证样本代表性、算子完备性、故障发现能力或性能；12 项 corpus 不是随机模糊测试活动，也不能外推到真实项目分布。
+- 单元测试验证了当前原型的期望结果和重复执行一致性，没有验证生产加载器、其他 YAML 解析器、错误恢复、诊断上限或真实编辑器定位。
+
+### 未验证假设
+
+- 四种算子、`spike-06-mutation-corpus/v1` 字段形状及期望诊断摘要只是任务 1.11 的可替换实验契约，不是已批准的 Specry 架构、生产 API 或长期 fixture Schema。
+- 以 NFC 等价构造重复变体沿用任务 1.7 的实验选择，尚未证明这是长期 YAML key 等价规则。
+- 固定种子与固定规模是否足以支持未来回归、兼容性或安全研究仍未验证；任何扩展都需要独立证据，不能把本次确定性结果解释为产品决策。

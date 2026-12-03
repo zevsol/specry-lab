@@ -1,0 +1,191 @@
+{
+  "base_fixture": "spikes/spike-06-yaml-hardening/fixtures/重复-mapping-key-的拒绝与定位-valid.json",
+  "mutations": [
+    {
+      "expected": {
+        "diagnostics": [
+          {
+            "code": "duplicate-mapping-key",
+            "column": 3,
+            "line": 5,
+            "path": "metadata.café"
+          }
+        ],
+        "valid": false
+      },
+      "id": "topic-01-00",
+      "mutation": "unicode-normalized-duplicate",
+      "source": "<mutation-topic-01-00>",
+      "yaml": "metadata:\n  owner: first\n  reviewer: second\n  café: first\n  café: gamma\n"
+    },
+    {
+      "expected": {
+        "diagnostics": [],
+        "valid": true
+      },
+      "id": "topic-01-01",
+      "mutation": "distinct-key-control",
+      "source": "<mutation-topic-01-01>",
+      "yaml": "metadata:\n  owner: first\n  reviewer: second\n  approver: beta\n"
+    },
+    {
+      "expected": {
+        "diagnostics": [],
+        "valid": true
+      },
+      "id": "topic-01-02",
+      "mutation": "distinct-key-control",
+      "source": "<mutation-topic-01-02>",
+      "yaml": "metadata:\n  owner: first\n  auditor: alpha\n  reviewer: second\n"
+    },
+    {
+      "expected": {
+        "diagnostics": [
+          {
+            "code": "duplicate-mapping-key",
+            "column": 3,
+            "line": 5,
+            "path": "metadata.café"
+          }
+        ],
+        "valid": false
+      },
+      "id": "topic-01-03",
+      "mutation": "unicode-normalized-duplicate",
+      "source": "<mutation-topic-01-03>",
+      "yaml": "metadata:\n  owner: first\n  reviewer: second\n  café: first\n  café: gamma\n"
+    },
+    {
+      "expected": {
+        "diagnostics": [
+          {
+            "code": "duplicate-mapping-key",
+            "column": 3,
+            "line": 3,
+            "path": "metadata.owner"
+          }
+        ],
+        "valid": false
+      },
+      "id": "topic-01-04",
+      "mutation": "exact-duplicate",
+      "source": "<mutation-topic-01-04>",
+      "yaml": "metadata:\n  owner: first\n  owner: alpha\n  reviewer: second\n"
+    },
+    {
+      "expected": {
+        "diagnostics": [
+          {
+            "code": "duplicate-mapping-key",
+            "column": 3,
+            "line": 3,
+            "path": "metadata.owner"
+          }
+        ],
+        "valid": false
+      },
+      "id": "topic-01-05",
+      "mutation": "exact-duplicate",
+      "source": "<mutation-topic-01-05>",
+      "yaml": "metadata:\n  owner: first\n  owner: beta\n  reviewer: second\n"
+    },
+    {
+      "expected": {
+        "diagnostics": [
+          {
+            "code": "duplicate-mapping-key",
+            "column": 3,
+            "line": 3,
+            "path": "metadata.owner"
+          }
+        ],
+        "valid": false
+      },
+      "id": "topic-01-06",
+      "mutation": "empty-duplicate",
+      "source": "<mutation-topic-01-06>",
+      "yaml": "metadata:\n  owner:\n  owner:\n  reviewer: second\n"
+    },
+    {
+      "expected": {
+        "diagnostics": [
+          {
+            "code": "duplicate-mapping-key",
+            "column": 3,
+            "line": 3,
+            "path": "metadata.owner"
+          }
+        ],
+        "valid": false
+      },
+      "id": "topic-01-07",
+      "mutation": "empty-duplicate",
+      "source": "<mutation-topic-01-07>",
+      "yaml": "metadata:\n  owner:\n  owner:\n  reviewer: second\n"
+    },
+    {
+      "expected": {
+        "diagnostics": [
+          {
+            "code": "duplicate-mapping-key",
+            "column": 3,
+            "line": 4,
+            "path": "metadata.reviewer"
+          }
+        ],
+        "valid": false
+      },
+      "id": "topic-01-08",
+      "mutation": "empty-duplicate",
+      "source": "<mutation-topic-01-08>",
+      "yaml": "metadata:\n  owner: first\n  reviewer:\n  reviewer:\n"
+    },
+    {
+      "expected": {
+        "diagnostics": [],
+        "valid": true
+      },
+      "id": "topic-01-09",
+      "mutation": "distinct-key-control",
+      "source": "<mutation-topic-01-09>",
+      "yaml": "metadata:\n  approver: alpha\n  owner: first\n  reviewer: second\n"
+    },
+    {
+      "expected": {
+        "diagnostics": [
+          {
+            "code": "duplicate-mapping-key",
+            "column": 3,
+            "line": 4,
+            "path": "metadata.reviewer"
+          }
+        ],
+        "valid": false
+      },
+      "id": "topic-01-10",
+      "mutation": "exact-duplicate",
+      "source": "<mutation-topic-01-10>",
+      "yaml": "metadata:\n  owner: first\n  reviewer: second\n  reviewer: beta\n"
+    },
+    {
+      "expected": {
+        "diagnostics": [
+          {
+            "code": "duplicate-mapping-key",
+            "column": 3,
+            "line": 5,
+            "path": "metadata.café"
+          }
+        ],
+        "valid": false
+      },
+      "id": "topic-01-11",
+      "mutation": "unicode-normalized-duplicate",
+      "source": "<mutation-topic-01-11>",
+      "yaml": "metadata:\n  owner: first\n  reviewer: second\n  café: first\n  café: gamma\n"
+    }
+  ],
+  "schema": "spike-06-mutation-corpus/v1",
+  "seed": 60111,
+  "topic": "duplicate-mapping-key-rejection-and-location"
+}

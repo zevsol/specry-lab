@@ -123,3 +123,34 @@ python -m unittest discover -s spikes/spike-06-yaml-hardening/tests -v
 - NFC 等价判重只是本 Spike 的实验契约，不是已批准的 Specry 架构、YAML 产品语义或稳定 API；长期等价规则仍待独立决策。
 - 保留第二次 key 原始 Unicode 写法的诊断是否满足真实用户显示、复制和编辑器跳转需求尚未验证。
 - 空 value 不掩盖重复 key 的结论仅限当前合成输入，不能外推为真实项目迁移或错误恢复策略。
+
+## 重复 mapping key 的拒绝与定位：mutation corpus（任务 1.11）
+
+`fixtures/mutations/topic-01.json` 是由 `src/mutation_topic_01.py` 生成的本地合成 corpus。生成器以固定随机种子 `60111` 创建 12 个有序变体，每种算子出现三次：`exact-duplicate`、`empty-duplicate`、`unicode-normalized-duplicate` 和 `distinct-key-control`。前三类的期望结果为拒绝并给出一项定位诊断，最后一类是接受且无诊断的对照。
+
+### 字段与生成关系
+
+| 字段 | 含义 |
+| --- | --- |
+| `schema` | 本 Spike 的实验性格式标识 `spike-06-mutation-corpus/v1`，不是长期 Schema。 |
+| `topic` | 固定主题标识 `duplicate-mapping-key-rejection-and-location`。 |
+| `seed` | 每次生成时重新创建局部 `random.Random` 所用的固定种子。 |
+| `base_fixture` | 所有变体共同读取的有效合成基线夹具路径。 |
+| `mutations` | 由固定种子打乱算子顺序后生成的 12 项定序 corpus。 |
+| `id`、`mutation`、`source` | 变体的稳定标识、算子名称及传给原型的逻辑输入名。 |
+| `yaml` | 从 `base_fixture` 的内嵌 YAML 派生的本地合成输入。 |
+| `expected` | 实验性期望：是否接受，以及精确诊断码、路径和 1 基行列；有效对照的诊断为 `[]`。 |
+
+JSON 使用 UTF-8、`ensure_ascii=False`、排序后的对象 key、两空格缩进和末尾换行；不写入时间戳、随机运行标识或耗时。修改生成器、种子或基线夹具后必须重新生成并审阅 corpus，不能只手改期望结果。
+
+### 本地生成与验证
+
+在仓库根目录运行：
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python spikes/spike-06-yaml-hardening/src/mutation_topic_01.py
+python -m json.tool spikes/spike-06-yaml-hardening/fixtures/mutations/topic-01.json
+PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s spikes/spike-06-yaml-hardening/tests -v
+```
+
+第一条命令总是重建同一个 `topic-01.json`。`tests/test_mutation_topic_01.py` 比较两次独立构建的稳定序列化结果与已写入文件，并把每个变体交给重复 key 原型重放两次，断言期望诊断和重复执行一致性。
