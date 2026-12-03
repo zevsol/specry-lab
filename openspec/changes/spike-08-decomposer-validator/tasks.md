@@ -83,7 +83,7 @@
 - [x] 4.15 在 spikes/spike-08-decomposer-validator/benchmarks/topic-04-scale.py 对 10、100、1000 个 unit 执行校验；验收：记录耗时和诊断数量，不虚构 SLA。
 - [x] 4.16 加入错误码、行列定位及 CLI exit code 的联合回归；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：相同错误在 JSON 与文本输出保持同一分类。
 - [x] 4.17 新增包含 schema、图检查和迁移步骤的本地纵向 fixture；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：迁移前后关键 ID 与边关系一致。
-- [ ] 4.18 在 docs/research/spike-08-decomposer-validator/findings/topic-04-closure.md 记录 schema/validator 差异关闭情况；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：每条结论有 fixture 证据且全 suite 通过。
+- [x] 4.18 在 docs/research/spike-08-decomposer-validator/findings/topic-04-closure.md 记录 schema/validator 差异关闭情况；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：每条结论有 fixture 证据且全 suite 通过。
 ## 5. 依赖 DAG 环路
 
 - [ ] 5.1 在 docs/research/spike-08-decomposer-validator/topics/依赖-dag-环路.md 建立“依赖 DAG 环路”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
