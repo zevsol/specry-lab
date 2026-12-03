@@ -157,3 +157,44 @@ python -m unittest discover -s spikes/spike-12-dataflow-roundtrip/tests -v
 ```
 
 `tests/test_topic_01_mutations.py` 逐字节比较磁盘夹具与两次内存生成结果，并断言缩进、mapping 键序、CRLF 和 Unicode 覆盖、sequence 顺序、解析后数据等价及 canonical 文本收敛。观察边界和未验证假设记录在 `docs/research/spike-12-dataflow-roundtrip/topics/yaml-canonicalization.md` 的任务 1.11 小节；该生成器不是生产 API 或 Specry 架构决定。
+
+## JSON canonicalization 有效合成夹具
+
+`fixtures/json-canonicalization-valid.json` 包装同一语义 JSON 文档的两个源文本变体及其候选 canonical 结果。所有内容均为本地合成数据。
+
+### 字段
+
+| 字段 | 类型 | 含义 |
+| --- | --- | --- |
+| `source` | string | 原始 JSON 文本；根键顺序为 `z`、`a`，嵌套键顺序为 `snow`、`empty`，使用 CRLF 和展示性空白，`snow` 的值写作 Unicode 转义 `\u96ea`，`z` 的 array 顺序为 `[2, 1]`。 |
+| `equivalent_source` | string | 与 `source` 解析后数据相同的紧凑 JSON 文本；根键顺序为 `a`、`z`，嵌套键顺序为 `empty`、`snow`，直接保留可读的 `雪`。 |
+| `expected` | string | 候选规范化器的精确输出；各层 object key 按 Unicode 码点字典序排列，使用紧凑分隔符，保留 `雪` 和 array 原顺序，且恰好以一个 LF 结尾。 |
+| `expected_data` | object | 三个 JSON 文本经同一个拒绝重复 key 的加载器解析后应共同得到的数据：`{"a":{"empty":null,"snow":"雪"},"z":[2,1]}`。 |
+
+### 字段关系
+
+记候选规范化操作是 `C`，同一个拒绝重复 key 的 JSON 加载器是 `L`。后续原型应以精确等式判定：
+
+- `C(source) == C(equivalent_source) == expected`。
+- `L(source) == L(equivalent_source) == L(expected) == expected_data`。
+- `C(expected) == expected`，因此 `C(C(source)) == C(source)`。
+- `expected` 中的 array 仍为 `[2,1]`，不得为了文本规范化而排序 array。
+
+这些关系同时约束文本确定性、解析后语义等价、array 保序和幂等性；仅验证外层夹具或内嵌文本可解析不能替代这些断言。
+
+### 观察结果
+
+- 两个输入变体只改变 object 键顺序、展示性空白、换行风格和 Unicode 转义书写形式，不改变候选数据模型中的值或 array 顺序。
+- 本任务仅新增静态夹具和说明，没有实现 `C`，也没有声明上述行为测试已经通过。
+- 可用 `python -m json.tool spikes/spike-12-dataflow-roundtrip/fixtures/json-canonicalization-valid.json` 验证外层夹具的 JSON 语法。
+
+### 限制
+
+- 该正例只覆盖嵌套 object、两个整数组成的 array、`null`、一个 Unicode 转义以及 CRLF 和展示性空白差异。
+- 它不验证重复 key、分数、指数、大整数、非法 Unicode、孤立代理项、损坏编码、深层嵌套或语法错误诊断，也不证明真实项目或跨解析器行为。
+- JSON 解析命令只验证夹具包装可解析，不验证内嵌 JSON 的 canonicalization、数据等价、array 保序或幂等性。
+
+### 未验证假设
+
+- “递归 object key 排序 + array 保序 + 紧凑分隔符 + 单一末尾 LF + Unicode 原码点保留”是否足以减少非语义文本差异，仍待后续对照实验验证。
+- 只保持解析后数据等价、不保留原始 object 键顺序、空白和字符串转义形式是否满足使用需求，尚未裁决；本夹具不构成逐字无损 JSON 往返、生产 API 或 Specry 架构结论。
