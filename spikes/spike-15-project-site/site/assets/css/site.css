@@ -22,7 +22,9 @@ a {
   text-underline-offset: 0.18em;
 }
 
-a:focus-visible {
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible {
   outline: calc(var(--border-width-default) * 3) solid var(--color-focus-visible);
   outline-offset: var(--space-unit);
 }
@@ -186,8 +188,89 @@ h2 {
   white-space: nowrap;
 }
 
+.token-jump-nav {
+  margin-block: calc(var(--space-unit) * 4);
+}
+
+.token-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--space-unit) * 3);
+  margin-block: calc(var(--space-unit) * 4);
+  padding: calc(var(--space-unit) * 4);
+  background: var(--color-surface-page);
+  border: var(--border-width-default) solid var(--color-border-default);
+  border-radius: var(--radius-default);
+}
+
+.token-controls[hidden] {
+  display: none;
+}
+
+.token-control-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--space-unit) * 2);
+}
+
+.token-control-buttons button {
+  padding: calc(var(--space-unit) * 2) calc(var(--space-unit) * 4);
+  color: var(--color-accent-primary);
+  font: inherit;
+  font-weight: 700;
+  background: var(--color-surface-raised);
+  border: var(--border-width-default) solid var(--color-accent-primary);
+  border-radius: var(--radius-default);
+  cursor: pointer;
+}
+
+.token-control-buttons button:disabled {
+  border-style: dashed;
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.token-controls output {
+  flex-basis: 100%;
+  font-weight: 700;
+}
+
+.no-script-note {
+  padding: calc(var(--space-unit) * 3);
+  border-inline-start: calc(var(--border-width-default) * 4) solid var(--color-accent-primary);
+}
+
 .token-group {
   margin-block-start: calc(var(--space-unit) * 6);
+}
+
+.token-group summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--space-unit) * 4);
+  cursor: pointer;
+  list-style: none;
+}
+
+.token-group summary::-webkit-details-marker {
+  display: none;
+}
+
+.token-group summary h3 {
+  margin: 0;
+}
+
+.token-group summary::after {
+  color: var(--color-accent-primary);
+  font-size: 0.9rem;
+  font-weight: 700;
+  content: "展开";
+}
+
+.token-group[open] summary::after {
+  content: "收起";
 }
 
 .table-scroll {

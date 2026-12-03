@@ -17,6 +17,13 @@ KIND_LABELS = {
     "local_static_observation": "本地静态观察",
 }
 
+TOKEN_GROUPS = (
+    ("色彩", "color"),
+    ("字体", "typography"),
+    ("空间与形状", "space_and_shape"),
+    ("动效候选", "motion"),
+)
+
 
 def render_navigation():
     return """<header class="site-header">
@@ -56,15 +63,16 @@ def render_facts(facts):
     return "".join(items)
 
 
-def render_token_groups(tokens):
-    groups = (
-        ("色彩", "color"),
-        ("字体", "typography"),
-        ("空间与形状", "space_and_shape"),
-        ("动效候选", "motion"),
+def render_token_jump_links():
+    return "".join(
+        f'<li><a href="#tokens-{key}">{escape(label)}</a></li>'
+        for label, key in TOKEN_GROUPS
     )
-    sections = []
-    for label, key in groups:
+
+
+def render_token_groups(tokens):
+    groups = []
+    for label, key in TOKEN_GROUPS:
         rows = "".join(
             "<tr>"
             f'<th scope="row"><code>{escape(token["name"])}</code></th>'
@@ -73,15 +81,16 @@ def render_token_groups(tokens):
             "</tr>"
             for token in tokens[key]
         )
-        sections.append(
-            f'<section class="token-group" aria-labelledby="tokens-{key}">'
-            f'<h3 id="tokens-{key}">{label}</h3>'
+        groups.append(
+            f'<details class="token-group" data-token-group '
+            f'data-label="{escape(label, quote=True)}" open aria-labelledby="tokens-{key}">'
+            f'<summary><h3 id="tokens-{key}">{label}</h3></summary>'
             '<div class="table-scroll"><table>'
             '<thead><tr><th scope="col">Token</th><th scope="col">合成候选值</th>'
             '<th scope="col">语义角色</th></tr></thead>'
-            f'<tbody>{rows}</tbody></table></div></section>'
+            f'<tbody>{rows}</tbody></table></div></details>'
         )
-    return "".join(sections)
+    return "".join(groups)
 
 
 def render_observations(observations):
@@ -182,6 +191,18 @@ def render_page(data):
     <h2 id="tokens-title">探索性视觉 token</h2>
     <p>{escape(token_status["description"])}</p>
     <p class="source-line"><span class="source-label">角色来源：</span>{render_source_links(token_status["source"])}</p>
+    <div class="token-jump-nav">
+      <p>快速跳转：</p>
+      <ul class="nav-list">{render_token_jump_links()}</ul>
+    </div>
+    <form class="token-controls" data-token-controls hidden aria-label="Token 分组显示控制">
+      <div class="token-control-buttons">
+        <button type="button" data-expand-all>全部展开</button>
+        <button type="button" data-collapse-all>全部收起</button>
+      </div>
+      <output data-token-status role="status" aria-live="polite">{len(TOKEN_GROUPS)} 组全部展开。</output>
+    </form>
+    <noscript><p class="no-script-note"><strong>无 JavaScript：</strong>全部 token 默认展开；可通过每组标题原生收起或展开，也可使用上方链接跳转，核心内容不需要脚本。</p></noscript>
     {render_token_groups(token_status)}
   </section>
 
@@ -232,6 +253,7 @@ def render_page(data):
 <footer class="shell site-footer">
   <p>Specry Spike 15 · Phase-0 可替换研究原型 · 无外部运行时依赖</p>
 </footer>
+<script src="assets/js/brand-interactions.js" defer></script>
 </body>
 </html>
 """

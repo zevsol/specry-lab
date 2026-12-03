@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>Spike 15 本地浏览器交互检查</title>
+</head>
+<body>
+  <iframe id="site" src="../site/index.html" title="待检查的 Spike 原型"></iframe>
+  <output id="result" data-status="pending">增强交互检查尚未运行。</output>
+  <iframe id="no-script-site" src="../site/index.html" sandbox="allow-same-origin" title="禁用脚本的 Spike 原型"></iframe>
+  <output id="no-script-result" data-status="pending">无脚本检查尚未运行。</output>
+  <script>
+    const frame = document.getElementById("site");
+    const result = document.getElementById("result");
+
+    frame.addEventListener("load", async () => {
+      const page = frame.contentDocument;
+      const controls = page.querySelector("[data-token-controls]");
+      const groups = Array.from(page.querySelectorAll("[data-token-group]"));
+      const expandButton = controls.querySelector("[data-expand-all]");
+      const collapseButton = controls.querySelector("[data-collapse-all]");
+      const status = controls.querySelector("[data-token-status]");
+      const checks = [];
+      const check = (name, condition) => checks.push({ name, passed: Boolean(condition) });
+
+      check("四组内容默认展开", groups.length === 4 && groups.every((group) => group.open));
+      check("增强表单仅在脚本运行后显示", !controls.hidden);
+      check("初始状态文本可见", status.textContent === "4 组全部展开。");
+      check("重复展开按钮初始禁用", expandButton.disabled);
+
+      collapseButton.click();
+      check("全部收起会更新每组原生状态", groups.every((group) => !group.open));
+      check("全部收起状态有明确文本", status.textContent.includes("4 组全部收起"));
+      check("重复收起按钮会禁用", collapseButton.disabled);
+
+      groups[1].open = true;
+      groups[1].dispatchEvent(new Event("toggle"));
+      check("逐组展开会同步部分状态", status.textContent === "已展开 1 / 4 组：字体。");
+      check("部分状态下两个批量按钮均可用", !expandButton.disabled && !collapseButton.disabled);
+
+      expandButton.click();
+      check("全部展开可逆转收起状态", groups.every((group) => group.open));
+      check("全部展开状态恢复可见文本", status.textContent === "4 组全部展开。");
+
+      groups[0].querySelector("summary").click();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      check("原生 summary 可独立收起", !groups[0].open);
+      check("原生切换也会同步状态文本", status.textContent.includes("已展开 3 / 4 组"));
+
+      result.dataset.status = checks.every((entry) => entry.passed) ? "pass" : "fail";
+      result.textContent = checks
+        .map((entry) => `${entry.passed ? "PASS" : "FAIL"} ${entry.name}`)
+        .join("\n");
+    }, { once: true });
+  </script>
+  <script>
+    const noScriptFrame = document.getElementById("no-script-site");
+    const noScriptResult = document.getElementById("no-script-result");
+
+    noScriptFrame.addEventListener("load", async () => {
+      const page = noScriptFrame.contentDocument;
+      const controls = page.querySelector("[data-token-controls]");
+      const groups = Array.from(page.querySelectorAll("[data-token-group]"));
+      const tokenRows = Array.from(page.querySelectorAll('th[scope="row"]'));
+      const fallback = page.querySelector("noscript .no-script-note");
+      const checks = [];
+      const check = (name, condition) => checks.push({ name, passed: Boolean(condition) });
+      const stateLabel = (group) => noScriptFrame.contentWindow
+        .getComputedStyle(group.querySelector("summary"), "::after").content;
+
+      check("sandbox 禁止脚本后增强控件保持隐藏", controls.hidden && controls.getClientRects().length === 0);
+      check("无脚本时四组原生 details 默认展开", groups.length === 4 && groups.every((group) => group.open));
+      check("无脚本时 20 条 token 均有可见布局", tokenRows.length === 20 && tokenRows.every((row) => row.getClientRects().length > 0 && row.getBoundingClientRect().height > 0));
+      check("无脚本 fallback 说明可见", fallback && fallback.textContent.includes("核心内容不需要脚本") && fallback.getClientRects().length > 0);
+      check("默认展开状态有可见文字", groups.every((group) => stateLabel(group).includes("收起")));
+
+      groups[0].querySelector("summary").click();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      check("无脚本时原生 summary 可收起", !groups[0].open);
+      check("无脚本收起后状态文字同步", stateLabel(groups[0]).includes("展开"));
+
+      noScriptResult.dataset.status = checks.every((entry) => entry.passed) ? "pass" : "fail";
+      noScriptResult.textContent = checks
+        .map((entry) => `${entry.passed ? "PASS" : "FAIL"} ${entry.name}`)
+        .join("\n");
+    }, { once: true });
+  </script>
+</body>
+</html>
