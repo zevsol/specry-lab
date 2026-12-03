@@ -446,25 +446,34 @@ python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v
 - 三条引用分别指向证据基线规定的 Idea、Architecture、Flow 目标阶段，组成 `Task → Flow → Architecture → Idea` 的合成追溯链。
 - `/tasks/0/assertions/0` 从属于该任务，不是独立引用目标。夹具未声明任务依赖或外部技能、平台引用，因此不为这些关系提供存在性证据。
 
+### 无效夹具与预期拒绝
+
+无效夹具：`fixtures/引用目标存在性-invalid.json`。它对应证据基线 Acceptance A2，在有效夹具的深拷贝语义上仅将 `architecture[0].ideaRefs[0]` 从 `idea.synthetic.refs` 改为 `idea.synthetic.missing`，其余字段和引用关系不变。
+
+- **无效字段**：`architecture[0].ideaRefs[0]`，JSON Pointer 为 `/architecture/0/ideaRefs/0`。
+- **预期拒绝原因**：`ideas` 中唯一的 `id` 是 `idea.synthetic.refs`，不存在 ID 为 `idea.synthetic.missing` 的 Idea；该 Architecture 因此包含悬空来源引用，文档应被拒绝。
+- **可判定预期**：返回且仅返回一个目标不存在诊断，`path` 定位到 `/architecture/0/ideaRefs/0`，`message` 包含缺失 ID `idea.synthetic.missing`，且校验不修改输入。精确诊断码、完整消息和稳定排序留待任务 4.6 固定。
+
 ### 本地解析
 
 从仓库根目录运行：
 
 ```bash
 python -m json.tool spikes/spike-08-decomposer-validator/fixtures/引用目标存在性-valid.json
+python -m json.tool spikes/spike-08-decomposer-validator/fixtures/引用目标存在性-invalid.json
 ```
 
 ### 观察结果
 
-- 2026-12-03 实际运行上述命令，JSON 文本解析成功，退出码为 0。
-- 夹具使用固定的本地合成数据，三类内部引用值均能在对应目标数组中找到相同的 `id`；解析和检查未调用外部模型、付费 API 或公网服务。
+- 2026-12-03 的既有记录表明有效夹具解析命令成功；本次实际运行无效夹具解析命令，JSON 文本解析成功，退出码为 0。
+- 两个夹具均使用固定的本地合成数据；有效夹具的三类内部引用均有目标，无效夹具仅缺少上述 Idea 目标。解析过程未调用外部模型、付费 API 或公网服务。
 
 ### 限制
 
-- `python -m json.tool` 只证明 JSON 文本可解析，不证明引用目标存在，也不执行 JSON Schema、Spike 03 或 Spike 08 校验器。
-- 本任务只提供单个有效合成案例，未新增校验原型或单元测试，也未覆盖缺失目标、多个引用、重复 ID、跨阶段同 ID 或外部注册表。
+- `python -m json.tool` 只证明两个夹具的 JSON 文本可解析，不证明有效夹具的引用目标存在，也不会发现无效夹具的悬空引用；该命令不执行 JSON Schema、Spike 03 或 Spike 08 校验器。
+- 当前有效与无效夹具各只覆盖一个合成案例，未覆盖多个引用同时缺失、重复 ID、跨阶段同 ID 或外部注册表。本任务未新增单元测试，精确诊断码和稳定排序尚未固定。
 
 ### 未验证假设
 
 - 按预期阶段查找目标及原始字符串精确相等只是证据基线的探索性语义；长期命名空间、外部目标注册和规范化规则尚未决定。
-- 本夹具及其字段关系不构成 Specry 生产 API、存储格式、诊断协议或架构的批准。
+- 这些夹具及其字段关系不构成 Specry 生产 API、存储格式、诊断协议或架构的批准。
