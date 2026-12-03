@@ -23,7 +23,7 @@
 - [x] 1.18 在 docs/research/spike-12-dataflow-roundtrip/findings/topic-01-closure.md 归纳该主题的 round-trip 保证和边界；验收：所有结论链接 fixture 且完整 suite 通过。
 ## 2. JSON canonicalization
 
-- [ ] 2.1 在 docs/research/spike-12-dataflow-roundtrip/topics/json-canonicalization.md 建立“JSON canonicalization”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
+- [x] 2.1 在 docs/research/spike-12-dataflow-roundtrip/topics/json-canonicalization.md 建立“JSON canonicalization”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
 - [ ] 2.2 为“JSON canonicalization”新增本地有效合成夹具 spikes/spike-12-dataflow-roundtrip/fixtures/json-canonicalization-valid.json，并在 spikes/spike-12-dataflow-roundtrip/README.md 说明字段和关系；验收：python -m json.tool spikes/spike-12-dataflow-roundtrip/fixtures/json-canonicalization-valid.json 可解析。
 - [ ] 2.3 在 spikes/spike-12-dataflow-roundtrip/tests/test_json_canonicalization.py 写预期行为测试，并在 spikes/spike-12-dataflow-roundtrip/src/json_canonicalization.py 放置显式未实现 stub；运行 python -m unittest discover -s spikes/spike-12-dataflow-roundtrip/tests -v，验收：失败点是预期行为断言而不是导入或语法错误。
 - [ ] 2.4 实现 spikes/spike-12-dataflow-roundtrip/src/json_canonicalization.py 中处理“JSON canonicalization”的确定性逻辑；运行 python -m unittest discover -s spikes/spike-12-dataflow-roundtrip/tests -v，验收：前一项有效案例测试通过且结果与契约一致。
