@@ -20,6 +20,12 @@
       const expandButton = controls.querySelector("[data-expand-all]");
       const collapseButton = controls.querySelector("[data-collapse-all]");
       const status = controls.querySelector("[data-token-status]");
+      const filterInput = controls.querySelector("[data-token-filter]");
+      const clearButton = controls.querySelector("[data-clear-filter]");
+      const state = page.querySelector("[data-token-state]");
+      const stateMessage = state.querySelector("[data-token-state-message]");
+      const retryButton = state.querySelector("[data-token-retry]");
+      const tokenRows = Array.from(page.querySelectorAll("[data-token-row]"));
       const checks = [];
       const check = (name, condition) => checks.push({ name, passed: Boolean(condition) });
 
@@ -47,6 +53,36 @@
       check("原生 summary 可独立收起", !groups[0].open);
       check("原生切换也会同步状态文本", status.textContent.includes("已展开 3 / 4 组"));
 
+      filterInput.value = "不存在的-token";
+      filterInput.dispatchEvent(new Event("input", { bubbles: true }));
+      check("无匹配文案提供清除恢复路径", !state.hidden && state.dataset.state === "no-match" && stateMessage.textContent.includes("没有匹配") && stateMessage.textContent.includes("清除筛选") && !clearButton.disabled);
+      check("无匹配时隐藏不匹配行和分组", tokenRows.every((row) => row.hidden) && groups.every((group) => group.hidden));
+
+      clearButton.click();
+      check("清除筛选恢复全部行和分组", !filterInput.value && state.hidden && tokenRows.every((row) => !row.hidden) && groups.every((group) => !group.hidden));
+
+      filterInput.value = "surface-page";
+      filterInput.dispatchEvent(new Event("input", { bubbles: true }));
+      check("本地筛选显示匹配行和结果状态", tokenRows.filter((row) => !row.hidden).length === 1 && !groups[0].hidden && groups.slice(1).every((group) => group.hidden) && state.dataset.state === "matches");
+
+      clearButton.click();
+      check("匹配后也可清除并恢复分组状态", state.hidden && tokenRows.every((row) => !row.hidden) && groups.every((group) => !group.hidden) && status.textContent === "4 组全部展开。");
+
+      const buttonContainer = expandButton.parentElement;
+      expandButton.remove();
+      await new Promise((resolve, reject) => {
+        const script = page.createElement("script");
+        script.src = "assets/js/brand-interactions.js";
+        script.onload = resolve;
+        script.onerror = reject;
+        page.body.append(script);
+      });
+      check("运行错误显示可读恢复路径并保留静态内容", controls.hidden && !state.hidden && state.dataset.state === "error" && stateMessage.textContent.includes("静态 token 仍可阅读") && !retryButton.hidden && tokenRows.every((row) => !row.hidden));
+
+      buttonContainer.prepend(expandButton);
+      retryButton.click();
+      check("修复后可重试并恢复增强控件", !controls.hidden && state.hidden && retryButton.hidden && status.textContent === "4 组全部展开。");
+
       result.dataset.status = checks.every((entry) => entry.passed) ? "pass" : "fail";
       result.textContent = checks
         .map((entry) => `${entry.passed ? "PASS" : "FAIL"} ${entry.name}`)
@@ -72,6 +108,7 @@
       check("无脚本时四组原生 details 默认展开", groups.length === 4 && groups.every((group) => group.open));
       check("无脚本时 20 条 token 均有可见布局", tokenRows.length === 20 && tokenRows.every((row) => row.getClientRects().length > 0 && row.getBoundingClientRect().height > 0));
       check("无脚本 fallback 说明可见", fallback && fallback.textContent.includes("核心内容不需要脚本") && fallback.getClientRects().length > 0);
+      check("无脚本说明覆盖空数据、无匹配和运行错误", fallback && ["空数据", "无匹配", "运行错误", "本地内容数据"].every((text) => fallback.textContent.includes(text)));
       check("默认展开状态有可见文字", groups.every((group) => stateLabel(group).includes("收起")));
 
       groups[0].querySelector("summary").click();

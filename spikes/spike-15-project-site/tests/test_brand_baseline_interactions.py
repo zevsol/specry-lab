@@ -80,7 +80,7 @@ class BrandBaselineInteractionTest(unittest.TestCase):
         self.assertEqual(len(self.parser.forms), 1)
         self.assertIn("hidden", self.parser.forms[0])
         self.assertTrue(self.parser.forms[0].get("aria-label"))
-        self.assertEqual(len(self.parser.buttons), 2)
+        self.assertEqual(len(self.parser.buttons), 4)
         self.assertTrue(
             all(button.get("type") == "button" for button in self.parser.buttons)
         )
@@ -123,7 +123,7 @@ class BrandBaselineInteractionTest(unittest.TestCase):
             0,
             msg=f"STDOUT:\n{completed.stdout}\nSTDERR:\n{completed.stderr}",
         )
-        self.assertIn("pass 7", completed.stdout)
+        self.assertIn("pass 11", completed.stdout)
         self.assertIn("fail 0", completed.stdout)
 
 

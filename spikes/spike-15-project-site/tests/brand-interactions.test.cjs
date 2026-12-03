@@ -7,14 +7,10 @@ const {
 } = require("../site/assets/js/brand-interactions.js");
 
 function eventTarget(properties = {}) {
-  const listeners = new Map();
   return {
     ...properties,
-    addEventListener(type, listener) {
-      listeners.set(type, listener);
-    },
     dispatch(type) {
-      const listener = listeners.get(type);
+      const listener = this[`on${type}`];
       if (listener) {
         listener();
       }
@@ -23,32 +19,71 @@ function eventTarget(properties = {}) {
 }
 
 function createPage(labels) {
-  const groups = labels.map((label) =>
-    eventTarget({ open: true, dataset: { label } }),
+  const groups = labels.map((label, index) =>
+    eventTarget({
+      open: true,
+      hidden: false,
+      dataset: { label, groupKey: `group-${index}` },
+    }),
+  );
+  const rows = labels.map((label, index) =>
+    eventTarget({
+      hidden: false,
+      dataset: {
+        groupKey: `group-${index}`,
+        search: `${label} token-${index} synthetic-value`,
+      },
+    }),
   );
   const controls = eventTarget({ hidden: true });
   const expandButton = eventTarget({ disabled: false });
   const collapseButton = eventTarget({ disabled: false });
+  const filterInput = eventTarget({ value: "", focus() {} });
+  const clearButton = eventTarget({ disabled: true });
   const status = eventTarget({ textContent: "" });
   const controlParts = {
     "[data-expand-all]": expandButton,
     "[data-collapse-all]": collapseButton,
+    "[data-token-filter]": filterInput,
+    "[data-clear-filter]": clearButton,
     "[data-token-status]": status,
   };
   controls.querySelector = (selector) => controlParts[selector] || null;
+
+  const state = eventTarget({ hidden: true, dataset: { state: "ready" } });
+  const stateMessage = eventTarget({ textContent: "" });
+  const retryButton = eventTarget({ hidden: true });
+  const emptyRecovery = eventTarget({ hidden: true });
+  const stateParts = {
+    "[data-token-state-message]": stateMessage,
+    "[data-token-retry]": retryButton,
+    "[data-empty-recovery]": emptyRecovery,
+  };
+  state.querySelector = (selector) => stateParts[selector] || null;
 
   return {
     controls,
     expandButton,
     collapseButton,
+    filterInput,
+    clearButton,
     status,
+    state,
+    stateMessage,
+    retryButton,
+    emptyRecovery,
     groups,
+    rows,
     documentRoot: {
       querySelector(selector) {
-        return selector === "[data-token-controls]" ? controls : null;
+        if (selector === "[data-token-controls]") return controls;
+        if (selector === "[data-token-state]") return state;
+        return null;
       },
       querySelectorAll(selector) {
-        return selector === "[data-token-group]" ? groups : [];
+        if (selector === "[data-token-group]") return groups;
+        if (selector === "[data-token-row]") return rows;
+        return [];
       },
     },
   };
@@ -110,6 +145,123 @@ test("enhancement synchronizes visible status and disabled states", () => {
   assert.deepEqual(page.groups.map((group) => group.open), [true, true, true]);
   assert.equal(page.status.textContent, "3 组全部展开。");
   assert.equal(page.expandButton.disabled, true);
+});
+
+test("no-match state explains recovery and clearing restores every row", () => {
+  const page = createPage(["色彩", "字体"]);
+  initialize(page.documentRoot);
+
+  page.filterInput.value = "不存在的 token";
+  page.filterInput.dispatch("input");
+
+  assert.equal(page.state.hidden, false);
+  assert.equal(page.state.dataset.state, "no-match");
+  assert.match(page.stateMessage.textContent, /没有匹配“不存在的 token”/);
+  assert.match(page.stateMessage.textContent, /清除筛选/);
+  assert.equal(page.clearButton.disabled, false);
+  assert.ok(page.rows.every((row) => row.hidden));
+  assert.ok(page.groups.every((group) => group.hidden));
+
+  page.clearButton.dispatch("click");
+
+  assert.equal(page.filterInput.value, "");
+  assert.equal(page.state.hidden, true);
+  assert.equal(page.clearButton.disabled, true);
+  assert.ok(page.rows.every((row) => !row.hidden));
+  assert.ok(page.groups.every((group) => !group.hidden));
+});
+
+test("empty data has readable recovery and retry can restore local content", () => {
+  const page = createPage([]);
+  initialize(page.documentRoot);
+
+  assert.equal(page.controls.hidden, true);
+  assert.equal(page.state.hidden, false);
+  assert.equal(page.state.dataset.state, "empty");
+  assert.match(page.stateMessage.textContent, /暂无可显示的视觉 token/);
+  assert.match(page.stateMessage.textContent, /重试/);
+  assert.equal(page.retryButton.hidden, false);
+  assert.equal(page.emptyRecovery.hidden, false);
+
+  const recovered = createPage(["色彩"]);
+  page.groups.push(...recovered.groups);
+  page.rows.push(...recovered.rows);
+  page.retryButton.onclick();
+
+  assert.equal(page.controls.hidden, false);
+  assert.equal(page.state.hidden, true);
+  assert.equal(page.retryButton.hidden, true);
+  assert.ok(page.rows.every((row) => !row.hidden));
+});
+
+test("runtime error preserves static rows and retry reinitializes", () => {
+  const page = createPage(["色彩", "字体"]);
+  const querySelectorAll = page.documentRoot.querySelectorAll;
+  let shouldFail = true;
+  page.documentRoot.querySelectorAll = (selector) => {
+    if (shouldFail && selector === "[data-token-group]") {
+      throw new Error("synthetic DOM failure");
+    }
+    return querySelectorAll(selector);
+  };
+
+  assert.doesNotThrow(() => initialize(page.documentRoot));
+  assert.equal(page.controls.hidden, true);
+  assert.equal(page.state.hidden, false);
+  assert.equal(page.state.dataset.state, "error");
+  assert.match(page.stateMessage.textContent, /交互暂时不可用/);
+  assert.match(page.stateMessage.textContent, /静态 token 仍可阅读/);
+  assert.equal(page.retryButton.hidden, false);
+  assert.ok(page.rows.every((row) => !row.hidden));
+
+  shouldFail = false;
+  page.retryButton.onclick();
+
+  assert.equal(page.controls.hidden, false);
+  assert.equal(page.state.hidden, true);
+  assert.equal(page.retryButton.hidden, true);
+  assert.equal(page.status.textContent, "2 组全部展开。");
+});
+
+test("filter runtime errors restore static content and can be retried", () => {
+  const page = createPage(["色彩", "字体", "动效候选"]);
+  initialize(page.documentRoot);
+
+  let shouldFail = true;
+  const originalSearch = page.rows[2].dataset.search;
+  Object.defineProperty(page.rows[2].dataset, "search", {
+    configurable: true,
+    get() {
+      if (shouldFail) {
+        throw new Error("synthetic filter failure");
+      }
+      return originalSearch;
+    },
+  });
+
+  page.filterInput.value = "无匹配";
+  assert.doesNotThrow(() => page.filterInput.dispatch("input"));
+
+  assert.equal(page.controls.hidden, true);
+  assert.equal(page.state.hidden, false);
+  assert.equal(page.state.dataset.state, "error");
+  assert.match(page.stateMessage.textContent, /静态 token 仍可阅读/);
+  assert.ok(page.rows.every((row) => !row.hidden));
+  assert.ok(page.groups.every((group) => !group.hidden));
+
+  shouldFail = false;
+  page.filterInput.value = "";
+  page.retryButton.onclick();
+
+  assert.equal(page.controls.hidden, false);
+  assert.equal(page.state.hidden, true);
+  assert.equal(page.retryButton.hidden, true);
+  assert.equal(page.status.textContent, "3 组全部展开。");
+
+  page.filterInput.value = "字体";
+  page.filterInput.dispatch("input");
+  assert.equal(page.state.dataset.state, "matches");
+  assert.deepEqual(page.rows.map((row) => row.hidden), [true, false, true]);
 });
 
 test("missing or empty enhancement targets stay inert", () => {

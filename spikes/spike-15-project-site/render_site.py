@@ -63,18 +63,32 @@ def render_facts(facts):
     return "".join(items)
 
 
-def render_token_jump_links():
+def render_token_jump_links(tokens):
     return "".join(
         f'<li><a href="#tokens-{key}">{escape(label)}</a></li>'
         for label, key in TOKEN_GROUPS
+        if tokens.get(key)
+    )
+
+
+def render_token_jump_navigation(tokens):
+    links = render_token_jump_links(tokens)
+    if not links:
+        return ""
+    return (
+        '<div class="token-jump-nav"><p>快速跳转：</p>'
+        f'<ul class="nav-list">{links}</ul></div>'
     )
 
 
 def render_token_groups(tokens):
     groups = []
     for label, key in TOKEN_GROUPS:
+        if not tokens.get(key):
+            continue
         rows = "".join(
-            "<tr>"
+            f'<tr data-token-row data-group-key="{key}" '
+            f'data-search="{escape(" ".join((label, token["name"], token["value"], token["role"])), quote=True)}">'
             f'<th scope="row"><code>{escape(token["name"])}</code></th>'
             f'<td><code>{escape(token["value"])}</code></td>'
             f'<td>{escape(token["role"])}</td>'
@@ -82,7 +96,7 @@ def render_token_groups(tokens):
             for token in tokens[key]
         )
         groups.append(
-            f'<details class="token-group" data-token-group '
+            f'<details class="token-group" data-token-group data-group-key="{key}" '
             f'data-label="{escape(label, quote=True)}" open aria-labelledby="tokens-{key}">'
             f'<summary><h3 id="tokens-{key}">{label}</h3></summary>'
             '<div class="table-scroll"><table>'
@@ -91,6 +105,24 @@ def render_token_groups(tokens):
             f'<tbody>{rows}</tbody></table></div></details>'
         )
     return "".join(groups)
+
+
+def render_token_state(tokens):
+    has_tokens = any(tokens.get(key) for _, key in TOKEN_GROUPS)
+    state = "ready" if has_tokens else "empty"
+    hidden = " hidden" if has_tokens else ""
+    recovery_hidden = " hidden" if has_tokens else ""
+    message = ""
+    if not has_tokens:
+        message = "暂无可显示的视觉 token。可继续阅读品牌文案基线，或打开上方“本地内容数据”检查后重新加载本页。"
+    return (
+        f'<div class="token-state" data-token-state data-state="{state}"{hidden}>'
+        f'<p data-token-state-message role="status" aria-live="polite">{message}</p>'
+        '<div class="token-state-actions">'
+        '<button type="button" data-token-retry hidden>重试</button>'
+        f'<a href="#brand-title" data-empty-recovery{recovery_hidden}>继续阅读品牌文案基线</a>'
+        '</div></div>'
+    )
 
 
 def render_observations(observations):
@@ -156,6 +188,7 @@ def render_page(data):
     title = topic["title"]
     document_title = f"{title} · Specry Spike 15"
     token_status = data["visual_tokens"]
+    token_group_count = sum(bool(token_status.get(key)) for _, key in TOKEN_GROUPS)
     brand = data["brand_baseline"]
     sources = collect_sources(data)
 
@@ -191,18 +224,21 @@ def render_page(data):
     <h2 id="tokens-title">探索性视觉 token</h2>
     <p>{escape(token_status["description"])}</p>
     <p class="source-line"><span class="source-label">角色来源：</span>{render_source_links(token_status["source"])}</p>
-    <div class="token-jump-nav">
-      <p>快速跳转：</p>
-      <ul class="nav-list">{render_token_jump_links()}</ul>
-    </div>
-    <form class="token-controls" data-token-controls hidden aria-label="Token 分组显示控制">
+    {render_token_jump_navigation(token_status)}
+    <form class="token-controls" data-token-controls hidden aria-label="Token 筛选与分组显示控制">
       <div class="token-control-buttons">
         <button type="button" data-expand-all>全部展开</button>
         <button type="button" data-collapse-all>全部收起</button>
       </div>
-      <output data-token-status role="status" aria-live="polite">{len(TOKEN_GROUPS)} 组全部展开。</output>
+      <div class="token-filter">
+        <label for="token-filter">筛选 token</label>
+        <input id="token-filter" type="search" data-token-filter autocomplete="off">
+        <button type="button" data-clear-filter disabled>清除筛选</button>
+      </div>
+      <output data-token-status role="status" aria-live="polite">{token_group_count} 组全部展开。</output>
     </form>
-    <noscript><p class="no-script-note"><strong>无 JavaScript：</strong>全部 token 默认展开；可通过每组标题原生收起或展开，也可使用上方链接跳转，核心内容不需要脚本。</p></noscript>
+    <noscript><p class="no-script-note"><strong>无 JavaScript：</strong>全部 token 默认展开，核心内容不需要脚本。筛选的“无匹配”提示和“运行错误”后的“重试”需要 JavaScript；若本地数据为空，页面会直接显示“空数据”说明和品牌基线链接。可逐组收起或展开、使用上方链接跳转，或打开“本地内容数据”；若显示异常，可重新加载本页。</p></noscript>
+    {render_token_state(token_status)}
     {render_token_groups(token_status)}
   </section>
 
