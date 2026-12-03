@@ -2,7 +2,7 @@
 
 ## 1. 线性 pipeline
 
-- [ ] 1.1 在 docs/research/spike-11-topology-benchmarks/topics/线性-pipeline.md 建立“线性 pipeline”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
+- [x] 1.1 在 docs/research/spike-11-topology-benchmarks/topics/线性-pipeline.md 建立“线性 pipeline”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
 - [ ] 1.2 为“线性 pipeline”新增本地有效合成夹具 spikes/spike-11-topology-benchmarks/fixtures/线性-pipeline-valid.json，并在 spikes/spike-11-topology-benchmarks/README.md 说明字段和关系；验收：python -m json.tool spikes/spike-11-topology-benchmarks/fixtures/线性-pipeline-valid.json 可解析。
 - [ ] 1.3 在 spikes/spike-11-topology-benchmarks/tests/test_线性_pipeline.py 写预期行为测试，并在 spikes/spike-11-topology-benchmarks/src/线性_pipeline.py 放置显式未实现 stub；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：失败点是预期行为断言而不是导入或语法错误。
 - [ ] 1.4 实现 spikes/spike-11-topology-benchmarks/src/线性_pipeline.py 中处理“线性 pipeline”的确定性逻辑；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：前一项有效案例测试通过且结果与契约一致。
