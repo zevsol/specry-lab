@@ -19,6 +19,100 @@ class RunnerStateTransitionTests(unittest.TestCase):
 
         self.assertEqual(fixture["expected"], actual)
 
+    def test_unknown_event_returns_exact_diagnostic(self):
+        fixture_path = SPIKE_DIR / "fixtures" / "runner-状态转换表-invalid.json"
+        fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
+
+        actual = runner_state_transition.transition(fixture["input"])
+
+        self.assertEqual(
+            {
+                "accepted": False,
+                "run_id": "SYNTH-RUN-002",
+                "from_state": "running",
+                "event": "restart",
+                "to_state": "running",
+                "diagnostics": [
+                    {
+                        "code": "RUNNER_UNKNOWN_EVENT",
+                        "path": "input.event",
+                        "message": (
+                            "unknown event 'restart'; expected one of: "
+                            "cancel, dispatch, fail, succeed, timeout"
+                        ),
+                    }
+                ],
+            },
+            actual,
+        )
+
+    def test_invalid_transition_preserves_terminal_state(self):
+        actual = runner_state_transition.transition(
+            {
+                "run_id": "SYNTH-RUN-003",
+                "from_state": "succeeded",
+                "event": "cancel",
+            }
+        )
+
+        self.assertEqual(
+            {
+                "accepted": False,
+                "run_id": "SYNTH-RUN-003",
+                "from_state": "succeeded",
+                "event": "cancel",
+                "to_state": "succeeded",
+                "diagnostics": [
+                    {
+                        "code": "RUNNER_INVALID_TRANSITION",
+                        "path": "input.event",
+                        "message": "event 'cancel' is not allowed from state 'succeeded'",
+                    }
+                ],
+            },
+            actual,
+        )
+
+    def test_multiple_diagnostics_have_exact_stable_order(self):
+        request = {
+            "event": "restart",
+            "from_state": "paused",
+            "run_id": "SYNTH-RUN-004",
+        }
+        expected = {
+            "accepted": False,
+            "run_id": "SYNTH-RUN-004",
+            "from_state": "paused",
+            "event": "restart",
+            "to_state": "paused",
+            "diagnostics": [
+                {
+                    "code": "RUNNER_UNKNOWN_EVENT",
+                    "path": "input.event",
+                    "message": (
+                        "unknown event 'restart'; expected one of: "
+                        "cancel, dispatch, fail, succeed, timeout"
+                    ),
+                },
+                {
+                    "code": "RUNNER_UNKNOWN_STATE",
+                    "path": "input.from_state",
+                    "message": (
+                        "unknown state 'paused'; expected one of: "
+                        "cancelled, failed, queued, running, succeeded, timed_out"
+                    ),
+                },
+            ],
+        }
+
+        first = runner_state_transition.transition(request)
+        replay = runner_state_transition.transition(
+            dict(reversed(list(request.items())))
+        )
+
+        self.assertEqual(expected, first)
+        self.assertEqual(first, replay)
+
 
 if __name__ == "__main__":
     unittest.main()
