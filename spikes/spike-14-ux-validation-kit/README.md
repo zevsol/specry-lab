@@ -30,6 +30,20 @@
 - `architecture`、`flows`、`tasks` 为空是当前输入状态，不表示系统已经生成、执行或持久化任何后续阶段。
 - 该输入契约没有项目根实体、项目路径或持久化字段，不能从 Idea 的 `id` 推断项目身份或存储位置。
 
+## 首次创建项目流程：无效合成夹具
+
+夹具路径：`fixtures/首次创建项目流程-invalid.json`。
+
+该文件与有效夹具的唯一差异是 `ideas[0].statement` 使用空字符串，其余字段保持不变。
+
+### 无效字段与预期拒绝原因
+
+| JSON 路径 | 无效值 | 预期拒绝原因 |
+| --- | --- | --- |
+| `/ideas/0/statement` | `""` | Idea 的 `statement` 必须是非空字符串；空字符串不满足最小长度 1 的输入契约。 |
+
+依据 `docs/research/spike-14-ux-validation-kit/topics/首次创建项目流程.md` 的 A-02，预期本地校验拒绝该草稿，并在 `/ideas/0/statement` 指出 `statement` 必须是非空字符串。该预期仅描述合成草稿的结构校验，不表示项目创建、确认或落盘结果。
+
 ## 观察结果（仓库契约）
 
 - `spikes/spike-03-decomposer-contract/decomposer-contract.schema.json` 要求根对象包含上述四个数组，其中 `ideas` 至少一项，其他数组可以为空。
@@ -38,9 +52,10 @@
 
 ## 限制
 
-- 本夹具是单个合成样本，不能代表真实项目分布或首次使用者的行为。
+- 有效夹具是单个合成样本，不能代表真实项目分布或首次使用者的行为。
+- 无效夹具只覆盖空 `statement` 这一类单字段缺陷，不证明其他无效输入或组合缺陷的处理结果。
 - JSON 可解析不等于通过既有 Schema 或手写校验器，也不等于业务流程完成。
-- 本任务未运行后续任务才定义的 Spike 14 原型或单元测试，也未验证真实用户能否发现、理解或完成创建流程。
+- 现有 Spike 14 单元测试只覆盖有效夹具；本任务未新增无效输入的诊断断言，也未验证真实用户能否发现、理解或完成创建流程。
 
 ## 未验证假设
 
@@ -52,6 +67,7 @@
 
 ```bash
 python -m json.tool spikes/spike-14-ux-validation-kit/fixtures/首次创建项目流程-valid.json
+python -m json.tool spikes/spike-14-ux-validation-kit/fixtures/首次创建项目流程-invalid.json
 ```
 
-该命令只验证 JSON 语法并格式化输出，不验证 Schema、业务有效性或项目创建结果。
+这些命令只验证 JSON 语法并格式化输出，不验证 Schema、业务有效性或项目创建结果。
