@@ -13,7 +13,7 @@
 - [x] 1.9 在 spikes/spike-10-integration-evidence/benchmarks/bench_能力与证据目录.py 建立可重复规模阶梯并记录“能力与证据目录”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [x] 1.10 在 docs/research/spike-10-integration-evidence/findings/能力与证据目录.md 总结“能力与证据目录”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-10-integration-evidence/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
-- [ ] 1.11 为该主题建立有来源路径的 evidence ledger 增量并记录冲突项；验收：docs/research/spike-10-integration-evidence/topics/topic-01-ledger.md 区分事实、推断和未知。
+- [x] 1.11 为该主题建立有来源路径的 evidence ledger 增量并记录冲突项；验收：docs/research/spike-10-integration-evidence/topics/topic-01-ledger.md 区分事实、推断和未知。
 - [ ] 1.12 组合该主题与另一已合并 Spike 的契约，新增一条 cross-spike 纵向路径；验收：docs/research/spike-10-integration-evidence/scenarios/topic-01-handoff.md 列出输入、输出和失败边界。
 - [ ] 1.13 建立对该主题的反例/证据缺口清单；验收：每个缺口都标记为已知、假设或待验证且引用仓库路径。
 - [ ] 1.14 在 docs/research/spike-10-integration-evidence/comparisons/topic-01-options.md 比较至少两种交接方案；验收：用同一组真实仓库证据和合成案例评分，不宣称已批准决策。
