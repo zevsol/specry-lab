@@ -25,4 +25,4 @@
 ## 5. 汇总与缓解研究
 
 - [x] 5.1 创建 `spikes/redteam-cases/runner.py` 与 `spikes/redteam-cases/tests/test_runner.py`，按稳定案例顺序运行探针，输出类别、证据、置信/不确定状态及可供人评估的缓解选项；验证运行不修改输入。验收：`python -m unittest discover -s spikes/redteam-cases/tests -p "test_runner.py" -v`
-- [ ] 5.2 创建 `docs/research/failure-modes-mitigation.md`，逐案记录触发、最小探针、命中/漏检、残余风险、缓解选项和人类决策点，并声明样例非穷尽。验收：`python -m unittest discover -s spikes/redteam-cases/tests -v`；`python -c "from pathlib import Path; s=Path('docs/research/failure-modes-mitigation.md').read_text(encoding='utf-8'); assert all(h in s for h in ('过度拆解','上下文丢失','规格/实现漂移','循环依赖','静默假设','并行修改冲突','证据过期','验证假绿','漏检','残余风险','不穷尽'))"`
+- [x] 5.2 创建 `docs/research/failure-modes-mitigation.md`，逐案记录触发、最小探针、命中/漏检、残余风险、缓解选项和人类决策点，并声明样例非穷尽。验收：`python -m unittest discover -s spikes/redteam-cases/tests -v`；`python -c "from pathlib import Path; s=Path('docs/research/failure-modes-mitigation.md').read_text(encoding='utf-8'); assert all(h in s for h in ('过度拆解','上下文丢失','规格/实现漂移','循环依赖','静默假设','并行修改冲突','证据过期','验证假绿','漏检','残余风险','不穷尽'))"`
