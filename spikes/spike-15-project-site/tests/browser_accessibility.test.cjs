@@ -314,7 +314,7 @@ test("Chromium keyboard, accessible names, and semantics", { timeout: 45000 }, a
     assert.ok(byRole("columnheader").length >= 12);
     assert.equal(byRole("rowheader").length, 20);
 
-    const interactiveRoles = new Set(["link", "button", "searchbox", "DisclosureTriangle"]);
+    const interactiveRoles = new Set(["link", "button", "searchbox", "combobox", "DisclosureTriangle"]);
     const interactive = exposed.filter((node) => interactiveRoles.has(node.role?.value));
     assert.ok(interactive.length >= 20);
     assert.deepEqual(interactive.filter((node) => !name(node)).map((node) => node.role.value), []);

@@ -32,15 +32,43 @@
     return query.trim().toLowerCase();
   }
 
-  function formatFilterStatus(total, matchCount, query) {
+  function buildTokenIndex(rows) {
+    return rows.map((row) => ({
+      row,
+      groupKey: row.dataset.groupKey || "",
+      searchText: normalizeQuery(row.dataset.search || ""),
+    }));
+  }
+
+  function filterTokenIndex(index, query, groupKey = "") {
     const normalized = normalizeQuery(query);
-    if (!normalized) {
+    return index.filter((entry) =>
+      (!groupKey || entry.groupKey === groupKey)
+      && (!normalized || entry.searchText.includes(normalized)),
+    );
+  }
+
+  function formatFilterStatus(total, matchCount, query, groupLabel = "") {
+    const normalized = normalizeQuery(query);
+    if (!normalized && !groupLabel) {
       return "";
     }
-    if (matchCount === 0) {
-      return `没有匹配“${query.trim()}”的 token。请更换关键词，或选择“清除筛选”恢复全部 ${total} 条。`;
+    if (!groupLabel) {
+      if (matchCount === 0) {
+        return `没有匹配“${query.trim()}”的 token。请更换关键词，或选择“清除筛选”恢复全部 ${total} 条。`;
+      }
+      return `找到 ${matchCount} 条匹配 token；选择“清除筛选”可恢复全部 ${total} 条。`;
     }
-    return `找到 ${matchCount} 条匹配 token；选择“清除筛选”可恢复全部 ${total} 条。`;
+
+    const conditions = [`分组“${groupLabel}”`];
+    if (normalized) {
+      conditions.push(`关键词“${query.trim()}”`);
+    }
+    const description = `条件（${conditions.join("、")}）`;
+    if (matchCount === 0) {
+      return `没有匹配${description}的 token。请更换条件，或选择“清除筛选”恢复全部 ${total} 条。`;
+    }
+    return `${description}命中 ${matchCount} 条 token；选择“清除筛选”可恢复全部 ${total} 条。`;
   }
 
   function showState(parts, stateName, message) {
@@ -115,9 +143,10 @@
       const expandButton = controls.querySelector("[data-expand-all]");
       const collapseButton = controls.querySelector("[data-collapse-all]");
       const filterInput = controls.querySelector("[data-token-filter]");
+      const groupFilter = controls.querySelector("[data-token-group-filter]");
       const clearButton = controls.querySelector("[data-clear-filter]");
       const status = controls.querySelector("[data-token-status]");
-      if (!expandButton || !collapseButton || !filterInput || !clearButton || !status) {
+      if (!expandButton || !collapseButton || !filterInput || !groupFilter || !clearButton || !status) {
         showRuntimeError(parts, controls);
         return;
       }
@@ -134,32 +163,34 @@
         collapseButton.disabled = visible.length === 0 || openCount === 0;
       }
 
+      const tokenIndex = buildTokenIndex(rows);
+
       function applyFilter() {
         const query = filterInput.value;
         const normalized = normalizeQuery(query);
-        let matchCount = 0;
+        const groupKey = groupFilter.value;
+        const matchingEntries = filterTokenIndex(tokenIndex, query, groupKey);
+        const matchingRows = new Set(matchingEntries.map((entry) => entry.row));
+        const matchCount = matchingEntries.length;
 
         for (const row of rows) {
-          const searchText = (row.dataset.search || "").toLowerCase();
-          const matches = !normalized || searchText.includes(normalized);
-          row.hidden = !matches;
-          if (matches) {
-            matchCount += 1;
-          }
+          row.hidden = !matchingRows.has(row);
         }
 
         for (const group of groups) {
-          group.hidden = !rows.some(
-            (row) => row.dataset.groupKey === group.dataset.groupKey && !row.hidden,
+          group.hidden = !matchingEntries.some(
+            (entry) => entry.groupKey === group.dataset.groupKey,
           );
-          if (normalized && !group.hidden) {
+          if ((normalized || groupKey) && !group.hidden) {
             group.open = true;
           }
         }
 
-        clearButton.disabled = !normalized;
+        clearButton.disabled = !normalized && !groupKey;
         synchronize();
-        const filterStatus = formatFilterStatus(rows.length, matchCount, query);
+        const selectedGroup = groups.find((group) => group.dataset.groupKey === groupKey);
+        const groupLabel = selectedGroup ? selectedGroup.dataset.label : groupKey;
+        const filterStatus = formatFilterStatus(rows.length, matchCount, query, groupLabel);
         if (filterStatus) {
           showState(parts, matchCount === 0 ? "no-match" : "matches", filterStatus);
         } else {
@@ -197,8 +228,10 @@
         }
       });
       filterInput.oninput = guard(applyFilter);
+      groupFilter.onchange = guard(applyFilter);
       clearButton.onclick = guard(() => {
         filterInput.value = "";
+        groupFilter.value = "";
         applyFilter();
         filterInput.focus();
       });
@@ -213,7 +246,13 @@
   }
 
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = { formatGroupStatus, initialize, setAllGroups };
+    module.exports = {
+      buildTokenIndex,
+      filterTokenIndex,
+      formatGroupStatus,
+      initialize,
+      setAllGroups,
+    };
   }
 
   if (typeof document !== "undefined") {

@@ -120,9 +120,9 @@ class BrandBaselineAccessibilityTest(unittest.TestCase):
                 self.assertTrue(node_text(node) or node["attributes"].get("aria-label", "").strip())
 
         labels = {node["attributes"].get("for"): node for node in self.nodes("label")}
-        for input_node in self.nodes("input"):
-            with self.subTest(input=input_node["attributes"]):
-                label = labels.get(input_node["attributes"].get("id"))
+        for control in [*self.nodes("input"), *self.nodes("select")]:
+            with self.subTest(control=control["attributes"]):
+                label = labels.get(control["attributes"].get("id"))
                 self.assertIsNotNone(label)
                 self.assertTrue(node_text(label))
 
@@ -160,7 +160,7 @@ class BrandBaselineAccessibilityTest(unittest.TestCase):
             self.assertTrue(all(node["attributes"].get("scope") in {"col", "row"} for node in headers))
 
     def test_focus_styles_are_explicit_and_tab_order_has_no_positive_indices(self):
-        for selector in ("a:focus-visible", "button:focus-visible", "input:focus-visible", "summary:focus-visible"):
+        for selector in ("a:focus-visible", "button:focus-visible", "input:focus-visible", "select:focus-visible", "summary:focus-visible"):
             self.assertIn(selector, self.css)
         self.assertIn("outline: calc(var(--border-width-default) * 3) solid var(--color-focus-visible)", self.css)
         self.assertIn("outline-offset: var(--space-unit)", self.css)

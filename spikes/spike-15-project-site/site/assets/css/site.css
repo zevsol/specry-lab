@@ -47,6 +47,7 @@ a {
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
+select:focus-visible,
 summary:focus-visible {
   outline: calc(var(--border-width-default) * 3) solid var(--color-focus-visible);
   outline-offset: var(--space-unit);
@@ -250,7 +251,8 @@ h2 {
   font-weight: 700;
 }
 
-.token-filter input {
+.token-filter input,
+.token-filter select {
   flex: 1 1 12rem;
   min-width: 0;
   padding: calc(var(--space-unit) * 2) calc(var(--space-unit) * 3);
@@ -442,7 +444,8 @@ thead {
     flex: 1 1 8rem;
   }
 
-  .token-filter input {
+  .token-filter input,
+  .token-filter select {
     flex-basis: 10rem;
   }
 

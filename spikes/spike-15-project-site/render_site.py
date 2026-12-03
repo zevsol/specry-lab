@@ -245,6 +245,10 @@ def render_page(data):
       <div class="token-filter">
         <label for="token-filter">筛选 token</label>
         <input id="token-filter" type="search" data-token-filter autocomplete="off">
+        <label for="token-group-filter">Token 分组</label>
+        <select id="token-group-filter" data-token-group-filter>
+          <option value="">全部分组</option>{"".join(f'<option value="{key}">{escape(label)}</option>' for label, key in TOKEN_GROUPS if token_status.get(key))}
+        </select>
         <button type="button" data-clear-filter disabled>清除筛选</button>
       </div>
       <output data-token-status role="status" aria-live="polite">{token_group_count} 组全部展开。</output>

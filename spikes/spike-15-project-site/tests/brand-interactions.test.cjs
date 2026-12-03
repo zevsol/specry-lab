@@ -1,6 +1,8 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const {
+  buildTokenIndex,
+  filterTokenIndex,
   formatGroupStatus,
   initialize,
   setAllGroups,
@@ -39,12 +41,14 @@ function createPage(labels) {
   const expandButton = eventTarget({ disabled: false });
   const collapseButton = eventTarget({ disabled: false });
   const filterInput = eventTarget({ value: "", focus() {} });
+  const groupFilter = eventTarget({ value: "" });
   const clearButton = eventTarget({ disabled: true });
   const status = eventTarget({ textContent: "" });
   const controlParts = {
     "[data-expand-all]": expandButton,
     "[data-collapse-all]": collapseButton,
     "[data-token-filter]": filterInput,
+    "[data-token-group-filter]": groupFilter,
     "[data-clear-filter]": clearButton,
     "[data-token-status]": status,
   };
@@ -92,6 +96,7 @@ function createPage(labels) {
     expandButton,
     collapseButton,
     filterInput,
+    groupFilter,
     clearButton,
     status,
     state,
@@ -183,6 +188,57 @@ test("keyboard focus moves before an activated control becomes disabled", () => 
   assert.equal(page.documentRoot.activeElement, page.filterInput);
 });
 
+test("local token index applies query and group as AND conditions", () => {
+  const page = createPage(["色彩", "字体", "动效候选"]);
+  const index = buildTokenIndex(page.rows);
+
+  assert.equal(index.length, 3);
+  assert.deepEqual(
+    filterTokenIndex(index, " TOKEN-1 ", "group-1").map((entry) => entry.row),
+    [page.rows[1]],
+  );
+  assert.deepEqual(filterTokenIndex(index, "token-1", "group-0"), []);
+  assert.equal(filterTokenIndex(index, " ", "").length, 3);
+});
+
+test("combined filters expose hits, no matches, and clearing", () => {
+  const page = createPage(["色彩", "字体", "动效候选"]);
+  initialize(page.documentRoot);
+
+  page.groupFilter.value = "group-1";
+  page.groupFilter.dispatch("change");
+  page.filterInput.value = "token-1";
+  page.filterInput.dispatch("input");
+
+  assert.equal(page.state.hidden, false);
+  assert.equal(page.state.dataset.state, "matches");
+  assert.match(page.stateMessage.textContent, /分组“字体”/);
+  assert.match(page.stateMessage.textContent, /关键词“token-1”/);
+  assert.match(page.stateMessage.textContent, /命中 1 条/);
+  assert.deepEqual(page.rows.map((row) => row.hidden), [true, false, true]);
+  assert.deepEqual(page.groups.map((group) => group.hidden), [true, false, true]);
+  assert.equal(page.clearButton.disabled, false);
+
+  page.groupFilter.value = "group-0";
+  page.groupFilter.dispatch("change");
+
+  assert.equal(page.state.dataset.state, "no-match");
+  assert.match(page.stateMessage.textContent, /没有匹配/);
+  assert.match(page.stateMessage.textContent, /分组“色彩”/);
+  assert.match(page.stateMessage.textContent, /关键词“token-1”/);
+  assert.ok(page.rows.every((row) => row.hidden));
+  assert.ok(page.groups.every((group) => group.hidden));
+
+  page.clearButton.dispatch("click");
+
+  assert.equal(page.filterInput.value, "");
+  assert.equal(page.groupFilter.value, "");
+  assert.equal(page.clearButton.disabled, true);
+  assert.equal(page.state.hidden, true);
+  assert.ok(page.rows.every((row) => !row.hidden));
+  assert.ok(page.groups.every((group) => !group.hidden));
+});
+
 test("no-match state explains recovery and clearing restores every row", () => {
   const page = createPage(["色彩", "字体"]);
   initialize(page.documentRoot);
@@ -264,14 +320,17 @@ test("filter runtime errors restore static content and can be retried", () => {
   initialize(page.documentRoot);
 
   let shouldFail = true;
-  const originalSearch = page.rows[2].dataset.search;
-  Object.defineProperty(page.rows[2].dataset, "search", {
+  let query = "";
+  Object.defineProperty(page.filterInput, "value", {
     configurable: true,
     get() {
       if (shouldFail) {
         throw new Error("synthetic filter failure");
       }
-      return originalSearch;
+      return query;
+    },
+    set(value) {
+      query = value;
     },
   });
 

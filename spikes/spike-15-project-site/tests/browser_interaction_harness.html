@@ -21,6 +21,7 @@
       const collapseButton = controls.querySelector("[data-collapse-all]");
       const status = controls.querySelector("[data-token-status]");
       const filterInput = controls.querySelector("[data-token-filter]");
+      const groupFilter = controls.querySelector("[data-token-group-filter]");
       const clearButton = controls.querySelector("[data-clear-filter]");
       const state = page.querySelector("[data-token-state]");
       const stateMessage = state.querySelector("[data-token-state-message]");
@@ -67,6 +68,19 @@
 
       clearButton.click();
       check("匹配后也可清除并恢复分组状态", state.hidden && tokenRows.every((row) => !row.hidden) && groups.every((group) => !group.hidden) && status.textContent === "4 组全部展开。");
+
+      groupFilter.value = "typography";
+      groupFilter.dispatchEvent(new Event("change", { bubbles: true }));
+      filterInput.value = "body";
+      filterInput.dispatchEvent(new Event("input", { bubbles: true }));
+      check("关键词与分组组合条件命中本地索引", tokenRows.filter((row) => !row.hidden).length === 3 && tokenRows.filter((row) => !row.hidden).every((row) => row.dataset.groupKey === "typography") && state.dataset.state === "matches" && stateMessage.textContent.includes("分组“字体”") && stateMessage.textContent.includes("关键词“body”"));
+
+      groupFilter.value = "color";
+      groupFilter.dispatchEvent(new Event("change", { bubbles: true }));
+      check("组合条件无匹配时显示恢复路径", state.dataset.state === "no-match" && tokenRows.every((row) => row.hidden) && groups.every((group) => group.hidden) && stateMessage.textContent.includes("没有匹配") && stateMessage.textContent.includes("分组“色彩”") && stateMessage.textContent.includes("关键词“body”"));
+
+      clearButton.click();
+      check("清除筛选同时重置关键词和分组", !filterInput.value && !groupFilter.value && clearButton.disabled && state.hidden && tokenRows.every((row) => !row.hidden) && groups.every((group) => !group.hidden));
 
       const buttonContainer = expandButton.parentElement;
       expandButton.remove();

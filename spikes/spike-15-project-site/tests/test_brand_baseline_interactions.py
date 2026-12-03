@@ -23,6 +23,9 @@ class InteractionParser(HTMLParser):
         self.scripts = []
         self.buttons = []
         self.outputs = []
+        self.rows = []
+        self.group_filters = []
+        self.group_options = []
         self.noscript_parts = []
         self._in_noscript = False
 
@@ -39,6 +42,12 @@ class InteractionParser(HTMLParser):
             self.buttons.append(attributes)
         elif tag == "output" and "data-token-status" in attributes:
             self.outputs.append(attributes)
+        elif tag == "tr" and "data-token-row" in attributes:
+            self.rows.append(attributes)
+        elif tag == "select" and "data-token-group-filter" in attributes:
+            self.group_filters.append(attributes)
+        elif tag == "option":
+            self.group_options.append(attributes)
         elif tag == "noscript":
             self._in_noscript = True
 
@@ -97,6 +106,27 @@ class BrandBaselineInteractionTest(unittest.TestCase):
         self.assertIn("summary:focus-visible", site_css)
         self.assertIn("button:focus-visible", site_css)
 
+    def test_local_index_fields_and_group_options_cover_every_token(self):
+        group_keys = [key for _, key in render_site.TOKEN_GROUPS]
+        self.assertEqual(len(self.parser.rows), 20)
+        self.assertEqual(
+            {row.get("data-group-key") for row in self.parser.rows},
+            set(group_keys),
+        )
+        for row in self.parser.rows:
+            self.assertTrue(row.get("data-search"))
+
+        self.assertEqual(len(self.parser.group_filters), 1)
+        self.assertEqual(self.parser.group_filters[0].get("id"), "token-group-filter")
+        self.assertIn(
+            '<label for="token-group-filter">Token 分组</label>',
+            self.html,
+        )
+        self.assertEqual(
+            [option.get("value") for option in self.parser.group_options],
+            ["", *group_keys],
+        )
+
     def test_script_is_local_deferred_and_dependency_free(self):
         self.assertEqual(len(self.parser.scripts), 1)
         script = self.parser.scripts[0]
@@ -123,7 +153,7 @@ class BrandBaselineInteractionTest(unittest.TestCase):
             0,
             msg=f"STDOUT:\n{completed.stdout}\nSTDERR:\n{completed.stderr}",
         )
-        self.assertIn("pass 12", completed.stdout)
+        self.assertIn("pass 14", completed.stdout)
         self.assertIn("fail 0", completed.stdout)
 
 

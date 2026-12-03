@@ -51,6 +51,10 @@
       <div class="token-filter">
         <label for="token-filter">筛选 token</label>
         <input id="token-filter" type="search" data-token-filter autocomplete="off">
+        <label for="token-group-filter">Token 分组</label>
+        <select id="token-group-filter" data-token-group-filter>
+          <option value="">全部分组</option><option value="color">色彩</option><option value="typography">字体</option><option value="space_and_shape">空间与形状</option><option value="motion">动效候选</option>
+        </select>
         <button type="button" data-clear-filter disabled>清除筛选</button>
       </div>
       <output data-token-status role="status" aria-live="polite">4 组全部展开。</output>
