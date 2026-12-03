@@ -342,3 +342,34 @@ PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s spikes/spike-06-yaml-ha
 
 - 四种算子、种子 `60211`、corpus 字段和期望值形状只是可替换实验选择，尚未验证为长期 fuzzing 契约或稳定 Schema。
 - 当前变体对真实项目缺陷的覆盖率、长期诊断语义以及这些预算是否适合生产仍未验证；本任务不批准 Specry 生产 API、资源预算或架构。
+
+## Topic 02 边界组合（任务 2.13）
+
+`src/topic_02_boundary_combinations.py` 生成 `fixtures/topic-02-boundary-combinations.json`，并提供独立的 `load_and_project()` 组合入口。夹具固定重复 mapping key、alias 深度、悬空数据节点引用和错误类型四个维度的全部 15 个非空组合，另含一个注入 9 条悬空引用的 `diagnostic-overflow` 变体，共 16 个无效变体。
+
+每项记录稳定 `id`、`defects`、`source`、内嵌 `yaml` 和精确 `expected.diagnostics`。实验常量固定为 alias 深度上限 2、展开上限 6、返回诊断上限 8；`defect_order` 只是生成维度顺序，组合入口实际按 alias 预算、重复 key、字段类型、数据引用的顺序短路。类型或引用诊断允许行列是 `null`，alias 与重复 key 诊断保留 1 基坐标。
+
+在仓库根目录运行：
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python spikes/spike-06-yaml-hardening/src/topic_02_boundary_combinations.py
+python -m json.tool spikes/spike-06-yaml-hardening/fixtures/topic-02-boundary-combinations.json
+python -m unittest discover -s spikes/spike-06-yaml-hardening/tests -v
+```
+
+### 观察结果
+
+- 任务 2.13 于 2026-12-03 实际运行生成命令及完整测试 discovery，结果为 `Ran 44 tests in 0.588s`、`OK`。
+- 16 个无效变体都被拒绝且不返回投影；每个变体至少一项、至多八项诊断，连续两次执行的结果及精确诊断字段一致。
+- 四个单缺陷变体分别覆盖 `duplicate-mapping-key`、`alias-depth-exceeded`、`missing-reference` 和 `invalid-type`。九条悬空引用只返回前八条；另一个深度 2 对照被接受且无诊断。
+
+### 限制
+
+- “悬空引用”仅指数据节点 ID 缺失，不是未定义 YAML alias。矩阵只覆盖普通字符串重复 key、一条三级 alias 链和 `output_ids` 的 string/sequence 类型错误。
+- 短路意味着多缺陷组合不一定报告所有注入缺陷。诊断数量上限不等于解析或校验工作量上限，截断结果也没有摘要诊断。
+- 实测仅限当前环境、本地合成输入和同进程重复执行，不代表真实项目、跨版本稳定性、性能或资源安全。
+
+### 未验证假设
+
+- 实验预算、诊断字段与排序、短路优先级及“不报告全部缺陷仍满足组合拒绝”的解释都不是已批准的 Specry 产品契约。
+- 详细证据边界和未决项见 `docs/research/spike-06-yaml-hardening/findings/topic-02-boundary-combinations.md`。

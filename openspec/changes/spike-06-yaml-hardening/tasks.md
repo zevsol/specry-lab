@@ -36,7 +36,7 @@
 
 - [x] 2.11 为该主题加入可复现的 mutation corpus，固定随机种子并写入 spikes/spike-06-yaml-hardening/fixtures/mutations/topic-02.json；验收：同一命令连续两次生成内容完全相同。
 - [x] 2.12 把该主题结果与同 Spike 的相邻投影/引用行为组合，新增独立回归测试；运行 python -m unittest discover -s spikes/spike-06-yaml-hardening/tests -v，验收：输入输出关系和诊断顺序明确断言。
-- [ ] 2.13 生成重复 key、alias 深度、悬空引用和错误类型的边界组合；运行 python -m unittest discover -s spikes/spike-06-yaml-hardening/tests -v，验收：每个变体被拒绝且诊断有限、稳定。
+- [x] 2.13 生成重复 key、alias 深度、悬空引用和错误类型的边界组合；运行 python -m unittest discover -s spikes/spike-06-yaml-hardening/tests -v，验收：每个变体被拒绝且诊断有限、稳定。
 - [ ] 2.14 在 docs/research/spike-06-yaml-hardening/comparisons/topic-02-compatibility.md 比较旧 fixture 与新规范化行为；验收：每行可追溯到实际夹具和重放命令。
 - [ ] 2.15 在 spikes/spike-06-yaml-hardening/benchmarks/topic-02-scale.py 对 10、100、1000 条记录测量投影计数；验收：命令产出机器可读结果，不设无证据门槛。
 - [ ] 2.16 为该主题添加恶意/超限输入的安全回归测试；运行 python -m unittest discover -s spikes/spike-06-yaml-hardening/tests -v，验收：不执行外部操作、不泄漏输入片段且返回稳定诊断。
