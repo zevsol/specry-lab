@@ -1,0 +1,92 @@
+{
+  "fixture": "线性-pipeline-valid",
+  "raw": "x",
+  "stages": [
+    {
+      "name": "A",
+      "inputs": [
+        "raw"
+      ],
+      "outputs": [
+        "a"
+      ],
+      "operation": {
+        "type": "append",
+        "suffix": "A"
+      }
+    },
+    {
+      "name": "B",
+      "inputs": [
+        "a"
+      ],
+      "outputs": [
+        "b"
+      ],
+      "operation": {
+        "type": "append",
+        "suffix": "B"
+      }
+    },
+    {
+      "name": "C",
+      "inputs": [
+        "b"
+      ],
+      "outputs": [
+        "c"
+      ],
+      "operation": {
+        "type": "append",
+        "suffix": "C"
+      }
+    }
+  ],
+  "expected": {
+    "ok": true,
+    "error": "",
+    "final_state": {
+      "raw": "x",
+      "a": "xA",
+      "b": "xAB",
+      "c": "xABC"
+    },
+    "connection_order": [
+      "A",
+      "B",
+      "C"
+    ],
+    "trajectory": [
+      {
+        "index": 0,
+        "name": "A",
+        "inputs": {
+          "raw": "x"
+        },
+        "outputs": {
+          "a": "xA"
+        }
+      },
+      {
+        "index": 1,
+        "name": "B",
+        "inputs": {
+          "a": "xA"
+        },
+        "outputs": {
+          "b": "xAB"
+        }
+      },
+      {
+        "index": 2,
+        "name": "C",
+        "inputs": {
+          "b": "xAB"
+        },
+        "outputs": {
+          "c": "xABC"
+        }
+      }
+    ]
+  }
+}
