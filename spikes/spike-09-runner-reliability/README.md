@@ -71,3 +71,40 @@ python -m json.tool spikes/spike-09-runner-reliability/fixtures/runner-状态转
 ### 未验证假设
 
 后续处理器能否以结构化诊断拒绝未知事件，以及该拒绝如何映射到 CLI 与 HTTP adapter，均尚未验证。
+
+## topic-01：固定种子请求序列
+
+夹具：`fixtures/mutations/topic-01.json`；生成器：`src/generate_topic_01_mutations.py`。生成器只使用 Python 标准库和本地合成数据，默认种子固定为 `90111`。
+
+### 合成契约
+
+根对象的 `seed` 记录种子，`requests` 的顺序就是请求序列。每个请求尝试包含以下字段：
+
+| 字段 | 含义 |
+| --- | --- |
+| `request_id` | 逻辑请求标识；重试尝试沿用该值。 |
+| `run_id` | 单次尝试的运行标识；重试使用新值。 |
+| `idempotency_key` | 合成幂等键；同一逻辑请求的重试沿用该值。 |
+| `attempt` | 从 1 开始的尝试编号。 |
+| `planned_outcome` | 计划注入的合成终态：`succeeded`、`cancelled` 或 `timed_out`。 |
+
+固定序列包含直接成功、取消、超时，以及一次“首次超时、第二次成功”的重试。随机数只用于打乱逻辑请求的顺序；同一逻辑请求的各尝试保持相邻且按 `attempt` 递增排列。
+
+### 本地复现
+
+从仓库根目录执行以下命令会原地重建夹具；相同代码和种子产生相同 UTF-8 字节内容：
+
+```sh
+python spikes/spike-09-runner-reliability/src/generate_topic_01_mutations.py
+python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v
+```
+
+测试还在隔离的临时输出路径上跨进程重复生成并逐字节比较，不需要网络或外部模型。
+
+### 限制
+
+`planned_outcome` 是待后续故障注入使用的计划值，不是真实 runner 的观察结果。本任务不执行请求、不推进状态机，也不验证取消传播、实际超时、幂等裁决或重试策略。重复生成只在当前本地 Python 环境中验证，不声明跨 Python 版本的 `random.shuffle` 顺序兼容性。
+
+### 未验证假设
+
+“重试沿用逻辑请求标识和幂等键、但使用新 `run_id`”仅是后续合成实验的输入约定，能否满足 CLI/HTTP parity、并发终态唯一性及真实 runner 语义尚未验证。

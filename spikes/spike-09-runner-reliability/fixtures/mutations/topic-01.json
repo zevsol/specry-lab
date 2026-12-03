@@ -1,0 +1,41 @@
+{
+  "fixture_id": "topic-01-request-sequence-v1",
+  "requests": [
+    {
+      "attempt": 1,
+      "idempotency_key": "synth-t01-idempotency-04",
+      "planned_outcome": "timed_out",
+      "request_id": "SYNTH-T01-REQUEST-04",
+      "run_id": "SYNTH-T01-RUN-04-01"
+    },
+    {
+      "attempt": 2,
+      "idempotency_key": "synth-t01-idempotency-04",
+      "planned_outcome": "succeeded",
+      "request_id": "SYNTH-T01-REQUEST-04",
+      "run_id": "SYNTH-T01-RUN-04-02"
+    },
+    {
+      "attempt": 1,
+      "idempotency_key": "synth-t01-idempotency-03",
+      "planned_outcome": "timed_out",
+      "request_id": "SYNTH-T01-REQUEST-03",
+      "run_id": "SYNTH-T01-RUN-03-01"
+    },
+    {
+      "attempt": 1,
+      "idempotency_key": "synth-t01-idempotency-01",
+      "planned_outcome": "succeeded",
+      "request_id": "SYNTH-T01-REQUEST-01",
+      "run_id": "SYNTH-T01-RUN-01-01"
+    },
+    {
+      "attempt": 1,
+      "idempotency_key": "synth-t01-idempotency-02",
+      "planned_outcome": "cancelled",
+      "request_id": "SYNTH-T01-REQUEST-02",
+      "run_id": "SYNTH-T01-RUN-02-01"
+    }
+  ],
+  "seed": 90111
+}
