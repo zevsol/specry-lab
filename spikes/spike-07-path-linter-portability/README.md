@@ -1,6 +1,6 @@
 # Spike-07：路径检查器可移植性
 
-本目录包含可替换的 Phase-0 合成实验材料，不代表已批准的 Specry 架构、生产 API 或仓库安全策略。当前包含“POSIX dot segment 归一化”的有效/无效输入夹具与候选归一化实现、“Windows drive 与根目录语义”的有效/无效输入夹具、“UNC 网络路径识别”的有效/无效输入夹具、“混合斜杠规范化”的有效/无效输入夹具、“URL percent escape 解码策略”的有效/无效输入夹具，以及“Unicode NFC 与 NFD 等价性”的有效输入夹具。
+本目录包含可替换的 Phase-0 合成实验材料，不代表已批准的 Specry 架构、生产 API 或仓库安全策略。当前包含“POSIX dot segment 归一化”的有效/无效输入夹具与候选归一化实现、“Windows drive 与根目录语义”的有效/无效输入夹具、“UNC 网络路径识别”的有效/无效输入夹具、“混合斜杠规范化”的有效/无效输入夹具、“URL percent escape 解码策略”的有效/无效输入夹具，以及“Unicode NFC 与 NFD 等价性”的有效/无效输入夹具。
 
 ## Unicode NFC 与 NFD 等价性有效夹具（任务 6.2）
 
@@ -48,6 +48,37 @@ python -m json.tool spikes/spike-07-path-linter-portability/fixtures/unicode-nfc
 ```
 
 该命令只验证 JSON 语法，不验证候选 NFC 规范化或等价行为。
+
+## Unicode NFC 与 NFD 等价性无效夹具（任务 6.5）
+
+`fixtures/unicode-nfc-与-nfd-等价性-invalid.json` 收录一个本地合成的明确无效输入。唯一无效字段是 `pairs[0].left`，并由 `pairs[0].invalid_field = "left"` 明确指出。该字段在从零开始的偏移 `8` 包含 NUL（`U+0000`），后随 `e` 与组合 acute accent（`U+0301`），违反候选输入必须是非空、可按 UTF-8 编码且不含 NUL 的字符串这一约束。`pairs[0].right` 是有效的 NFC 字符串 `docs/café.txt`，但不能消除左侧输入的缺陷。
+
+本夹具复用有效夹具的 `schema_version`、`unicode_normalization`、`pairs[].id`、`pairs[].left` 和 `pairs[].right`，并增加以下字段：
+
+| 字段 | 含义 |
+| --- | --- |
+| `pairs[].invalid_field` | 相对当前路径对对象的无效字段路径；本例为 `left`，对应 `pairs[0].left`。 |
+| `pairs[].expected_rejection_reason` | 预期拒绝原因；本例明确指出 `left` 在偏移 `8` 包含 NUL（`U+0000`），因而不属于候选输入域。 |
+
+### 观察结果
+
+从仓库根目录实际运行下方 JSON 校验命令，退出码为 `0` 并输出格式化 JSON。该结果只证明夹具语法可解析，不是当前 NFC 规范化实现对无效输入的拒绝观察。
+
+### 限制
+
+`expected_rejection_reason` 是依据候选输入契约记录的预期，不是稳定诊断码、错误位置契约或当前 `normalize_unicode_nfc` 的实测输出。本任务不修改规范化实现或行为测试；JSON 语法解析不验证该预期拒绝原因、NFC/NFD 等价行为、输入路径指向的文件系统对象或网络资源。
+
+### 未验证假设
+
+把 NUL 排除在输入域之外来自本 Spike 的候选契约。真实调用方是否需要该限制、应由哪一层执行拒绝，以及相应诊断形式均未验证；NFC canonical 相同的路径应被视为等价引用还是重复碰撞仍是证据基线中的 U01。本夹具不构成已批准的 Specry 架构、生产 API 或跨平台政策。
+
+### 本地验证
+
+```sh
+python -m json.tool spikes/spike-07-path-linter-portability/fixtures/unicode-nfc-与-nfd-等价性-invalid.json
+```
+
+该命令只验证 JSON 语法，不验证输入域拒绝或 NFC/NFD 等价行为。
 
 ## URL percent escape 解码策略有效夹具（任务 5.2）
 
