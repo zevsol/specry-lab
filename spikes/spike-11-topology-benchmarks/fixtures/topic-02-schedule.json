@@ -1,0 +1,50 @@
+{
+  "fixture": "topic-02-schedule",
+  "seed": 20261203,
+  "branch_count": 4,
+  "node_cost": 1,
+  "expected": {
+    "completion_sequence": [
+      "root",
+      "branch_002",
+      "branch_001",
+      "branch_003",
+      "branch_000",
+      "join"
+    ],
+    "critical_path_ranks": [
+      3,
+      2,
+      2,
+      2,
+      2,
+      1
+    ],
+    "ready_before": [
+      [
+        "root"
+      ],
+      [
+        "branch_002",
+        "branch_001",
+        "branch_003",
+        "branch_000"
+      ],
+      [
+        "branch_001",
+        "branch_003",
+        "branch_000"
+      ],
+      [
+        "branch_003",
+        "branch_000"
+      ],
+      [
+        "branch_000"
+      ],
+      [
+        "join"
+      ]
+    ]
+  }
+}
