@@ -30,7 +30,18 @@
 
 - **无效字段**：根属性 `unexpected`，JSON Pointer 为 `/unexpected`。
 - **预期拒绝原因**：探索性 Schema 草案只允许 `ideas`、`architecture`、`flows`、`tasks` 四个根属性，并设置 `additionalProperties: false`；`unexpected` 是不允许的额外根属性，因此文档应被拒绝。
-- 探索性验收预期是返回且仅返回一个未知根属性诊断，`path` 为 `/unexpected`，`message` 明确包含 `unexpected`；稳定诊断码与完整消息由后续任务固定。
+- **预期诊断**：返回且仅返回 `{"code": "unknown_root_property", "path": "/unexpected", "message": "根对象不允许额外属性 unexpected。"}`。
+
+### 稳定诊断契约（探索性）
+
+以下稳定性仅属于这个可替换的 Phase-0 原型，不构成 Specry 生产诊断协议。
+
+| 条件 | `code` | `path` | `message` |
+| --- | --- | --- | --- |
+| 根值不是对象 | `invalid_document` | 空字符串，指向根值 | `拆解契约根值必须是对象。` |
+| 根对象包含额外属性 | `unknown_root_property` | 该属性的 RFC 6901 JSON Pointer | `根对象不允许额外属性 {name}。`，其中 `{name}` 替换为原属性名 |
+
+JSON Pointer 中的 `~` 转义为 `~0`，`/` 转义为 `~1`。多个额外属性诊断按 `path` 的字符串字典序升序返回，与输入对象的属性插入顺序无关；每项诊断都完整包含 `code`、`path` 和 `message`。
 
 ### 本地解析
 
@@ -49,9 +60,9 @@ python -m json.tool spikes/spike-08-decomposer-validator/fixtures/root-object-�
 ### 限制
 
 - `python -m json.tool` 只证明 JSON 文本可解析，不证明符合或违反 Schema，也不执行 Spike 03 或 Spike 08 校验器。
-- 这两个最简案例不覆盖非对象根值、多个未知根属性、嵌套字段、跨数组引用或诊断排序。
+- 单元测试使用内联合成值覆盖非对象根值、单个未知根属性，以及两个未知根属性在相反插入顺序下的精确诊断和排序；尚未覆盖嵌套字段、跨数组引用或未知字段与其他错误的组合。
 
 ### 未验证假设
 
 - 严格拒绝额外根属性仍是后续实验沿用的探索性语义；长期扩展字段和版本兼容策略尚未验证。
-- 无效夹具只固定预期拒绝字段、位置和原因；稳定诊断码与完整消息尚未验证，也不由本任务定义。
+- 当前诊断码、完整消息与 `path` 排序仅是本 Spike 的合成实验约定；长期兼容性、本地化需求及其他校验主题是否沿用该约定尚未验证。

@@ -21,4 +21,5 @@ def validate_document(document):
                     "message": f"根对象不允许额外属性 {name}。",
                 }
             )
+    diagnostics.sort(key=lambda diagnostic: diagnostic["path"])
     return diagnostics

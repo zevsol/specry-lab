@@ -34,16 +34,39 @@ class RootObjectAndAdditionalPropertiesTests(unittest.TestCase):
 
         diagnostics = validate_document(document)
 
+        expected = [
+            {
+                "code": "unknown_root_property",
+                "path": "/unexpected",
+                "message": "根对象不允许额外属性 unexpected。",
+            }
+        ]
+
+        self.assertEqual(expected, diagnostics)
         self.assertEqual(original, document)
-        self.assertIsInstance(diagnostics, list)
-        self.assertEqual(1, len(diagnostics))
-        diagnostic = diagnostics[0]
-        self.assertIsInstance(diagnostic, dict)
-        self.assertIsInstance(diagnostic.get("code"), str)
-        self.assertTrue(diagnostic["code"])
-        self.assertEqual("/unexpected", diagnostic.get("path"))
-        self.assertIsInstance(diagnostic.get("message"), str)
-        self.assertIn("unexpected", diagnostic["message"])
+
+    def test_unknown_root_properties_are_sorted_by_json_pointer(self):
+        document = copy.deepcopy(self.valid_document)
+        document["zeta"] = True
+        document["alpha"] = True
+        reverse_document = copy.deepcopy(self.valid_document)
+        reverse_document["alpha"] = True
+        reverse_document["zeta"] = True
+        expected = [
+            {
+                "code": "unknown_root_property",
+                "path": "/alpha",
+                "message": "根对象不允许额外属性 alpha。",
+            },
+            {
+                "code": "unknown_root_property",
+                "path": "/zeta",
+                "message": "根对象不允许额外属性 zeta。",
+            },
+        ]
+
+        self.assertEqual(expected, validate_document(document))
+        self.assertEqual(expected, validate_document(reverse_document))
 
     def test_non_object_root_returns_invalid_document_diagnostic(self):
         document = []
