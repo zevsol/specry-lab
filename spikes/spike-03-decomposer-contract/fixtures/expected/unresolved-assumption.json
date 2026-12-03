@@ -1,0 +1,9 @@
+{
+  "diagnostics": [
+    {
+      "code": "assumption_must_be_pending",
+      "path": "/architecture/1/status",
+      "message": "假设 'assumption.synthetic.review-window' 必须保持 'pending'，不得标为 'confirmed'。"
+    }
+  ]
+}

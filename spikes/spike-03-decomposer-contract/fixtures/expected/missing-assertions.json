@@ -1,0 +1,9 @@
+{
+  "diagnostics": [
+    {
+      "code": "missing_acceptance_assertions",
+      "path": "/tasks/1/assertions",
+      "message": "任务 'task.synthetic.render-digest' 至少需要一项验收断言。"
+    }
+  ]
+}

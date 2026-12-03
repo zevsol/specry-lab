@@ -1,0 +1,9 @@
+{
+  "diagnostics": [
+    {
+      "code": "dangling_reference",
+      "path": "/tasks/1/dependsOn/0",
+      "message": "任务 'task.synthetic.render-digest' 的依赖 'task.synthetic.missing-predecessor' 不存在。"
+    }
+  ]
+}
