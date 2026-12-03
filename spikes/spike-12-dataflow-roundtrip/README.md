@@ -254,3 +254,28 @@ python -m unittest discover -s spikes/spike-12-dataflow-roundtrip/tests -v
 - 假设将重复 key 作为硬错误而不是采用先值或后值适合后续实验；该选择是否满足真实项目需求尚未验证。
 - 假设 `duplicate-key`、`invalid-json` 及当前排序键足以支持后续实验；其错误细分、跨运行时稳定性和真实恢复流程适用性尚未验证。
 - 上述行为仅是可替换 Spike 的合成契约，不构成生产 API、诊断 schema 或 Specry 架构决定。
+
+## JSON canonicalization 边界合成夹具
+
+`fixtures/json-canonicalization-boundary.json` 的 `cases` 数组包含两个本地合成边界案例；每个案例以 `name` 标识，并给出内嵌 JSON 文本 `source`、精确 canonical 文本 `expected` 和解析后的 `expected_data`。
+
+| `name` | 边界输入 | 预期处理 |
+| --- | --- | --- |
+| `null-value` | `empty` 键的值是显式 `null`。 | 保留键和空值并输出 `{"empty":null}\n`；解析值为 `None`，再次规范化结果不变。 |
+| `unicode-codepoint-preservation` | 源文本分别用 `e\u0301` 和代理对 `\ud83d\ude00` 表示分解码点序列及非 BMP 字符 😀。 | 键排序后输出 `{"a":"e\u0301","z":"😀"}\n`；保留 U+0065/U+0301 与 U+1F600，不转成 NFC `é`，不强制使用 ASCII `\u` 转义，且结果幂等。 |
+
+### 观察结果
+
+- 现有 `json.loads()`、重复 key 扫描和 `json.dumps(ensure_ascii=False, sort_keys=True, separators=(",", ":"))` 通用流程已满足这两个候选契约，因此本任务没有新增边界专用分支或改变其他输入行为。
+- `tests/test_json_canonicalization.py` 分别断言 `null` 的精确输出、键和 `None` 语义，以及 Unicode 的精确输出、逐码点序列、非 NFC 等价、非 ASCII 转义和幂等性。
+- 本地命令 `python -m unittest discover -s spikes/spike-12-dataflow-roundtrip/tests -v` 实际运行 41 项测试，结果为 `OK`；`python -m json.tool spikes/spike-12-dataflow-roundtrip/fixtures/json-canonicalization-boundary.json >/dev/null` 退出码为 0。
+
+### 限制
+
+- 两个案例只覆盖显式 `null`、一个分解字符序列和一个非 BMP 字符；没有定义输入大小、深度或数值上限，也没有覆盖空文档、空 object/array、孤立代理项、非法 UTF-8 或所有 Unicode 规范化形式。
+- 这些结果仅对应当前本地 Python 环境，不能推出跨解析器、跨版本或真实项目中的一致行为；外层 fixture 可解析不等于内嵌 canonicalization 已验证，后者由单元测试判定。
+
+### 未验证假设
+
+- 假设保留显式 `null`、保留原始 Unicode 码点且不执行 NFC/NFD 适合后续数据流实验；是否符合作者和跨实现交换需求尚未验证。
+- 直接输出非 ASCII 字符是本 Spike 的候选文本约定，不声称兼容外部 canonical JSON 标准；这些选择不是已批准的 Specry 架构或生产 API 契约。

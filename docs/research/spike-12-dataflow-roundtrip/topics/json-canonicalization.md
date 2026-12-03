@@ -1,6 +1,6 @@
 # JSON canonicalization：证据基线
 
-本文对应 `openspec/changes/spike-12-dataflow-roundtrip/tasks.md:26` 的任务 2.1。它是可替换的 Phase-0 研究材料，不是已批准的 Specry 数据模型、生产 API 或架构决定。所有路径均相对仓库根目录；本任务只阅读仓库材料并定义后续实验的候选契约，不把既有 JSON 序列化行为描述为完整 canonicalization。
+本文前半部分对应 `openspec/changes/spike-12-dataflow-roundtrip/tasks.md:26` 的任务 2.1，文末追加任务 2.7 的边界实验记录。它是可替换的 Phase-0 研究材料，不是已批准的 Specry 数据模型、生产 API 或架构决定。所有路径均相对仓库根目录；任务 2.1 建立基线时只阅读仓库材料并定义后续实验的候选契约，任务 2.7 的实际原型观察和测试命令另行标明，不把既有 JSON 序列化行为描述为完整 canonicalization。
 
 ## Evidence
 
@@ -72,3 +72,31 @@ expected = '{"a":{"empty":null,"snow":"雪"},"z":[2,1]}\n'
 - 假设“递归 object key 排序 + array 保序 + 紧凑分隔符 + 单一末尾 LF + Unicode 原码点保留”足以减少非语义文本差异，并足以作为后续往返比较的起点；该假设尚无本 Spike 的对照实验支持，可能需要替换。
 - 假设先排除分数和指数、拒绝重复 key，并限定解析后数据等价，能让首轮损失可判定；这是否满足真实 authoring、数值交换和前向兼容需要仍未验证。
 - 后续仍需独立决定这些候选行为是否进入长期契约；本文不批准 Specry 架构、生产 API、诊断 schema 或 JSON 作为最终格式。
+
+## 任务 2.7：边界合成实验
+
+### 观察结果（合成实验）
+
+输入来自 `spikes/spike-12-dataflow-roundtrip/fixtures/json-canonicalization-boundary.json`，实现是 `spikes/spike-12-dataflow-roundtrip/src/json_canonicalization.py`，断言位于 `spikes/spike-12-dataflow-roundtrip/tests/test_json_canonicalization.py`。两个案例均为本地合成数据。
+
+| 案例 | 合成边界 | 观察到的候选处理 |
+| --- | --- | --- |
+| `null-value` | object 的 `empty` 键具有显式 JSON `null` 值。 | `canonicalize()` 保留键和值，返回精确文本 `{"empty":null}\n`；拒绝重复 key 的加载器得到 `{"empty": None}`，测试另用 `assertIsNone` 固定空值语义，并断言再次规范化结果不变。 |
+| `unicode-codepoint-preservation` | 源文本以 `e\u0301` 表示 U+0065、U+0301 两个码点，以代理对 `\ud83d\ude00` 表示非 BMP 字符 😀（U+1F600）。 | 键排序后返回 `{"a":"e\u0301","z":"😀"}\n`；测试逐码点断言分解序列及 U+1F600 未改变，明确排除把前者改为 NFC `é`，并断言输出不包含这两个字符的 ASCII `\u` 转义且结果幂等。 |
+
+现有通用 `json.loads()`、重复 key 扫描及 `json.dumps(ensure_ascii=False, sort_keys=True, separators=(",", ":"))` 流程已经产生上述结果，因此本任务只增加命名夹具和显式测试，没有添加边界专用实现分支或改变其他输入行为。
+
+2026-12-03 在本地运行 `python -m json.tool spikes/spike-12-dataflow-roundtrip/fixtures/json-canonicalization-boundary.json >/dev/null`，退出码为 0；运行 `python -m unittest discover -s spikes/spike-12-dataflow-roundtrip/tests -v`，实际执行 **41 项测试**，结果为 **`OK`**。这些只是当前合成输入上的原型观察，不是产品采纳结论；执行过程未调用外部模型、付费 API 或公网服务。
+
+### 限制
+
+- 本实验没有定义或测试长度、深度、整数或节点数量上限；“边界”仅指显式 `null` 和所列 Unicode 码点组合，不能据此声明任何上限行为。
+- `null-value` 不覆盖空输入、空 object、空 array、空字符串或缺失字段；Unicode 案例不覆盖孤立代理项、非法 UTF-8、双向控制字符、其他规范化形式或转义等价 object key。
+- 精确输出断言只证明当前本地 Python 环境下该实现的确定性，不证明不同 JSON 解析器、运行时或版本会产生相同文本，也不代表真实项目分布。
+- 外层 fixture 的 `json.tool` 命令只验证 JSON 包装语法；内嵌源文本的精确输出、解析后数据、码点和幂等性由单元测试验证。
+
+### 未验证假设
+
+- 假设保留显式 `null` 而不是省略对应 key 是后续比较所需的候选行为；是否满足真实 authoring 和数据流交换需求尚未验证。
+- 假设 canonicalization 应保留 Unicode 码点而不执行 NFC/NFD，并优先直接输出非 ASCII 字符；这一数据等价与文本表示选择尚未经过跨实现或真实用户需求验证。
+- 后续仍需独立决策这些候选行为是否进入长期契约；本实验不批准 Specry 架构、生产 API、诊断 schema、外部 canonical JSON 标准兼容性或 JSON 作为最终格式。

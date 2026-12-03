@@ -27,8 +27,13 @@ class JsonCanonicalizationTests(unittest.TestCase):
     def setUpClass(cls):
         fixture_path = SPIKE_DIR / "fixtures" / "json-canonicalization-valid.json"
         invalid_path = SPIKE_DIR / "fixtures" / "json-canonicalization-invalid.json"
+        boundary_path = SPIKE_DIR / "fixtures" / "json-canonicalization-boundary.json"
         cls.fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
         cls.invalid_fixture = json.loads(invalid_path.read_text(encoding="utf-8"))
+        boundary_fixture = json.loads(boundary_path.read_text(encoding="utf-8"))
+        cls.boundary_cases = {
+            case["name"]: case for case in boundary_fixture["cases"]
+        }
 
     def test_valid_fixture_contract(self):
         source = self.fixture["source"]
@@ -56,6 +61,35 @@ class JsonCanonicalizationTests(unittest.TestCase):
         self.assertEqual(canonicalize(actual), actual)
         self.assertEqual(canonicalize(expected), expected)
         self.assertEqual(canonicalize(canonicalize(source)), canonicalize(source))
+
+    def test_null_value_is_preserved(self):
+        case = self.boundary_cases["null-value"]
+
+        actual = canonicalize(case["source"])
+
+        self.assertEqual(case["source"], '{"empty":null}\n')
+        self.assertEqual(actual, '{"empty":null}\n')
+        self.assertEqual(actual, case["expected"])
+        self.assertEqual(_load_json(case["source"]), {"empty": None})
+        self.assertEqual(_load_json(actual), case["expected_data"])
+        self.assertIsNone(_load_json(actual)["empty"])
+        self.assertEqual(canonicalize(actual), actual)
+
+    def test_unicode_combining_and_non_bmp_scalars_are_preserved(self):
+        case = self.boundary_cases["unicode-codepoint-preservation"]
+
+        actual = canonicalize(case["source"])
+        actual_data = _load_json(actual)
+
+        self.assertEqual(actual, '{"a":"e\u0301","z":"😀"}\n')
+        self.assertEqual(actual, case["expected"])
+        self.assertEqual(actual_data, case["expected_data"])
+        self.assertEqual([ord(char) for char in actual_data["a"]], [0x65, 0x301])
+        self.assertEqual([ord(char) for char in actual_data["z"]], [0x1F600])
+        self.assertNotEqual(actual_data["a"], "\u00e9")
+        self.assertNotIn("\\u0301", actual)
+        self.assertNotIn("\\ud83d", actual)
+        self.assertEqual(canonicalize(actual), actual)
 
     def test_invalid_fixture_has_exact_located_diagnostic(self):
         source = self.invalid_fixture["source"]
