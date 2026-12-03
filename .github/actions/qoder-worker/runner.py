@@ -87,7 +87,7 @@ def prepare_branch(branch):
 
 
 def commit_and_push(branch, task_path, output_paths, message):
-    paths = [*output_paths, str(task_path)]
+    paths = [path for path in [*output_paths, str(task_path)] if Path(path).exists()]
     run(["git", "add", "-A", "--", *paths])
     staged = run(["git", "diff", "--cached", "--quiet"], check=False)
     if staged.returncode == 0:
