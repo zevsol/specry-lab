@@ -44,18 +44,34 @@
 
 依据 `docs/research/spike-14-ux-validation-kit/topics/首次创建项目流程.md` 的 A-02，预期本地校验拒绝该草稿，并在 `/ideas/0/statement` 指出 `statement` 必须是非空字符串。该预期仅描述合成草稿的结构校验，不表示项目创建、确认或落盘结果。
 
+## 首次创建项目流程：稳定诊断
+
+`src/首次创建项目流程.py` 的 `validate_document` 返回只读诊断列表；每项固定包含 `code`、RFC 6901 风格 `path` 和可操作的 `message`。诊断只描述草稿结构问题，不表示项目已创建、已确认或已落盘。
+
+| 诊断码 | 定位 | 条件与修复方向 |
+| --- | --- | --- |
+| `invalid_document` | 空字符串 `""` 表示根值 | 根值不是对象；提供 JSON 对象。 |
+| `missing_required_field` | 缺失的根数组或 Idea `statement` 字段路径 | 缺少必填字段；在对应路径补充字段。 |
+| `invalid_collection` | 对应根数组路径 | 根字段不是数组，或 `ideas` 为空；提供数组并确保 `ideas` 至少一项。 |
+| `unexpected_field` | 额外根字段或 Idea 字段路径 | 出现不允许的额外字段；移除对应字段。 |
+| `missing_id` | `/ideas/<index>/id` | Idea 缺少 `id`；补充非空字符串。 |
+| `invalid_id` | `/ideas/<index>/id` | Idea 的 `id` 不是非空字符串；修正该字段。 |
+| `invalid_text` | `/ideas/<index>/statement` | Idea 的 `statement` 不是非空字符串；修正该字段。 |
+
+诊断顺序固定为：先按 `ideas`、`architecture`、`flows`、`tasks` 检查根数组，再按字段名排序报告根对象的额外字段，最后按输入数组顺序检查 Idea；每个 Idea 内依次报告 `id`、`statement`，再按字段名排序报告额外字段。`tests/test_首次创建项目流程.py` 对完整诊断对象和顺序进行精确断言，包括输入对象键顺序变化时的相同结果。
+
 ## 观察结果（仓库契约）
 
 - `spikes/spike-03-decomposer-contract/decomposer-contract.schema.json` 要求根对象包含上述四个数组，其中 `ideas` 至少一项，其他数组可以为空。
 - 既有研究基线记录的最小有效输入结果就是本夹具采用的“一个 Idea + 三个空数组”形状；其空诊断结果只表示草稿结构有效。
-- 当前任务只提供输入夹具及其说明，没有新增处理原型、用户研究结果或架构决策。
+- 当前原型提供只读的 `validate_document`；本地单元测试覆盖有效夹具、无效夹具的精确诊断，以及多缺陷输入的稳定诊断顺序。
 
 ## 限制
 
 - 有效夹具是单个合成样本，不能代表真实项目分布或首次使用者的行为。
 - 无效夹具只覆盖空 `statement` 这一类单字段缺陷，不证明其他无效输入或组合缺陷的处理结果。
 - JSON 可解析不等于通过既有 Schema 或手写校验器，也不等于业务流程完成。
-- 现有 Spike 14 单元测试只覆盖有效夹具；本任务未新增无效输入的诊断断言，也未验证真实用户能否发现、理解或完成创建流程。
+- 诊断测试使用固定合成输入，只证明当前校验器对这些输入返回稳定的错误码、路径、消息和顺序，未验证真实用户能否发现、理解诊断或完成创建流程。
 
 ## 未验证假设
 
@@ -71,3 +87,11 @@ python -m json.tool spikes/spike-14-ux-validation-kit/fixtures/首次创建项�
 ```
 
 这些命令只验证 JSON 语法并格式化输出，不验证 Schema、业务有效性或项目创建结果。
+
+稳定诊断与排序的本地验收命令：
+
+```bash
+python -m unittest discover -s spikes/spike-14-ux-validation-kit/tests -v
+```
+
+该命令仅执行本地合成数据测试，不调用外部模型、付费 API 或公网服务。
