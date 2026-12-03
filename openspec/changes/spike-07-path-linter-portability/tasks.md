@@ -77,7 +77,7 @@
 - [x] 4.10 在 docs/research/spike-07-path-linter-portability/findings/混合斜杠规范化.md 总结“混合斜杠规范化”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
 - [x] 4.11 为该主题生成带固定种子的路径 mutation corpus；验收：POSIX、Windows、UNC 变体写入 spikes/spike-07-path-linter-portability/fixtures/mutations/topic-04.json 且重复生成字节一致。
-- [ ] 4.12 组合该主题与父目录穿越/相似前缀案例，新增回归测试；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：仓库根边界的允许/拒绝结果清楚。
+- [x] 4.12 组合该主题与父目录穿越/相似前缀案例，新增回归测试；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：仓库根边界的允许/拒绝结果清楚。
 - [ ] 4.13 加入 percent-encoding、Unicode normalization、mixed separator 的成对边界；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：每对路径有明确等价或拒绝断言。
 - [ ] 4.14 在 docs/research/spike-07-path-linter-portability/comparisons/topic-04-platform-matrix.md 比较 POSIX/Windows 语义；验收：差异列出输入、预期、实现观察和来源。
 - [ ] 4.15 在 spikes/spike-07-path-linter-portability/benchmarks/topic-04-scale.py 对 10、100、1000 个路径生成 linter 结果；验收：机器可读计数可重复。
