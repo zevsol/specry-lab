@@ -1,0 +1,16 @@
+{
+  "formats": [
+    {
+      "format_id": "yaml",
+      "source_path": "",
+      "input_contract": "含 operations、data_nodes、slices 和显式 ID 引用的合成 YAML",
+      "output_contract": "操作树、数据流、影响查询及可定位诊断"
+    },
+    {
+      "format_id": "json",
+      "source_path": "spikes/spike-03-decomposer-contract/fixtures/valid/multi-phase.json",
+      "input_contract": "Idea、Architecture、Flow、Task 的合成 JSON 及显式引用",
+      "output_contract": "结构和引用诊断，并保留决定与未决状态"
+    }
+  ]
+}
