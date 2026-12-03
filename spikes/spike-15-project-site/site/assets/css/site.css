@@ -10,6 +10,7 @@ html {
   font-family: var(--font-family-body);
   font-size: var(--font-size-body);
   line-height: var(--line-height-body);
+  scroll-behavior: smooth;
 }
 
 body {
@@ -185,7 +186,7 @@ h2 {
 }
 
 .source-lines {
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .token-jump-nav {
@@ -274,6 +275,7 @@ h2 {
 }
 
 .table-scroll {
+  max-width: 100%;
   overflow-x: auto;
 }
 
@@ -306,4 +308,106 @@ thead {
   padding-block: calc(var(--space-unit) * 6);
   color: var(--color-text-secondary);
   border-top: var(--border-width-default) solid var(--color-border-default);
+}
+
+@media (max-width: 47.99rem) {
+  .shell {
+    width: min(calc(100% - 1rem), var(--content-max-width));
+  }
+
+  .header-layout {
+    align-items: flex-start;
+    gap: calc(var(--space-unit) * 2);
+    padding-block: calc(var(--space-unit) * 3);
+  }
+
+  .brand {
+    flex-basis: 100%;
+  }
+
+  .nav-list {
+    gap: calc(var(--space-unit) * 2) calc(var(--space-unit) * 3);
+  }
+
+  main {
+    padding-block: calc(var(--space-unit) * 5);
+  }
+
+  .hero {
+    padding-block: calc(var(--space-unit) * 4) calc(var(--space-unit) * 6);
+  }
+
+  .status-banner,
+  .content-section,
+  .boundary-item {
+    padding: calc(var(--space-unit) * 4);
+  }
+
+  .content-section {
+    margin-block: calc(var(--space-unit) * 4);
+  }
+
+  .evidence-list,
+  .boundary-list,
+  .source-list {
+    padding-inline-start: 1.25rem;
+  }
+
+  .token-controls {
+    align-items: stretch;
+    padding: calc(var(--space-unit) * 3);
+  }
+
+  .token-control-buttons {
+    width: 100%;
+  }
+
+  .token-control-buttons button {
+    flex: 1 1 8rem;
+  }
+
+  th,
+  td {
+    padding: calc(var(--space-unit) * 2);
+  }
+}
+
+@media (min-width: 64rem) {
+  .header-layout {
+    flex-wrap: nowrap;
+    padding-block: calc(var(--space-unit) * 5);
+  }
+
+  .hero {
+    padding-block: calc(var(--space-unit) * 10) calc(var(--space-unit) * 14);
+  }
+
+  .content-section {
+    padding: calc(var(--space-unit) * 8);
+  }
+
+  .token-controls {
+    flex-wrap: nowrap;
+  }
+
+  .token-controls output {
+    flex: 1 1 auto;
+    margin-inline-start: auto;
+    text-align: end;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-normal: var(--duration-reduced);
+  }
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: var(--duration-reduced) !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: var(--duration-reduced) !important;
+  }
 }
