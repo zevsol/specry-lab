@@ -35,7 +35,7 @@
 - [x] 2.10 在 docs/research/spike-09-runner-reliability/findings/并发启动的串行与并行语义.md 总结“并发启动的串行与并行语义”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
 - [x] 2.11 为该主题生成固定种子的 request sequence，混合成功、取消、超时和重试；验收：spikes/spike-09-runner-reliability/fixtures/mutations/topic-02.json 可重复生成。
-- [ ] 2.12 组合该主题与 CLI/HTTP 两个 adapter，新增 parity 测试；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：同一 synthetic request 的结果和 error code 一致。
+- [x] 2.12 组合该主题与 CLI/HTTP 两个 adapter，新增 parity 测试；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：同一 synthetic request 的结果和 error code 一致。
 - [ ] 2.13 加入并发请求、截止时间竞态和重复 idempotency key 的边界；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：请求上下文隔离且终态唯一。
 - [ ] 2.14 在 docs/research/spike-09-runner-reliability/comparisons/topic-02-failure-matrix.md 比较瞬时与永久失败策略；验收：每个类别有重试决定和依据。
 - [ ] 2.15 在 spikes/spike-09-runner-reliability/benchmarks/topic-02-scale.py 模拟 10、100、1000 个本地请求；验收：计数、排队和失败结果输出为机器可读数据。
