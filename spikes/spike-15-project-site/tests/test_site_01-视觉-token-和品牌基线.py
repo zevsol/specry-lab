@@ -1,9 +1,37 @@
+import re
 import unittest
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
-PAGE_PATH = Path(__file__).resolve().parents[1] / "site" / "index.html"
+SPIKE_ROOT = Path(__file__).resolve().parents[1]
+PAGE_PATH = SPIKE_ROOT / "site" / "index.html"
+RENDERER_PATH = SPIKE_ROOT / "render_site.py"
+SCRIPT_PATH = PAGE_PATH.parent / "assets" / "js" / "brand-interactions.js"
+STYLESHEET_PATHS = (
+    PAGE_PATH.parent / "assets" / "css" / "tokens.css",
+    PAGE_PATH.parent / "assets" / "css" / "site.css",
+)
+URL_ATTRIBUTES = ("href", "src", "action", "formaction", "poster", "data")
+EVAL_PATTERN = re.compile(r"\beval\b", re.IGNORECASE)
+CSS_URL_PATTERN = re.compile(
+    r"""url\(\s*(['"]?)(.*?)\1\s*\)""",
+    re.IGNORECASE | re.DOTALL,
+)
+
+
+def is_remote_reference(reference):
+    parsed = urlsplit(reference.strip())
+    return bool(parsed.scheme or parsed.netloc)
+
+
+def is_absolute_site_root_reference(reference):
+    parsed = urlsplit(reference.strip())
+    return not (parsed.scheme or parsed.netloc) and parsed.path.startswith("/")
+
+
+def css_url_references(source):
+    return [match.group(2).strip() for match in CSS_URL_PATTERN.finditer(source)]
 
 
 class PageParser(HTMLParser):
@@ -13,6 +41,8 @@ class PageParser(HTMLParser):
         self.title_parts = []
         self.links = []
         self.resources = []
+        self.references = []
+        self.scripts = []
         self._in_title = False
         self._current_link = None
 
@@ -23,6 +53,15 @@ class PageParser(HTMLParser):
             self._in_title = True
         elif tag == "a":
             self._current_link = (attributes, [])
+
+        for attribute in URL_ATTRIBUTES:
+            value = attributes.get(attribute)
+            if value:
+                self.references.append(
+                    {"tag": tag, "attribute": attribute, "value": value}
+                )
+        if tag == "script":
+            self.scripts.append(attributes)
 
         if tag == "link" and "stylesheet" in attributes.get("rel", "").split():
             self.resources.append(attributes.get("href", ""))
@@ -56,6 +95,9 @@ class BrandBaselineStaticTest(unittest.TestCase):
         cls.parser = PageParser()
         cls.parser.feed(PAGE_PATH.read_text(encoding="utf-8"))
         cls.parser.close()
+        cls.renderer_parser = PageParser()
+        cls.renderer_parser.feed(RENDERER_PATH.read_text(encoding="utf-8"))
+        cls.renderer_parser.close()
 
     def assert_local_file(self, reference):
         parsed = urlsplit(reference)
@@ -106,6 +148,88 @@ class BrandBaselineStaticTest(unittest.TestCase):
         )
         for reference in references:
             self.assert_local_file(reference)
+
+    def test_no_eval_in_executable_sources(self):
+        for path in (PAGE_PATH, SCRIPT_PATH, RENDERER_PATH):
+            with self.subTest(path=path.name):
+                self.assertNotRegex(path.read_text(encoding="utf-8"), EVAL_PATTERN)
+
+    def test_script_sources_are_local_in_page_and_generator(self):
+        parsers = (("page", self.parser), ("generator", self.renderer_parser))
+        for label, parser in parsers:
+            self.assertTrue(parser.scripts, label)
+            for script in parser.scripts:
+                source = script.get("src")
+                if not source:
+                    continue
+                with self.subTest(source_type=label, source=source):
+                    self.assertFalse(is_remote_reference(source), source)
+                    self.assert_local_file(source)
+
+    def test_html_and_generator_do_not_use_absolute_site_root_paths(self):
+        parsers = (("page", self.parser), ("generator", self.renderer_parser))
+        for label, parser in parsers:
+            self.assertTrue(parser.references, label)
+            violations = [
+                reference
+                for reference in parser.references
+                if is_absolute_site_root_reference(reference["value"])
+            ]
+            self.assertEqual(violations, [], label)
+
+    def test_css_and_generator_do_not_use_absolute_site_root_urls(self):
+        for path in (*STYLESHEET_PATHS, RENDERER_PATH):
+            with self.subTest(path=path.name):
+                violations = [
+                    reference
+                    for reference in css_url_references(path.read_text(encoding="utf-8"))
+                    if is_absolute_site_root_reference(reference)
+                ]
+                self.assertEqual(violations, [])
+
+    def test_synthetic_violations_are_detected_without_network_access(self):
+        self.assertIsNotNone(EVAL_PATTERN.search("window.eval('1 + 1')"))
+        self.assertIsNone(EVAL_PATTERN.search("evaluate(value)"))
+
+        parser = PageParser()
+        parser.feed(
+            '<script src="https://example.invalid/remote.js"></script>'
+            '<script src="//example.invalid/protocol-relative.js"></script>'
+            '<a href="/specry/index.html">root</a>'
+            '<a href="../index.html">relative</a>'
+        )
+        parser.close()
+        remote_sources = [
+            script["src"]
+            for script in parser.scripts
+            if script.get("src") and is_remote_reference(script["src"])
+        ]
+        self.assertEqual(
+            remote_sources,
+            [
+                "https://example.invalid/remote.js",
+                "//example.invalid/protocol-relative.js",
+            ],
+        )
+        root_references = [
+            reference["value"]
+            for reference in parser.references
+            if is_absolute_site_root_reference(reference["value"])
+        ]
+        self.assertEqual(root_references, ["/specry/index.html"])
+
+        css_references = css_url_references(
+            "a { background: url('/assets/a.png'); }"
+            "b { background: url(../assets/b.png); }"
+        )
+        self.assertEqual(
+            [
+                reference
+                for reference in css_references
+                if is_absolute_site_root_reference(reference)
+            ],
+            ["/assets/a.png"],
+        )
 
 
 if __name__ == "__main__":
