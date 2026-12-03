@@ -97,7 +97,7 @@
 - [x] 5.9 在 spikes/spike-07-path-linter-portability/benchmarks/bench_url_percent_escape_解码策略.py 建立可重复规模阶梯并记录“URL percent escape 解码策略”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [x] 5.10 在 docs/research/spike-07-path-linter-portability/findings/url-percent-escape-解码策略.md 总结“URL percent escape 解码策略”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
-- [ ] 5.11 为该主题生成带固定种子的路径 mutation corpus；验收：POSIX、Windows、UNC 变体写入 spikes/spike-07-path-linter-portability/fixtures/mutations/topic-05.json 且重复生成字节一致。
+- [x] 5.11 为该主题生成带固定种子的路径 mutation corpus；验收：POSIX、Windows、UNC 变体写入 spikes/spike-07-path-linter-portability/fixtures/mutations/topic-05.json 且重复生成字节一致。
 - [ ] 5.12 组合该主题与父目录穿越/相似前缀案例，新增回归测试；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：仓库根边界的允许/拒绝结果清楚。
 - [ ] 5.13 加入 percent-encoding、Unicode normalization、mixed separator 的成对边界；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：每对路径有明确等价或拒绝断言。
 - [ ] 5.14 在 docs/research/spike-07-path-linter-portability/comparisons/topic-05-platform-matrix.md 比较 POSIX/Windows 语义；验收：差异列出输入、预期、实现观察和来源。

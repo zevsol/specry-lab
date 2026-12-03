@@ -1,0 +1,158 @@
+{
+  "schema_version": 1,
+  "topic": "url-percent-escape-解码策略",
+  "seed": 70511,
+  "source_fixture": "fixtures/url-percent-escape-解码策略-valid.json",
+  "cases": [
+    {
+      "id": "posix-utf8-multibyte",
+      "family": "posix",
+      "source_case_id": "utf8-multibyte",
+      "operation": "percent-encode-ascii-letter",
+      "mutation_offset": 23,
+      "base_path": "/utf8-multibyte/docs/caf%C3%A9.txt",
+      "path": "/utf8-multibyte/docs/ca%66%C3%A9.txt",
+      "expected_decoded": "/utf8-multibyte/docs/café.txt"
+    },
+    {
+      "id": "posix-ascii-space-and-literal-plus",
+      "family": "posix",
+      "source_case_id": "ascii-space-and-literal-plus",
+      "operation": "percent-encode-ascii-letter",
+      "mutation_offset": 33,
+      "base_path": "/ascii-space-and-literal-plus/docs/a+b%20c.txt",
+      "path": "/ascii-space-and-literal-plus/doc%73/a+b%20c.txt",
+      "expected_decoded": "/ascii-space-and-literal-plus/docs/a+b c.txt"
+    },
+    {
+      "id": "posix-plain-unicode-unchanged",
+      "family": "posix",
+      "source_case_id": "plain-unicode-unchanged",
+      "operation": "percent-encode-ascii-letter",
+      "mutation_offset": 29,
+      "base_path": "/plain-unicode-unchanged/共享/café.txt",
+      "path": "/plain-unicode-unchanged/共享/c%61fé.txt",
+      "expected_decoded": "/plain-unicode-unchanged/共享/café.txt"
+    },
+    {
+      "id": "posix-encoded-dot-segment-decoded-only",
+      "family": "posix",
+      "source_case_id": "encoded-dot-segment-decoded-only",
+      "operation": "percent-encode-ascii-letter",
+      "mutation_offset": 53,
+      "base_path": "/encoded-dot-segment-decoded-only/docs/%2E%2E/guide.md",
+      "path": "/encoded-dot-segment-decoded-only/docs/%2E%2E/guide.m%64",
+      "expected_decoded": "/encoded-dot-segment-decoded-only/docs/../guide.md"
+    },
+    {
+      "id": "posix-double-encoded-separator-one-pass",
+      "family": "posix",
+      "source_case_id": "double-encoded-separator-one-pass",
+      "operation": "percent-encode-ascii-letter",
+      "mutation_offset": 35,
+      "base_path": "/double-encoded-separator-one-pass/docs/%252Fguide.md",
+      "path": "/double-encoded-separator-one-pass/%64ocs/%252Fguide.md",
+      "expected_decoded": "/double-encoded-separator-one-pass/docs/%2Fguide.md"
+    },
+    {
+      "id": "windows-utf8-multibyte",
+      "family": "windows",
+      "source_case_id": "utf8-multibyte",
+      "operation": "percent-encode-ascii-letter",
+      "mutation_offset": 38,
+      "base_path": "C:\\repo\\utf8-multibyte\\docs\\caf%C3%A9.txt",
+      "path": "C:\\repo\\utf8-multibyte\\docs\\caf%C3%A9.%74xt",
+      "expected_decoded": "C:\\repo\\utf8-multibyte\\docs\\café.txt"
+    },
+    {
+      "id": "windows-ascii-space-and-literal-plus",
+      "family": "windows",
+      "source_case_id": "ascii-space-and-literal-plus",
+      "operation": "percent-encode-ascii-letter",
+      "mutation_offset": 48,
+      "base_path": "C:\\repo\\ascii-space-and-literal-plus\\docs\\a+b%20c.txt",
+      "path": "C:\\repo\\ascii-space-and-literal-plus\\docs\\a+b%20%63.txt",
+      "expected_decoded": "C:\\repo\\ascii-space-and-literal-plus\\docs\\a+b c.txt"
+    },
+    {
+      "id": "windows-plain-unicode-unchanged",
+      "family": "windows",
+      "source_case_id": "plain-unicode-unchanged",
+      "operation": "percent-encode-ascii-letter",
+      "mutation_offset": 41,
+      "base_path": "C:\\repo\\plain-unicode-unchanged\\共享\\café.txt",
+      "path": "C:\\repo\\plain-unicode-unchanged\\共享\\café.t%78t",
+      "expected_decoded": "C:\\repo\\plain-unicode-unchanged\\共享\\café.txt"
+    },
+    {
+      "id": "windows-encoded-dot-segment-decoded-only",
+      "family": "windows",
+      "source_case_id": "encoded-dot-segment-decoded-only",
+      "operation": "percent-encode-ascii-letter",
+      "mutation_offset": 42,
+      "base_path": "C:\\repo\\encoded-dot-segment-decoded-only\\docs\\%2E%2E\\guide.md",
+      "path": "C:\\repo\\encoded-dot-segment-decoded-only\\d%6Fcs\\%2E%2E\\guide.md",
+      "expected_decoded": "C:\\repo\\encoded-dot-segment-decoded-only\\docs\\..\\guide.md"
+    },
+    {
+      "id": "windows-double-encoded-separator-one-pass",
+      "family": "windows",
+      "source_case_id": "double-encoded-separator-one-pass",
+      "operation": "percent-encode-ascii-letter",
+      "mutation_offset": 44,
+      "base_path": "C:\\repo\\double-encoded-separator-one-pass\\docs\\%252Fguide.md",
+      "path": "C:\\repo\\double-encoded-separator-one-pass\\do%63s\\%252Fguide.md",
+      "expected_decoded": "C:\\repo\\double-encoded-separator-one-pass\\docs\\%2Fguide.md"
+    },
+    {
+      "id": "unc-utf8-multibyte",
+      "family": "unc",
+      "source_case_id": "utf8-multibyte",
+      "operation": "percent-encode-ascii-letter",
+      "mutation_offset": 40,
+      "base_path": "\\\\server\\share\\repo\\utf8-multibyte\\docs\\caf%C3%A9.txt",
+      "path": "\\\\server\\share\\repo\\utf8-multibyte\\docs\\%63af%C3%A9.txt",
+      "expected_decoded": "\\\\server\\share\\repo\\utf8-multibyte\\docs\\café.txt"
+    },
+    {
+      "id": "unc-ascii-space-and-literal-plus",
+      "family": "unc",
+      "source_case_id": "ascii-space-and-literal-plus",
+      "operation": "percent-encode-ascii-letter",
+      "mutation_offset": 52,
+      "base_path": "\\\\server\\share\\repo\\ascii-space-and-literal-plus\\docs\\a+b%20c.txt",
+      "path": "\\\\server\\share\\repo\\ascii-space-and-literal-plus\\doc%73\\a+b%20c.txt",
+      "expected_decoded": "\\\\server\\share\\repo\\ascii-space-and-literal-plus\\docs\\a+b c.txt"
+    },
+    {
+      "id": "unc-plain-unicode-unchanged",
+      "family": "unc",
+      "source_case_id": "plain-unicode-unchanged",
+      "operation": "percent-encode-ascii-letter",
+      "mutation_offset": 47,
+      "base_path": "\\\\server\\share\\repo\\plain-unicode-unchanged\\共享\\café.txt",
+      "path": "\\\\server\\share\\repo\\plain-unicode-unchanged\\共享\\%63afé.txt",
+      "expected_decoded": "\\\\server\\share\\repo\\plain-unicode-unchanged\\共享\\café.txt"
+    },
+    {
+      "id": "unc-encoded-dot-segment-decoded-only",
+      "family": "unc",
+      "source_case_id": "encoded-dot-segment-decoded-only",
+      "operation": "percent-encode-ascii-letter",
+      "mutation_offset": 56,
+      "base_path": "\\\\server\\share\\repo\\encoded-dot-segment-decoded-only\\docs\\%2E%2E\\guide.md",
+      "path": "\\\\server\\share\\repo\\encoded-dot-segment-decoded-only\\doc%73\\%2E%2E\\guide.md",
+      "expected_decoded": "\\\\server\\share\\repo\\encoded-dot-segment-decoded-only\\docs\\..\\guide.md"
+    },
+    {
+      "id": "unc-double-encoded-separator-one-pass",
+      "family": "unc",
+      "source_case_id": "double-encoded-separator-one-pass",
+      "operation": "percent-encode-ascii-letter",
+      "mutation_offset": 57,
+      "base_path": "\\\\server\\share\\repo\\double-encoded-separator-one-pass\\docs\\%252Fguide.md",
+      "path": "\\\\server\\share\\repo\\double-encoded-separator-one-pass\\doc%73\\%252Fguide.md",
+      "expected_decoded": "\\\\server\\share\\repo\\double-encoded-separator-one-pass\\docs\\%2Fguide.md"
+    }
+  ]
+}
