@@ -1,3 +1,51 @@
-# Semantic path linter Spike
+# Semantic path linter Spike：规则与夹具
 
-This directory is reserved for the disposable, read-only path linter and its runnable unit tests. Use synthetic directory fixtures; never rename or rewrite files in the repository as part of the experiment.
+本目录包含可丢弃的任务 1.1 实验材料。规则 ID 仅用于本 Spike，不代表已批准的 Specry 命名标准或架构。
+
+## 结果含义
+
+- `pass`：该夹具满足当前这一条候选机械规则，不表示整个路径或名称语义正确。
+- `reject`：该夹具违反当前这一条候选机械规则。
+- `ambiguous`：机械规则只能请求人工确认，不能归为通过或拒绝。
+
+## 候选规则
+
+| 规则 ID | 名称 | 作用范围与配置 | 当前结果 |
+| --- | --- | --- | --- |
+| `PL001` | 标识符格式 | 逐条检查夹具的 `identifier` 元数据；完整匹配 `SK-[0-9]{2}`，不从目录名推断标识。 | `pass` / `reject` |
+| `PL002` | 作用域内标识唯一 | 以 `(parent(path), identifier)` 为键检查一组条目；`scope: parent` 表示仅在直接父目录内查重，不做全局唯一假设。 | `pass` / `reject` |
+| `PL003` | 相对路径长度 | 对 `path` 的 Unicode 码点计数，包含 `/`；逐夹具配置 `max_length`，等于边界通过，超过边界拒绝。 | `pass` / `reject` |
+| `PL004` | 语义名称待确认 | 当末级目录名完整匹配该夹具配置的 `ambiguous_names` 时请求人工复核；它不提供语义上的通过或拒绝。 | `ambiguous` |
+
+## 合成夹具
+
+`fixtures/cases.json` 是字典式夹具，不对应仓库中的真实目录。每个 case 只声明一条规则的预期结果，避免把单条规则结果误读为整棵树的裁决。
+
+| 规则 ID | `pass` 夹具 | `reject` 夹具 | `ambiguous` 夹具 |
+| --- | --- | --- | --- |
+| `PL001` | `id-format-two-ascii-digits` | `id-format-rejects-one-digit`、`id-format-rejects-lowercase-prefix`、`id-format-rejects-fullwidth-digits`、`id-format-rejects-extra-suffix` | 不适用 |
+| `PL002` | `scoped-duplicate-allowed-across-parents` | `scoped-duplicate-rejected-within-parent` | 不适用 |
+| `PL003` | `path-length-at-configured-limit`、`path-length-counts-unicode-code-points` | `path-length-above-configured-limit` | 不适用 |
+| `PL004` | 不适用 | 不适用 | `semantic-generic-names-need-review` |
+
+格式拒绝夹具覆盖位数不足、小写前缀、全角数字和后缀；查重夹具对比同标识跨父目录与同父目录；长度夹具覆盖等于上限、超过上限一个码点以及 UTF-8 字节数不同于码点数的情况。
+
+## 已知假设
+
+- 所有路径均为非空、相对、使用 `/` 的 POSIX 风格字符串；夹具不验证 Windows 路径或真实文件系统行为。
+- `SK-XX` 只是样例格式；两位 ASCII 数字的语法有效性不表示编号已分配或具有业务含义。
+- 标识存放在独立元数据中，因此同一父目录下的两个不同路径可携带相同标识；尚未验证真实输入是否采用这种表示。
+- `parent` 查重作用域、路径长度阈值及码点计数方式都是可替换的实验参数。
+- 不进行 Unicode 规范化、大小写折叠或平台路径转换；这些差异可能改变结果。
+- `ambiguous_names` 只是触发人工复核的合成配置，不是自然语言词表，也不证明未命中名称的语义正确。
+- 英文和日文样例仅用于覆盖不同字符串，不指定任何已批准的命名语言、目录深度或日文规范。
+
+## 本地验证
+
+从仓库根目录运行：
+
+```sh
+python -m unittest discover -s spikes/spike-02-path-linter/tests -v
+```
+
+当前测试只校验夹具结构、规则覆盖及预期分类与候选定义一致；任务 2.x 的扫描器、诊断输出和只读目录树测试不在本任务范围内。

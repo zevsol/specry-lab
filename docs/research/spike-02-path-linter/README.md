@@ -1,3 +1,36 @@
-# Semantic path linter research
+# Semantic path linter Spike 研究记录
 
-Store this worker's rules inventory and findings here. Separate mechanical checks from human judgments.
+## 本任务范围
+
+本记录只覆盖任务 1.1 的候选规则与合成夹具。详细规则、夹具索引和运行方式见 `spikes/spike-02-path-linter/README.md`；机器可读数据位于 `spikes/spike-02-path-linter/fixtures/cases.json`。
+
+## 观察结果
+
+- 字典式夹具可以分别表达同一标识跨父目录和同一父目录内重复，无需假定标识全局唯一。
+- 将 `identifier` 作为独立于路径的元数据后，两个不同的兄弟路径可以携带同一标识，从而构造作用域内重复案例。
+- `capabilities/ja/短` 的码点数与 UTF-8 字节数不同，说明长度单位必须写入规则，不能只写“长度”。
+- `misc` 和 `その他` 夹具被标为 `ambiguous`，用于表达“需要人工判断”，而不是宣称检查器理解了名称含义。
+
+以上仅是合成数据观察，不是对 Specry 架构或仓库命名规范的批准结论。
+
+## 限制
+
+- 本任务没有实现扫描器，也没有生成真实诊断、扫描真实目录或验证目录树只读性；这些属于后续任务。
+- 单元测试验证夹具契约，不验证尚不存在的扫描器行为。
+- 夹具只使用相对 POSIX 字符串，没有覆盖 Windows 分隔符、保留名、符号链接、大小写不敏感文件系统或 Unicode 规范化冲突。
+- 语义案例由人工预先选定并通过精确字符串配置触发，不能用于评估自动语义识别准确率。
+- 路径长度案例只验证码点边界，不代表终端显示宽度、字节限制或工具链限制。
+
+## 未验证假设
+
+- 直接父目录是否是合适的标识查重作用域尚未验证；其他项目可能需要显式命名作用域。
+- `SK-[0-9]{2}` 是否适合未来标识分配、是否允许 `SK-00`、编号耗尽后如何扩展均未验证。
+- 可配置码点阈值是否与可读性或实际平台限制相关尚未验证。
+- `ambiguous_names` 是否能降低漏报而不造成过多人工复核尚未验证。
+- 英文、日文或其他语言是否适合作为目录名不在本任务裁决范围内。
+
+## 本地检查
+
+```sh
+python -m unittest discover -s spikes/spike-02-path-linter/tests -v
+```
