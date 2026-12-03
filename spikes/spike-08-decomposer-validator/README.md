@@ -296,3 +296,49 @@ python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v
 2026-12-03 实际运行结果为 **`Ran 62 tests in 1.249s`**、**`OK`**，无失败或跳过；新增 2 项和既有 60 项均通过。本组合未观察到递归崩溃，聚合诊断顺序稳定，现有组合实现无需修改。
 
 这些观察只适用于已解析的本地合成值和当前隔离原型。长度 0 返回零诊断不代表满足 Schema 的 `assertions.minItems: 1`；深度结果不覆盖 JSON 解析、深层已知字段遍历或循环引用；257 不是声明的长度上限，当前顺序也不是跨主题全局排序协议。详细方法、观察结果、限制和未验证假设见 `docs/research/spike-08-decomposer-validator/topics/嵌套必填字段.md` 的任务 2.13 一节。本任务不构成 Specry 生产契约或架构批准。
+
+## unit ID 全局唯一性
+
+有效合成夹具：`fixtures/unit-id-全局唯一性-valid.json`。它沿用 `docs/research/spike-08-decomposer-validator/topics/unit-id-全局唯一性.md` 中 Acceptance A1 的共同有效输入，仅用于任务 3.2 的可替换 Phase-0 实验。
+
+### 字段
+
+| 字段 | 类型 | 本夹具中的含义 |
+| --- | --- | --- |
+| 根值 | object | 包含 `ideas`、`architecture`、`flows`、`tasks` 四个并列数组，各有一项合成 unit 记录。 |
+| `ideas[0]` | object | 包含 `id`、`statement`；ID 为 `idea.synthetic.unique`。 |
+| `architecture[0]` | object | 包含 `id`、`ideaRefs`、`kind`、`status`、`statement`；ID 为 `architecture.synthetic.unique`，本例为已确认的 `decision`。 |
+| `flows[0]` | object | 包含 `id`、`architectureRefs`、`description`；ID 为 `flow.synthetic.unique`。 |
+| `tasks[0]` | object | 包含 `id`、`flowRefs`、`description`、`assertions`；ID 为 `task.synthetic.unique`，可选引用字段保持省略。 |
+| `tasks[0].assertions[0]` | object | 包含 `description`、`expected`，描述一项合成本地检查及其预期结果；它不是独立 unit，也没有 `id`。 |
+
+### 关系
+
+- `/architecture/0/ideaRefs/0` 引用 `/ideas/0/id`，值为 `idea.synthetic.unique`。
+- `/flows/0/architectureRefs/0` 引用 `/architecture/0/id`，值为 `architecture.synthetic.unique`。
+- `/tasks/0/flowRefs/0` 引用 `/flows/0/id`，值为 `flow.synthetic.unique`。
+- 四个 unit 的 `id` 原始字符串两两不同。探索性工作定义只把四类记录中的 `id` 视为 unit 定义并放入同一命名空间；上述引用字段复用目标 ID，但不额外计为 unit 定义。
+
+### 本地解析
+
+从仓库根目录运行：
+
+```bash
+python -m json.tool spikes/spike-08-decomposer-validator/fixtures/unit-id-全局唯一性-valid.json
+```
+
+### 观察结果
+
+- 夹具使用固定的本地合成数据，与证据基线 A1 一致，不依赖外部模型、付费 API、公网服务或真实项目资料。
+- 2026-12-03 运行上述 `python -m json.tool` 命令，JSON 文本解析成功。
+- 四个 unit ID 各不相同，三个引用字段分别与目标记录的 ID 一致；夹具未引入同数组或跨数组重复 ID。
+
+### 限制
+
+- `python -m json.tool` 只证明 JSON 文本可解析，不证明符合探索性 Schema，也不执行全局 ID 查重、引用检查或 Spike 03/Spike 08 校验器。
+- 本任务只新增有效夹具，没有实现查重逻辑或新增单元测试；重复 ID、错误 ID 类型、空值、大小写、空白、Unicode 规范化和多错误排序仍由后续任务验证。
+
+### 未验证假设
+
+- 把四类 unit 的原始 ID 放入同一个全局命名空间只是证据基线为隔离实验采用的工作定义；长期采用全文档 ID 还是 `(collection, id)` 尚未决定。
+- 本夹具及字段关系不批准 Specry 生产 API、存储格式、诊断协议或架构。
