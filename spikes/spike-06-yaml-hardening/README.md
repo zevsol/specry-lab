@@ -438,3 +438,45 @@ python -m json.tool spikes/spike-06-yaml-hardening/fixtures/多文档分隔符�
 
 - `source`、`yaml`、`expected` 的形状是供后续 Spike 任务使用的实验性夹具契约，不是已批准的长期 Schema。
 - `expected.valid == true`、保留单个 mapping 和块标量文本、空诊断集合，以及通过 YAML 解析结果而非文本切分识别边界，均为待后续原型和测试验证的候选规则，不是已批准的 Specry 架构或生产 API。
+
+## 多文档分隔符语义：无效夹具
+
+`fixtures/多文档分隔符语义-invalid.json` 是本地合成无效输入，对应证据基线 `docs/research/spike-06-yaml-hardening/topics/多文档分隔符语义.md` 的 Acceptance 例 2。**无效字段是 `yaml`**：内嵌 YAML 的第 3 行第 1 列出现第二个列 1 的 `---`，引入第二个非空 mapping 文档，违反恰好一个文档的实验契约。两个文档分别具有合法 YAML 语法，但它们的组合不符合本主题的单文档输入范围；外层 JSON 语法有效，因此 JSON 可解析与内嵌 YAML 组合应被拒绝并不矛盾。
+
+### 字段与预期拒绝原因
+
+| 字段 | 含义 |
+| --- | --- |
+| `source` | 逻辑输入名称 `<synthetic-multiple>`，应与预期诊断的 `source` 一致。 |
+| `yaml` | 含两个非空 mapping 文档的 YAML 字符串；第二个文档由第 3 行第 1 列的 `---` 引入。 |
+| `expected.valid` | 期望为 `false`，不得合并文档、转换为文档列表或静默采用 first-wins/last-wins。 |
+| `expected.document` | 期望为 `null`，不得保留第一个文档供后续投影。 |
+| `expected.rejection_reason` | 明确记录拒绝原因：第二个非空文档违反单文档实验契约，必须拒绝整个输入。 |
+| `expected.diagnostics` | 期望恰好一项诊断；`source` 为 `<synthetic-multiple>`，`path` 为 `documents[1]`，1 基 `line` 和 `column` 分别为 `3`、`1`，定位第二个 `---`。 |
+| `expected.diagnostics[0].message_contains` | 夹具要求消息同时包含 `additional document` 和 `single document`，以区分额外文档违反单文档契约与 YAML 语法错误；精确诊断码与完整稳定消息留给任务 3.6。 |
+
+### 本地验证
+
+在仓库根目录运行：
+
+```sh
+python -m json.tool spikes/spike-06-yaml-hardening/fixtures/多文档分隔符语义-invalid.json
+```
+
+该命令只验证外层 JSON 可解析，不执行 YAML 解析器、多文档计数或原型逻辑。
+
+### 观察结果
+
+- 任务 3.5 于 2026-12-03 实际运行上述 `json.tool` 命令，外层 JSON 解析成功。
+- 本任务只新增无效夹具及本文档，没有新增或修改原型与测试，也没有把上述 `expected` 字段作为已执行行为的结果。
+
+### 限制
+
+- 本例只覆盖两个非空 mapping 文档及一个额外文档分隔符，不覆盖空文档、显式结束标记、更多额外文档、块标量或带引号标量中的分隔符文本、YAML 指令、CRLF、错误恢复或真实项目分布。
+- JSON 解析成功不代表内嵌 YAML 已被原型拒绝，也不代表诊断码、位置、消息或重复执行一致性已经由本夹具直接测试验证。
+- 单个合成案例不能代表真实项目分布、生产兼容性、错误恢复能力或性能。
+
+### 未验证假设
+
+- `expected.rejection_reason`、诊断字段形状、`documents[1]` 路径及定位第二个 `---` 的策略是本 Spike 的实验性夹具契约，不是已批准的长期 Schema 或 Specry 架构。
+- `expected.valid == false`、空 `document`、单项诊断及 `message_contains` 均为候选期望，不是本任务的实测原型行为；精确稳定诊断码、完整消息和排序仍待任务 3.6 决策和验证。
