@@ -20,7 +20,7 @@
 - [x] 1.15 在 spikes/spike-07-path-linter-portability/benchmarks/topic-01-scale.py 对 10、100、1000 个路径生成 linter 结果；验收：机器可读计数可重复。
 - [x] 1.16 为该主题增加拒绝路径与建议修复的安全测试；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：建议不会把越界路径自动改写为看似安全的路径。
 - [x] 1.17 新增从路径解析到 JSON/SARIF 输出的端到端场景；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：两个输出格式的规则码和定位一致。
-- [ ] 1.18 在 docs/research/spike-07-path-linter-portability/findings/topic-01-closure.md 汇总兼容矩阵与边界；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：引用输入和结果文件存在且全套测试通过。
+- [x] 1.18 在 docs/research/spike-07-path-linter-portability/findings/topic-01-closure.md 汇总兼容矩阵与边界；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：引用输入和结果文件存在且全套测试通过。
 ## 2. Windows drive 与根目录语义
 
 - [ ] 2.1 在 docs/research/spike-07-path-linter-portability/topics/windows-drive-与根目录语义.md 建立“Windows drive 与根目录语义”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
