@@ -317,7 +317,15 @@ python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v
 - `/architecture/0/ideaRefs/0` 引用 `/ideas/0/id`，值为 `idea.synthetic.unique`。
 - `/flows/0/architectureRefs/0` 引用 `/architecture/0/id`，值为 `architecture.synthetic.unique`。
 - `/tasks/0/flowRefs/0` 引用 `/flows/0/id`，值为 `flow.synthetic.unique`。
-- 四个 unit 的 `id` 原始字符串两两不同。探索性工作定义只把四类记录中的 `id` 视为 unit 定义并放入同一命名空间；上述引用字段复用目标 ID，但不额外计为 unit 定义。
+- 有效夹具的四个 unit 的 `id` 原始字符串两两不同。探索性工作定义只把四类记录中的 `id` 视为 unit 定义并放入同一命名空间；上述引用字段复用目标 ID，但不额外计为 unit 定义。
+
+### 无效夹具与预期拒绝
+
+无效夹具：`fixtures/unit-id-全局唯一性-invalid.json`。它对应证据基线 Acceptance A3，在有效夹具的深拷贝语义上仅将 `tasks[0].id` 从 `task.synthetic.unique` 改为已有 Flow ID `flow.synthetic.unique`，其余字段和引用关系不变。
+
+- **无效字段**：`tasks[0].id`，JSON Pointer 为 `/tasks/0/id`；它与 `/flows/0/id` 使用相同的原始字符串 `flow.synthetic.unique`。
+- **预期拒绝原因**：探索性工作定义把四类 unit 的 ID 放入同一个全局命名空间，因此 Flow 与 Task 使用相同 ID 违反 unit ID 全局唯一性，文档应被拒绝。
+- **可判定预期**：返回且仅返回一个重复 ID 诊断，定位到首次出现之后的 `/tasks/0/id`，消息包含重复值 `flow.synthetic.unique`，且校验不修改输入。精确诊断码和稳定排序不属于本任务的验收范围。
 
 ### 本地解析
 
@@ -325,20 +333,22 @@ python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v
 
 ```bash
 python -m json.tool spikes/spike-08-decomposer-validator/fixtures/unit-id-全局唯一性-valid.json
+python -m json.tool spikes/spike-08-decomposer-validator/fixtures/unit-id-全局唯一性-invalid.json
 ```
 
 ### 观察结果
 
-- 夹具使用固定的本地合成数据，与证据基线 A1 一致，不依赖外部模型、付费 API、公网服务或真实项目资料。
-- 2026-12-03 运行上述 `python -m json.tool` 命令，JSON 文本解析成功。
-- 四个 unit ID 各不相同，三个引用字段分别与目标记录的 ID 一致；夹具未引入同数组或跨数组重复 ID。
+- 两个夹具使用固定的本地合成数据，分别对应证据基线 A1 和 A3，不依赖外部模型、付费 API、公网服务或真实项目资料。
+- 2026-12-03 运行上述两条 `python -m json.tool` 命令，两份 JSON 文本均解析成功。
+- 无效夹具仍有四个 unit 定义，但只有三个不同的 ID；三个引用字段及其目标保持不变，拒绝原因可单独归因于 `/tasks/0/id` 与 `/flows/0/id` 跨数组重复。
 
 ### 限制
 
-- `python -m json.tool` 只证明 JSON 文本可解析，不证明符合探索性 Schema，也不执行全局 ID 查重、引用检查或 Spike 03/Spike 08 校验器。
-- 本任务只新增有效夹具，没有实现查重逻辑或新增单元测试；重复 ID、错误 ID 类型、空值、大小写、空白、Unicode 规范化和多错误排序仍由后续任务验证。
+- `python -m json.tool` 只证明 JSON 文本可解析，不证明符合或违反探索性 Schema，也不执行全局 ID 查重、引用检查或 Spike 03/Spike 08 校验器。
+- 任务 3.5 只新增无效夹具和说明，没有扩展任务 3.4 的查重逻辑或新增单元测试；当前两个夹具只覆盖 ID 全部不同和单个跨数组重复。同数组重复、错误 ID 类型、空值、大小写、空白、Unicode 规范化和多错误排序由其他案例或后续任务验证。
 
 ### 未验证假设
 
 - 把四类 unit 的原始 ID 放入同一个全局命名空间只是证据基线为隔离实验采用的工作定义；长期采用全文档 ID 还是 `(collection, id)` 尚未决定。
-- 本夹具及字段关系不批准 Specry 生产 API、存储格式、诊断协议或架构。
+- 将重复诊断定位到首次出现之后的 `/id` 属性只是当前探索性预期；长期是否报告全部出现位置或采用其他定位方式尚未验证。
+- 这些夹具及字段关系不批准 Specry 生产 API、存储格式、诊断协议或架构。
