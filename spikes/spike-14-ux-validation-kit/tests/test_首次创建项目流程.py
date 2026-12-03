@@ -38,6 +38,40 @@ class FirstProjectDraftTests(unittest.TestCase):
             validate_document(document),
         )
 
+    def test_empty_idea_id_has_precise_diagnostic(self):
+        fixture_path = (
+            SPIKE_DIR / "fixtures" / "首次创建项目流程-boundary-empty-id.json"
+        )
+        with fixture_path.open(encoding="utf-8") as stream:
+            document = json.load(stream)
+        original = copy.deepcopy(document)
+
+        self.assertEqual(
+            [
+                {
+                    "code": "invalid_id",
+                    "path": "/ideas/0/id",
+                    "message": "想法 /ideas/0 的 'id' 必须是非空字符串。",
+                }
+            ],
+            validate_document(document),
+        )
+        self.assertEqual(original, document)
+
+    def test_unicode_text_is_accepted_without_modification(self):
+        fixture_path = (
+            SPIKE_DIR / "fixtures" / "首次创建项目流程-boundary-unicode.json"
+        )
+        with fixture_path.open(encoding="utf-8") as stream:
+            document = json.load(stream)
+        original = copy.deepcopy(document)
+
+        self.assertEqual("idea.synthetic.首次项目-💡", document["ideas"][0]["id"])
+        self.assertIn("💡", document["ideas"][0]["statement"])
+        self.assertIn("e" + chr(0x301), document["ideas"][0]["statement"])
+        self.assertEqual([], validate_document(document))
+        self.assertEqual(original, document)
+
     def test_multiple_diagnostics_have_stable_order(self):
         document = {
             "zeta": "root extra",

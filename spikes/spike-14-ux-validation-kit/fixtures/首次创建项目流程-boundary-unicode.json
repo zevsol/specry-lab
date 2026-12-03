@@ -1,0 +1,11 @@
+{
+  "ideas": [
+    {
+      "id": "idea.synthetic.首次项目-💡",
+      "statement": "保留中文、非 BMP 字符 💡 与组合序列 é，不做 Unicode 规范化。"
+    }
+  ],
+  "architecture": [],
+  "flows": [],
+  "tasks": []
+}
