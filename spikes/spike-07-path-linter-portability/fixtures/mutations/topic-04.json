@@ -1,0 +1,188 @@
+{
+  "schema_version": 1,
+  "topic": "混合斜杠规范化",
+  "seed": 70411,
+  "source_fixture": "fixtures/混合斜杠规范化-valid.json",
+  "cases": [
+    {
+      "id": "posix-mixed-relative",
+      "family": "posix",
+      "source_case_id": "mixed-relative",
+      "operation": "forward-to-backslash",
+      "mutation_offset": 15,
+      "base_path": "/mixed-relative/docs/draft/guide.md",
+      "path": "/mixed-relative\\docs/draft/guide.md",
+      "expected_normalized": "/mixed-relative/docs/draft/guide.md"
+    },
+    {
+      "id": "posix-uniform-posix-unchanged",
+      "family": "posix",
+      "source_case_id": "uniform-posix-unchanged",
+      "operation": "forward-to-backslash",
+      "mutation_offset": 29,
+      "base_path": "/uniform-posix-unchanged/docs/guide.md",
+      "path": "/uniform-posix-unchanged/docs\\guide.md",
+      "expected_normalized": "/uniform-posix-unchanged/docs/guide.md"
+    },
+    {
+      "id": "posix-uniform-backslash",
+      "family": "posix",
+      "source_case_id": "uniform-backslash",
+      "operation": "forward-to-backslash",
+      "mutation_offset": 18,
+      "base_path": "/uniform-backslash/docs/guide.md",
+      "path": "/uniform-backslash\\docs/guide.md",
+      "expected_normalized": "/uniform-backslash/docs/guide.md"
+    },
+    {
+      "id": "posix-windows-drive-mixed",
+      "family": "posix",
+      "source_case_id": "windows-drive-mixed",
+      "operation": "forward-to-backslash",
+      "mutation_offset": 25,
+      "base_path": "/windows-drive-mixed/repo/docs/guide.md",
+      "path": "/windows-drive-mixed/repo\\docs/guide.md",
+      "expected_normalized": "/windows-drive-mixed/repo/docs/guide.md"
+    },
+    {
+      "id": "posix-unc-mixed",
+      "family": "posix",
+      "source_case_id": "unc-mixed",
+      "operation": "forward-to-backslash",
+      "mutation_offset": 10,
+      "base_path": "/unc-mixed/repo/guide.md",
+      "path": "/unc-mixed\\repo/guide.md",
+      "expected_normalized": "/unc-mixed/repo/guide.md"
+    },
+    {
+      "id": "posix-unicode-and-repeated-separator-preserved",
+      "family": "posix",
+      "source_case_id": "unicode-and-repeated-separator-preserved",
+      "operation": "forward-to-backslash",
+      "mutation_offset": 48,
+      "base_path": "/unicode-and-repeated-separator-preserved/共享/草稿//café.md",
+      "path": "/unicode-and-repeated-separator-preserved/共享/草稿/\\café.md",
+      "expected_normalized": "/unicode-and-repeated-separator-preserved/共享/草稿//café.md"
+    },
+    {
+      "id": "windows-mixed-relative",
+      "family": "windows",
+      "source_case_id": "mixed-relative",
+      "operation": "backslash-to-forward",
+      "mutation_offset": 22,
+      "base_path": "C:\\repo\\mixed-relative\\docs\\draft\\guide.md",
+      "path": "C:\\repo\\mixed-relative/docs\\draft\\guide.md",
+      "expected_normalized": "C:/repo/mixed-relative/docs/draft/guide.md"
+    },
+    {
+      "id": "windows-uniform-posix-unchanged",
+      "family": "windows",
+      "source_case_id": "uniform-posix-unchanged",
+      "operation": "backslash-to-forward",
+      "mutation_offset": 31,
+      "base_path": "C:\\repo\\uniform-posix-unchanged\\docs\\guide.md",
+      "path": "C:\\repo\\uniform-posix-unchanged/docs\\guide.md",
+      "expected_normalized": "C:/repo/uniform-posix-unchanged/docs/guide.md"
+    },
+    {
+      "id": "windows-uniform-backslash",
+      "family": "windows",
+      "source_case_id": "uniform-backslash",
+      "operation": "backslash-to-forward",
+      "mutation_offset": 30,
+      "base_path": "C:\\repo\\uniform-backslash\\docs\\guide.md",
+      "path": "C:\\repo\\uniform-backslash\\docs/guide.md",
+      "expected_normalized": "C:/repo/uniform-backslash/docs/guide.md"
+    },
+    {
+      "id": "windows-windows-drive-mixed",
+      "family": "windows",
+      "source_case_id": "windows-drive-mixed",
+      "operation": "backslash-to-forward",
+      "mutation_offset": 37,
+      "base_path": "C:\\repo\\windows-drive-mixed\\repo\\docs\\guide.md",
+      "path": "C:\\repo\\windows-drive-mixed\\repo\\docs/guide.md",
+      "expected_normalized": "C:/repo/windows-drive-mixed/repo/docs/guide.md"
+    },
+    {
+      "id": "windows-unc-mixed",
+      "family": "windows",
+      "source_case_id": "unc-mixed",
+      "operation": "backslash-to-forward",
+      "mutation_offset": 22,
+      "base_path": "C:\\repo\\unc-mixed\\repo\\guide.md",
+      "path": "C:\\repo\\unc-mixed\\repo/guide.md",
+      "expected_normalized": "C:/repo/unc-mixed/repo/guide.md"
+    },
+    {
+      "id": "windows-unicode-and-repeated-separator-preserved",
+      "family": "windows",
+      "source_case_id": "unicode-and-repeated-separator-preserved",
+      "operation": "backslash-to-forward",
+      "mutation_offset": 48,
+      "base_path": "C:\\repo\\unicode-and-repeated-separator-preserved\\共享\\草稿\\\\café.md",
+      "path": "C:\\repo\\unicode-and-repeated-separator-preserved/共享\\草稿\\\\café.md",
+      "expected_normalized": "C:/repo/unicode-and-repeated-separator-preserved/共享/草稿//café.md"
+    },
+    {
+      "id": "unc-mixed-relative",
+      "family": "unc",
+      "source_case_id": "mixed-relative",
+      "operation": "backslash-to-forward",
+      "mutation_offset": 39,
+      "base_path": "\\\\server\\share\\repo\\mixed-relative\\docs\\draft\\guide.md",
+      "path": "\\\\server\\share\\repo\\mixed-relative\\docs/draft\\guide.md",
+      "expected_normalized": "//server/share/repo/mixed-relative/docs/draft/guide.md"
+    },
+    {
+      "id": "unc-uniform-posix-unchanged",
+      "family": "unc",
+      "source_case_id": "uniform-posix-unchanged",
+      "operation": "backslash-to-forward",
+      "mutation_offset": 43,
+      "base_path": "\\\\server\\share\\repo\\uniform-posix-unchanged\\docs\\guide.md",
+      "path": "\\\\server\\share\\repo\\uniform-posix-unchanged/docs\\guide.md",
+      "expected_normalized": "//server/share/repo/uniform-posix-unchanged/docs/guide.md"
+    },
+    {
+      "id": "unc-uniform-backslash",
+      "family": "unc",
+      "source_case_id": "uniform-backslash",
+      "operation": "backslash-to-forward",
+      "mutation_offset": 42,
+      "base_path": "\\\\server\\share\\repo\\uniform-backslash\\docs\\guide.md",
+      "path": "\\\\server\\share\\repo\\uniform-backslash\\docs/guide.md",
+      "expected_normalized": "//server/share/repo/uniform-backslash/docs/guide.md"
+    },
+    {
+      "id": "unc-windows-drive-mixed",
+      "family": "unc",
+      "source_case_id": "windows-drive-mixed",
+      "operation": "backslash-to-forward",
+      "mutation_offset": 44,
+      "base_path": "\\\\server\\share\\repo\\windows-drive-mixed\\repo\\docs\\guide.md",
+      "path": "\\\\server\\share\\repo\\windows-drive-mixed\\repo/docs\\guide.md",
+      "expected_normalized": "//server/share/repo/windows-drive-mixed/repo/docs/guide.md"
+    },
+    {
+      "id": "unc-unc-mixed",
+      "family": "unc",
+      "source_case_id": "unc-mixed",
+      "operation": "backslash-to-forward",
+      "mutation_offset": 29,
+      "base_path": "\\\\server\\share\\repo\\unc-mixed\\repo\\guide.md",
+      "path": "\\\\server\\share\\repo\\unc-mixed/repo\\guide.md",
+      "expected_normalized": "//server/share/repo/unc-mixed/repo/guide.md"
+    },
+    {
+      "id": "unc-unicode-and-repeated-separator-preserved",
+      "family": "unc",
+      "source_case_id": "unicode-and-repeated-separator-preserved",
+      "operation": "backslash-to-forward",
+      "mutation_offset": 66,
+      "base_path": "\\\\server\\share\\repo\\unicode-and-repeated-separator-preserved\\共享\\草稿\\\\café.md",
+      "path": "\\\\server\\share\\repo\\unicode-and-repeated-separator-preserved\\共享\\草稿/\\café.md",
+      "expected_normalized": "//server/share/repo/unicode-and-repeated-separator-preserved/共享/草稿//café.md"
+    }
+  ]
+}
