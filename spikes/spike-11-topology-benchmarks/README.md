@@ -218,3 +218,27 @@ python -m json.tool spikes/spike-11-topology-benchmarks/fixtures/嵌套-subflow-
 - **观察结果：** 夹具的 `nodes`、`edges` 和完整 `expected` 来自 `docs/research/spike-11-topology-benchmarks/topics/嵌套-subflow.md` 中记录的未执行验收预言，显式固定了入口注入、出口映射、局部 FIFO 顺序和嵌套轨迹。
 - **限制：** 本任务只新增 JSON 夹具和说明，没有实现执行器或行为单元测试；JSON 解析成功不证明 DAG 校验、递归执行、跨层值传递、确定性或失败处理正确，也不提供并发、性能或真实工作负载结论。
 - **未验证假设：** 显式 `entry`/`output`、整数求和、同步 FIFO、局部命名和嵌套结果结构均是供后续 Spike 验证的合成约定，不是已批准的 Specry 架构；多层递归、跨层同名节点、内部失败映射、空 subflow、多入口、多出口、重试、取消和资源限制仍未验证或未决定。
+
+## 嵌套 subflow 无效夹具
+
+`fixtures/嵌套-subflow-invalid.json` 保留有效夹具的外层图和内部图，仅把 `child` 的出口引用从 `join` 改为未声明的 `missing`。所有数据均为本地合成数据，不调用外部模型、付费 API 或公网服务。
+
+### 无效字段与预期拒绝原因
+
+| 字段 | 无效值 | 预期拒绝原因 |
+| --- | --- | --- |
+| `nodes[1].subflow.output` | `"missing"` | `nodes[1].subflow.nodes` 只声明 `inner_root`、`left`、`right` 和 `join`，没有 `missing`；`subflow.output` 必须引用同层 `subflow.nodes` 中已声明的内部节点，否则无法把内部出口值映射为 `child` 的外层输出，因此图应在执行前被拒绝。 |
+
+夹具的 `expected.ok` 为 `false`，`expected.error` 记录上述字段路径和预期拒绝原因；本任务不定义稳定诊断码、诊断列表或排序规则。
+
+### 本地解析验收
+
+```bash
+python -m json.tool spikes/spike-11-topology-benchmarks/fixtures/嵌套-subflow-invalid.json
+```
+
+### 观察结果、限制与未验证假设
+
+- **观察结果：** 与有效夹具相比，唯一输入差异是 `nodes[1].subflow.output` 的值由 `join` 改为 `missing`；内部节点声明和边均保持不变，因此缺陷可定位到该出口引用字段。
+- **限制：** 本任务只新增无效 JSON 夹具和预期拒绝原因，未实现出口引用校验或拒绝行为测试；JSON 解析成功不证明原型能稳定拒绝该输入，也不证明任何运行时错误处理、恢复或失败传播语义。
+- **未验证假设：** 将未声明的 subflow 出口视为执行前拒绝条件，仅是本合成案例的实验契约，不代表已批准的 Specry 架构；真实系统采用拒绝、阻塞、部分输出或其他恢复语义仍未决定。

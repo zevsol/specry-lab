@@ -1,0 +1,65 @@
+{
+  "fixture": "嵌套-subflow-invalid",
+  "nodes": [
+    {
+      "name": "root",
+      "value": 1
+    },
+    {
+      "name": "child",
+      "subflow": {
+        "entry": "inner_root",
+        "output": "missing",
+        "nodes": [
+          {
+            "name": "inner_root"
+          },
+          {
+            "name": "left"
+          },
+          {
+            "name": "right"
+          },
+          {
+            "name": "join"
+          }
+        ],
+        "edges": [
+          {
+            "source": "inner_root",
+            "target": "left"
+          },
+          {
+            "source": "inner_root",
+            "target": "right"
+          },
+          {
+            "source": "left",
+            "target": "join"
+          },
+          {
+            "source": "right",
+            "target": "join"
+          }
+        ]
+      }
+    },
+    {
+      "name": "after"
+    }
+  ],
+  "edges": [
+    {
+      "source": "root",
+      "target": "child"
+    },
+    {
+      "source": "child",
+      "target": "after"
+    }
+  ],
+  "expected": {
+    "ok": false,
+    "error": "nodes[1].subflow.output 引用了未声明的内部节点 missing；subflow.output 必须引用 subflow.nodes 中已声明的节点"
+  }
+}
