@@ -20,7 +20,7 @@
 - [x] 1.15 在 spikes/spike-06-yaml-hardening/benchmarks/topic-01-scale.py 对 10、100、1000 条记录测量投影计数；验收：命令产出机器可读结果，不设无证据门槛。
 - [x] 1.16 为该主题添加恶意/超限输入的安全回归测试；运行 python -m unittest discover -s spikes/spike-06-yaml-hardening/tests -v，验收：不执行外部操作、不泄漏输入片段且返回稳定诊断。
 - [x] 1.17 新增覆盖加载、校验、投影三阶段的本地纵向场景；运行 python -m unittest discover -s spikes/spike-06-yaml-hardening/tests -v，验收：所有输出均可从一个合成输入重复生成。
-- [ ] 1.18 在 docs/research/spike-06-yaml-hardening/findings/topic-01-closure.md 汇总 18 项任务中该主题产物与未验证限制；运行 python -m unittest discover -s spikes/spike-06-yaml-hardening/tests -v，验收：引用路径存在且完整 spike suite 通过。
+- [x] 1.18 在 docs/research/spike-06-yaml-hardening/findings/topic-01-closure.md 汇总 18 项任务中该主题产物与未验证限制；运行 python -m unittest discover -s spikes/spike-06-yaml-hardening/tests -v，验收：引用路径存在且完整 spike suite 通过。
 ## 2. alias 深度与展开上限
 
 - [ ] 2.1 在 docs/research/spike-06-yaml-hardening/topics/alias-深度与展开上限.md 建立“alias 深度与展开上限”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
