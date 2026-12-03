@@ -1,0 +1,152 @@
+{
+  "schema_version": 1,
+  "topic": "posix-dot-segment-归一化",
+  "seed": 70111,
+  "source_fixture": "fixtures/posix-dot-segment-归一化-valid.json",
+  "cases": [
+    {
+      "id": "posix-dot-current-directory",
+      "family": "posix",
+      "source_case_id": "dot-current-directory",
+      "operation": "insert-current",
+      "base_path": "capabilities/./en/authentication",
+      "path": "capabilities/./en/./authentication"
+    },
+    {
+      "id": "posix-dot-parent-cancels-name",
+      "family": "posix",
+      "source_case_id": "dot-parent-cancels-name",
+      "operation": "insert-parent",
+      "base_path": "capabilities/en/../ja/認証",
+      "path": "../capabilities/en/../ja/認証"
+    },
+    {
+      "id": "posix-dot-parent-unmatched-prefix",
+      "family": "posix",
+      "source_case_id": "dot-parent-unmatched-prefix",
+      "operation": "insert-current",
+      "base_path": "../capabilities/./en",
+      "path": ".././capabilities/./en"
+    },
+    {
+      "id": "posix-dot-parent-cancels-to-current",
+      "family": "posix",
+      "source_case_id": "dot-parent-cancels-to-current",
+      "operation": "insert-parent",
+      "base_path": "capabilities/en/../..",
+      "path": "capabilities/../en/../.."
+    },
+    {
+      "id": "posix-dot-parent-stacked-boundary",
+      "family": "posix",
+      "source_case_id": "dot-parent-stacked-boundary",
+      "operation": "insert-current",
+      "base_path": "capabilities/../../outside",
+      "path": "capabilities/.././../outside"
+    },
+    {
+      "id": "posix-dot-only-current",
+      "family": "posix",
+      "source_case_id": "dot-only-current",
+      "operation": "insert-parent",
+      "base_path": "./.",
+      "path": "././.."
+    },
+    {
+      "id": "windows-dot-current-directory",
+      "family": "windows",
+      "source_case_id": "dot-current-directory",
+      "operation": "insert-parent",
+      "base_path": "C:\\repo\\capabilities\\.\\en\\authentication",
+      "path": "C:\\repo\\..\\capabilities\\.\\en\\authentication"
+    },
+    {
+      "id": "windows-dot-parent-cancels-name",
+      "family": "windows",
+      "source_case_id": "dot-parent-cancels-name",
+      "operation": "insert-parent",
+      "base_path": "C:\\repo\\capabilities\\en\\..\\ja\\認証",
+      "path": "C:\\repo\\capabilities\\en\\..\\..\\ja\\認証"
+    },
+    {
+      "id": "windows-dot-parent-unmatched-prefix",
+      "family": "windows",
+      "source_case_id": "dot-parent-unmatched-prefix",
+      "operation": "insert-current",
+      "base_path": "C:\\repo\\..\\capabilities\\.\\en",
+      "path": "C:\\repo\\..\\capabilities\\.\\en\\."
+    },
+    {
+      "id": "windows-dot-parent-cancels-to-current",
+      "family": "windows",
+      "source_case_id": "dot-parent-cancels-to-current",
+      "operation": "insert-parent",
+      "base_path": "C:\\repo\\capabilities\\en\\..\\..",
+      "path": "C:\\repo\\..\\capabilities\\en\\..\\.."
+    },
+    {
+      "id": "windows-dot-parent-stacked-boundary",
+      "family": "windows",
+      "source_case_id": "dot-parent-stacked-boundary",
+      "operation": "insert-current",
+      "base_path": "C:\\repo\\capabilities\\..\\..\\outside",
+      "path": "C:\\repo\\capabilities\\.\\..\\..\\outside"
+    },
+    {
+      "id": "windows-dot-only-current",
+      "family": "windows",
+      "source_case_id": "dot-only-current",
+      "operation": "insert-current",
+      "base_path": "C:\\repo\\.\\.",
+      "path": "C:\\repo\\.\\.\\."
+    },
+    {
+      "id": "unc-dot-current-directory",
+      "family": "unc",
+      "source_case_id": "dot-current-directory",
+      "operation": "insert-current",
+      "base_path": "\\\\server\\share\\repo\\capabilities\\.\\en\\authentication",
+      "path": "\\\\server\\share\\repo\\capabilities\\.\\.\\en\\authentication"
+    },
+    {
+      "id": "unc-dot-parent-cancels-name",
+      "family": "unc",
+      "source_case_id": "dot-parent-cancels-name",
+      "operation": "insert-parent-after-normal",
+      "base_path": "\\\\server\\share\\repo\\capabilities\\en\\..\\ja\\認証",
+      "path": "\\\\server\\share\\repo\\capabilities\\..\\en\\..\\ja\\認証"
+    },
+    {
+      "id": "unc-dot-parent-unmatched-prefix",
+      "family": "unc",
+      "source_case_id": "dot-parent-unmatched-prefix",
+      "operation": "insert-current",
+      "base_path": "\\\\server\\share\\repo\\..\\capabilities\\.\\en",
+      "path": "\\\\server\\share\\repo\\..\\.\\capabilities\\.\\en"
+    },
+    {
+      "id": "unc-dot-parent-cancels-to-current",
+      "family": "unc",
+      "source_case_id": "dot-parent-cancels-to-current",
+      "operation": "insert-parent",
+      "base_path": "\\\\server\\share\\repo\\capabilities\\en\\..\\..",
+      "path": "\\\\server\\share\\repo\\capabilities\\en\\..\\..\\.."
+    },
+    {
+      "id": "unc-dot-parent-stacked-boundary",
+      "family": "unc",
+      "source_case_id": "dot-parent-stacked-boundary",
+      "operation": "insert-parent-after-normal",
+      "base_path": "\\\\server\\share\\repo\\capabilities\\..\\..\\outside",
+      "path": "\\\\server\\share\\repo\\capabilities\\..\\..\\outside\\.."
+    },
+    {
+      "id": "unc-dot-only-current",
+      "family": "unc",
+      "source_case_id": "dot-only-current",
+      "operation": "insert-current",
+      "base_path": "\\\\server\\share\\repo\\.\\.",
+      "path": "\\\\server\\share\\repo\\.\\.\\."
+    }
+  ]
+}

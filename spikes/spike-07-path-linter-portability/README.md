@@ -54,7 +54,7 @@
 | `"界" * 4097` | `N` 抛出精确消息的 `ValueError`；诊断返回 `path_too_long`，指向首个越界 code point 的 `offset = 4096`。 |
 | `e\u0301/./📁/認証/../🚀` | 输出 `e\u0301/📁/🚀`；组合序列和非 BMP 字符原样保留，仅消解 dot segment，并验证幂等性。 |
 
-## 当前观察
+## 任务 1.7 时观察
 
 - 从仓库根目录运行下方 `unittest` 命令，实际结果为 `Ran 7 tests`、`OK`。
 - 六条有效合成案例的精确归一化结果、幂等性和空诊断列表均通过测试。
@@ -89,3 +89,30 @@ python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v
 ```
 
 JSON 命令只验证夹具语法；`unittest` 命令验证候选归一化、精确诊断和稳定排序。全部输入均为本地合成数据，不需要外部服务或凭据。
+
+## 固定种子 mutation corpus（任务 1.11）
+
+`src/topic_01_mutations.py` 是本任务的可替换实验生成器。它使用固定种子 `70111` 读取上述六个有效合成案例，为每个案例生成 POSIX、Windows drive 和 UNC 三种词法变体，并按平台及来源夹具顺序输出 18 条案例到 `fixtures/mutations/topic-01.json`。Windows 前缀以 JSON 字符串记法表示为 `"C:\\repo\\"`，UNC 前缀为 `"\\\\server\\share\\repo\\"`；这些前缀只是合成字符串模板，不断言真实文件系统行为。
+
+| 字段 | 含义 |
+| --- | --- |
+| `schema_version` | 本 corpus 结构版本，目前固定为 `1`。 |
+| `topic` | 来源主题，固定为 `posix-dot-segment-归一化`。 |
+| `seed` | 固定伪随机种子，目前为 `70111`。 |
+| `source_fixture` | 相对于本 Spike 目录的来源夹具路径。 |
+| `cases[].id` | 由平台和来源案例 ID 组成的稳定标识。 |
+| `cases[].family` | `posix`、`windows` 或 `unc` 词法模板。 |
+| `cases[].source_case_id` | 来源有效夹具中的案例 ID。 |
+| `cases[].operation` | 插入 `.`、插入 `..` 或在普通段后插入 `..` 的实验操作名。 |
+| `cases[].base_path` | 应用 mutation 前的平台词法变体。 |
+| `cases[].path` | 应用一次 mutation 后的路径字符串。 |
+
+生成器只插入 dot segment，不执行归一化、仓库边界检查或平台语义转换。从仓库根目录运行以下命令可重建夹具并验证 JSON 语法：
+
+```sh
+python spikes/spike-07-path-linter-portability/src/topic_01_mutations.py
+python -m json.tool spikes/spike-07-path-linter-portability/fixtures/mutations/topic-01.json > /dev/null
+python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v
+```
+
+本任务实际复验中，完整套件报告 `Ran 11 tests` 和 `OK`，其中新增 4 项 corpus 测试。两次默认生成的 SHA-256 均为 `8bc86c69396fdf34cfaa86d454c8c1b251430eba864cd7920f335acb778c044c`；独立 CLI 进程的字节比较也由测试通过。实测观察、限制和未验证假设分别记录在 `docs/research/spike-07-path-linter-portability/findings/topic-01-mutations.md`。

@@ -13,7 +13,7 @@
 - [x] 1.9 在 spikes/spike-07-path-linter-portability/benchmarks/bench_posix_dot_segment_归一化.py 建立可重复规模阶梯并记录“POSIX dot segment 归一化”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [x] 1.10 在 docs/research/spike-07-path-linter-portability/findings/posix-dot-segment-归一化.md 总结“POSIX dot segment 归一化”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
-- [ ] 1.11 为该主题生成带固定种子的路径 mutation corpus；验收：POSIX、Windows、UNC 变体写入 spikes/spike-07-path-linter-portability/fixtures/mutations/topic-01.json 且重复生成字节一致。
+- [x] 1.11 为该主题生成带固定种子的路径 mutation corpus；验收：POSIX、Windows、UNC 变体写入 spikes/spike-07-path-linter-portability/fixtures/mutations/topic-01.json 且重复生成字节一致。
 - [ ] 1.12 组合该主题与父目录穿越/相似前缀案例，新增回归测试；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：仓库根边界的允许/拒绝结果清楚。
 - [ ] 1.13 加入 percent-encoding、Unicode normalization、mixed separator 的成对边界；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：每对路径有明确等价或拒绝断言。
 - [ ] 1.14 在 docs/research/spike-07-path-linter-portability/comparisons/topic-01-platform-matrix.md 比较 POSIX/Windows 语义；验收：差异列出输入、预期、实现观察和来源。
