@@ -141,3 +141,30 @@ python -m unittest discover -s spikes/spike-12-dataflow-roundtrip/tests -v
 - 假设当前固定种子与路径参与排序的方式足以支持后续损失实验；其跨实现必要性、长期可维护性和是否需要成为稳定契约均未验证。
 - 假设解析后数据等价与 canonical 文本收敛是这组格式变体的合适首轮判定标准；是否满足真实项目和跨工具交换需求仍需独立决策。
 - 本任务只是可替换的 Phase-0 合成实验，不批准 Specry 数据模型、生产 API、诊断 schema、外部 canonical JSON 标准兼容性或 JSON 作为最终格式。
+
+## 任务 2.12：注释、未知字段与多行字符串组合 round-trip
+
+本节只记录当前 `canonicalize()` 在本地合成 JSON 文档上的往返观察。夹具是 `spikes/spike-12-dataflow-roundtrip/fixtures/json-canonicalization-roundtrip.json`，测试是 `spikes/spike-12-dataflow-roundtrip/tests/test_json_canonicalization_roundtrip.py`，实现沿用 `spikes/spike-12-dataflow-roundtrip/src/json_canonicalization.py`，没有新增生产 API。
+
+### 观察结果（合成实验）
+
+- 有效输入组合了 4 空格缩进、CRLF、非 canonical 的根及嵌套 object 键序、Unicode 转义、相对任务 2.11 基线文档未知的 `metadata.future_extension`、两个含换行的字符串值，以及内容形似 `//` 和 `/* */` 注释的字符串。所有内容均为合成数据。
+- `C(source)` 逐字等于夹具的 `expected_canonical`，且 `C(C(source)) == C(source)`。输入、第一次 canonical 输出和第二次 canonical 输出经同一 `json.loads()` 后都等于 `expected_data`；`nodes` array 顺序保持为 `source`、`sink`。
+- 未知字段在两次输出中都精确保持为 `{"enabled": True, "limits": [1, 2]}`。两个多行值分别保持为 `"first line\nsecond line"` 和 `"alpha\nbeta"`；注释状字符串精确保持为 `"// retained text\n/* retained text */"`。字面量 `雪😀`、分解序列 `e\u0301` 的解析后码点也保持。
+- 表现层不是逐字无损：CRLF 和展示性空白消失，object 键被排序，`雪`、😀 与 `e\u0301` 的 ASCII 转义书写改为直接 Unicode，`alpha\u000abeta` 的换行转义由 `\u000a` 改为 `\n`。精确 canonical 全文及这些定向断言共同固定保留项和丢失项；换行的字符串值保留不等于原转义书写保留。
+- 将 `// document comment` 或 `/* document comment */` 作为实际注释前缀加入同一完整输入时，当前 JSON 解析路径均在 `1:1` 整体拒绝，精确诊断为 `$` 路径的 `invalid-json` / `invalid JSON syntax`，而不是删除注释后返回数据。字符串值中的注释状文本则属于数据并保留，两种行为没有混同。
+- 独立反例 `{"text":"first line` + 字面 LF + `second line"}` 在 `1:20` 以相同的 `invalid-json` 分类拒绝。JSON 多行字符串正例使用 `\n` 或 `\u000a` 转义；本实验没有把字符串内部的未转义换行当作可接受格式。
+- 2026-12-03 从仓库根目录实际运行专项 discovery，执行 **5 项测试**，结果为 **`OK`**；`python -m json.tool spikes/spike-12-dataflow-roundtrip/fixtures/json-canonicalization-roundtrip.json >/dev/null` 退出码为 0。随后运行 `python -m unittest discover -s spikes/spike-12-dataflow-roundtrip/tests -v`，实际执行 **62 项测试**，结果为 **`Ran 62 tests in 0.073s`、`OK`**。耗时只是本次记录，不是验收门槛；实验未调用外部模型、付费 API 或公网服务。
+
+### 限制
+
+- 证据仅覆盖一个小型合成 object/array 文档、两种位于文档开头的注释写法、一个未知嵌套 object、两个转义换行值和一个字面换行反例；不代表真实项目分布，也不覆盖所有注释位置、控制字符或多行内容。
+- “未知字段”只表示它不在任务 2.11 的 `BASE_DOCUMENT` 中。当前通用 JSON 解析—发射路径没有 schema 白名单，因此该观察不证明任何特定 Specry schema 的前向兼容、校验、迁移或未知字段语义。
+- 注释反例是语法拒绝，不是成功往返后的注释丢失；本任务没有实现 JSONC/JSON5 注释剥离，也没有验证注释与节点的关联或保留策略。字面换行反例同样不能被描述为已恢复的合法多行字符串。
+- 数据等价使用当前本地 Python 标准库加载器，精确文本和诊断位置没有在其他解析器、运行时或版本中验证；本任务也没有测试损坏编码、重复 key、跨格式转换或恢复。
+
+### 未验证假设
+
+- 假设解析后数据等价、未知字段原样通过和表现层损失的显式断言足以作为本轮 JSON round-trip 的观察标准；它是否满足真实 authoring 与前向兼容需求尚未验证。
+- 假设把非标准注释和字符串内字面换行拒绝，与合法字符串数据的保留分开记录，有助于后续损失分类；是否需要支持带注释 JSON 或其他多行 authoring 形式仍待独立决策。
+- 本实验不批准 Specry 架构、生产 API、schema 演进策略、外部 canonical JSON 标准兼容性或 JSON 作为最终格式。

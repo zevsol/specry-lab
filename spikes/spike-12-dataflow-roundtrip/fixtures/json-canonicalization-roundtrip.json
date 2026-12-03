@@ -1,0 +1,52 @@
+{
+  "name": "format-comments-unknown-fields-multiline",
+  "source": "{\r\n    \"nodes\": [\r\n        {\r\n            \"value\": 2,\r\n            \"id\": \"source\"\r\n        },\r\n        {\r\n            \"value\": null,\r\n            \"id\": \"sink\"\r\n        }\r\n    ],\r\n    \"metadata\": {\r\n        \"title\": \"\\u96ea\\ud83d\\ude00\",\r\n        \"decomposed\": \"e\\u0301\",\r\n        \"literal\": \"first line\\nsecond line\",\r\n        \"folded\": \"alpha\\u000abeta\",\r\n        \"comment_like\": \"// retained text\\n/* retained text */\",\r\n        \"future_extension\": {\r\n            \"limits\": [1, 2],\r\n            \"enabled\": true\r\n        }\r\n    }\r\n}\r\n",
+  "expected_data": {
+    "metadata": {
+      "comment_like": "// retained text\n/* retained text */",
+      "decomposed": "é",
+      "folded": "alpha\nbeta",
+      "future_extension": {
+        "enabled": true,
+        "limits": [
+          1,
+          2
+        ]
+      },
+      "literal": "first line\nsecond line",
+      "title": "雪😀"
+    },
+    "nodes": [
+      {
+        "id": "source",
+        "value": 2
+      },
+      {
+        "id": "sink",
+        "value": null
+      }
+    ]
+  },
+  "expected_canonical": "{\"metadata\":{\"comment_like\":\"// retained text\\n/* retained text */\",\"decomposed\":\"é\",\"folded\":\"alpha\\nbeta\",\"future_extension\":{\"enabled\":true,\"limits\":[1,2]},\"literal\":\"first line\\nsecond line\",\"title\":\"雪😀\"},\"nodes\":[{\"id\":\"source\",\"value\":2},{\"id\":\"sink\",\"value\":null}]}\n",
+  "comment_prefixes": [
+    "// document comment\r\n",
+    "/* document comment */\r\n"
+  ],
+  "comment_rejection": {
+    "code": "invalid-json",
+    "path": "$",
+    "message": "invalid JSON syntax",
+    "line": 1,
+    "column": 1,
+    "formatted": "<input>:1:1: $: invalid-json: invalid JSON syntax"
+  },
+  "literal_newline_source": "{\"text\":\"first line\nsecond line\"}\n",
+  "literal_newline_rejection": {
+    "code": "invalid-json",
+    "path": "$",
+    "message": "invalid JSON syntax",
+    "line": 1,
+    "column": 20,
+    "formatted": "<input>:1:20: $: invalid-json: invalid JSON syntax"
+  }
+}
