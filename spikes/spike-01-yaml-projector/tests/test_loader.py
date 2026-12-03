@@ -6,7 +6,7 @@ from pathlib import Path
 SPIKE_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SPIKE_DIR))
 
-from loader import load_project
+from loader import load_project, validate_project
 
 
 FIXTURES = SPIKE_DIR / "fixtures"
@@ -14,6 +14,21 @@ VALID_FIXTURE = FIXTURES / "shared-operation.yaml"
 DUPLICATE_ID_FIXTURE = FIXTURES / "duplicate-id.yaml"
 MISSING_ID_FIXTURE = FIXTURES / "missing-id.yaml"
 DANGLING_REFERENCE_FIXTURE = FIXTURES / "dangling-reference.yaml"
+
+
+def document_with_line_count(line_count):
+    return {
+        "operations": [],
+        "data_nodes": [],
+        "slices": [
+            {
+                "id": "slice.checkout",
+                "name": "Checkout",
+                "operation_ids": [],
+                "line_count": line_count,
+            }
+        ],
+    }
 
 
 class LoadProjectTests(unittest.TestCase):
@@ -27,6 +42,41 @@ class LoadProjectTests(unittest.TestCase):
         self.assertEqual(
             [record["id"] for record in first.document["slices"]],
             ["slice.web-checkout", "slice.mobile-checkout"],
+        )
+
+    def test_slice_size_default_allows_fifty_lines_and_rejects_fifty_one(self):
+        self.assertEqual(validate_project(document_with_line_count(50)), ())
+
+        diagnostics = validate_project(document_with_line_count(51))
+
+        self.assertEqual(len(diagnostics), 1)
+        diagnostic = diagnostics[0]
+        self.assertEqual(diagnostic.code, "slice-too-large")
+        self.assertEqual(diagnostic.path, "slices[0].line_count")
+        self.assertIn("51", diagnostic.message)
+        self.assertIn("50", diagnostic.message)
+        self.assertIn("slice.checkout", diagnostic.message)
+
+    def test_slice_size_limit_is_configurable(self):
+        document = document_with_line_count(51)
+
+        self.assertEqual(
+            validate_project(document, max_slice_lines=51),
+            (),
+        )
+        self.assertEqual(
+            validate_project(document, max_slice_lines=50)[0].code,
+            "slice-too-large",
+        )
+
+        loaded = load_project(VALID_FIXTURE, max_slice_lines=49)
+        self.assertFalse(loaded.valid)
+        self.assertEqual(len(loaded.diagnostics), 1)
+        self.assertEqual(loaded.diagnostics[0].code, "slice-too-large")
+        self.assertEqual(loaded.diagnostics[0].path, "slices[0].line_count")
+        self.assertEqual(
+            (loaded.diagnostics[0].line, loaded.diagnostics[0].column),
+            (21, 17),
         )
 
     def test_duplicate_id_reports_second_definition_and_first_location(self):

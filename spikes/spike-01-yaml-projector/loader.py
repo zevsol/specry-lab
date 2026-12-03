@@ -8,6 +8,9 @@ import yaml
 from yaml.nodes import MappingNode, Node, SequenceNode
 
 
+DEFAULT_MAX_SLICE_LINES = 50
+
+
 @dataclass(frozen=True)
 class Diagnostic:
     code: str
@@ -34,7 +37,11 @@ class LoadResult:
         return not self.diagnostics
 
 
-def load_project(path: str | Path) -> LoadResult:
+def load_project(
+    path: str | Path,
+    *,
+    max_slice_lines: int = DEFAULT_MAX_SLICE_LINES,
+) -> LoadResult:
     source = Path(path)
     loader = yaml.SafeLoader(source.read_text(encoding="utf-8"))
     try:
@@ -67,19 +74,27 @@ def load_project(path: str | Path) -> LoadResult:
 
     return LoadResult(
         document,
-        _validate_project(document, str(source), locations),
+        _validate_project(document, str(source), locations, max_slice_lines),
     )
 
 
-def validate_project(document: Any) -> tuple[Diagnostic, ...]:
-    return _validate_project(document, None, {})
+def validate_project(
+    document: Any,
+    *,
+    max_slice_lines: int = DEFAULT_MAX_SLICE_LINES,
+) -> tuple[Diagnostic, ...]:
+    return _validate_project(document, None, {}, max_slice_lines)
 
 
 def _validate_project(
     document: Any,
     source: str | None,
     locations: dict[str, tuple[int, int]],
+    max_slice_lines: int,
 ) -> tuple[Diagnostic, ...]:
+    if type(max_slice_lines) is not int or max_slice_lines < 0:
+        raise ValueError("max_slice_lines must be a non-negative integer")
+
     if not isinstance(document, dict):
         return (
             _diagnostic(
@@ -215,8 +230,55 @@ def _validate_project(
                     locations,
                 )
             )
+            diagnostics.extend(
+                _validate_slice_size(
+                    record,
+                    f"slices[{index}]",
+                    max_slice_lines,
+                    source,
+                    locations,
+                )
+            )
 
     return tuple(diagnostics)
+
+
+def _validate_slice_size(
+    record: dict[str, Any],
+    record_path: str,
+    max_slice_lines: int,
+    source: str | None,
+    locations: dict[str, tuple[int, int]],
+) -> tuple[Diagnostic, ...]:
+    if "line_count" not in record:
+        return ()
+
+    path = f"{record_path}.line_count"
+    line_count = record["line_count"]
+    if type(line_count) is not int or line_count < 0:
+        return (
+            _diagnostic(
+                "invalid-schema",
+                path,
+                "line_count must be a non-negative integer",
+                source,
+                locations,
+            ),
+        )
+    if line_count <= max_slice_lines:
+        return ()
+
+    slice_id = record.get("id")
+    owner = f" for slice {slice_id!r}" if isinstance(slice_id, str) else ""
+    return (
+        _diagnostic(
+            "slice-too-large",
+            path,
+            f"slice has {line_count} lines; maximum is {max_slice_lines}{owner}",
+            source,
+            locations,
+        ),
+    )
 
 
 def _validate_reference_list(

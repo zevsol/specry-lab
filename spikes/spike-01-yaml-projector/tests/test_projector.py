@@ -8,7 +8,7 @@ SPIKE_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SPIKE_DIR))
 
 from loader import load_project
-from projector import project
+from projector import project, query_impact
 
 
 FIXTURES = SPIKE_DIR / "fixtures"
@@ -150,6 +150,98 @@ class ProjectTests(unittest.TestCase):
                 ("op.z-root", "data.shared", "output"),
             ],
         )
+
+    def test_impact_query_covers_direct_slices_and_transitive_downstream_nodes(self):
+        document = {
+            "operations": [
+                {
+                    "id": "op.submit-order",
+                    "name": "Submit order",
+                    "parent_id": None,
+                    "input_ids": ["data.cart"],
+                    "output_ids": ["data.order"],
+                },
+                {
+                    "id": "op.fulfill-order",
+                    "name": "Fulfill order",
+                    "parent_id": None,
+                    "input_ids": ["data.order"],
+                    "output_ids": ["data.shipment"],
+                },
+            ],
+            "data_nodes": [
+                {"id": "data.cart", "name": "Cart"},
+                {"id": "data.order", "name": "Order"},
+                {"id": "data.shipment", "name": "Shipment"},
+            ],
+            "slices": [
+                {
+                    "id": "slice.web-checkout",
+                    "name": "Web checkout",
+                    "operation_ids": ["op.submit-order"],
+                },
+                {
+                    "id": "slice.mobile-checkout",
+                    "name": "Mobile checkout",
+                    "operation_ids": ["op.submit-order"],
+                },
+                {
+                    "id": "slice.fulfillment",
+                    "name": "Fulfillment",
+                    "operation_ids": ["op.fulfill-order"],
+                },
+            ],
+        }
+
+        first = query_impact(document, "op.submit-order")
+        second = query_impact(document, "op.submit-order")
+
+        self.assertEqual(first, second)
+        self.assertEqual(first["changed_operation_id"], "op.submit-order")
+        self.assertEqual(
+            first["direct_slices"],
+            [
+                {"id": "slice.mobile-checkout", "name": "Mobile checkout"},
+                {"id": "slice.web-checkout", "name": "Web checkout"},
+            ],
+        )
+        self.assertEqual(
+            first["downstream_nodes"],
+            [
+                {"id": "data.order", "name": "Order", "kind": "data"},
+                {
+                    "id": "data.shipment",
+                    "name": "Shipment",
+                    "kind": "data",
+                },
+                {
+                    "id": "op.fulfill-order",
+                    "name": "Fulfill order",
+                    "kind": "operation",
+                },
+            ],
+        )
+        self.assertEqual(
+            first["relations"],
+            {
+                "direct_slices": {
+                    "kind": "explicit",
+                    "source": "slices[].operation_ids",
+                },
+                "downstream_nodes": {
+                    "kind": "derived",
+                    "source": "operations[].input_ids/output_ids",
+                },
+            },
+        )
+        self.assertEqual(len(first["limitations"]), 2)
+
+    def test_impact_query_rejects_unknown_changed_operation(self):
+        loaded = load_project(VALID_FIXTURE)
+        self.assertTrue(loaded.valid)
+
+        with self.assertRaisesRegex(ValueError, "op.unknown"):
+            query_impact(loaded.document, "op.unknown")
 
     def test_parent_cycle_is_rejected_instead_of_omitting_operations(self):
         document = {

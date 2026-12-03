@@ -2,11 +2,15 @@ from __future__ import annotations
 
 from typing import Any
 
-from loader import validate_project
+from loader import DEFAULT_MAX_SLICE_LINES, validate_project
 
 
-def project(document: Any) -> dict[str, Any]:
-    diagnostics = validate_project(document)
+def project(
+    document: Any,
+    *,
+    max_slice_lines: int = DEFAULT_MAX_SLICE_LINES,
+) -> dict[str, Any]:
+    diagnostics = validate_project(document, max_slice_lines=max_slice_lines)
     if diagnostics:
         details = "\n".join(str(diagnostic) for diagnostic in diagnostics)
         raise ValueError(f"cannot project an invalid document:\n{details}")
@@ -78,4 +82,65 @@ def project(document: Any) -> dict[str, Any]:
     return {
         "operation_tree": operation_tree,
         "data_flow": {"nodes": nodes, "edges": edges},
+    }
+
+
+def query_impact(
+    document: Any,
+    operation_id: str,
+    *,
+    max_slice_lines: int = DEFAULT_MAX_SLICE_LINES,
+) -> dict[str, Any]:
+    projection = project(document, max_slice_lines=max_slice_lines)
+    nodes = projection["data_flow"]["nodes"]
+    operation_ids = {
+        node["id"] for node in nodes if node["kind"] == "operation"
+    }
+    if operation_id not in operation_ids:
+        raise ValueError(f"unknown changed operation ID {operation_id!r}")
+
+    direct_slices = sorted(
+        (
+            {"id": record["id"], "name": record.get("name")}
+            for record in document["slices"]
+            if operation_id in record.get("operation_ids", [])
+        ),
+        key=lambda record: record["id"],
+    )
+
+    adjacency = {node["id"]: [] for node in nodes}
+    for edge in projection["data_flow"]["edges"]:
+        adjacency[edge["source"]].append(edge["target"])
+
+    reachable = set()
+    pending = list(adjacency[operation_id])
+    while pending:
+        node_id = pending.pop()
+        if node_id in reachable:
+            continue
+        reachable.add(node_id)
+        pending.extend(adjacency[node_id])
+    reachable.discard(operation_id)
+
+    downstream_nodes = [
+        dict(node) for node in nodes if node["id"] in reachable
+    ]
+    return {
+        "changed_operation_id": operation_id,
+        "direct_slices": direct_slices,
+        "downstream_nodes": downstream_nodes,
+        "relations": {
+            "direct_slices": {
+                "kind": "explicit",
+                "source": "slices[].operation_ids",
+            },
+            "downstream_nodes": {
+                "kind": "derived",
+                "source": "operations[].input_ids/output_ids",
+            },
+        },
+        "limitations": [
+            "Only slices explicitly referencing the changed operation are direct impacts; slices of downstream operations are not inferred.",
+            "Only declared input/output edges are traversed; implicit dependencies, conditions, side effects, and external consumers are blind spots.",
+        ],
     }
