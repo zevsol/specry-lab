@@ -10,7 +10,12 @@ from yaml.events import (
     SequenceStartEvent,
 )
 
-from 重复_mapping_key_的拒绝与定位 import Diagnostic, load_document
+from 重复_mapping_key_的拒绝与定位 import (
+    Diagnostic,
+    diagnostic_value,
+    input_size_diagnostic,
+    load_document,
+)
 
 
 ALIAS_DEPTH_LIMIT = 2
@@ -35,7 +40,14 @@ class ProjectionResult:
 
 
 def load_and_project(yaml_text: str, source: str) -> ProjectionResult:
-    alias_diagnostic = _find_alias_depth_diagnostic(yaml_text, source)
+    size_diagnostic = input_size_diagnostic(yaml_text, source)
+    if size_diagnostic is not None:
+        return _reject([_copy_diagnostic(size_diagnostic)])
+
+    try:
+        alias_diagnostic = _find_alias_depth_diagnostic(yaml_text, source)
+    except yaml.YAMLError as error:
+        return _reject([_invalid_yaml_diagnostic(error, source)])
     if alias_diagnostic is not None:
         return _reject([alias_diagnostic])
 
@@ -62,8 +74,9 @@ def load_and_project(yaml_text: str, source: str) -> ProjectionResult:
                                 f"[{reference_index}]"
                             ),
                             message=(
-                                f"missing data node ID {reference_id!r} "
-                                f"referenced by {operation['id']!r}"
+                                "missing data node ID "
+                                f"{diagnostic_value(reference_id)!r} referenced "
+                                f"by {diagnostic_value(operation['id'])!r}"
                             ),
                             source=source,
                         )
@@ -122,6 +135,20 @@ def _reject(diagnostics: list[ComposedDiagnostic]) -> ProjectionResult:
     )
 
 
+def _invalid_yaml_diagnostic(
+    error: yaml.YAMLError, source: str
+) -> ComposedDiagnostic:
+    mark = getattr(error, "problem_mark", None)
+    return ComposedDiagnostic(
+        code="invalid-yaml",
+        path="",
+        message="YAML input could not be loaded safely",
+        source=source,
+        line=mark.line + 1 if mark is not None else None,
+        column=mark.column + 1 if mark is not None else None,
+    )
+
+
 def _find_alias_depth_diagnostic(
     yaml_text: str, source: str
 ) -> ComposedDiagnostic | None:
@@ -142,6 +169,7 @@ def _find_alias_depth_diagnostic(
                     anchors[event.anchor] = 0
             elif isinstance(event, AliasEvent):
                 mark = event.start_mark
+                display_anchor = diagnostic_value(event.anchor)
                 if any(
                     frame["anchor"] == event.anchor for frame in containers
                 ):
@@ -149,7 +177,7 @@ def _find_alias_depth_diagnostic(
                         code="alias-depth-exceeded",
                         path="",
                         message=(
-                            f"cyclic alias {event.anchor!r} exceeds depth "
+                            f"cyclic alias {display_anchor!r} exceeds depth "
                             f"limit {ALIAS_DEPTH_LIMIT}"
                         ),
                         source=source,
@@ -165,7 +193,7 @@ def _find_alias_depth_diagnostic(
                         code="alias-depth-exceeded",
                         path="",
                         message=(
-                            f"alias {event.anchor!r} expands to depth {depth}; "
+                            f"alias {display_anchor!r} expands to depth {depth}; "
                             f"limit is {ALIAS_DEPTH_LIMIT}"
                         ),
                         source=source,
