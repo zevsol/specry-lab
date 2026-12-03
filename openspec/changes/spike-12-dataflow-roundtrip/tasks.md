@@ -32,7 +32,7 @@
 - [x] 2.7 增加“JSON canonicalization”至少两个边界值的合成案例并实现预期处理；运行 python -m unittest discover -s spikes/spike-12-dataflow-roundtrip/tests -v，验收：空值、上限或 Unicode 等边界由测试明确断言。
 - [x] 2.8 在 docs/research/spike-12-dataflow-roundtrip/comparisons/json-canonicalization.md 用同一组固定合成输入比较两种处理策略；验收：表格列出输入、观察、取舍和结论限制，且本地命令可重放。
 - [x] 2.9 在 spikes/spike-12-dataflow-roundtrip/benchmarks/bench_json_canonicalization.py 建立可重复规模阶梯并记录“JSON canonicalization”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
-- [ ] 2.10 在 docs/research/spike-12-dataflow-roundtrip/findings/json-canonicalization.md 总结“JSON canonicalization”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-12-dataflow-roundtrip/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
+- [x] 2.10 在 docs/research/spike-12-dataflow-roundtrip/findings/json-canonicalization.md 总结“JSON canonicalization”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-12-dataflow-roundtrip/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
 - [ ] 2.11 生成该主题的固定种子格式变体，覆盖缩进、顺序、CRLF 和 Unicode；验收：spikes/spike-12-dataflow-roundtrip/fixtures/mutations/topic-02.json 可重复生成。
 - [ ] 2.12 组合该格式与注释/未知字段/多行字符串行为，新增 round-trip 测试；运行 python -m unittest discover -s spikes/spike-12-dataflow-roundtrip/tests -v，验收：保留项和丢失项被精确断言。
