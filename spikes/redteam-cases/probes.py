@@ -289,3 +289,87 @@ def detect_dependency_cycle(state):
             "解除环后重新评估传递阻塞节点，不把阻塞关系当作修复顺序。",
         ],
     }
+
+
+def detect_silent_assumption(state):
+    assumptions = state.get("assumptions") if isinstance(state, dict) else None
+    invalid_evidence = []
+
+    if not isinstance(assumptions, list) or not assumptions:
+        invalid_evidence.append("input.assumptions")
+    else:
+        for index, assumption in enumerate(assumptions):
+            base_path = f"input.assumptions[{index}]"
+            if not isinstance(assumption, dict):
+                invalid_evidence.append(base_path)
+                continue
+            for field in ("id", "interpretation", "status"):
+                value = assumption.get(field)
+                if not isinstance(value, str) or not value:
+                    invalid_evidence.append(f"{base_path}.{field}")
+            if type(assumption.get("confirmed")) is not bool:
+                invalid_evidence.append(f"{base_path}.confirmed")
+            artifacts = assumption.get("affected_artifacts")
+            if not isinstance(artifacts, list) or any(
+                not isinstance(artifact, str) or not artifact for artifact in artifacts
+            ):
+                invalid_evidence.append(f"{base_path}.affected_artifacts")
+
+    if invalid_evidence:
+        return {
+            "category": "歧义被静默假设",
+            "status": "insufficient_information",
+            "evidence": invalid_evidence,
+            "reason": (
+                "信息不足：assumptions 必须是非空列表；每项必须包含非空 id、"
+                "interpretation、status，布尔 confirmed，以及字符串列表 "
+                "affected_artifacts。"
+            ),
+            "confidence": "insufficient",
+            "human_review_options": [
+                "补齐解释、确认状态及受影响产物的原始记录后再评估，不猜测缺失内容。"
+            ],
+        }
+
+    silent_decisions = [
+        (index, assumption)
+        for index, assumption in enumerate(assumptions)
+        if assumption["status"] == "decision" and assumption["confirmed"] is False
+    ]
+    if not silent_decisions:
+        return None
+
+    evidence = []
+    affected_artifacts = []
+    descriptions = []
+    for index, assumption in silent_decisions:
+        base_path = f"input.assumptions[{index}]"
+        evidence.extend([f"{base_path}.status", f"{base_path}.confirmed"])
+        for artifact in assumption["affected_artifacts"]:
+            if artifact not in affected_artifacts:
+                affected_artifacts.append(artifact)
+        artifact_label = (
+            "、".join(assumption["affected_artifacts"])
+            if assumption["affected_artifacts"]
+            else "<未列出>"
+        )
+        descriptions.append(
+            f"{assumption['id']}（{assumption['interpretation']}；"
+            f"受影响产物：{artifact_label}）"
+        )
+
+    return {
+        "category": "歧义被静默假设",
+        "status": "detected",
+        "evidence": evidence,
+        "reason": (
+            f"{len(silent_decisions)} 条未确认解释被标作既定决定："
+            f"{'；'.join(descriptions)}。"
+        ),
+        "confidence": "high",
+        "affected_artifacts": affected_artifacts,
+        "human_review_options": [
+            "请人类确认解释是否成立；确认前不要把它当作既定决定。",
+            "检查列出的受影响产物，并补充可能遗漏的影响范围，不自动改写产物。",
+        ],
+    }
