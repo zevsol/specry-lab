@@ -1,3 +1,51 @@
+MISSING_NODE_CODE = "NESTED_SUBFLOW_MISSING_NODE"
+
+
+def _diagnose_missing_subflow_nodes(graph: dict) -> list[dict]:
+    located_diagnostics = []
+
+    def visit(nodes: list[dict], nodes_path: str, location_prefix: tuple):
+        for node_index, node in enumerate(nodes):
+            if "subflow" not in node:
+                continue
+
+            subflow = node["subflow"]
+            subflow_path = f"{nodes_path}[{node_index}].subflow"
+            declared_names = {inner["name"] for inner in subflow["nodes"]}
+            node_location = location_prefix + (node_index,)
+
+            for reference_index, reference in enumerate(("entry", "output")):
+                name = subflow[reference]
+                if name not in declared_names:
+                    path = f"{subflow_path}.{reference}"
+                    message = (
+                        f"{path} 引用了未声明的内部节点 {name}；"
+                        f"subflow.{reference} 必须引用 subflow.nodes 中已声明的节点"
+                    )
+                    located_diagnostics.append(
+                        (
+                            node_location + (reference_index,),
+                            {
+                                "code": MISSING_NODE_CODE,
+                                "path": path,
+                                "message": message,
+                            },
+                        )
+                    )
+
+            visit(
+                subflow["nodes"],
+                f"{subflow_path}.nodes",
+                node_location + (2,),
+            )
+
+    visit(graph["nodes"], "nodes", ())
+    located_diagnostics.sort(
+        key=lambda item: (item[0], item[1]["code"])
+    )
+    return [diagnostic for _, diagnostic in located_diagnostics]
+
+
 def _run_flow(graph: dict, entry_name: str | None = None, entry_value: int = 0) -> dict:
     nodes = graph["nodes"]
     nodes_by_name = {node["name"]: node for node in nodes}
@@ -66,4 +114,12 @@ def _run_flow(graph: dict, entry_name: str | None = None, entry_value: int = 0) 
 
 
 def run_nested_subflow(graph: dict) -> dict:
+    diagnostics = _diagnose_missing_subflow_nodes(graph)
+    if diagnostics:
+        return {
+            "ok": False,
+            "error": diagnostics[0]["message"],
+            "diagnostics": diagnostics,
+        }
+
     return _run_flow(graph)

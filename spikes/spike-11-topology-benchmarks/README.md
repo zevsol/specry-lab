@@ -229,16 +229,28 @@ python -m json.tool spikes/spike-11-topology-benchmarks/fixtures/嵌套-subflow-
 | --- | --- | --- |
 | `nodes[1].subflow.output` | `"missing"` | `nodes[1].subflow.nodes` 只声明 `inner_root`、`left`、`right` 和 `join`，没有 `missing`；`subflow.output` 必须引用同层 `subflow.nodes` 中已声明的内部节点，否则无法把内部出口值映射为 `child` 的外层输出，因此图应在执行前被拒绝。 |
 
-夹具的 `expected.ok` 为 `false`，`expected.error` 记录上述字段路径和预期拒绝原因；本任务不定义稳定诊断码、诊断列表或排序规则。
+夹具的 `expected.ok` 为 `false`，`expected.error` 是首条诊断消息，`expected.diagnostics` 记录完整诊断列表。本例的失败结果只包含 `ok`、`error` 和 `diagnostics`，不定义部分内部图执行或恢复策略。
 
-### 本地解析验收
+### 稳定诊断契约
+
+| 字段 | 本例的精确值或规则 |
+| --- | --- |
+| `diagnostics[].code` | `subflow.entry` 或 `subflow.output` 引用未声明内部节点时固定为 `NESTED_SUBFLOW_MISSING_NODE`。 |
+| `diagnostics[].path` | 指向无效引用的完整数组位置；本例为 `nodes[1].subflow.output`，更深层引用保留各层 `nodes[...].subflow` 路径。 |
+| `diagnostics[].message` | 以相同字段路径开头，并包含未声明的节点名及对应入口或出口约束。 |
+| `error` | 等于 `diagnostics[0].message`，不另造摘要文本。 |
+
+诊断在任何节点执行前递归收集，按各层 `nodes` 下标升序排列；同一 subflow 节点依次处理 `entry`、`output`，再处理其内部 `nodes`，同位置再按 `code` 排序。测试令入口的缺失名 `z_missing` 在字典序上晚于出口的 `a_missing`，精确断言仍按字段位置输出入口后出口，并断言两次运行的完整结果一致；成功结果的既有结构不变。
+
+### 本地验收
 
 ```bash
 python -m json.tool spikes/spike-11-topology-benchmarks/fixtures/嵌套-subflow-invalid.json
+python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v
 ```
 
 ### 观察结果、限制与未验证假设
 
-- **观察结果：** 与有效夹具相比，唯一输入差异是 `nodes[1].subflow.output` 的值由 `join` 改为 `missing`；内部节点声明和边均保持不变，因此缺陷可定位到该出口引用字段。
-- **限制：** 本任务只新增无效 JSON 夹具和预期拒绝原因，未实现出口引用校验或拒绝行为测试；JSON 解析成功不证明原型能稳定拒绝该输入，也不证明任何运行时错误处理、恢复或失败传播语义。
-- **未验证假设：** 将未声明的 subflow 出口视为执行前拒绝条件，仅是本合成案例的实验契约，不代表已批准的 Specry 架构；真实系统采用拒绝、阻塞、部分输出或其他恢复语义仍未决定。
+- **观察结果：** 与有效夹具相比，唯一输入差异是 `nodes[1].subflow.output` 的值由 `join` 改为 `missing`；内部节点声明和边均保持不变，因此缺陷可定位到该出口引用字段。`src/嵌套_subflow.py` 和 `tests/test_嵌套_subflow.py` 分别实现并断言上述诊断码、完整路径、消息和位置排序。
+- **限制：** 当前只诊断 subflow 入口/出口引用未声明内部节点，不覆盖同层边端点、重复节点名、入口前驱、环路、其他 schema 错误、运行时异常或内部失败传播；稳定排序规则仅属于这个嵌套 subflow 合成原型。
+- **未验证假设：** 将未声明的 subflow 入口/出口视为执行前拒绝条件，并递归收集全部此类诊断，仅是本合成案例的实验契约，不代表已批准的 Specry 架构；真实系统采用拒绝、阻塞、部分输出或其他恢复语义仍未决定。
