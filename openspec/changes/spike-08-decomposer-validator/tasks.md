@@ -65,7 +65,7 @@
 - [x] 3.18 在 docs/research/spike-08-decomposer-validator/findings/topic-03-closure.md 记录 schema/validator 差异关闭情况；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：每条结论有 fixture 证据且全 suite 通过。
 ## 4. 引用目标存在性
 
-- [ ] 4.1 在 docs/research/spike-08-decomposer-validator/topics/引用目标存在性.md 建立“引用目标存在性”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
+- [x] 4.1 在 docs/research/spike-08-decomposer-validator/topics/引用目标存在性.md 建立“引用目标存在性”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
 - [ ] 4.2 为“引用目标存在性”新增本地有效合成夹具 spikes/spike-08-decomposer-validator/fixtures/引用目标存在性-valid.json，并在 spikes/spike-08-decomposer-validator/README.md 说明字段和关系；验收：python -m json.tool spikes/spike-08-decomposer-validator/fixtures/引用目标存在性-valid.json 可解析。
 - [ ] 4.3 在 spikes/spike-08-decomposer-validator/tests/test_引用目标存在性.py 写预期行为测试，并在 spikes/spike-08-decomposer-validator/src/引用目标存在性.py 放置显式未实现 stub；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：失败点是预期行为断言而不是导入或语法错误。
 - [ ] 4.4 实现 spikes/spike-08-decomposer-validator/src/引用目标存在性.py 中处理“引用目标存在性”的确定性逻辑；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：前一项有效案例测试通过且结果与契约一致。
