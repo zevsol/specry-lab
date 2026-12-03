@@ -154,3 +154,18 @@ PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s spikes/spike-06-yaml-ha
 ```
 
 第一条命令总是重建同一个 `topic-01.json`。`tests/test_mutation_topic_01.py` 比较两次独立构建的稳定序列化结果与已写入文件，并把每个变体交给重复 key 原型重放两次，断言期望诊断和重复执行一致性。
+
+## Topic 01 本地纵向场景（任务 1.17）
+
+`fixtures/topic-01-vertical.json` 是唯一输入夹具，只包含逻辑 `source` 与一段有效合成 `yaml`，不保存预生成的加载、校验或投影输出。`tests/test_topic_01_vertical.py` 从该夹具依次调用 `load_document()`、`validate_document()` 和 `project_document()`，完整断言三阶段输出，并重复执行比较结果及稳定 JSON 序列化。
+
+`validate_document()` 与 `project_document()` 位于 `src/topic_01_projection_references.py`，由既有组合入口中的校验和投影逻辑提取；`load_and_project()` 继续复用同一实现。纵向测试还断言该组合入口与逐阶段执行得到相同投影。
+
+在仓库根目录运行：
+
+```sh
+python -m json.tool spikes/spike-06-yaml-hardening/fixtures/topic-01-vertical.json
+python -m unittest discover -s spikes/spike-06-yaml-hardening/tests -v
+```
+
+该场景只覆盖一个小型有效输入，不覆盖 alias 与三阶段的交互、无效输入的纵向恢复、跨进程或跨版本稳定性。详细实测、限制和未验证假设见 `docs/research/spike-06-yaml-hardening/findings/topic-01-vertical.md`。这些实验函数和夹具不是已批准的 Specry 生产 API 或长期 Schema。

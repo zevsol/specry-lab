@@ -56,9 +56,23 @@ def load_and_project(yaml_text: str, source: str) -> ProjectionResult:
         return _reject([_copy_diagnostic(item) for item in loaded.diagnostics])
 
     document = loaded.document
-    diagnostics = _validate_document(document, source)
+    diagnostics = validate_document(document, source)
     if diagnostics:
         return _reject(diagnostics)
+
+    return ProjectionResult(
+        valid=True,
+        projection=project_document(document),
+        diagnostics=(),
+    )
+
+
+def validate_document(
+    document: object, source: str
+) -> list[ComposedDiagnostic]:
+    diagnostics = _validate_document(document, source)
+    if diagnostics:
+        return diagnostics
 
     data_ids = {record["id"] for record in document["data_nodes"]}
     diagnostics = []
@@ -82,9 +96,10 @@ def load_and_project(yaml_text: str, source: str) -> ProjectionResult:
                         )
                     )
 
-    if diagnostics:
-        return _reject(diagnostics)
+    return diagnostics
 
+
+def project_document(document: object) -> dict[str, object]:
     operations = sorted(document["operations"], key=lambda record: record["id"])
     nodes = sorted(
         [
@@ -110,11 +125,7 @@ def load_and_project(yaml_text: str, source: str) -> ProjectionResult:
             )
     edges.sort(key=lambda edge: (edge["source"], edge["target"], edge["kind"]))
 
-    return ProjectionResult(
-        valid=True,
-        projection={"data_flow": {"nodes": nodes, "edges": edges}},
-        diagnostics=(),
-    )
+    return {"data_flow": {"nodes": nodes, "edges": edges}}
 
 
 def _reject(diagnostics: list[ComposedDiagnostic]) -> ProjectionResult:
