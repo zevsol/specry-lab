@@ -1,6 +1,55 @@
 # Spike-07：路径检查器可移植性
 
-本目录包含可替换的 Phase-0 合成实验材料，不代表已批准的 Specry 架构、生产 API 或仓库安全策略。当前包含“POSIX dot segment 归一化”的有效/无效输入夹具与候选归一化实现，以及“Windows drive 与根目录语义”的有效/无效输入夹具。
+本目录包含可替换的 Phase-0 合成实验材料，不代表已批准的 Specry 架构、生产 API 或仓库安全策略。当前包含“POSIX dot segment 归一化”的有效/无效输入夹具与候选归一化实现、“Windows drive 与根目录语义”的有效/无效输入夹具，以及“UNC 网络路径识别”的有效输入夹具。
+
+## UNC 网络路径识别有效夹具（任务 3.2）
+
+`fixtures/unc-网络路径识别-valid.json` 收录证据基线 `docs/research/spike-07-path-linter-portability/topics/unc-网络路径识别.md` 中 Acceptance 的四个候选验收例。这里的 `U` 仅指该基线定义的纯词法识别候选函数；本任务不实现 `U`。
+
+### 字段
+
+| 字段 | 含义 |
+| --- | --- |
+| `schema_version` | 本夹具结构的版本，目前固定为 `1`。 |
+| `path_syntax` | 输入语法标识，目前固定为 `unc-lexical`；输入约束以证据基线为准。 |
+| `cases` | 合成案例数组；每个案例独立描述一次候选 UNC 词法识别。 |
+| `cases[].id` | 案例的唯一稳定标识，用于定位后续断言或诊断。 |
+| `cases[].path` | 符合候选输入语法的原始 UNC 字符串，只使用反斜杠作为分隔符。 |
+| `cases[].expected` | 候选函数 `U(path)` 的完整预期输出字典。 |
+| `cases[].expected.server` | 开头两个反斜杠之后、下一个反斜杠之前的原始 server 段。 |
+| `cases[].expected.share` | 紧随 server 分隔符之后的原始 share 段。 |
+| `cases[].expected.anchor` | 由两个前导反斜杠、`server`、一个反斜杠和 `share` 按原大小写拼接的 share 前缀，不带末尾分隔符。 |
+| `cases[].expected.remainder` | share 之后去掉一个分隔符并逐字保留的输入部分；没有其余部分时为 `""`，且不含前导分隔符。 |
+| `cases[].expected.kind` | remainder 为空时为 `unc-share-root`，否则为 `unc-path`。 |
+| `cases[].expected.is_absolute` | 仅在本候选模型中，两种完整 UNC 输入均为 `true`。 |
+
+### 字段关系
+
+对每个案例，后续实现应逐字段验证 `U(path) == expected`，并验证重复调用结果相同。share 根必须满足 `anchor == path`；含 remainder 的案例必须满足 `anchor + "\\" + remainder == path`。`kind` 由 remainder 是否为空唯一确定，`is_absolute` 对两种 `kind` 均为 `true`。
+
+四条案例覆盖有无 remainder、server/share 大小写与 Unicode 原样保留，以及 server/share 中的连字符、数字和点号。JSON 中的 `\\` 表示一个反斜杠字符；`""` 表示空字符串。
+
+### 观察结果
+
+本任务只新增本地合成 JSON 和本说明，没有创建或运行 `U` 原型及识别行为测试。四条 `expected` 值来自上述证据基线的候选预期，不是已观察到的实现输出。从仓库根目录实际运行下方本地验证命令，退出码为 `0` 并输出格式化 JSON；这只是语法解析观察。
+
+### 限制
+
+文件名中的“有效”只表示 `path` 符合当前候选输入语法，不表示路径存在、可连接、可访问、位于仓库根目录内或通过 linter。夹具不访问文件系统或网络，不解析 DNS/NetBIOS 名称、SMB 连接或凭据，也不给出仓库边界 allow/reject 结论。正斜杠、混合斜杠、extended/device UNC、dot segment、重复或末尾分隔符、大小写等价、Unicode normalization 和真实文件身份均不在本夹具范围内。
+
+### 未验证假设
+
+六字段输出、无末尾分隔符的候选 `anchor` 及 `is_absolute = true` 只是本 Spike 的最小候选规则，是否适合长期 API 或真实调用方尚未验证。UNC anchor 应如何参与仓库边界与等价裁决仍是证据基线中的 U01 未决项；本夹具不作选择，也不构成已批准的 Specry 可移植性、安全或网络访问政策。
+
+### 本地验证
+
+从仓库根目录运行：
+
+```sh
+python -m json.tool spikes/spike-07-path-linter-portability/fixtures/unc-网络路径识别-valid.json
+```
+
+该命令只验证 JSON 语法，不验证候选识别行为。
 
 ## Windows drive 与根目录语义有效夹具（任务 2.2）
 

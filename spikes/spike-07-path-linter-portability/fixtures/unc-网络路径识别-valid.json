@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "path_syntax": "unc-lexical",
+  "cases": [
+    {
+      "id": "unc-with-remainder",
+      "path": "\\\\server\\share\\docs\\guide.md",
+      "expected": {
+        "server": "server",
+        "share": "share",
+        "anchor": "\\\\server\\share",
+        "remainder": "docs\\guide.md",
+        "kind": "unc-path",
+        "is_absolute": true
+      }
+    },
+    {
+      "id": "unc-share-root",
+      "path": "\\\\server\\share",
+      "expected": {
+        "server": "server",
+        "share": "share",
+        "anchor": "\\\\server\\share",
+        "remainder": "",
+        "kind": "unc-share-root",
+        "is_absolute": true
+      }
+    },
+    {
+      "id": "unc-case-and-unicode-preserved",
+      "path": "\\\\Server\\共享\\目录\\café.txt",
+      "expected": {
+        "server": "Server",
+        "share": "共享",
+        "anchor": "\\\\Server\\共享",
+        "remainder": "目录\\café.txt",
+        "kind": "unc-path",
+        "is_absolute": true
+      }
+    },
+    {
+      "id": "unc-punctuation-in-anchor",
+      "path": "\\\\file-server01\\team.share\\drafts",
+      "expected": {
+        "server": "file-server01",
+        "share": "team.share",
+        "anchor": "\\\\file-server01\\team.share",
+        "remainder": "drafts",
+        "kind": "unc-path",
+        "is_absolute": true
+      }
+    }
+  ]
+}
