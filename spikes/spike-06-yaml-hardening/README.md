@@ -239,6 +239,13 @@ python -m json.tool spikes/spike-06-yaml-hardening/fixtures/alias-深度与展�
 | `expected.diagnostics` | 期望恰好一项诊断；`source` 为 `<synthetic-depth>`，`path` 为 `root`，1 基 `line` 和 `column` 分别为 `6`、`7`，定位 `root: *c` 中最外层 alias 的 `*`。 |
 | `expected.diagnostics[0].message_contains` | 夹具要求消息同时包含 `depth`、观察值 `3` 和上限 `2`；精确诊断码与完整稳定消息留给任务 2.6。 |
 
+### 稳定诊断码、消息与排序（任务 2.6）
+
+- 深度超限的实验诊断码固定为 `alias-depth-exceeded`，上述无效夹具的精确 `message` 为 `alias depth 3 exceeds limit 2`。主位置仍为 `root` 的 `<synthetic-depth>:6:7`，完整格式化文本为 `<synthetic-depth>:6:7: root: alias-depth-exceeded: alias depth 3 exceeds limit 2`。
+- 展开次数超限的实验诊断码固定为 `alias-expansion-exceeded`；合成例中第三个 `*base` 的精确 `message` 为 `alias expansion 3 exceeds limit 2`，主位置为 `root[2]` 的 `<synthetic-expansion>:5:5`。
+- 原型在事件遍历中收集检测到的 alias 上限诊断，存在诊断时不构造文档，并按 `(line, column, path, code, message)` 升序排列。新增顺序案例中的 `zeta` `(6,7)` 先于 `alpha` `(7,8)`，不会按路径字母序颠倒；测试还逐项断言精确码、路径、行列、完整消息及重复执行一致性。
+- 这些码、消息、继续收集诊断的方式和排序键均是可替换实验契约，不是已批准的 Specry 生产 API 或长期诊断标准。实测与边界见 `docs/research/spike-06-yaml-hardening/topics/alias-深度与展开上限.md` 的任务 2.6 记录。
+
 ### 本地验证
 
 在仓库根目录运行：

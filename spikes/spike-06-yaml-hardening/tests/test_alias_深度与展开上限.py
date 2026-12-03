@@ -61,14 +61,72 @@ class AliasDepthAndExpansionLimitTests(unittest.TestCase):
         self.assertEqual(1, len(first.diagnostics))
 
         diagnostic = first.diagnostics[0]
+        self.assertEqual("alias-depth-exceeded", diagnostic.code)
         self.assertEqual(source, diagnostic.source)
         self.assertEqual("root", diagnostic.path)
         self.assertEqual(6, diagnostic.line)
         self.assertEqual(7, diagnostic.column)
-        self.assertIn("depth", diagnostic.message)
-        self.assertIn("3", diagnostic.message)
-        self.assertIn("2", diagnostic.message)
-        self.assertNotIn("expansion", diagnostic.message.lower())
+        self.assertEqual("alias depth 3 exceeds limit 2", diagnostic.message)
+        self.assertEqual(
+            "<synthetic-depth>:6:7: root: alias-depth-exceeded: "
+            "alias depth 3 exceeds limit 2",
+            str(diagnostic),
+        )
+        self.assertEqual(first.diagnostics, second.diagnostics)
+        self.assertEqual(
+            [str(item) for item in first.diagnostics],
+            [str(item) for item in second.diagnostics],
+        )
+
+    def test_multiple_depth_diagnostics_have_exact_stable_source_order(self):
+        source = "<synthetic-order>"
+        yaml_text = (
+            "a: &a {value: ok}\n"
+            "b: &b\n"
+            "  inner: *a\n"
+            "c: &c\n"
+            "  inner: *b\n"
+            "zeta: *c\n"
+            "alpha: *c\n"
+        )
+
+        first = load_document(
+            yaml_text,
+            source,
+            max_alias_depth=2,
+            max_alias_expansions=20,
+        )
+        second = load_document(
+            yaml_text,
+            source,
+            max_alias_depth=2,
+            max_alias_expansions=20,
+        )
+
+        self.assertIs(first.valid, False)
+        self.assertIsNone(first.document)
+        self.assertEqual(
+            [
+                (
+                    "alias-depth-exceeded",
+                    "zeta",
+                    6,
+                    7,
+                    "alias depth 3 exceeds limit 2",
+                ),
+                (
+                    "alias-depth-exceeded",
+                    "alpha",
+                    7,
+                    8,
+                    "alias depth 3 exceeds limit 2",
+                ),
+            ],
+            [
+                (item.code, item.path, item.line, item.column, item.message)
+                for item in first.diagnostics
+            ],
+        )
         self.assertEqual(first.diagnostics, second.diagnostics)
         self.assertEqual(
             [str(item) for item in first.diagnostics],
@@ -103,14 +161,17 @@ class AliasDepthAndExpansionLimitTests(unittest.TestCase):
         self.assertEqual(1, len(first.diagnostics))
 
         diagnostic = first.diagnostics[0]
+        self.assertEqual("alias-expansion-exceeded", diagnostic.code)
         self.assertEqual(source, diagnostic.source)
         self.assertEqual("root[2]", diagnostic.path)
         self.assertEqual(5, diagnostic.line)
         self.assertEqual(5, diagnostic.column)
-        self.assertIn("expansion", diagnostic.message)
-        self.assertIn("3", diagnostic.message)
-        self.assertIn("2", diagnostic.message)
-        self.assertNotIn("depth", diagnostic.message.lower())
+        self.assertEqual("alias expansion 3 exceeds limit 2", diagnostic.message)
+        self.assertEqual(
+            "<synthetic-expansion>:5:5: root[2]: "
+            "alias-expansion-exceeded: alias expansion 3 exceeds limit 2",
+            str(diagnostic),
+        )
         self.assertEqual(first.diagnostics, second.diagnostics)
         self.assertEqual(
             [str(item) for item in first.diagnostics],

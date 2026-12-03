@@ -49,11 +49,7 @@ class _Traversal:
     max_alias_expansions: int
     anchors: dict[str, _NodeMetrics] = field(default_factory=dict)
     expansions: int = 0
-
-
-class _AliasLimitExceeded(Exception):
-    def __init__(self, diagnostic: Diagnostic):
-        self.diagnostic = diagnostic
+    diagnostics: list[Diagnostic] = field(default_factory=list)
 
 
 def load_document(
@@ -69,14 +65,24 @@ def load_document(
         loader.get_event()
         loader.get_event()
         _walk_node(loader, "", traversal)
-    except _AliasLimitExceeded as error:
-        return LoadResult(valid=False, diagnostics=[error.diagnostic])
     except yaml.YAMLError as error:
         return LoadResult(
             valid=False, diagnostics=[_invalid_yaml_diagnostic(error, source)]
         )
     finally:
         loader.dispose()
+
+    if traversal.diagnostics:
+        traversal.diagnostics.sort(
+            key=lambda item: (
+                item.line,
+                item.column,
+                item.path,
+                item.code,
+                item.message,
+            )
+        )
+        return LoadResult(valid=False, diagnostics=traversal.diagnostics)
 
     try:
         document = yaml.safe_load(yaml_text)
@@ -128,8 +134,9 @@ def _follow_alias(
 ) -> _NodeMetrics:
     target = traversal.anchors[event.anchor]
     depth = target.depth + 1
+    metrics = _NodeMetrics(depth=depth, expansions=target.expansions + 1)
     if depth > traversal.max_alias_depth:
-        raise _AliasLimitExceeded(
+        traversal.diagnostics.append(
             _limit_diagnostic(
                 "alias-depth-exceeded",
                 f"alias depth {depth} exceeds limit {traversal.max_alias_depth}",
@@ -138,10 +145,11 @@ def _follow_alias(
                 traversal.source,
             )
         )
+        return metrics
 
-    expansions = traversal.expansions + target.expansions + 1
+    expansions = traversal.expansions + metrics.expansions
     if expansions > traversal.max_alias_expansions:
-        raise _AliasLimitExceeded(
+        traversal.diagnostics.append(
             _limit_diagnostic(
                 "alias-expansion-exceeded",
                 (
@@ -153,9 +161,10 @@ def _follow_alias(
                 traversal.source,
             )
         )
+        return metrics
 
     traversal.expansions = expansions
-    return _NodeMetrics(depth=depth, expansions=target.expansions + 1)
+    return metrics
 
 
 def _record_anchor(

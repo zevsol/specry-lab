@@ -28,7 +28,7 @@
 - [x] 2.3 在 spikes/spike-06-yaml-hardening/tests/test_alias_深度与展开上限.py 写预期行为测试，并在 spikes/spike-06-yaml-hardening/src/alias_深度与展开上限.py 放置显式未实现 stub；运行 python -m unittest discover -s spikes/spike-06-yaml-hardening/tests -v，验收：失败点是预期行为断言而不是导入或语法错误。
 - [x] 2.4 实现 spikes/spike-06-yaml-hardening/src/alias_深度与展开上限.py 中处理“alias 深度与展开上限”的确定性逻辑；运行 python -m unittest discover -s spikes/spike-06-yaml-hardening/tests -v，验收：前一项有效案例测试通过且结果与契约一致。
 - [x] 2.5 新增 spikes/spike-06-yaml-hardening/fixtures/alias-深度与展开上限-invalid.json 表示“alias 深度与展开上限”的一个明确无效输入，并记录预期拒绝原因；验收：python -m json.tool spikes/spike-06-yaml-hardening/fixtures/alias-深度与展开上限-invalid.json 可解析且 README 指出无效字段。
-- [ ] 2.6 为“alias 深度与展开上限”定义稳定诊断码和可定位消息，并补充到 test_alias_深度与展开上限.py；运行 python -m unittest discover -s spikes/spike-06-yaml-hardening/tests -v，验收：测试断言精确错误码、位置和稳定排序。
+- [x] 2.6 为“alias 深度与展开上限”定义稳定诊断码和可定位消息，并补充到 test_alias_深度与展开上限.py；运行 python -m unittest discover -s spikes/spike-06-yaml-hardening/tests -v，验收：测试断言精确错误码、位置和稳定排序。
 - [ ] 2.7 增加“alias 深度与展开上限”至少两个边界值的合成案例并实现预期处理；运行 python -m unittest discover -s spikes/spike-06-yaml-hardening/tests -v，验收：空值、上限或 Unicode 等边界由测试明确断言。
 - [ ] 2.8 在 docs/research/spike-06-yaml-hardening/comparisons/alias-深度与展开上限.md 用同一组固定合成输入比较两种处理策略；验收：表格列出输入、观察、取舍和结论限制，且本地命令可重放。
 - [ ] 2.9 在 spikes/spike-06-yaml-hardening/benchmarks/bench_alias_深度与展开上限.py 建立可重复规模阶梯并记录“alias 深度与展开上限”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。

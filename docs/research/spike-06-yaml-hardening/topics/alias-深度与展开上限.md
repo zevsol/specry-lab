@@ -104,3 +104,26 @@ root:
 - “最外层 alias 定位深度错误、下一次 alias 定位展开错误”是后续实验要检验的候选诊断策略，不是已批准的 Specry 产品决策。
 - `limits.max_alias_depth`、`limits.max_alias_expansions` 及按引用计数的全文档预算只是可替换实验 Schema；长期字段命名、默认值和兼容策略均未验证。
 - 在拒绝时不返回部分 `document` 是否适合未来错误恢复与编辑器场景尚未验证；本基线只要求避免把超限结果静默送入投影。
+
+## 任务 2.6 实验记录（2026-12-03）
+
+### 观察结果
+
+- 本次可替换原型将深度超限码固定为 `alias-depth-exceeded`，精确消息为 `alias depth 3 exceeds limit 2`；测试同时断言 `source == "<synthetic-depth>"`、`path == "root"`、1 基位置 `(6,7)` 及完整格式化文本 `<synthetic-depth>:6:7: root: alias-depth-exceeded: alias depth 3 exceeds limit 2`。
+- 展开次数超限码固定为 `alias-expansion-exceeded`，精确消息为 `alias expansion 3 exceeds limit 2`；测试同时断言 `source == "<synthetic-expansion>"`、`path == "root[2]"`、位置 `(5,5)` 及完整格式化文本，不再只检查消息片段或排除另一错误类别。
+- 原型不再以首个上限异常中断事件遍历，而是收集检测到的诊断；存在诊断时仍返回 `valid == False`、`document is None`，不构造部分文档。返回前按 `(line, column, path, code, message)` 升序排序。
+- 新增合成输入先写 `zeta: *c`、后写 `alpha: *c`，两者深度均为 3、上限均为 2。修改前新增顺序测试实际失败，旧实现只返回 `zeta`；修改后精确返回 `zeta` `(6,7)`、`alpha` `(7,8)` 两项，证明主顺序是源码位置而不是路径字母序。同一输入两次执行的诊断对象及格式化文本完全相等。
+- 在仓库根目录实际运行 `python -m unittest discover -s spikes/spike-06-yaml-hardening/tests -v`，结果为 `Ran 30 tests`、`OK`。全部输入均为本地合成数据，没有调用外部模型、付费 API 或公网服务。
+
+### 限制
+
+- 精确定位实测仅覆盖既有的一条三级链和一个第三次展开案例；稳定排序实测仅覆盖两个不同位置的深度超限诊断，没有覆盖混合诊断码、相同行列的次级排序键、多文档或跨进程一致性。
+- 为收集多个诊断而继续遍历不代表恢复出可用文档，也没有验证大型输入的诊断数量上限、错误恢复、吞吐量或峰值内存。当前多诊断案例只使用无环、已定义且名称唯一的 anchor/alias。
+- 展开预算的精确消息仍来自一个孤立超限案例；多个展开超限或深度与展开超限同时出现时，哪些候选诊断应返回尚未系统验证。
+- 30 项测试通过只说明当前本地运行时和这些合成输入的结果，不证明其他 YAML 解析器、真实项目分布或生产加载器行为，也不构成性能结论。
+
+### 未验证假设
+
+- `alias-depth-exceeded`、`alias-expansion-exceeded`、英文消息措辞及排序键只是任务 2.6 的可替换实验契约，尚未验证真实用户可理解性、本地化、兼容性或编辑器跳转体验，不是已批准的 Specry 稳定 API。
+- “收集全部检测到的 alias 上限诊断”是否优于生产环境中的 fail-fast、是否需要诊断数量上限，以及超限后继续遍历时各预算应如何累计，仍需独立实验与产品决策。
+- 以 `(line, column)` 为主排序依据是否适用于未来多文档、无位置诊断或其他错误类别仍未决定；本次结果不批准长期诊断 Schema 或 Specry 架构。
