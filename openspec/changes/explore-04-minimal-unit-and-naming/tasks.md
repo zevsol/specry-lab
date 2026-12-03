@@ -24,7 +24,7 @@
 
 - [x] 5.1 创建 `spikes/unit-indexing/metrics.py` 与 `spikes/unit-indexing/tests/test_metrics.py`，计算唯一性冲突率、精确命中、歧义候选数和候选扫描数，不使用墙钟时间代替指标。验收：`python -m unittest discover -s spikes/unit-indexing/tests -p "test_metrics.py" -v`
 - [x] 5.2 创建 `spikes/unit-indexing/runner.py` 与 `spikes/unit-indexing/tests/test_runner.py`，对同一可调数据按个人、团队、对日规范项目情境分别运行三策略并输出分项结果。验收：`python -m unittest discover -s spikes/unit-indexing/tests -p "test_runner.py" -v`
-- [ ] 5.3 创建 `spikes/unit-indexing/cli.py` 与 `spikes/unit-indexing/tests/test_cli.py`，暴露情境、候选类型、规模和种子参数，验证相同参数输出稳定且无网络访问。验收：`python -m unittest discover -s spikes/unit-indexing/tests -p "test_cli.py" -v`
+- [x] 5.3 创建 `spikes/unit-indexing/cli.py` 与 `spikes/unit-indexing/tests/test_cli.py`，暴露情境、候选类型、规模和种子参数，验证相同参数输出稳定且无网络访问。验收：`python -m unittest discover -s spikes/unit-indexing/tests -p "test_cli.py" -v`
 
 ## 6. 研究报告
 
