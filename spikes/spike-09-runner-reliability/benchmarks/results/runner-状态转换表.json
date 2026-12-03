@@ -1,0 +1,158 @@
+{
+  "benchmark_id": "runner-state-transition-scale-ladder-001",
+  "fixture": {
+    "fixture_id": "runner-state-transition-comparison-001",
+    "path": "spikes/spike-09-runner-reliability/fixtures/runner-状态转换表-comparison.json",
+    "sha256": "a83c1d1d7871b106b3a5fc9c5882465a8abd69e7b07be51faa4d1fe5b0760714"
+  },
+  "measurement": {
+    "clock": "time.perf_counter_ns",
+    "repetitions_per_scale": 3,
+    "request_pattern": "fixture cases repeated in order; every transition call is independent",
+    "scope": "in-process transition calls only; excludes fixture loading, request generation, and JSON serialization"
+  },
+  "scales": [
+    {
+      "iterations": [
+        {
+          "accepted": 33,
+          "accepted_terminal": 17,
+          "diagnostics": 99,
+          "elapsed_ns": 183006,
+          "iteration": 1,
+          "rejected": 67,
+          "to_state_counts": {
+            "paused": 16,
+            "queued": 17,
+            "running": 33,
+            "succeeded": 34
+          }
+        },
+        {
+          "accepted": 33,
+          "accepted_terminal": 17,
+          "diagnostics": 99,
+          "elapsed_ns": 184989,
+          "iteration": 2,
+          "rejected": 67,
+          "to_state_counts": {
+            "paused": 16,
+            "queued": 17,
+            "running": 33,
+            "succeeded": 34
+          }
+        },
+        {
+          "accepted": 33,
+          "accepted_terminal": 17,
+          "diagnostics": 99,
+          "elapsed_ns": 105820,
+          "iteration": 3,
+          "rejected": 67,
+          "to_state_counts": {
+            "paused": 16,
+            "queued": 17,
+            "running": 33,
+            "succeeded": 34
+          }
+        }
+      ],
+      "request_count": 100
+    },
+    {
+      "iterations": [
+        {
+          "accepted": 333,
+          "accepted_terminal": 167,
+          "diagnostics": 999,
+          "elapsed_ns": 1266421,
+          "iteration": 1,
+          "rejected": 667,
+          "to_state_counts": {
+            "paused": 166,
+            "queued": 167,
+            "running": 333,
+            "succeeded": 334
+          }
+        },
+        {
+          "accepted": 333,
+          "accepted_terminal": 167,
+          "diagnostics": 999,
+          "elapsed_ns": 1434675,
+          "iteration": 2,
+          "rejected": 667,
+          "to_state_counts": {
+            "paused": 166,
+            "queued": 167,
+            "running": 333,
+            "succeeded": 334
+          }
+        },
+        {
+          "accepted": 333,
+          "accepted_terminal": 167,
+          "diagnostics": 999,
+          "elapsed_ns": 1002052,
+          "iteration": 3,
+          "rejected": 667,
+          "to_state_counts": {
+            "paused": 166,
+            "queued": 167,
+            "running": 333,
+            "succeeded": 334
+          }
+        }
+      ],
+      "request_count": 1000
+    },
+    {
+      "iterations": [
+        {
+          "accepted": 3333,
+          "accepted_terminal": 1667,
+          "diagnostics": 9999,
+          "elapsed_ns": 14040436,
+          "iteration": 1,
+          "rejected": 6667,
+          "to_state_counts": {
+            "paused": 1666,
+            "queued": 1667,
+            "running": 3333,
+            "succeeded": 3334
+          }
+        },
+        {
+          "accepted": 3333,
+          "accepted_terminal": 1667,
+          "diagnostics": 9999,
+          "elapsed_ns": 18754579,
+          "iteration": 2,
+          "rejected": 6667,
+          "to_state_counts": {
+            "paused": 1666,
+            "queued": 1667,
+            "running": 3333,
+            "succeeded": 3334
+          }
+        },
+        {
+          "accepted": 3333,
+          "accepted_terminal": 1667,
+          "diagnostics": 9999,
+          "elapsed_ns": 13319689,
+          "iteration": 3,
+          "rejected": 6667,
+          "to_state_counts": {
+            "paused": 1666,
+            "queued": 1667,
+            "running": 3333,
+            "succeeded": 3334
+          }
+        }
+      ],
+      "request_count": 10000
+    }
+  ],
+  "subject": "runner 状态转换表"
+}
