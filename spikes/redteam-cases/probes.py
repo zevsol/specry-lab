@@ -58,3 +58,48 @@ def detect_overdecomposition(state):
             "若是，将它们合并为一个可独立验收的任务。",
         ],
     }
+
+
+def detect_context_loss(state):
+    required_fields = state.get("required_fields") if isinstance(state, dict) else None
+    handoff = state.get("handoff") if isinstance(state, dict) else None
+
+    invalid_evidence = []
+    if (
+        not isinstance(required_fields, list)
+        or not required_fields
+        or any(not isinstance(field, str) or not field for field in required_fields)
+    ):
+        invalid_evidence.append("input.required_fields")
+    if not isinstance(handoff, dict):
+        invalid_evidence.append("input.handoff")
+    if invalid_evidence:
+        return {
+            "category": "交接上下文丢失",
+            "status": "insufficient_information",
+            "evidence": invalid_evidence,
+            "reason": "信息不足：required_fields 必须是非空字段名列表，handoff 必须是对象。",
+            "confidence": "insufficient",
+            "human_review_options": [
+                "提供上游声明的必需字段及原始交接载荷后再评估，不使用默认字段或内容替代。"
+            ],
+        }
+
+    missing_fields = [field for field in required_fields if field not in handoff]
+    if not missing_fields:
+        return None
+
+    return {
+        "category": "交接上下文丢失",
+        "status": "detected",
+        "evidence": [f"input.handoff.{field}" for field in missing_fields],
+        "reason": (
+            f"交接缺少上游声明为必需的字段：{'、'.join(missing_fields)}；"
+            "仅报告缺失，不推断或补造其内容。"
+        ),
+        "confidence": "high",
+        "human_review_options": [
+            "向上游索取原始字段内容，或由其确认字段不再需要。",
+            "在取得原始上下文前，将相关约束与决策视为未知，而非默认值。",
+        ],
+    }
