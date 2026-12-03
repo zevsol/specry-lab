@@ -1,0 +1,7 @@
+{
+  "source": "a: [1, 2\n",
+  "invalid_field": "source",
+  "expected_rejection": {
+    "reason": "YAML 键 `a` 的 flow sequence 未闭合；解析器在输入结束前需要 `,` 或 `]`。"
+  }
+}
