@@ -1,6 +1,6 @@
 # Spike 13：Unit 身份与迁移
 
-本目录是可替换的 Phase-0 研究原型区，不是已批准的 Specry 架构、统一身份规范或生产 API。当前只记录任务 1.2 的本地有效合成夹具；`expected` 是后续测试的待验证预期，不表示原型行为已经通过验证。
+本目录是可替换的 Phase-0 研究原型区，不是已批准的 Specry 架构、统一身份规范或生产 API。当前记录稳定 ID 不变量的本地有效与无效合成夹具；`expected` 和 `expected_rejection` 分别是行为预期与待验证拒绝预期，实际验证范围以本地单元测试结果为准。
 
 ## 稳定 ID 不变量：有效夹具
 
@@ -62,18 +62,35 @@ python -m json.tool spikes/spike-13-unit-identity-migration/fixtures/稳定-id-�
 
 该命令只验证 JSON 可解析并输出格式化内容，不执行派生标识或别名索引逻辑。
 
+## 稳定 ID 不变量：无效夹具
+
+夹具位于 `fixtures/稳定-id-不变量-invalid.json`，所有值均为本地合成数据。相对有效例，快照数据仅将 `snapshots.after.id` 从 `search` 改为 `lookup`，使 `snapshots.before.id != snapshots.after.id`。
+
+**无效字段是 `snapshots.after.id`。** 本主题的最小不变量以原始 `unit.id` 保持不变为实验前置条件，因此预期拒绝原因是：两快照的原始 ID 分别为 `search` 和 `lookup`，无法作为“仅改变显示名、范围和别名”的有效输入。`expected_rejection.field` 记录该字段位置，`expected_rejection.reason` 记录上述原因。此限制只用于本合成例的输入控制，不表示真实系统不得改变 ID，也不定义 ID 变化时的迁移规则。
+
+在仓库根目录运行语法验收：
+
+```bash
+python -m json.tool spikes/spike-13-unit-identity-migration/fixtures/稳定-id-不变量-invalid.json
+```
+
+该命令只验证 JSON 可解析，不执行字段校验或证明拒绝行为。
+
 ## 观察结果
 
 - 既有 `spikes/unit-indexing/opaque_alias.py` 仅根据原始 `unit.id` 和 `id_length` 派生标识，并根据展示名称及显式别名建立可修改索引。
-- 本夹具中的标识值和查询结果来自上述源码及任务 1.1 的验收定义；它们在本任务中是待执行预期，不是新增原型的测试观察。
+- 有效夹具中的标识值和查询结果来自上述源码及任务 1.1 的验收定义；它们在任务 1.2 中是待执行预期，不是当时新增原型的测试观察。
+- 任务 1.5 仅新增无效输入及预期拒绝元数据；现有 `run_stable_id_invariant` 尚未实现针对 `snapshots.after.id` 的显式校验或稳定诊断。
 
 ## 限制
 
 - 本例只有一个 unit、两个快照，不覆盖真实项目分布、ID 生成与持久化、跨项目导入、合并、拆分或引用自动迁移。
 - 12 个十六进制字符只是既有实验参数，不构成全局唯一性或无碰撞保证。
-- JSON 语法验收不能证明任何 `expected` 行为；行为验证属于后续测试与实现任务。
+- JSON 语法验收不能证明任何 `expected` 或 `expected_rejection` 行为；行为验证由对应测试与实现任务负责。
+- 无效例只覆盖两快照原始 ID 不一致，不覆盖空 ID、重复派生 ID、schema 错误或其他无效字段。
 
 ## 未验证假设
 
 - 真实重命名或移动流程能否持续提供同一个原始 `unit.id` 尚未验证；本例固定该字段只是实验控制条件。
 - 后续原型能否按本文件约定读取快照并满足全部 `expected` 尚未验证，不能据此认定 Specry 已采用该身份模型。
+- `expected_rejection` 尚未由无效夹具单元测试验证；字段定位与拒绝原因不代表任务 1.6 所需的稳定诊断码和消息已经实现。
