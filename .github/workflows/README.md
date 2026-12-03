@@ -1,17 +1,46 @@
 # Qoder research workers
 
-After these workflow files are merged into the repository's default branch, start the five `Qoder Worker` workflows from **Actions → Run workflow**. They are independent entry points; dispatching one of each allows five Qoder CLI sessions to run at the same time, subject to the repository or organization Actions runner limit.
+These ten independent workflow_dispatch workflows each own one OpenSpec queue, one output branch, and one non-overlapping five-seat Qoder credential pool. They can run concurrently, subject to the repository and organization Actions runner limits.
 
-| Worker | OpenSpec queue | Output branch | Qoder secrets |
-| --- | --- | --- | --- |
-| 01 | `spike-01-yaml-projector` | `feat/qoder-worker-01-yaml-projector` | `QODER_TOKEN_1`–`QODER_TOKEN_5` |
-| 02 | `spike-02-path-linter` | `feat/qoder-worker-02-path-linter` | `QODER_TOKEN_6`–`QODER_TOKEN_10` |
-| 03 | `spike-03-decomposer-contract` | `feat/qoder-worker-03-decomposer-contract` | `QODER_TOKEN_11`–`QODER_TOKEN_15` |
-| 04 | `spike-04-capability-runners` | `feat/qoder-worker-04-capability-runners` | `QODER_TOKEN_16`–`QODER_TOKEN_20` |
-| 05 | `spike-05-integration-map` | `feat/qoder-worker-05-integration-map` | `QODER_TOKEN_21`–`QODER_TOKEN_25` |
+| Worker | Workflow | OpenSpec queue | Output branch | Qoder secrets |
+| --- | --- | --- | --- | --- |
+| 01 | qoder-spike-06-yaml-hardening.yml | spike-06-yaml-hardening | feat/qoder-worker-01-yaml-hardening | QODER_TOKEN_1–QODER_TOKEN_5 |
+| 02 | qoder-spike-07-path-linter-portability.yml | spike-07-path-linter-portability | feat/qoder-worker-02-path-linter-portability | QODER_TOKEN_6–QODER_TOKEN_10 |
+| 03 | qoder-spike-08-decomposer-validator.yml | spike-08-decomposer-validator | feat/qoder-worker-03-decomposer-validator | QODER_TOKEN_11–QODER_TOKEN_15 |
+| 04 | qoder-spike-09-runner-reliability.yml | spike-09-runner-reliability | feat/qoder-worker-04-runner-reliability | QODER_TOKEN_16–QODER_TOKEN_20 |
+| 05 | qoder-spike-10-integration-evidence.yml | spike-10-integration-evidence | feat/qoder-worker-05-integration-evidence | QODER_TOKEN_21–QODER_TOKEN_25 |
+| 06 | qoder-spike-11-topology-benchmarks.yml | spike-11-topology-benchmarks | feat/qoder-worker-06-topology-benchmarks | QODER_TOKEN_26–QODER_TOKEN_30 |
+| 07 | qoder-spike-12-dataflow-roundtrip.yml | spike-12-dataflow-roundtrip | feat/qoder-worker-07-dataflow-roundtrip | QODER_TOKEN_31–QODER_TOKEN_35 |
+| 08 | qoder-spike-13-unit-identity-migration.yml | spike-13-unit-identity-migration | feat/qoder-worker-08-unit-identity-migration | QODER_TOKEN_36–QODER_TOKEN_40 |
+| 09 | qoder-spike-14-ux-validation-kit.yml | spike-14-ux-validation-kit | feat/qoder-worker-09-ux-validation-kit | QODER_TOKEN_41–QODER_TOKEN_45 |
+| 10 | qoder-spike-15-project-site.yml | spike-15-project-site | feat/qoder-worker-10-project-site | QODER_TOKEN_46–QODER_TOKEN_50 |
 
-Each worker executes only its assigned `tasks.md`, one task at a time. It starts with its first secret and rotates through the remaining four when Qoder reports an authentication, quota, or rate-limit failure. The five pools do not overlap, so an account is never intentionally shared by two concurrent workers. A worker stops with its current task unchecked when all five credentials in its pool are unavailable.
+## Credential rotation and parallelism
 
-The default `max_tasks=0` processes the assigned queue until it is complete or the worker reaches its soft runtime limit. A timed run dispatches a continuation using the next available pool slot. Set `max_tasks` to a positive number to cap one run. `start_pool_slot` is normally `1`; the continuation sets it automatically.
+Each workflow uses its first configured token until Qoder reports an authentication, quota, or rate-limit failure, then rotates through the remaining four tokens in that worker's pool. The pools do not overlap. This gives up to ten simultaneous Qoder sessions; the five tokens inside one pool are sequential failover, not five simultaneous sessions. Empty secrets are skipped. If a task is in progress when a worker reaches its soft runtime limit, it relays the queue to the next non-empty slot.
 
-Every Qoder call pins the specific `Kimi-K3.1-Pro` model, with `max` reasoning effort and a 1,000,000-token context window. Each worker commits only its own research/prototype paths and queue status to its dedicated branch, then creates or updates a pull request against `main`.
+Every Qoder call remains pinned to Kimi-K3.1-Pro, max reasoning effort, and a 1,000,000-token context window. The workflows use synthetic/local data and must not call external paid APIs.
+
+## Workload estimate
+
+The previous five queues contained about five tasks per worker, and the user observed roughly 400 credits consumed per account. Scaling the task count by 3,000 / 400 gives about 38 tasks per seat. This wave therefore prepares 190 tasks per worker (19 topics × 10 checkable steps), or 1,900 task rows across 50 seats. It is an estimate from one observed run, not a promise that every seat will consume exactly 3,000 credits. Actual usage, task duration, and whether a pool reaches all five accounts will vary. Check Qoder's account usage during the run.
+
+## Start the workers
+
+1. Create QODER_TOKEN_26 through QODER_TOKEN_50 before dispatch; the first 25 secrets were already configured.
+2. Open Actions and dispatch each of the ten Qoder Worker workflows from main.
+3. Use max_tasks=0 and start_pool_slot=1 to drain each queue and let quota failover/timeout relay work automatically.
+4. Review each worker's branch and pull request before merging. Workers are isolated by output directory and branch.
+
+Do not dispatch a queue until its five intended seat secrets are present.
+
+## GitHub Pages site
+
+Worker 10 is dedicated to the site. It builds a static, Chinese-first project and research experience under spikes/spike-15-project-site/site/, with local data, accessible navigation, search/filtering, responsive layouts, and synthetic demonstrations. It has no build-time server or external runtime dependency.
+
+After reviewing and merging the site worker's pull request:
+
+1. In repository Settings → Pages, select GitHub Actions as the build and deployment source if it is not already enabled.
+2. In Actions, manually run Deploy Specry GitHub Pages from main.
+
+The Pages workflow is workflow_dispatch only. It will not publish on merge, push, or pull request. Static assets must use relative paths so the site works from the repository project-page base path.

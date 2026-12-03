@@ -1,4 +1,4 @@
-name: Qoder Worker 02 - Path Linter
+name: Qoder Worker 02 - Portable semantic path linter
 
 on:
   workflow_dispatch:
@@ -39,12 +39,12 @@ jobs:
         uses: ./.github/actions/qoder-worker
         with:
           worker-id: "02"
-          change-name: spike-02-path-linter
-          work-branch: feat/qoder-worker-02-path-linter
-          workflow-file: qoder-spike-02-path-linter.yml
-          research-path: docs/research/spike-02-path-linter
-          spike-path: spikes/spike-02-path-linter
-          pr-title: "[Specry SPIKE-02] semantic path linter"
+          change-name: spike-07-path-linter-portability
+          work-branch: feat/qoder-worker-02-path-linter-portability
+          workflow-file: qoder-spike-07-path-linter-portability.yml
+          research-path: docs/research/spike-07-path-linter-portability
+          spike-path: spikes/spike-07-path-linter-portability
+          pr-title: "[Specry SPIKE-07] Portable semantic path linter"
           max-tasks: ${{ inputs.max_tasks }}
           start-pool-slot: ${{ inputs.start_pool_slot }}
           gh-token: ${{ secrets.GITHUB_TOKEN }}

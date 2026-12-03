@@ -1,4 +1,4 @@
-name: Qoder Worker 05 - Integration Map
+name: Qoder Worker 05 - Evidence-based integration map
 
 on:
   workflow_dispatch:
@@ -39,12 +39,12 @@ jobs:
         uses: ./.github/actions/qoder-worker
         with:
           worker-id: "05"
-          change-name: spike-05-integration-map
-          work-branch: feat/qoder-worker-05-integration-map
-          workflow-file: qoder-spike-05-integration-map.yml
-          research-path: docs/research/spike-05-integration-map
-          spike-path: ""
-          pr-title: "[Specry SPIKE-05] integration map"
+          change-name: spike-10-integration-evidence
+          work-branch: feat/qoder-worker-05-integration-evidence
+          workflow-file: qoder-spike-10-integration-evidence.yml
+          research-path: docs/research/spike-10-integration-evidence
+          spike-path: spikes/spike-10-integration-evidence
+          pr-title: "[Specry SPIKE-10] Evidence-based integration map"
           max-tasks: ${{ inputs.max_tasks }}
           start-pool-slot: ${{ inputs.start_pool_slot }}
           gh-token: ${{ secrets.GITHUB_TOKEN }}

@@ -1,0 +1,55 @@
+name: Qoder Worker 04 - Headless runner reliability
+
+on:
+  workflow_dispatch:
+    inputs:
+      max_tasks:
+        description: "Maximum tasks in this run; 0 drains this worker queue"
+        required: false
+        type: number
+        default: 0
+      start_pool_slot:
+        description: "First credential slot in this worker's pool (1-5)"
+        required: false
+        type: number
+        default: 1
+
+concurrency:
+  group: qoder-${{ github.workflow }}
+  cancel-in-progress: false
+  queue: max
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+jobs:
+  run-worker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - name: Checkout main work queue
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Run assigned Qoder worker
+        uses: ./.github/actions/qoder-worker
+        with:
+          worker-id: "04"
+          change-name: spike-09-runner-reliability
+          work-branch: feat/qoder-worker-04-runner-reliability
+          workflow-file: qoder-spike-09-runner-reliability.yml
+          research-path: docs/research/spike-09-runner-reliability
+          spike-path: spikes/spike-09-runner-reliability
+          pr-title: "[Specry SPIKE-09] Headless runner reliability"
+          max-tasks: ${{ inputs.max_tasks }}
+          start-pool-slot: ${{ inputs.start_pool_slot }}
+          gh-token: ${{ secrets.GITHUB_TOKEN }}
+          qoder-token-1: ${{ secrets.QODER_TOKEN_16 }}
+          qoder-token-2: ${{ secrets.QODER_TOKEN_17 }}
+          qoder-token-3: ${{ secrets.QODER_TOKEN_18 }}
+          qoder-token-4: ${{ secrets.QODER_TOKEN_19 }}
+          qoder-token-5: ${{ secrets.QODER_TOKEN_20 }}

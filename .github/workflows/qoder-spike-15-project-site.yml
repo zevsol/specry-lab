@@ -1,4 +1,4 @@
-name: Qoder Worker 03 - Decomposer Contract
+name: Qoder Worker 10 - Specry GitHub Pages site
 
 on:
   workflow_dispatch:
@@ -38,18 +38,18 @@ jobs:
       - name: Run assigned Qoder worker
         uses: ./.github/actions/qoder-worker
         with:
-          worker-id: "03"
-          change-name: spike-03-decomposer-contract
-          work-branch: feat/qoder-worker-03-decomposer-contract
-          workflow-file: qoder-spike-03-decomposer-contract.yml
-          research-path: docs/research/spike-03-decomposer-contract
-          spike-path: spikes/spike-03-decomposer-contract
-          pr-title: "[Specry SPIKE-03] decomposition contract"
+          worker-id: "10"
+          change-name: spike-15-project-site
+          work-branch: feat/qoder-worker-10-project-site
+          workflow-file: qoder-spike-15-project-site.yml
+          research-path: docs/research/spike-15-project-site
+          spike-path: spikes/spike-15-project-site
+          pr-title: "[Specry SPIKE-15] Specry GitHub Pages site"
           max-tasks: ${{ inputs.max_tasks }}
           start-pool-slot: ${{ inputs.start_pool_slot }}
           gh-token: ${{ secrets.GITHUB_TOKEN }}
-          qoder-token-1: ${{ secrets.QODER_TOKEN_11 }}
-          qoder-token-2: ${{ secrets.QODER_TOKEN_12 }}
-          qoder-token-3: ${{ secrets.QODER_TOKEN_13 }}
-          qoder-token-4: ${{ secrets.QODER_TOKEN_14 }}
-          qoder-token-5: ${{ secrets.QODER_TOKEN_15 }}
+          qoder-token-1: ${{ secrets.QODER_TOKEN_46 }}
+          qoder-token-2: ${{ secrets.QODER_TOKEN_47 }}
+          qoder-token-3: ${{ secrets.QODER_TOKEN_48 }}
+          qoder-token-4: ${{ secrets.QODER_TOKEN_49 }}
+          qoder-token-5: ${{ secrets.QODER_TOKEN_50 }}

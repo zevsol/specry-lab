@@ -1,4 +1,4 @@
-name: Qoder Worker 04 - Capability Runners
+name: Qoder Worker 09 - UX validation kit
 
 on:
   workflow_dispatch:
@@ -38,18 +38,18 @@ jobs:
       - name: Run assigned Qoder worker
         uses: ./.github/actions/qoder-worker
         with:
-          worker-id: "04"
-          change-name: spike-04-capability-runners
-          work-branch: feat/qoder-worker-04-capability-runners
-          workflow-file: qoder-spike-04-capability-runners.yml
-          research-path: docs/research/spike-04-capability-runners
-          spike-path: spikes/spike-04-capability-runners
-          pr-title: "[Specry SPIKE-04] capability runners"
+          worker-id: "09"
+          change-name: spike-14-ux-validation-kit
+          work-branch: feat/qoder-worker-09-ux-validation-kit
+          workflow-file: qoder-spike-14-ux-validation-kit.yml
+          research-path: docs/research/spike-14-ux-validation-kit
+          spike-path: spikes/spike-14-ux-validation-kit
+          pr-title: "[Specry SPIKE-14] UX validation kit"
           max-tasks: ${{ inputs.max_tasks }}
           start-pool-slot: ${{ inputs.start_pool_slot }}
           gh-token: ${{ secrets.GITHUB_TOKEN }}
-          qoder-token-1: ${{ secrets.QODER_TOKEN_16 }}
-          qoder-token-2: ${{ secrets.QODER_TOKEN_17 }}
-          qoder-token-3: ${{ secrets.QODER_TOKEN_18 }}
-          qoder-token-4: ${{ secrets.QODER_TOKEN_19 }}
-          qoder-token-5: ${{ secrets.QODER_TOKEN_20 }}
+          qoder-token-1: ${{ secrets.QODER_TOKEN_41 }}
+          qoder-token-2: ${{ secrets.QODER_TOKEN_42 }}
+          qoder-token-3: ${{ secrets.QODER_TOKEN_43 }}
+          qoder-token-4: ${{ secrets.QODER_TOKEN_44 }}
+          qoder-token-5: ${{ secrets.QODER_TOKEN_45 }}
