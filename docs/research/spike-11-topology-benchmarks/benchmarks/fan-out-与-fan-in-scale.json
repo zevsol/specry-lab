@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "benchmark": "fan_out_fan_in",
+  "workload": {
+    "kind": "synthetic_root_branches_join",
+    "root_value": 1,
+    "scale_ladder": [
+      1,
+      10,
+      100
+    ]
+  },
+  "metric_kind": "deterministic_counts",
+  "results": [
+    {
+      "branch_count": 1,
+      "node_count": 3,
+      "edge_count": 2,
+      "root_fan_out_count": 1,
+      "join_fan_in_count": 1,
+      "ok": true,
+      "executed_node_count": 3,
+      "input_read_count": 2,
+      "join_output": 1
+    },
+    {
+      "branch_count": 10,
+      "node_count": 12,
+      "edge_count": 20,
+      "root_fan_out_count": 10,
+      "join_fan_in_count": 10,
+      "ok": true,
+      "executed_node_count": 12,
+      "input_read_count": 20,
+      "join_output": 10
+    },
+    {
+      "branch_count": 100,
+      "node_count": 102,
+      "edge_count": 200,
+      "root_fan_out_count": 100,
+      "join_fan_in_count": 100,
+      "ok": true,
+      "executed_node_count": 102,
+      "input_read_count": 200,
+      "join_output": 100
+    }
+  ]
+}
