@@ -230,3 +230,41 @@ python -m json.tool spikes/spike-08-decomposer-validator/fixtures/嵌套必填�
 
 - 当前必填字段集合、三个任务引用字段的可选性以及字段级定位方式仅是后续隔离实验的探索性基线；长期版本兼容、条件必填规则和诊断协议尚未验证。
 - 这些合成文档及其关系不批准 Specry 生产 API、存储格式或架构。
+
+### 固定种子 JSON mutation corpus（任务 2.11）
+
+`fixtures/mutations/topic-02.json` 由 `src/generate_topic_02_mutations.py` 从本主题有效夹具生成。生成器使用局部 `random.Random(80211)`，以固定目标顺序、排序键、两空格缩进和末尾换行输出，不依赖全局随机状态。
+
+语料包含 15 个完整的合成 JSON 文档，每项具有 `id`、`kind`、RFC 6901 `path` 和 `document`：
+
+- 5 个 `missing_field`：分别删除 `/ideas/0/statement`、`/architecture/0/ideaRefs`、`/flows/0/description`、`/tasks/0/assertions` 和 `/tasks/0/assertions/0/expected`。
+- 5 个 `additional_field`：在上述目标的父对象中分别加入一个由固定种子命名的字段，包括第二层任务断言对象；新增字段路径互不相同。
+- 5 个 `type_changed`：分别替换上述五个目标的 JSON 值类型，并用 `from_type`、`to_type` 记录类型变化；替换类型始终不同于原类型。
+
+从仓库根目录重新生成并检查：
+
+```bash
+python -B spikes/spike-08-decomposer-validator/src/generate_topic_02_mutations.py
+python -m json.tool spikes/spike-08-decomposer-validator/fixtures/mutations/topic-02.json
+python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v
+```
+
+第一条命令默认覆盖 `fixtures/mutations/topic-02.json`；也可用 `--output` 指定隔离输出路径。
+
+#### 观察结果
+
+- 2026-12-03 连续执行三次默认生成并计算 SHA-256，结果均为 `d633c1beb6450df423327957f74f7070a2c1a17ea5d594fc85f89ec32eb09c68`；`python -m json.tool` 解析成功。
+- 完整本地测试实际为 `Ran 56 tests in 1.100s`、`OK`，无失败或跳过。新增 3 项测试验证固定语料与直接生成结果相等、三类变异各 5 项且每项只引入声明的一处变化，并在 `PYTHONHASHSEED=1`、`2` 两个子进程中获得与已保存 fixture 逐字节相同的输出。
+- 所有输入均为本地合成数据，生成与测试不调用外部模型、付费 API 或公网服务。
+
+#### 限制
+
+- 语料只覆盖五个固定路径及其父对象，不代表真实项目错误分布，也不覆盖畸形 JSON、重复键、多数组项、多个变异组合或所有字段类型。
+- 本任务只生成后续实验输入，不声明各文档的校验诊断、Schema 接受状态或额外字段的允许/拒绝语义；这些哈希与结果不证明 Schema/validator parity。
+- 字节一致性已在当前本地环境及两个哈希种子下验证，不把该 SHA-256 作为跨 Python 版本或跨平台的长期序列化承诺。
+
+#### 未验证假设
+
+- 固定种子 `80211`、目标字段集合、变异命名与分类标签仅是本 Spike 的合成实验选择；它们是否适合长期回归语料尚未验证。
+- 把额外字段加入嵌套记录和断言对象只用于提供变异输入，不预先决定长期扩展字段或版本兼容策略。
+- 本任务不构成 Specry 生产 Schema、校验器、诊断协议或架构的批准。
