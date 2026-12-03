@@ -35,7 +35,7 @@
 - [x] 2.10 在 docs/research/spike-10-integration-evidence/findings/数据格式选择矩阵.md 总结“数据格式选择矩阵”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-10-integration-evidence/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
 - [x] 2.11 为该主题建立有来源路径的 evidence ledger 增量并记录冲突项；验收：docs/research/spike-10-integration-evidence/topics/topic-02-ledger.md 区分事实、推断和未知。
-- [ ] 2.12 组合该主题与另一已合并 Spike 的契约，新增一条 cross-spike 纵向路径；验收：docs/research/spike-10-integration-evidence/scenarios/topic-02-handoff.md 列出输入、输出和失败边界。
+- [x] 2.12 组合该主题与另一已合并 Spike 的契约，新增一条 cross-spike 纵向路径；验收：docs/research/spike-10-integration-evidence/scenarios/topic-02-handoff.md 列出输入、输出和失败边界。
 - [ ] 2.13 建立对该主题的反例/证据缺口清单；验收：每个缺口都标记为已知、假设或待验证且引用仓库路径。
 - [ ] 2.14 在 docs/research/spike-10-integration-evidence/comparisons/topic-02-options.md 比较至少两种交接方案；验收：用同一组真实仓库证据和合成案例评分，不宣称已批准决策。
 - [ ] 2.15 为该主题增加本地引用完整性检查脚本；运行脚本，验收：所有仓库相对路径存在，外部链接不作为事实依据。
