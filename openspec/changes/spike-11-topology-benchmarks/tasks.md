@@ -30,7 +30,7 @@
 - [x] 2.5 新增 spikes/spike-11-topology-benchmarks/fixtures/fan-out-与-fan-in-invalid.json 表示“fan-out 与 fan-in”的一个明确无效输入，并记录预期拒绝原因；验收：python -m json.tool spikes/spike-11-topology-benchmarks/fixtures/fan-out-与-fan-in-invalid.json 可解析且 README 指出无效字段。
 - [x] 2.6 为“fan-out 与 fan-in”定义稳定诊断码和可定位消息，并补充到 test_fan_out_与_fan_in.py；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：测试断言精确错误码、位置和稳定排序。
 - [x] 2.7 增加“fan-out 与 fan-in”至少两个边界值的合成案例并实现预期处理；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：空值、上限或 Unicode 等边界由测试明确断言。
-- [ ] 2.8 在 docs/research/spike-11-topology-benchmarks/comparisons/fan-out-与-fan-in.md 用同一组固定合成输入比较两种处理策略；验收：表格列出输入、观察、取舍和结论限制，且本地命令可重放。
+- [x] 2.8 在 docs/research/spike-11-topology-benchmarks/comparisons/fan-out-与-fan-in.md 用同一组固定合成输入比较两种处理策略；验收：表格列出输入、观察、取舍和结论限制，且本地命令可重放。
 - [ ] 2.9 在 spikes/spike-11-topology-benchmarks/benchmarks/bench_fan_out_与_fan_in.py 建立可重复规模阶梯并记录“fan-out 与 fan-in”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 2.10 在 docs/research/spike-11-topology-benchmarks/findings/fan-out-与-fan-in.md 总结“fan-out 与 fan-in”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
