@@ -12,4 +12,4 @@
 
 ## 3. 研究发现
 
-- [ ] 3.1 在 `docs/research/spike-04-capability-runners/findings.md` 记录核心/适配器边界、测试证据，以及未来 MCP 适配器所需补充条件。验收：明确说明本 Spike 未实现 MCP 兼容；运行 `python -m unittest discover -s spikes/spike-04-capability-runners/tests -v` 并通过。
+- [x] 3.1 在 `docs/research/spike-04-capability-runners/findings.md` 记录核心/适配器边界、测试证据，以及未来 MCP 适配器所需补充条件。验收：明确说明本 Spike 未实现 MCP 兼容；运行 `python -m unittest discover -s spikes/spike-04-capability-runners/tests -v` 并通过。
