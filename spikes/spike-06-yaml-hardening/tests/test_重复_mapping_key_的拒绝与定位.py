@@ -1,6 +1,7 @@
 import importlib
 import json
 import sys
+import unicodedata
 import unittest
 from pathlib import Path
 
@@ -107,6 +108,66 @@ class DuplicateMappingKeyTests(unittest.TestCase):
         self.assertEqual(
             [str(item) for item in first.diagnostics],
             [str(item) for item in second.diagnostics],
+        )
+
+    def test_empty_values_do_not_hide_duplicate_key(self):
+        control = load_document(
+            "metadata:\n  owner:\n  reviewer:\n",
+            "<synthetic-empty-values-control>",
+        )
+
+        self.assertIs(control.valid, True)
+        self.assertEqual(
+            {"metadata": {"owner": None, "reviewer": None}},
+            control.document,
+        )
+        self.assertEqual([], control.diagnostics)
+
+        source = "<synthetic-empty-values>"
+        result = load_document("metadata:\n  owner:\n  owner:\n", source)
+
+        self.assertIs(result.valid, False)
+        self.assertIsNone(result.document)
+        self.assertEqual(1, len(result.diagnostics))
+
+        diagnostic = result.diagnostics[0]
+        self.assertEqual("duplicate-mapping-key", diagnostic.code)
+        self.assertEqual(source, diagnostic.source)
+        self.assertEqual("metadata.owner", diagnostic.path)
+        self.assertEqual(3, diagnostic.line)
+        self.assertEqual(3, diagnostic.column)
+        self.assertEqual(
+            "duplicate mapping key 'owner' at metadata.owner; "
+            "first defined at <synthetic-empty-values>:2:3",
+            diagnostic.message,
+        )
+
+    def test_unicode_normalized_duplicate_key_is_rejected_and_located(self):
+        source = "<synthetic-unicode>"
+        first_key = "caf\u00e9"
+        second_key = "cafe\u0301"
+        self.assertNotEqual(first_key, second_key)
+        self.assertEqual(first_key, unicodedata.normalize("NFC", second_key))
+
+        yaml_text = (
+            f"metadata:\n  {first_key}: first\n  {second_key}: second\n"
+        )
+        result = load_document(yaml_text, source)
+
+        self.assertIs(result.valid, False)
+        self.assertIsNone(result.document)
+        self.assertEqual(1, len(result.diagnostics))
+
+        diagnostic = result.diagnostics[0]
+        self.assertEqual("duplicate-mapping-key", diagnostic.code)
+        self.assertEqual(source, diagnostic.source)
+        self.assertEqual("metadata.cafe\u0301", diagnostic.path)
+        self.assertEqual(3, diagnostic.line)
+        self.assertEqual(3, diagnostic.column)
+        self.assertEqual(
+            "duplicate mapping key 'cafe\u0301' at metadata.cafe\u0301; "
+            "first defined at <synthetic-unicode>:2:3",
+            diagnostic.message,
         )
 
 

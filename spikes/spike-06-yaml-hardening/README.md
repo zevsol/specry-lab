@@ -94,3 +94,32 @@ python -m unittest discover -s spikes/spike-06-yaml-hardening/tests -v
 
 - `expected.rejection_reason`、`message_contains` 及其余字段形状是本 Spike 的实验性夹具契约，不是已批准的长期 Schema。
 - 任务 1.6 固定的诊断码、完整消息和排序规则仅在当前合成案例中验证；其真实用户可理解性、本地化与兼容性尚未验证。本案例不批准 Specry 生产 API、解析器选型或长期架构。
+
+## 重复 mapping key 的拒绝与定位：边界案例（任务 1.7）
+
+本任务在 `tests/test_重复_mapping_key_的拒绝与定位.py` 增加两个本地合成边界案例，不修改 OpenSpec 任务状态：
+
+- **空值**：不同 key 的空 value 控制输入被接受并构造为 `None`；两个 `owner:` 空 value 的重复 key 输入被拒绝，诊断精确定位第二次 key 的 `3:3`，消息记录首次定义 `<synthetic-empty-values>:2:3`。
+- **Unicode**：`caf\u00e9`（NFC）与 `cafe\u0301`（NFD）原始字符串不同但 NFC 等价。原型仅将 NFC 用于重复判重标识，因此拒绝第二次定义；诊断路径和消息仍保留第二次 key 的原始写法，位置为 `3:3`，首次定义为 `<synthetic-unicode>:2:3`。
+
+### 本地验证与观察结果
+
+在仓库根目录运行：
+
+```sh
+python -m unittest discover -s spikes/spike-06-yaml-hardening/tests -v
+```
+
+任务 1.7 于 2026-12-03 实际运行该命令，执行 5 项测试，结果为 `OK`。旧实现上新增 Unicode 测试曾按预期失败，空值测试通过；以 NFC 结果作为内部判重标识后，两项新增边界测试及原有测试均通过。测试没有访问外部服务。
+
+### 限制
+
+- 空值案例不覆盖空 key、空字符串 value、空文档、alias 或嵌套空集合。
+- Unicode 案例只验证一组 NFC/NFD 重音字符，不覆盖兼容等价、大小写折叠、全部 Unicode 字符或 key 长度上限，也不构成性能证据。
+- 带引号 key、非字符串 key、merge key、复杂 key 和 YAML 语法错误仍不属于本次新增实测范围。
+
+### 未验证假设
+
+- NFC 等价判重只是本 Spike 的实验契约，不是已批准的 Specry 架构、YAML 产品语义或稳定 API；长期等价规则仍待独立决策。
+- 保留第二次 key 原始 Unicode 写法的诊断是否满足真实用户显示、复制和编辑器跳转需求尚未验证。
+- 空 value 不掩盖重复 key 的结论仅限当前合成输入，不能外推为真实项目迁移或错误恢复策略。

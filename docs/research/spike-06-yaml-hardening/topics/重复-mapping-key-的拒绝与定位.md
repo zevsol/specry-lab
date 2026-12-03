@@ -105,3 +105,26 @@ metadata:
 - `duplicate-mapping-key`、消息措辞和排序键只是任务 1.6 的可替换实验契约，尚未经过真实用户可理解性、本地化或兼容性验证，不是已批准的 Specry 稳定 API。
 - 把逻辑 `source` 同时放入首次定义位置是否足以支持实际编辑器跳转尚未验证；当前只断言文本确定且坐标可定位。
 - 以第二次 key 位置作为主排序依据是否适用于未来错误恢复、多文档或其他诊断类型仍未决定，需要独立契约与证据。
+
+## 任务 1.7 边界实验记录（2026-12-03）
+
+### 观察结果
+
+- **空值**：控制输入 `metadata` 下不同的 `owner`、`reviewer` key 都使用空 value，原型接受输入并将两个 value 构造为 `None`。将同一输入改为两个 `owner:` 空 value 后，原型返回 `valid == False`、`document is None` 和一项 `duplicate-mapping-key`；诊断路径为 `metadata.owner`，第二次 key 位于 `3:3`，消息中的首次定义为 `<synthetic-empty-values>:2:3`。空 value 不会掩盖重复 key。
+- **Unicode 规范化等价**：合成 key `caf\u00e9`（NFC）与 `cafe\u0301`（NFD）原始字符串不相等，但测试用 `unicodedata.normalize("NFC", second_key) == first_key` 明确断言二者规范化后等价。旧实现接受该输入，新增测试在修改前于 `valid` 断言失败；原型随后仅以 NFC 结果作为 `seen` 的判重标识，修改后返回 `valid == False`、`document is None` 和一项 `duplicate-mapping-key`。
+- Unicode 案例的诊断路径保留第二次 key 的原始写法 `metadata.cafe\u0301`，主位置为 `3:3`，完整消息为 `duplicate mapping key 'cafe\u0301' at metadata.cafe\u0301; first defined at <synthetic-unicode>:2:3`。NFC 没有改写诊断路径或有效文档中的原始 key。
+- `spikes/spike-06-yaml-hardening/tests/test_重复_mapping_key_的拒绝与定位.py` 对上述空值构造、规范化等价、拒绝结果、精确诊断码、路径、二次位置及首次位置均有显式断言。
+- 修改后在仓库根目录实际运行 `python -m unittest discover -s spikes/spike-06-yaml-hardening/tests -v`，结果为 `Ran 5 tests`、`OK`。全部输入均为本地合成字符串，没有调用外部模型、付费 API 或公网服务。
+
+### 限制
+
+- 空值实验只覆盖普通 mapping value 为空并构造为 `None` 的情况，不覆盖空字符串 value、空 key、空文档、alias 或嵌套空集合。
+- Unicode 实验只覆盖一组重音字符的 NFC/NFD 等价关系，不代表所有 Unicode 字符、兼容等价、大小写折叠或区域设置规则；本次没有建立 key 长度上限或性能门槛。
+- 当前普通字符串判重仍限定于既有实现接受的 key 节点范围；带引号 key、非字符串 key、merge key、复杂 key 和 YAML 语法错误不在本次新增验证范围内。
+- 5 项测试通过只说明当前小型合成输入的可重复结果，不证明真实项目分布、错误恢复、编辑器显示或其他 Spike/生产加载器行为。
+
+### 未验证假设
+
+- 将 NFC 规范化等价视为重复 key 是任务 1.7 的可替换实验决策，不是已批准的 YAML 等价规则、Specry 生产 API 或长期架构；是否应采用 NFC、其他规范化形式或仅按原始标量值判重仍需独立产品决策。
+- 诊断继续使用第二次 key 的原始 Unicode 写法是否最便于用户识别和编辑器跳转尚未验证；本次只验证文本和坐标确定。
+- 空 value 重复 key 一律拒绝是否符合真实项目迁移与错误恢复需求尚未验证，不能由本合成案例外推。
