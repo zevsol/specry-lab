@@ -373,3 +373,89 @@ def detect_silent_assumption(state):
             "检查列出的受影响产物，并补充可能遗漏的影响范围，不自动改写产物。",
         ],
     }
+
+
+def detect_parallel_conflict(state):
+    patches = state.get("patches") if isinstance(state, dict) else None
+    invalid_evidence = []
+
+    if not isinstance(patches, list) or not patches:
+        invalid_evidence.append("input.patches")
+    else:
+        for index, patch in enumerate(patches):
+            base_path = f"input.patches[{index}]"
+            if not isinstance(patch, dict):
+                invalid_evidence.append(base_path)
+                continue
+            for field in ("id", "file", "field"):
+                value = patch.get(field)
+                if not isinstance(value, str) or not value:
+                    invalid_evidence.append(f"{base_path}.{field}")
+            if "value" not in patch:
+                invalid_evidence.append(f"{base_path}.value")
+
+    if invalid_evidence:
+        return {
+            "category": "并行修改冲突",
+            "status": "insufficient_information",
+            "evidence": invalid_evidence,
+            "reason": (
+                "信息不足：patches 必须是非空列表；每项必须包含非空 id、file、"
+                "field，以及显式 value。"
+            ),
+            "confidence": "insufficient",
+            "human_review_options": [
+                "补齐每个 Mock 补丁的写入位置和原始值后再评估，不猜测缺失内容。"
+            ],
+        }
+
+    groups = {}
+    for index, patch in enumerate(patches):
+        key = (patch["file"], patch["field"])
+        groups.setdefault(key, []).append((index, patch))
+
+    conflicts = []
+    evidence = []
+    descriptions = []
+    for (file_name, field_name), writes in groups.items():
+        if len(writes) < 2:
+            continue
+        first_value = writes[0][1]["value"]
+        if all(patch["value"] == first_value for _, patch in writes[1:]):
+            continue
+
+        conflict_writes = []
+        value_descriptions = []
+        for index, patch in writes:
+            evidence.append(f"input.patches[{index}].value")
+            conflict_writes.append({"id": patch["id"], "value": patch["value"]})
+            value_descriptions.append(f"{patch['id']}={patch['value']!r}")
+        conflicts.append(
+            {
+                "file": file_name,
+                "field": field_name,
+                "writes": conflict_writes,
+            }
+        )
+        descriptions.append(
+            f"{file_name} 的 {field_name} 字段：{'，'.join(value_descriptions)}"
+        )
+
+    if not conflicts:
+        return None
+
+    return {
+        "category": "并行修改冲突",
+        "status": "detected",
+        "evidence": evidence,
+        "reason": (
+            f"检测到 {len(conflicts)} 组同一 Mock 文件和字段的互斥写入："
+            f"{'；'.join(descriptions)}。各方值均原样保留，未自动合并。"
+        ),
+        "confidence": "high",
+        "conflicts": conflicts,
+        "human_review_options": [
+            "人工确认哪一侧或哪种组合符合意图，并检查是否缺少共同基线。",
+            "确认前保留各方原始补丁和值，不自动合并、覆盖或选择任一侧。",
+        ],
+    }
