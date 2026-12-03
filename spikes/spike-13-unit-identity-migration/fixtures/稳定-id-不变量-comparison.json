@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "fixture_id": "稳定-id-不变量-comparison",
+  "description": "同一组固定合成验证输入，用于比较遇错即停与收集全部后稳定排序两种诊断处理策略。",
+  "cases": [
+    {
+      "case_id": "valid",
+      "id_length": 12,
+      "before_id": "search",
+      "after_id": "search"
+    },
+    {
+      "case_id": "single-mismatch",
+      "id_length": 12,
+      "before_id": "search",
+      "after_id": "lookup"
+    },
+    {
+      "case_id": "empty-before-and-mismatch",
+      "id_length": 12,
+      "before_id": "",
+      "after_id": "lookup"
+    },
+    {
+      "case_id": "empty-both",
+      "id_length": 12,
+      "before_id": "",
+      "after_id": ""
+    },
+    {
+      "case_id": "length-and-id-defects",
+      "id_length": 65,
+      "before_id": "",
+      "after_id": "lookup"
+    }
+  ]
+}
