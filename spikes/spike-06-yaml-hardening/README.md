@@ -169,3 +169,54 @@ python -m unittest discover -s spikes/spike-06-yaml-hardening/tests -v
 ```
 
 该场景只覆盖一个小型有效输入，不覆盖 alias 与三阶段的交互、无效输入的纵向恢复、跨进程或跨版本稳定性。详细实测、限制和未验证假设见 `docs/research/spike-06-yaml-hardening/findings/topic-01-vertical.md`。这些实验函数和夹具不是已批准的 Specry 生产 API 或长期 Schema。
+
+## alias 深度与展开上限：有效夹具
+
+`fixtures/alias-深度与展开上限-valid.json` 是本地单文档合成对照输入，对应证据基线 `docs/research/spike-06-yaml-hardening/topics/alias-深度与展开上限.md` 的 Acceptance 例 1。这里的“有效”仅表示该输入在夹具给定的两项实验预算内恰好达到上限，按候选契约应被接受；它不表示生产阈值或 alias 行为已经确定。
+
+### 字段
+
+| 字段 | 含义 |
+| --- | --- |
+| `source` | 调用方提供的逻辑输入名称 `<synthetic-valid>`，不是文件系统路径。 |
+| `yaml` | 含三个唯一且已定义 anchor、三处显式 alias 的本地 UTF-8 YAML 字符串。 |
+| `limits` | 本次有界实验显式提供的限制参数，不包含隐式生产默认值。 |
+| `limits.max_alias_depth` | 允许的最大 alias 引用链深度；本例为 `3`。普通 mapping 或 sequence 嵌套不增加该深度。 |
+| `limits.max_alias_expansions` | 全文档允许实际跟随 alias 的总次数；本例为 `6`。 |
+| `expected` | 后续可替换原型处理同一 `source`、`yaml` 与 `limits` 时的期望结果。 |
+| `expected.valid` | 期望输入被接受；本对照例为 `true`。 |
+| `expected.document` | 期望保留的可检查构造结果，包含 `a`、`b`、`c` 和 `root`。 |
+| `expected.diagnostics` | 期望诊断集合；本对照例为空数组。 |
+
+### 字段关系
+
+- `yaml` 与 `limits` 共同定义输入及实验预算，`expected` 是这一组合的确定性期望结果；不能只替换其中一项后仍宣称属于同一案例。
+- `b.inner` 跟随 `*a` 一次，最大深度为 1；`c.inner` 依次跟随 `*b`、`*a`，最大深度为 2、展开 2 次；`root` 依次跟随 `*c`、`*b`、`*a`，最大深度为 3、展开 3 次。加上 `a` 的零次展开，全文档合计 6 次，因此深度和展开次数都恰好达到对应上限。
+- `expected.document.root.inner.inner.value == "ok"`；`c` 与 `root` 在 JSON 中具有相同的嵌套数据。该 JSON 表示只检查构造数据，不断言二者是否共享 Python 对象身份，也不规定内部去重或内存表示。
+- 达到上限仍属于本有效对照例的候选接受条件；超过上限后的拒绝、诊断及位置不属于本夹具。本有效例没有诊断，因而不展示诊断 `source` 与输入 `source` 的对应实例。
+
+### 本地验证
+
+在仓库根目录运行：
+
+```sh
+python -m json.tool spikes/spike-06-yaml-hardening/fixtures/alias-深度与展开上限-valid.json
+```
+
+该命令只验证外层 JSON 可解析，不执行 YAML 解析器、alias 展开或预算检查。
+
+### 观察结果
+
+- 任务 2.2 于 2026-12-03 实际运行上述 `json.tool` 命令，外层 JSON 解析成功。
+- 同一任务实际运行 `PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s spikes/spike-06-yaml-hardening/tests -v`，执行既有 26 项测试，结果为 `OK`。这些测试尚未读取本夹具，不能作为本主题字段关系或 alias 语义已验证的证据。
+
+### 限制
+
+- 本例仅覆盖一个小型、单文档、无环且 anchor 已定义并唯一的合成输入，不覆盖循环、悬空或重复 anchor、分叉 DAG、展开宽度炸弹或跨文档 alias。
+- 本例只覆盖两项预算恰好达到上限的有效路径，不验证超限拒绝、稳定诊断、错误恢复或重复执行一致性。
+- JSON 解析成功和既有测试通过均不代表新夹具的 YAML 已被解析，也不证明展开次数能映射为 CPU、耗时或峰值内存上限。
+
+### 未验证假设
+
+- `limits.max_alias_depth`、`limits.max_alias_expansions`、深度恢复与全文档按引用计数的规则均为待后续原型和测试验证的实验契约，不是已批准的 Specry 架构或生产默认值。
+- `expected.document` 的完整嵌套形状、达到上限即接受以及空诊断集合均为候选期望，不是当前实现行为的实测结论；共享子图的长期对象身份与资源预算语义仍未决定。
