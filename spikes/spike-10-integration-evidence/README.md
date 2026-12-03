@@ -153,3 +153,50 @@ python -m json.tool spikes/spike-10-integration-evidence/fixtures/数据格式�
 ### 无效夹具的未验证假设
 
 空 `source_path` 的拒绝应映射到何种稳定诊断码与消息仍未验证；本夹具不预先批准任何生产诊断格式或完整校验规则。
+
+## 身份和引用键交接有效夹具
+
+- 夹具路径：`fixtures/身份和引用键交接-valid.json`
+- 来源：`docs/research/spike-10-integration-evidence/topics/身份和引用键交接.md:21-43,71-120`
+- 输入类型：纯 JSON 对象，不含传输层、函数或外部引用。
+- 用途：为后续任务 3.3、3.4 提供有效的候选输入，不建立跨 Spike 身份映射。
+
+### 字段
+
+| 字段 | 类型与约束 | 含义 |
+| --- | --- | --- |
+| `handoffs` | 数组，根对象唯一字段 | 显式引用交接记录集合；本夹具包含两个对象，每个对象必须有下列五个字段。 |
+| `handoff_id` | 非空字符串，在本次输入中唯一 | 仅在当前交接表内标识记录并用于排序，不代表跨 Spike 全局身份。 |
+| `source_path` | 非空字符串，指向现有文件的仓库相对路径 | 支撑该记录的可审查来源；路径存在不证明证据新鲜、完整或引用已解析。 |
+| `source_id` | 非空字符串 | 来源中发起引用的对象 ID，保留原值，不做大小写或 Unicode 归一化。 |
+| `reference_key` | 非空字符串 | 来源特定的引用位置；当前仅作不透明键保留，不宣称 JSON Pointer 与数组下标语法等价。 |
+| `target_id` | 非空字符串 | 该引用声明的目标 ID 原值；字段存在不证明目标存在，也不表示不同来源中的同值 ID 是同一实体。 |
+
+### 关系
+
+- 每条记录将 `handoff_id` 与 `source_path`、`source_id`、`reference_key`、`target_id` 绑定；`source_path` 是审查入口，不是运行时对象引用。
+- `handoff_id` 在当前 `handoffs` 数组内必须唯一；`source_id` 与 `target_id` 只保留各来源内部的显式引用关系，不能据此推断跨 Spike 身份等价。
+- 两条记录彼此独立，无父子、包含或互相映射关系；`reference_key` 分别定位 `/tasks/0/flowRefs/0` 与 `slices[0].operation_ids[0]`，两种位置语法不在本任务中转换或统一。
+- 本夹具故意将 `spike-03.task-to-flow` 放在 `spike-01.slice-to-operation` 之前，构成逆序输入。后续候选处理器按 `handoff_id` Unicode 码点升序排序时，应仅调整顺序、保留五个字段的原值；有效输入的候选输出另含 `diagnostics: []`。该排序关系尚未在本任务中实现或验证，也不生成规范 ID、映射方向或解析状态。
+
+### 本地解析检查
+
+在仓库根目录运行：
+
+```sh
+python -m json.tool spikes/spike-10-integration-evidence/fixtures/身份和引用键交接-valid.json
+```
+
+该命令只验证 JSON 可解析性；字段约束、来源路径、引用完整性和排序行为不属于本次检查。
+
+### 观察结果
+
+任务 3.1 的证据基线 A02（`docs/research/spike-10-integration-evidence/topics/身份和引用键交接.md:71-120`）已经给出两条逆序合成交接记录及候选输出。本夹具原样沿用该输入；两条来源路径可在本地定位，其值分别对应来源中的 Task 到 Flow、Slice 到 Operation 显式引用，不新增身份事实或跨 Spike 映射结论。
+
+### 限制
+
+本任务只新增有效夹具和说明，不实现交接表处理器、诊断、引用解析或单元测试，也不重放被引用 Spike 的历史测试。夹具仅覆盖两个有效条目，不能代表真实项目分布、非法输入行为、ID 生命周期或目标存在性检查。
+
+### 未验证假设
+
+五字段交接表是否足以支持后续证据索引，以及将 `reference_key` 作为不透明字符串是否足以支持改名、失效追踪和跨格式交接，均未验证；本夹具不证明跨 Spike 兼容，也不批准任何 Specry 架构、生产 API 或全局身份模型。
