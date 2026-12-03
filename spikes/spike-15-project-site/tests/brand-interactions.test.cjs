@@ -61,6 +61,32 @@ function createPage(labels) {
   };
   state.querySelector = (selector) => stateParts[selector] || null;
 
+  const documentRoot = {
+    activeElement: null,
+    querySelector(selector) {
+      if (selector === "[data-token-controls]") return controls;
+      if (selector === "[data-token-state]") return state;
+      return null;
+    },
+    querySelectorAll(selector) {
+      if (selector === "[data-token-group]") return groups;
+      if (selector === "[data-token-row]") return rows;
+      return [];
+    },
+  };
+  expandButton.focus = () => {
+    documentRoot.activeElement = expandButton;
+  };
+  collapseButton.focus = () => {
+    documentRoot.activeElement = collapseButton;
+  };
+  filterInput.focus = () => {
+    documentRoot.activeElement = filterInput;
+  };
+  clearButton.focus = () => {
+    documentRoot.activeElement = clearButton;
+  };
+
   return {
     controls,
     expandButton,
@@ -74,18 +100,7 @@ function createPage(labels) {
     emptyRecovery,
     groups,
     rows,
-    documentRoot: {
-      querySelector(selector) {
-        if (selector === "[data-token-controls]") return controls;
-        if (selector === "[data-token-state]") return state;
-        return null;
-      },
-      querySelectorAll(selector) {
-        if (selector === "[data-token-group]") return groups;
-        if (selector === "[data-token-row]") return rows;
-        return [];
-      },
-    },
+    documentRoot,
   };
 }
 
@@ -145,6 +160,27 @@ test("enhancement synchronizes visible status and disabled states", () => {
   assert.deepEqual(page.groups.map((group) => group.open), [true, true, true]);
   assert.equal(page.status.textContent, "3 组全部展开。");
   assert.equal(page.expandButton.disabled, true);
+});
+
+test("keyboard focus moves before an activated control becomes disabled", () => {
+  const page = createPage(["色彩", "字体"]);
+  initialize(page.documentRoot);
+
+  page.collapseButton.focus();
+  page.collapseButton.dispatch("click");
+  assert.equal(page.collapseButton.disabled, true);
+  assert.equal(page.documentRoot.activeElement, page.expandButton);
+
+  page.expandButton.dispatch("click");
+  assert.equal(page.expandButton.disabled, true);
+  assert.equal(page.documentRoot.activeElement, page.collapseButton);
+
+  page.filterInput.value = "没有匹配";
+  page.filterInput.dispatch("input");
+  page.clearButton.focus();
+  page.clearButton.dispatch("click");
+  assert.equal(page.clearButton.disabled, true);
+  assert.equal(page.documentRoot.activeElement, page.filterInput);
 });
 
 test("no-match state explains recovery and clearing restores every row", () => {

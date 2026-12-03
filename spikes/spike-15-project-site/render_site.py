@@ -203,8 +203,9 @@ def render_page(data):
   <link rel="stylesheet" href="assets/css/site.css">
 </head>
 <body>
+<a class="skip-link" href="#main-content">跳到主要内容</a>
 {render_navigation()}
-<main id="main-content" class="shell">
+<main id="main-content" class="shell" tabindex="-1">
   <section class="hero" aria-labelledby="page-title">
     <p class="eyebrow">{escape(topic["phase"])} · 可替换探索原型</p>
     <h1 id="page-title">{escape(title)}</h1>

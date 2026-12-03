@@ -181,12 +181,20 @@
         group.ontoggle = guard(synchronize);
       }
       expandButton.onclick = guard(() => {
+        const moveFocus = documentRoot.activeElement === expandButton;
         setAllGroups(visibleGroups(), true);
         synchronize();
+        if (moveFocus) {
+          collapseButton.focus();
+        }
       });
       collapseButton.onclick = guard(() => {
+        const moveFocus = documentRoot.activeElement === collapseButton;
         setAllGroups(visibleGroups(), false);
         synchronize();
+        if (moveFocus) {
+          expandButton.focus();
+        }
       });
       filterInput.oninput = guard(applyFilter);
       clearButton.onclick = guard(() => {

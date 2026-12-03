@@ -123,7 +123,7 @@ class BrandBaselineInteractionTest(unittest.TestCase):
             0,
             msg=f"STDOUT:\n{completed.stdout}\nSTDERR:\n{completed.stderr}",
         )
-        self.assertIn("pass 11", completed.stdout)
+        self.assertIn("pass 12", completed.stdout)
         self.assertIn("fail 0", completed.stdout)
 
 

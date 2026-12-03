@@ -17,6 +17,27 @@ body {
   margin: 0;
 }
 
+.skip-link {
+  position: fixed;
+  z-index: 1;
+  inset-block-start: calc(var(--space-unit) * 4);
+  inset-inline-start: calc(var(--space-unit) * 4);
+  padding: calc(var(--space-unit) * 2) calc(var(--space-unit) * 4);
+  color: var(--color-accent-primary);
+  font-weight: 700;
+  background: var(--color-surface-raised);
+  transform: translateY(calc(-100% - 2rem));
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+#main-content:focus-visible {
+  outline: calc(var(--border-width-default) * 3) solid var(--color-focus-visible);
+  outline-offset: var(--space-unit);
+}
+
 a {
   color: var(--color-accent-primary);
   text-decoration-thickness: 0.1em;
