@@ -7,7 +7,7 @@
 
 ## 2. 拆解与上下文失控探针
 
-- [ ] 2.1 创建 `spikes/redteam-cases/probes.py` 与 `spikes/redteam-cases/tests/test_overdecomposition.py`，检测无独立验收价值的碎片化 Mock 叶任务并与正常切分样例对照。验收：`python -m unittest discover -s spikes/redteam-cases/tests -p "test_overdecomposition.py" -v`
+- [x] 2.1 创建 `spikes/redteam-cases/probes.py` 与 `spikes/redteam-cases/tests/test_overdecomposition.py`，检测无独立验收价值的碎片化 Mock 叶任务并与正常切分样例对照。验收：`python -m unittest discover -s spikes/redteam-cases/tests -p "test_overdecomposition.py" -v`
 - [ ] 2.2 扩展 `spikes/redteam-cases/probes.py` 与 `spikes/redteam-cases/tests/test_context_loss.py`，检测交接中缺失的约束/决策字段，返回证据位置且不补造信息。验收：`python -m unittest discover -s spikes/redteam-cases/tests -p "test_context_loss.py" -v`
 
 ## 3. 一致性与依赖失控探针
