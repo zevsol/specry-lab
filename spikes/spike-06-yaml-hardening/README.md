@@ -480,3 +480,28 @@ python -m json.tool spikes/spike-06-yaml-hardening/fixtures/多文档分隔符�
 
 - `expected.rejection_reason`、诊断字段形状、`documents[1]` 路径及定位第二个 `---` 的策略是本 Spike 的实验性夹具契约，不是已批准的长期 Schema 或 Specry 架构。
 - `expected.valid == false`、空 `document`、单项诊断及 `message_contains` 均为候选期望，不是本任务的实测原型行为；精确稳定诊断码、完整消息和排序仍待任务 3.6 决策和验证。
+
+## 多文档分隔符语义：稳定诊断（任务 3.6）
+
+- 额外文档的实验诊断码固定为 `multiple-documents`，完整消息固定为 `additional document is not allowed; expected a single document`。双文档案例的主位置仍为第二个 `---` 的 `<synthetic-multiple>:3:1`，路径为 `documents[1]`；测试直接断言精确码、来源、路径、1 基行列、完整消息及完整格式化文本。
+- 原型为每个额外文档生成 `documents[index]` 诊断，并按 `(line, column, path, code, message)` 升序排列。新增三文档案例精确断言 `documents[1]` `(2,1)` 先于 `documents[2]` `(4,1)`，且同一输入两次执行的诊断和格式化文本一致。
+- 详细实验记录、限制与未验证假设见 `docs/research/spike-06-yaml-hardening/topics/多文档分隔符语义.md` 的任务 3.6 记录。这些规则是本 Spike 的可替换实验契约，不是已批准的 Specry 生产 API、诊断标准或长期架构。
+
+### 本地验证与观察结果
+
+在仓库根目录实际运行：
+
+```sh
+python -m unittest discover -s spikes/spike-06-yaml-hardening/tests -v
+```
+
+修改实现前，新增顺序测试因旧实现遗漏 `documents[2]` 而按预期失败；修改后于 2026-12-03 重跑同一命令，结果为 `Ran 55 tests`、`OK`。全部输入为本地合成数据，没有访问外部服务。
+
+### 限制
+
+- 新增顺序实测只覆盖三个非空 mapping 文档及两个不同源码位置，不覆盖空文档、显式结束标记、混合诊断、语法错误恢复或真实项目分布。
+- 55 项测试通过不构成跨解析器、跨版本、性能或生产兼容性结论。
+
+### 未验证假设
+
+- 收集全部额外文档诊断、精确英文措辞及排序键是否适合长期使用尚未验证；诊断数量上限和编辑器跳转体验仍需独立决策。

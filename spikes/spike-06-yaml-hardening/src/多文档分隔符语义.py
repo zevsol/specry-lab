@@ -51,13 +51,13 @@ def load_document(yaml_text: str, source: str) -> LoadResult:
             if isinstance(event, DocumentStartEvent)
         ]
         if len(document_starts) > 1:
-            mark = document_starts[1].start_mark
-            return LoadResult(
-                valid=False,
-                diagnostics=[
+            diagnostics = []
+            for index, event in enumerate(document_starts[1:], start=1):
+                mark = event.start_mark
+                diagnostics.append(
                     Diagnostic(
                         code="multiple-documents",
-                        path="documents[1]",
+                        path=f"documents[{index}]",
                         message=(
                             "additional document is not allowed; "
                             "expected a single document"
@@ -66,8 +66,17 @@ def load_document(yaml_text: str, source: str) -> LoadResult:
                         line=mark.line + 1,
                         column=mark.column + 1,
                     )
-                ],
+                )
+            diagnostics.sort(
+                key=lambda item: (
+                    item.line,
+                    item.column,
+                    item.path,
+                    item.code,
+                    item.message,
+                )
             )
+            return LoadResult(valid=False, diagnostics=diagnostics)
         return LoadResult(valid=True, document=yaml.safe_load(yaml_text))
     except yaml.YAMLError as error:
         return LoadResult(

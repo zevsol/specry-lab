@@ -49,12 +49,85 @@ class MultiDocumentSeparatorSemanticsTests(unittest.TestCase):
         self.assertEqual(1, len(first.diagnostics))
 
         diagnostic = first.diagnostics[0]
+        self.assertEqual("multiple-documents", diagnostic.code)
         self.assertEqual(source, diagnostic.source)
         self.assertEqual("documents[1]", diagnostic.path)
         self.assertEqual((3, 1), (diagnostic.line, diagnostic.column))
-        self.assertNotEqual("invalid-yaml", diagnostic.code)
-        self.assertIn("additional document", diagnostic.message)
-        self.assertIn("single document", diagnostic.message)
+        self.assertEqual(
+            "additional document is not allowed; expected a single document",
+            diagnostic.message,
+        )
+        self.assertEqual(
+            "<synthetic-multiple>:3:1: documents[1]: multiple-documents: "
+            "additional document is not allowed; expected a single document",
+            str(diagnostic),
+        )
+        self.assertEqual(first.diagnostics, second.diagnostics)
+        self.assertEqual(
+            [str(item) for item in first.diagnostics],
+            [str(item) for item in second.diagnostics],
+        )
+        self.assertEqual(first, second)
+
+    def test_multiple_additional_documents_have_exact_stable_source_order(self):
+        source = "<synthetic-multiple-order>"
+        yaml_text = (
+            "zeta: first\n"
+            "---\n"
+            "zeta: second\n"
+            "---\n"
+            "alpha: third\n"
+        )
+
+        first = load_document(yaml_text, source)
+        second = load_document(yaml_text, source)
+
+        self.assertIs(first.valid, False)
+        self.assertIsNone(first.document)
+        self.assertEqual(
+            [
+                (
+                    "multiple-documents",
+                    source,
+                    "documents[1]",
+                    2,
+                    1,
+                    "additional document is not allowed; "
+                    "expected a single document",
+                ),
+                (
+                    "multiple-documents",
+                    source,
+                    "documents[2]",
+                    4,
+                    1,
+                    "additional document is not allowed; "
+                    "expected a single document",
+                ),
+            ],
+            [
+                (
+                    item.code,
+                    item.source,
+                    item.path,
+                    item.line,
+                    item.column,
+                    item.message,
+                )
+                for item in first.diagnostics
+            ],
+        )
+        self.assertEqual(
+            [
+                "<synthetic-multiple-order>:2:1: documents[1]: "
+                "multiple-documents: additional document is not allowed; "
+                "expected a single document",
+                "<synthetic-multiple-order>:4:1: documents[2]: "
+                "multiple-documents: additional document is not allowed; "
+                "expected a single document",
+            ],
+            [str(item) for item in first.diagnostics],
+        )
         self.assertEqual(first.diagnostics, second.diagnostics)
         self.assertEqual(
             [str(item) for item in first.diagnostics],
