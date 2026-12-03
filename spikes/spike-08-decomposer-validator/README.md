@@ -147,3 +147,48 @@ python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v
 ```
 
 2026-12-03 实际运行结果为 **`Ran 36 tests in 0.785s`**、**`OK`**。迁移前后 5 个关键实体 ID 与 5 条规范化边逐项一致，迁移结果等于 `expectedAfter`，输入夹具未被修改。该观察只覆盖本合成字段重命名案例，不批准 Specry 版本迁移协议或架构；限制和未验证假设见 `docs/research/spike-08-decomposer-validator/findings/topic-01-vertical-migration.md`。
+
+## 嵌套必填字段
+
+有效合成夹具：`fixtures/嵌套必填字段-valid.json`。它沿用 `docs/research/spike-08-decomposer-validator/topics/嵌套必填字段.md` 中 Acceptance A1 的共同有效输入，仅用于任务 2.2 的可替换 Phase-0 实验。
+
+### 字段
+
+| 字段 | 类型 | 本夹具中的含义 |
+| --- | --- | --- |
+| 根值 | object | 包含 `ideas`、`architecture`、`flows`、`tasks` 四个并列数组，各有一项合成记录。 |
+| `ideas[0]` | object | 包含必填的 `id`、`statement`，描述一个合成 Idea。 |
+| `architecture[0]` | object | 包含必填的 `id`、`ideaRefs`、`kind`、`status`、`statement`；本例为已确认的 `decision`。 |
+| `flows[0]` | object | 包含必填的 `id`、`architectureRefs`、`description`。 |
+| `tasks[0]` | object | 包含必填的 `id`、`flowRefs`、`description`、`assertions`；可选的 `dependsOn`、`skillRefs`、`platformRefs` 保持省略。 |
+| `tasks[0].assertions[0]` | object | 包含第二层嵌套对象中必填的 `description`、`expected`，描述合成检查及其预期结果。 |
+
+### 关系
+
+- `/architecture/0/ideaRefs/0` 引用 `/ideas/0/id`，值为 `idea.synthetic.nested`。
+- `/flows/0/architectureRefs/0` 引用 `/architecture/0/id`，值为 `architecture.synthetic.nested`。
+- `/tasks/0/flowRefs/0` 引用 `/flows/0/id`，值为 `flow.synthetic.nested`。
+- `/tasks/0/assertions/0` 从属于该任务，通过 `description` 与 `expected` 表达验收意图；它不是独立任务，也不表示存在检查执行器。
+
+### 本地解析
+
+从仓库根目录运行：
+
+```bash
+python -m json.tool spikes/spike-08-decomposer-validator/fixtures/嵌套必填字段-valid.json
+```
+
+### 观察结果
+
+- 夹具使用固定的本地合成数据，与证据基线 A1 的共同有效输入一致，不依赖外部模型、付费 API、公网服务或真实项目资料。
+- 引用字段的值与对应目标记录的 `id` 逐项相同；任务省略了证据基线列出的三个可选引用字段。
+
+### 限制
+
+- `python -m json.tool` 只证明 JSON 文本可解析，不证明符合探索性 Schema，也不执行 Spike 03 或 Spike 08 校验器。
+- 本任务只提供有效夹具及字段、关系说明，没有实现嵌套必填字段校验逻辑，也没有验证缺失字段诊断、可选性变化或完整 Schema parity。
+
+### 未验证假设
+
+- 当前必填字段集合、三个任务引用字段的可选性以及字段级定位方式仅是后续隔离实验的探索性基线；长期版本兼容、条件必填规则和诊断协议尚未验证。
+- 此合成文档及其关系不批准 Specry 生产 API、存储格式或架构。
