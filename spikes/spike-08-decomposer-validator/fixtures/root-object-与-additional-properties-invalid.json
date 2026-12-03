@@ -1,0 +1,12 @@
+{
+  "ideas": [
+    {
+      "id": "idea.synthetic.root",
+      "statement": "Synthetic root contract probe."
+    }
+  ],
+  "architecture": [],
+  "flows": [],
+  "tasks": [],
+  "unexpected": true
+}
