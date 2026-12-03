@@ -1,0 +1,258 @@
+{
+  "benchmark_id": "concurrent-start-serial-parallel-scale-ladder-001",
+  "fixture": {
+    "fixture_id": "concurrent-start-serial-parallel-valid-001",
+    "path": "spikes/spike-09-runner-reliability/fixtures/并发启动的串行与并行语义-valid.json",
+    "sha256": "96c1128bd53e1f196e181d3d79b3c72a243de145bb8a266107b562675e02281c"
+  },
+  "measurement": {
+    "clock": "time.perf_counter_ns",
+    "logical_time": "duration_ticks and logical_makespan_ticks are discrete synthetic values, not wall-clock durations",
+    "repetitions_per_scale": 3,
+    "request_pattern": "valid fixture durations repeated in order with unique indexed run_id values; both modes receive the same request list",
+    "scope": "in-process run_batch calls only; excludes fixture loading, request generation, and JSON serialization"
+  },
+  "scales": [
+    {
+      "iterations": [
+        {
+          "iteration": 1,
+          "modes": {
+            "parallel": {
+              "diagnostics": 0,
+              "distinct_start_ticks": 1,
+              "elapsed_ns": 8623,
+              "input_order_preserved": true,
+              "logical_makespan_ticks": 2,
+              "max_in_flight": 10,
+              "succeeded": 10,
+              "total_duration_ticks": 15
+            },
+            "serial": {
+              "diagnostics": 0,
+              "distinct_start_ticks": 10,
+              "elapsed_ns": 12209,
+              "input_order_preserved": true,
+              "logical_makespan_ticks": 15,
+              "max_in_flight": 1,
+              "succeeded": 10,
+              "total_duration_ticks": 15
+            }
+          }
+        },
+        {
+          "iteration": 2,
+          "modes": {
+            "parallel": {
+              "diagnostics": 0,
+              "distinct_start_ticks": 1,
+              "elapsed_ns": 5669,
+              "input_order_preserved": true,
+              "logical_makespan_ticks": 2,
+              "max_in_flight": 10,
+              "succeeded": 10,
+              "total_duration_ticks": 15
+            },
+            "serial": {
+              "diagnostics": 0,
+              "distinct_start_ticks": 10,
+              "elapsed_ns": 6329,
+              "input_order_preserved": true,
+              "logical_makespan_ticks": 15,
+              "max_in_flight": 1,
+              "succeeded": 10,
+              "total_duration_ticks": 15
+            }
+          }
+        },
+        {
+          "iteration": 3,
+          "modes": {
+            "parallel": {
+              "diagnostics": 0,
+              "distinct_start_ticks": 1,
+              "elapsed_ns": 4517,
+              "input_order_preserved": true,
+              "logical_makespan_ticks": 2,
+              "max_in_flight": 10,
+              "succeeded": 10,
+              "total_duration_ticks": 15
+            },
+            "serial": {
+              "diagnostics": 0,
+              "distinct_start_ticks": 10,
+              "elapsed_ns": 5127,
+              "input_order_preserved": true,
+              "logical_makespan_ticks": 15,
+              "max_in_flight": 1,
+              "succeeded": 10,
+              "total_duration_ticks": 15
+            }
+          }
+        }
+      ],
+      "request_count": 10
+    },
+    {
+      "iterations": [
+        {
+          "iteration": 1,
+          "modes": {
+            "parallel": {
+              "diagnostics": 0,
+              "distinct_start_ticks": 1,
+              "elapsed_ns": 49024,
+              "input_order_preserved": true,
+              "logical_makespan_ticks": 2,
+              "max_in_flight": 100,
+              "succeeded": 100,
+              "total_duration_ticks": 150
+            },
+            "serial": {
+              "diagnostics": 0,
+              "distinct_start_ticks": 100,
+              "elapsed_ns": 56345,
+              "input_order_preserved": true,
+              "logical_makespan_ticks": 150,
+              "max_in_flight": 1,
+              "succeeded": 100,
+              "total_duration_ticks": 150
+            }
+          }
+        },
+        {
+          "iteration": 2,
+          "modes": {
+            "parallel": {
+              "diagnostics": 0,
+              "distinct_start_ticks": 1,
+              "elapsed_ns": 38849,
+              "input_order_preserved": true,
+              "logical_makespan_ticks": 2,
+              "max_in_flight": 100,
+              "succeeded": 100,
+              "total_duration_ticks": 150
+            },
+            "serial": {
+              "diagnostics": 0,
+              "distinct_start_ticks": 100,
+              "elapsed_ns": 40531,
+              "input_order_preserved": true,
+              "logical_makespan_ticks": 150,
+              "max_in_flight": 1,
+              "succeeded": 100,
+              "total_duration_ticks": 150
+            }
+          }
+        },
+        {
+          "iteration": 3,
+          "modes": {
+            "parallel": {
+              "diagnostics": 0,
+              "distinct_start_ticks": 1,
+              "elapsed_ns": 37686,
+              "input_order_preserved": true,
+              "logical_makespan_ticks": 2,
+              "max_in_flight": 100,
+              "succeeded": 100,
+              "total_duration_ticks": 150
+            },
+            "serial": {
+              "diagnostics": 0,
+              "distinct_start_ticks": 100,
+              "elapsed_ns": 39790,
+              "input_order_preserved": true,
+              "logical_makespan_ticks": 150,
+              "max_in_flight": 1,
+              "succeeded": 100,
+              "total_duration_ticks": 150
+            }
+          }
+        }
+      ],
+      "request_count": 100
+    },
+    {
+      "iterations": [
+        {
+          "iteration": 1,
+          "modes": {
+            "parallel": {
+              "diagnostics": 0,
+              "distinct_start_ticks": 1,
+              "elapsed_ns": 498973,
+              "input_order_preserved": true,
+              "logical_makespan_ticks": 2,
+              "max_in_flight": 1000,
+              "succeeded": 1000,
+              "total_duration_ticks": 1500
+            },
+            "serial": {
+              "diagnostics": 0,
+              "distinct_start_ticks": 1000,
+              "elapsed_ns": 579776,
+              "input_order_preserved": true,
+              "logical_makespan_ticks": 1500,
+              "max_in_flight": 1,
+              "succeeded": 1000,
+              "total_duration_ticks": 1500
+            }
+          }
+        },
+        {
+          "iteration": 2,
+          "modes": {
+            "parallel": {
+              "diagnostics": 0,
+              "distinct_start_ticks": 1,
+              "elapsed_ns": 392362,
+              "input_order_preserved": true,
+              "logical_makespan_ticks": 2,
+              "max_in_flight": 1000,
+              "succeeded": 1000,
+              "total_duration_ticks": 1500
+            },
+            "serial": {
+              "diagnostics": 0,
+              "distinct_start_ticks": 1000,
+              "elapsed_ns": 404481,
+              "input_order_preserved": true,
+              "logical_makespan_ticks": 1500,
+              "max_in_flight": 1,
+              "succeeded": 1000,
+              "total_duration_ticks": 1500
+            }
+          }
+        },
+        {
+          "iteration": 3,
+          "modes": {
+            "parallel": {
+              "diagnostics": 0,
+              "distinct_start_ticks": 1,
+              "elapsed_ns": 378843,
+              "input_order_preserved": true,
+              "logical_makespan_ticks": 2,
+              "max_in_flight": 1000,
+              "succeeded": 1000,
+              "total_duration_ticks": 1500
+            },
+            "serial": {
+              "diagnostics": 0,
+              "distinct_start_ticks": 1000,
+              "elapsed_ns": 388817,
+              "input_order_preserved": true,
+              "logical_makespan_ticks": 1500,
+              "max_in_flight": 1,
+              "succeeded": 1000,
+              "total_duration_ticks": 1500
+            }
+          }
+        }
+      ],
+      "request_count": 1000
+    }
+  ],
+  "subject": "并发启动的串行与并行语义"
+}
