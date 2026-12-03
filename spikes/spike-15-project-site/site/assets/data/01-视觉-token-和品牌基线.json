@@ -17,6 +17,7 @@
     {
       "id": "F-01",
       "kind": "repository_fact",
+      "status": "repository-documented",
       "statement": "项目名称为 Specry；本 Spike 的目标物是项目与研究展示站。",
       "source": [
         {
@@ -28,6 +29,7 @@
     {
       "id": "F-02",
       "kind": "repository_goal",
+      "status": "goal-not-verified",
       "statement": "站点目标是精致、响应式、可访问，并可静态托管到 GitHub Pages；这些是体验与部署目标，不是视觉验收结果。",
       "source": [
         {
@@ -43,6 +45,7 @@
     {
       "id": "F-03",
       "kind": "contract_requirement",
+      "status": "requirement-not-acceptance",
       "statement": "页面必须区分仓库事实、探索结果、假设和未决产品选择；研究页面需要来源链接和证据边界。",
       "source": [
         {
@@ -54,6 +57,7 @@
     {
       "id": "F-04",
       "kind": "contract_requirement",
+      "status": "requirement-not-acceptance",
       "statement": "核心导航须支持键盘，交互需要可见焦点和可访问名称，窄屏与宽屏都应可读。",
       "source": [
         {
@@ -65,6 +69,7 @@
     {
       "id": "F-05",
       "kind": "contract_requirement",
+      "status": "requirement-not-acceptance",
       "statement": "静态产物须适配 repository project-page 路径，不依赖构建服务器或外部运行时服务。",
       "source": [
         {
@@ -76,6 +81,7 @@
     {
       "id": "F-06",
       "kind": "design_constraint",
+      "status": "spike-constraint",
       "statement": "本 Spike 使用仓库内容、标准库和确定性合成数据，不自行增加服务依赖；各主题须记录来源、观察、假设和限制。",
       "source": [
         {
@@ -87,6 +93,7 @@
     {
       "id": "F-07",
       "kind": "scope_fact",
+      "status": "replaceable-phase-0",
       "statement": "该工作是可替换的 Phase-0 研究，不批准产品架构或生产 API。",
       "source": [
         {

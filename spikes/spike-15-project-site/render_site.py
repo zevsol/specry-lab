@@ -17,6 +17,14 @@ KIND_LABELS = {
     "local_static_observation": "本地静态观察",
 }
 
+FACT_STATUS_LABELS = {
+    "repository-documented": "已记录",
+    "goal-not-verified": "非验收结果",
+    "requirement-not-acceptance": "待独立验收",
+    "spike-constraint": "仅适用于本 Spike",
+    "replaceable-phase-0": "可替换 Phase-0",
+}
+
 TOKEN_GROUPS = (
     ("色彩", "color"),
     ("字体", "typography"),
@@ -42,7 +50,7 @@ def render_navigation():
 
 def render_source_links(sources):
     return "、".join(
-        f'<a class="source-link" href="../../../{escape(source["path"], quote=True)}">'
+        f'<a class="source-link repository-link" href="../../../{escape(source["path"], quote=True)}">'
         f'{escape(source["path"])}</a>'
         f'<span class="source-lines">（第 {escape(source["lines"])} 行）</span>'
         for source in sources
@@ -53,11 +61,14 @@ def render_facts(facts):
     items = []
     for fact in facts:
         kind = KIND_LABELS.get(fact["kind"], fact["kind"])
+        status = fact["status"]
+        status_label = FACT_STATUS_LABELS[status]
         items.append(
             f'<li class="evidence-item" id="{escape(fact["id"], quote=True)}">'
-            f'<p><span class="status-label">{escape(kind)}</span> '
+            f'<p><span class="status-label" data-status="{escape(status, quote=True)}">'
+            f'{escape(kind)} · {escape(status_label)}</span> '
             f'{escape(fact["statement"])}</p>'
-            f'<p class="source-line"><span class="source-label">来源：</span>'
+            f'<p class="source-line"><span class="source-label">来源与仓库链接：</span>'
             f'{render_source_links(fact["source"])}</p></li>'
         )
     return "".join(items)
