@@ -419,3 +419,52 @@ python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v
 ```
 
 2026-12-03 实际运行结果为 **`Ran 114 tests in 4.542s`**、**`OK`**，无失败、错误或跳过。迁移前后 5 个两两不同的关键实体 ID 与 5 条规范化边逐项一致，迁移结果等于 `expectedAfter`，输入夹具未被修改。该观察只覆盖本合成字段重命名案例，不批准 Specry ID 命名空间、版本迁移协议或架构；限制和未验证假设见 `docs/research/spike-08-decomposer-validator/findings/topic-03-vertical-migration.md`。
+
+## 引用目标存在性
+
+有效合成夹具：`fixtures/引用目标存在性-valid.json`。它沿用 `docs/research/spike-08-decomposer-validator/topics/引用目标存在性.md` 中 Acceptance A1 的共同有效输入，仅用于任务 4.2 的可替换 Phase-0 实验。
+
+### 字段
+
+| 字段 | 类型 | 本夹具中的含义 |
+| --- | --- | --- |
+| 根值 | object | 包含 `ideas`、`architecture`、`flows`、`tasks` 四个并列数组，各有一项合成记录。 |
+| `ideas[0]` | object | 包含 `id`、`statement`；ID 为 `idea.synthetic.refs`。 |
+| `architecture[0]` | object | 包含 `id`、`ideaRefs`、`kind`、`status`、`statement`；ID 为 `architecture.synthetic.refs`，本例为已确认的 `decision`。 |
+| `architecture[0].ideaRefs` | array | 包含一个非空字符串 ID，指向合成 Idea。 |
+| `flows[0]` | object | 包含 `id`、`architectureRefs`、`description`；ID 为 `flow.synthetic.refs`。 |
+| `flows[0].architectureRefs` | array | 包含一个非空字符串 ID，指向合成 Architecture。 |
+| `tasks[0]` | object | 包含 `id`、`flowRefs`、`description`、`assertions`；ID 为 `task.synthetic.refs`，可选的 `dependsOn`、`skillRefs`、`platformRefs` 保持省略。 |
+| `tasks[0].flowRefs` | array | 包含一个非空字符串 ID，指向合成 Flow。 |
+| `tasks[0].assertions[0]` | object | 包含 `description`、`expected`，描述一项合成本地检查及其预期结果。 |
+
+### 关系
+
+- `/architecture/0/ideaRefs/0` 引用 `/ideas/0/id`，两者的原始字符串均为 `idea.synthetic.refs`。
+- `/flows/0/architectureRefs/0` 引用 `/architecture/0/id`，两者的原始字符串均为 `architecture.synthetic.refs`。
+- `/tasks/0/flowRefs/0` 引用 `/flows/0/id`，两者的原始字符串均为 `flow.synthetic.refs`。
+- 三条引用分别指向证据基线规定的 Idea、Architecture、Flow 目标阶段，组成 `Task → Flow → Architecture → Idea` 的合成追溯链。
+- `/tasks/0/assertions/0` 从属于该任务，不是独立引用目标。夹具未声明任务依赖或外部技能、平台引用，因此不为这些关系提供存在性证据。
+
+### 本地解析
+
+从仓库根目录运行：
+
+```bash
+python -m json.tool spikes/spike-08-decomposer-validator/fixtures/引用目标存在性-valid.json
+```
+
+### 观察结果
+
+- 2026-12-03 实际运行上述命令，JSON 文本解析成功，退出码为 0。
+- 夹具使用固定的本地合成数据，三类内部引用值均能在对应目标数组中找到相同的 `id`；解析和检查未调用外部模型、付费 API 或公网服务。
+
+### 限制
+
+- `python -m json.tool` 只证明 JSON 文本可解析，不证明引用目标存在，也不执行 JSON Schema、Spike 03 或 Spike 08 校验器。
+- 本任务只提供单个有效合成案例，未新增校验原型或单元测试，也未覆盖缺失目标、多个引用、重复 ID、跨阶段同 ID 或外部注册表。
+
+### 未验证假设
+
+- 按预期阶段查找目标及原始字符串精确相等只是证据基线的探索性语义；长期命名空间、外部目标注册和规范化规则尚未决定。
+- 本夹具及其字段关系不构成 Specry 生产 API、存储格式、诊断协议或架构的批准。
