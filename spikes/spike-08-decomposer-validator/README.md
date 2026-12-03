@@ -396,3 +396,15 @@ python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v
 ```
 
 2026-12-03 实际运行结果为 **`Ran 98 tests in 3.002s`**、**`OK`**，无失败、错误或跳过；新增 4 项和既有 94 项均通过。该组合仍是可替换 Phase-0 实验，不覆盖重复 ID 的引用歧义、自依赖、DAG 环路、完整 Schema 或全部图诊断，不构成 Specry 生产契约或架构批准；详细观察、限制和未验证假设见 `docs/research/spike-08-decomposer-validator/topics/unit-id-全局唯一性.md` 的任务 3.12 一节。
+
+## 任务 3.16：错误码、行列与 CLI exit code 联合回归
+
+`src/topic_03_diagnostic_cli.py` 在现有组合校验入口外增加隔离 CLI。`--format json` 输出结构化诊断，`--format text` 输出同一诊断的文本形式；两者共享 `code/path/message/line/column`。有效输入、契约诊断和 JSON 解析错误的退出码分别为 0、1、2。可解析输入的位置为诊断路径对应 JSON 值的 1-based 起始行列；解析错误的位置来自 `JSONDecodeError`。
+
+```bash
+python -B spikes/spike-08-decomposer-validator/src/topic_03_diagnostic_cli.py --format json spikes/spike-08-decomposer-validator/fixtures/topic-03-cross-field-invalid.json
+python -B spikes/spike-08-decomposer-validator/src/topic_03_diagnostic_cli.py --format text spikes/spike-08-decomposer-validator/fixtures/topic-03-cross-field-invalid.json
+python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v
+```
+
+2026-12-03 实际运行结果为 **`Ran 110 tests in 4.114s`**、**`OK`**，无失败、错误或跳过。新增 3 项回归通过真实子进程联合断言错误码、精确行列和退出码；无效文档在 JSON 与文本中还原后的完整诊断列表相等，畸形 JSON 在两种格式中均为 `invalid_json`。详细观察、限制和未验证假设见 `docs/research/spike-08-decomposer-validator/findings/topic-03-diagnostics.md`。本任务不构成 Specry 生产诊断协议或架构批准。
