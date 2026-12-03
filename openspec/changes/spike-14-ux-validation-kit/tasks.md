@@ -17,7 +17,7 @@
 - [x] 1.12 组合该主题与相邻关键流程，写出恢复/返回路径原型；验收：spikes/spike-14-ux-validation-kit/prototypes/topic-01.html 每个状态都有可见入口。
 - [x] 1.13 新增空状态、失败状态和取消流程检查；验收：原型每个状态都能回到可继续的主流程。
 - [x] 1.14 为该主题定义键盘路径和焦点顺序清单；验收：docs/research/spike-14-ux-validation-kit/accessibility/topic-01-keyboard.md 列出逐步按键和预期焦点。
-- [ ] 1.15 建立两种交互方案的同任务比较表；验收：docs/research/spike-14-ux-validation-kit/comparisons/topic-01-variants.md 用相同任务和观察指标，不写未进行的用户研究结论。
+- [x] 1.15 建立两种交互方案的同任务比较表；验收：docs/research/spike-14-ux-validation-kit/comparisons/topic-01-variants.md 用相同任务和观察指标，不写未进行的用户研究结论。
 - [ ] 1.16 检查语义标签、表单说明、状态播报和对比度；验收：逐项列出已检查项与尚未实测项。
 - [ ] 1.17 把该主题接入本地 prototype index 和 smoke check；运行 python -m unittest discover -s spikes/spike-14-ux-validation-kit/tests -v，验收：页面链接可达、文案状态可识别。
 - [ ] 1.18 在 docs/research/spike-14-ux-validation-kit/findings/topic-01-closure.md 汇总可观察证据与待用户验证问题；验收：测试材料完整且明确未执行真实用户研究。
