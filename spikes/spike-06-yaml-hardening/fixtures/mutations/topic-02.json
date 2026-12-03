@@ -1,0 +1,383 @@
+{
+  "base_fixture": "spikes/spike-06-yaml-hardening/fixtures/alias-深度与展开上限-valid.json",
+  "mutations": [
+    {
+      "expected": {
+        "diagnostics": [],
+        "document": {
+          "a": {
+            "value": "ok"
+          },
+          "b": {
+            "inner": {
+              "value": "ok"
+            }
+          },
+          "c": {
+            "inner": {
+              "inner": {
+                "value": "ok"
+              }
+            }
+          },
+          "root": {
+            "inner": {
+              "inner": {
+                "value": "ok"
+              }
+            }
+          }
+        },
+        "valid": true
+      },
+      "id": "topic-02-00",
+      "limits": {
+        "max_alias_depth": 3,
+        "max_alias_expansions": 6
+      },
+      "mutation": "at-limit-control",
+      "source": "<mutation-topic-02-00>",
+      "yaml": "a: &a {value: ok}\nb: &b\n  inner: *a\nc: &c\n  inner: *b\nroot: *c\n"
+    },
+    {
+      "expected": {
+        "diagnostics": [
+          {
+            "code": "alias-expansion-exceeded",
+            "column": 7,
+            "line": 6,
+            "message": "alias expansion 6 exceeds limit 3",
+            "path": "root",
+            "source": "<mutation-topic-02-01>"
+          }
+        ],
+        "document": null,
+        "valid": false
+      },
+      "id": "topic-02-01",
+      "limits": {
+        "max_alias_depth": 3,
+        "max_alias_expansions": 3
+      },
+      "mutation": "expansion-over-limit",
+      "source": "<mutation-topic-02-01>",
+      "yaml": "a: &a {value: ok}\nb: &b\n  inner: *a\nc: &c\n  inner: *b\nroot: *c\n"
+    },
+    {
+      "expected": {
+        "diagnostics": [],
+        "document": {
+          "a": {
+            "value": "ok"
+          },
+          "approver": "gamma",
+          "b": {
+            "inner": {
+              "value": "ok"
+            }
+          },
+          "c": {
+            "inner": {
+              "inner": {
+                "value": "ok"
+              }
+            }
+          },
+          "root": {
+            "inner": {
+              "inner": {
+                "value": "ok"
+              }
+            }
+          }
+        },
+        "valid": true
+      },
+      "id": "topic-02-02",
+      "limits": {
+        "max_alias_depth": 3,
+        "max_alias_expansions": 6
+      },
+      "mutation": "plain-scalar-control",
+      "source": "<mutation-topic-02-02>",
+      "yaml": "a: &a {value: ok}\nb: &b\n  inner: *a\nc: &c\n  inner: *b\nroot: *c\napprover: gamma\n"
+    },
+    {
+      "expected": {
+        "diagnostics": [],
+        "document": {
+          "a": {
+            "value": "ok"
+          },
+          "b": {
+            "inner": {
+              "value": "ok"
+            }
+          },
+          "c": {
+            "inner": {
+              "inner": {
+                "value": "ok"
+              }
+            }
+          },
+          "reviewer": "beta",
+          "root": {
+            "inner": {
+              "inner": {
+                "value": "ok"
+              }
+            }
+          }
+        },
+        "valid": true
+      },
+      "id": "topic-02-03",
+      "limits": {
+        "max_alias_depth": 3,
+        "max_alias_expansions": 6
+      },
+      "mutation": "plain-scalar-control",
+      "source": "<mutation-topic-02-03>",
+      "yaml": "a: &a {value: ok}\nb: &b\n  inner: *a\nc: &c\n  inner: *b\nroot: *c\nreviewer: beta\n"
+    },
+    {
+      "expected": {
+        "diagnostics": [
+          {
+            "code": "alias-expansion-exceeded",
+            "column": 7,
+            "line": 6,
+            "message": "alias expansion 6 exceeds limit 3",
+            "path": "root",
+            "source": "<mutation-topic-02-04>"
+          }
+        ],
+        "document": null,
+        "valid": false
+      },
+      "id": "topic-02-04",
+      "limits": {
+        "max_alias_depth": 3,
+        "max_alias_expansions": 3
+      },
+      "mutation": "expansion-over-limit",
+      "source": "<mutation-topic-02-04>",
+      "yaml": "a: &a {value: ok}\nb: &b\n  inner: *a\nc: &c\n  inner: *b\nroot: *c\n"
+    },
+    {
+      "expected": {
+        "diagnostics": [
+          {
+            "code": "alias-depth-exceeded",
+            "column": 7,
+            "line": 6,
+            "message": "alias depth 3 exceeds limit 2",
+            "path": "root",
+            "source": "<mutation-topic-02-05>"
+          }
+        ],
+        "document": null,
+        "valid": false
+      },
+      "id": "topic-02-05",
+      "limits": {
+        "max_alias_depth": 2,
+        "max_alias_expansions": 6
+      },
+      "mutation": "depth-over-limit",
+      "source": "<mutation-topic-02-05>",
+      "yaml": "a: &a {value: ok}\nb: &b\n  inner: *a\nc: &c\n  inner: *b\nroot: *c\n"
+    },
+    {
+      "expected": {
+        "diagnostics": [
+          {
+            "code": "alias-depth-exceeded",
+            "column": 7,
+            "line": 6,
+            "message": "alias depth 3 exceeds limit 2",
+            "path": "root",
+            "source": "<mutation-topic-02-06>"
+          }
+        ],
+        "document": null,
+        "valid": false
+      },
+      "id": "topic-02-06",
+      "limits": {
+        "max_alias_depth": 2,
+        "max_alias_expansions": 8
+      },
+      "mutation": "depth-over-limit",
+      "source": "<mutation-topic-02-06>",
+      "yaml": "a: &a {value: ok}\nb: &b\n  inner: *a\nc: &c\n  inner: *b\nroot: *c\n"
+    },
+    {
+      "expected": {
+        "diagnostics": [
+          {
+            "code": "alias-depth-exceeded",
+            "column": 7,
+            "line": 6,
+            "message": "alias depth 3 exceeds limit 2",
+            "path": "root",
+            "source": "<mutation-topic-02-07>"
+          }
+        ],
+        "document": null,
+        "valid": false
+      },
+      "id": "topic-02-07",
+      "limits": {
+        "max_alias_depth": 2,
+        "max_alias_expansions": 8
+      },
+      "mutation": "depth-over-limit",
+      "source": "<mutation-topic-02-07>",
+      "yaml": "a: &a {value: ok}\nb: &b\n  inner: *a\nc: &c\n  inner: *b\nroot: *c\n"
+    },
+    {
+      "expected": {
+        "diagnostics": [],
+        "document": {
+          "a": {
+            "value": "ok"
+          },
+          "b": {
+            "inner": {
+              "value": "ok"
+            }
+          },
+          "c": {
+            "inner": {
+              "inner": {
+                "value": "ok"
+              }
+            }
+          },
+          "root": {
+            "inner": {
+              "inner": {
+                "value": "ok"
+              }
+            }
+          }
+        },
+        "valid": true
+      },
+      "id": "topic-02-08",
+      "limits": {
+        "max_alias_depth": 3,
+        "max_alias_expansions": 6
+      },
+      "mutation": "at-limit-control",
+      "source": "<mutation-topic-02-08>",
+      "yaml": "a: &a {value: ok}\nb: &b\n  inner: *a\nc: &c\n  inner: *b\nroot: *c\n"
+    },
+    {
+      "expected": {
+        "diagnostics": [
+          {
+            "code": "alias-expansion-exceeded",
+            "column": 7,
+            "line": 6,
+            "message": "alias expansion 6 exceeds limit 5",
+            "path": "root",
+            "source": "<mutation-topic-02-09>"
+          }
+        ],
+        "document": null,
+        "valid": false
+      },
+      "id": "topic-02-09",
+      "limits": {
+        "max_alias_depth": 3,
+        "max_alias_expansions": 5
+      },
+      "mutation": "expansion-over-limit",
+      "source": "<mutation-topic-02-09>",
+      "yaml": "a: &a {value: ok}\nb: &b\n  inner: *a\nc: &c\n  inner: *b\nroot: *c\n"
+    },
+    {
+      "expected": {
+        "diagnostics": [],
+        "document": {
+          "a": {
+            "value": "ok"
+          },
+          "b": {
+            "inner": {
+              "value": "ok"
+            }
+          },
+          "c": {
+            "inner": {
+              "inner": {
+                "value": "ok"
+              }
+            }
+          },
+          "root": {
+            "inner": {
+              "inner": {
+                "value": "ok"
+              }
+            }
+          }
+        },
+        "valid": true
+      },
+      "id": "topic-02-10",
+      "limits": {
+        "max_alias_depth": 3,
+        "max_alias_expansions": 6
+      },
+      "mutation": "at-limit-control",
+      "source": "<mutation-topic-02-10>",
+      "yaml": "a: &a {value: ok}\nb: &b\n  inner: *a\nc: &c\n  inner: *b\nroot: *c\n"
+    },
+    {
+      "expected": {
+        "diagnostics": [],
+        "document": {
+          "a": {
+            "value": "ok"
+          },
+          "b": {
+            "inner": {
+              "value": "ok"
+            }
+          },
+          "c": {
+            "inner": {
+              "inner": {
+                "value": "ok"
+              }
+            }
+          },
+          "reviewer": "alpha",
+          "root": {
+            "inner": {
+              "inner": {
+                "value": "ok"
+              }
+            }
+          }
+        },
+        "valid": true
+      },
+      "id": "topic-02-11",
+      "limits": {
+        "max_alias_depth": 3,
+        "max_alias_expansions": 6
+      },
+      "mutation": "plain-scalar-control",
+      "source": "<mutation-topic-02-11>",
+      "yaml": "a: &a {value: ok}\nb: &b\n  inner: *a\nc: &c\n  inner: *b\nroot: *c\nreviewer: alpha\n"
+    }
+  ],
+  "schema": "spike-06-mutation-corpus/v1",
+  "seed": 60211,
+  "topic": "alias-depth-and-expansion-limits"
+}

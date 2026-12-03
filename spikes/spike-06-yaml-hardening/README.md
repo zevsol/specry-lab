@@ -302,3 +302,43 @@ python -m unittest discover -s spikes/spike-06-yaml-hardening/tests -v
 - 接受空值 alias、保留两个 `None`，以及接受 Unicode 字母数字 anchor/alias，均是本 Spike 的候选边界行为，不是已批准的 Specry 产品语义。
 - `str.isalnum()` 是否是长期 anchor 字符规则、是否应进行 Unicode 规范化，以及局部扫描器是否满足完整 YAML 语法和兼容性要求，均未验证。
 - 保持 `SafeLoader` 构造器不代表已经完成生产安全审查；恶意输入、诊断上限和资源预算仍属于独立任务。
+
+## alias 深度与展开上限：mutation corpus（任务 2.11）
+
+`fixtures/mutations/topic-02.json` 是由 `src/mutation_topic_02.py` 生成的本地合成 corpus。生成器每次创建局部 `random.Random(60211)`，从 `alias-深度与展开上限-valid.json` 派生 12 个定序变体，以下四种算子各出现三次：
+
+- `depth-over-limit`：把深度上限降为 `2`，展开上限从 `6`、`7`、`8` 中按固定序列选择；期望 `root` 的 `6:7` 返回一项 `alias-depth-exceeded`，精确消息为 `alias depth 3 exceeds limit 2`。
+- `expansion-over-limit`：保留深度上限 `3`，展开上限从 `3`、`4`、`5` 中按固定序列选择；期望同一位置返回一项 `alias-expansion-exceeded`，消息记录实际展开数 `6` 与对应上限。
+- `at-limit-control`：保留原夹具双上限 `3/6` 和完整文档，期望接受且无诊断。
+- `plain-scalar-control`：追加一个普通顶层 scalar，保留双上限 `3/6`；期望接受、空诊断且完整文档包含新增键值。
+
+每项包含稳定 `id`、`mutation`、`source`、`yaml`、显式 `limits` 和 `expected`。`expected` 固定完整文档或 `null`，以及精确诊断码、路径、消息、逻辑来源和 1 基行列。corpus 顶层记录实验性 `schema`、主题、种子和基线路径。JSON 使用 UTF-8、排序后的对象 key、两空格缩进和末尾换行，不写时间戳或耗时。
+
+### 本地生成与验证
+
+在仓库根目录运行：
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python spikes/spike-06-yaml-hardening/src/mutation_topic_02.py
+python -m json.tool spikes/spike-06-yaml-hardening/fixtures/mutations/topic-02.json
+PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s spikes/spike-06-yaml-hardening/tests -v
+```
+
+第一条命令可连续执行以重建同一文件；逐字节比较命令及实测摘要见 `docs/research/spike-06-yaml-hardening/topics/alias-深度与展开上限.md` 的任务 2.11 记录。`tests/test_mutation_topic_02.py` 比较两次独立构建与已写入 corpus，检查各算子恰好出现三次，并把 12 项分别交给 alias 原型重放两次，断言完整结果及格式化诊断一致。
+
+### 观察结果
+
+- 任务 2.11 于 2026-12-03 实际连续执行两次生成命令，两次均为 9391 字节，逐字节比较相等，SHA-256 均为 `f54b7b8bb727a52ccd25f805545e5e7a0a5725251ae5518803e94563fd724f1c`。
+- 实际运行完整单元测试 discovery，结果为 `Ran 38 tests`、`OK`；新增两项测试通过，12 个变体的期望结果均与当前原型一致。
+- 所有输入均由本地有效夹具派生，没有调用外部模型、付费 API 或公网服务。
+
+### 限制
+
+- 本 corpus 只派生自一个三级、无环、anchor 已定义且唯一的单文档链；没有生成循环、悬空或重复 anchor、分叉 DAG、多文档、非法 YAML 或新的 alias 拓扑。
+- 固定种子和本次逐字节比较只证明当前代码、基线及本地命令的可重复性，不构成跨 Python 版本、跨解析器或未来修改后的兼容性保证。
+- 38 项测试通过只覆盖当前 Spike 的固定合成输入，不代表真实项目分布、生产阈值、资源消耗或性能结论。
+
+### 未验证假设
+
+- 四种算子、种子 `60211`、corpus 字段和期望值形状只是可替换实验选择，尚未验证为长期 fuzzing 契约或稳定 Schema。
+- 当前变体对真实项目缺陷的覆盖率、长期诊断语义以及这些预算是否适合生产仍未验证；本任务不批准 Specry 生产 API、资源预算或架构。

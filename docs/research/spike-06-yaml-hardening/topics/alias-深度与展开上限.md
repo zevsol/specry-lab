@@ -204,3 +204,67 @@ PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s spikes/spike-06-yaml-ha
 - 把结构推导计数作为工作量代理是否有益，以及它是否应映射到 CPU、耗时或内存上限，仍需独立实验。
 - 双上限恰好到达即接受只是当前可替换实验契约；长期默认值、共享节点计数、循环语义和超限恢复策略均未决定。
 - 本基准没有验证何种延迟可接受，也没有提出或批准任何 Specry 性能目标或架构。
+
+## 任务 2.11 实验记录（2026-12-03）
+
+本记录只对应可替换的 mutation corpus，不批准 Specry 生产 API、资源预算、稳定 Schema 或长期架构。
+
+### 方法与产物
+
+- 新增 `spikes/spike-06-yaml-hardening/src/mutation_topic_02.py`，读取既有本地有效夹具 `alias-深度与展开上限-valid.json`，每次以固定种子 `60211` 创建独立 `random.Random`。四种算子各重复三次后打乱顺序，生成 12 个定序变体并写入 `fixtures/mutations/topic-02.json`。
+- `depth-over-limit` 固定深度上限 `2` 并选择展开上限 `6/7/8`；`expansion-over-limit` 固定深度上限 `3` 并选择展开上限 `3/4/5`。两类都期望在 `root` 的 `6:7` 产生一项精确预算诊断。`at-limit-control` 保留原始双上限 `3/6`；`plain-scalar-control` 只追加普通顶层 scalar。后两类期望接受并返回完整文档。
+- 每个变体显式保存 `source`、`yaml`、`limits` 与 `expected`。期望结果包含完整文档或 `null`，以及诊断的精确码、路径、消息、来源、行列。稳定序列化使用排序对象 key、UTF-8、两空格缩进和末尾换行，不包含时间戳、运行标识或耗时。
+- 新增 `spikes/spike-06-yaml-hardening/tests/test_mutation_topic_02.py`：一项测试比较两次独立构建、已提交 corpus、唯一定序 ID 和每种算子的精确数量；另一项把全部 12 个变体分别重放两次，比较完整 `LoadResult`、期望文档、诊断字段及格式化文本。没有修改既有 alias 原型。
+
+### 观察结果
+
+在仓库根目录实际运行生成器后，再运行：
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s spikes/spike-06-yaml-hardening/tests -v
+```
+
+结果为 `Ran 38 tests`、`OK`，新增两项测试及既有 36 项测试均通过。12 个变体的接受/拒绝状态、完整文档和精确诊断均与生成器写入的期望一致，同一变体两次处理结果相同。
+
+随后使用以下本地命令连续两次执行同一生成器，并在内存中比较两次文件字节：
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python - <<'PY'
+import hashlib
+import subprocess
+import sys
+from pathlib import Path
+
+command = [sys.executable, "spikes/spike-06-yaml-hardening/src/mutation_topic_02.py"]
+output = Path("spikes/spike-06-yaml-hardening/fixtures/mutations/topic-02.json")
+subprocess.run(command, check=True)
+first = output.read_bytes()
+subprocess.run(command, check=True)
+second = output.read_bytes()
+assert first == second
+print(f"identical across two runs: {len(first)} bytes")
+print(f"sha256={hashlib.sha256(first).hexdigest()}")
+PY
+```
+
+实际输出包括两次 `wrote ...: 12 mutations, seed=60211`，随后为：
+
+```text
+identical across two runs: 9391 bytes
+sha256=f54b7b8bb727a52ccd25f805545e5e7a0a5725251ae5518803e94563fd724f1c
+```
+
+断言未失败，因此两次生成的内容逐字节完全相同。所有输入均为本地合成数据，没有调用外部模型、付费 API、公网服务或凭据，也没有修改 OpenSpec 任务勾选状态。
+
+### 限制
+
+- 所有变体都来自同一个三级、无环、已定义且唯一 anchor 的单文档链。算子只降低预算或追加普通 scalar，没有生成循环、悬空或重复 anchor、分叉 DAG、多文档、非法 YAML、Unicode 新变体或不同 alias 拓扑。
+- 固定种子消除的是当前生成器内的运行间随机性；本次结果不保证修改生成器或基线后内容不变，也没有验证不同 Python/PyYAML 版本、操作系统或解析器的相同输出。
+- 单元测试验证生成结果与当前实验原型一致，不证明期望结果就是完整 YAML 语义或最佳产品行为。38 项测试和字节数也不是覆盖率、性能或资源安全指标。
+- 本任务只执行任务 2.11，没有完成后续相邻投影组合任务，也没有把 corpus 接入生产加载流程。
+
+### 未验证假设
+
+- 选择这四类算子、每类三次、种子 `60211` 及 `spike-06-mutation-corpus/v1` 字段形状，是便于本地复现的实验决定；其长期充分性、兼容性与命名均未验证。
+- 固定小样本是否有助于发现真实项目缺陷、是否需要基于语法的更广泛 mutation、以及何种预算默认值适合生产，仍是独立问题。
+- 当前精确诊断、完整文档比较和按引用计数规则仅延续本 Spike 的候选契约；它们不是已批准的 Specry 稳定接口、资源预算或架构。
