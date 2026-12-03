@@ -13,7 +13,7 @@ def _location(record, path):
 
 
 def validate_document(document):
-    """Return deterministic dangling-reference diagnostics without mutating input."""
+    """Return deterministic reference diagnostics without mutating input."""
     target_ids = {}
     for collection_name in ("ideas", "architecture", "flows"):
         target_ids[collection_name] = {
@@ -28,12 +28,25 @@ def validate_document(document):
             record_path = f"/{collection_name}/{record_index}"
             location = _location(record, record_path)
             for reference_index, reference in enumerate(record.get(field, [])):
+                reference_path = f"{record_path}/{field}/{reference_index}"
+                if not isinstance(reference, str) or not reference:
+                    diagnostics.append(
+                        {
+                            "code": "invalid_reference",
+                            "path": reference_path,
+                            "message": (
+                                f"{label} {location} 的{reference_label}"
+                                "必须是非空字符串 ID。"
+                            ),
+                        }
+                    )
+                    continue
                 if reference in target_ids[target_collection]:
                     continue
                 diagnostics.append(
                     {
                         "code": "dangling_reference",
-                        "path": f"{record_path}/{field}/{reference_index}",
+                        "path": reference_path,
                         "message": (
                             f"{label} {location} 的{reference_label} "
                             f"'{reference}' 不存在。"

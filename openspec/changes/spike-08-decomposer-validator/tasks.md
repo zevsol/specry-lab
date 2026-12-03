@@ -71,7 +71,7 @@
 - [x] 4.4 实现 spikes/spike-08-decomposer-validator/src/引用目标存在性.py 中处理“引用目标存在性”的确定性逻辑；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：前一项有效案例测试通过且结果与契约一致。
 - [x] 4.5 新增 spikes/spike-08-decomposer-validator/fixtures/引用目标存在性-invalid.json 表示“引用目标存在性”的一个明确无效输入，并记录预期拒绝原因；验收：python -m json.tool spikes/spike-08-decomposer-validator/fixtures/引用目标存在性-invalid.json 可解析且 README 指出无效字段。
 - [x] 4.6 为“引用目标存在性”定义稳定诊断码和可定位消息，并补充到 test_引用目标存在性.py；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：测试断言精确错误码、位置和稳定排序。
-- [ ] 4.7 增加“引用目标存在性”至少两个边界值的合成案例并实现预期处理；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：空值、上限或 Unicode 等边界由测试明确断言。
+- [x] 4.7 增加“引用目标存在性”至少两个边界值的合成案例并实现预期处理；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：空值、上限或 Unicode 等边界由测试明确断言。
 - [ ] 4.8 在 docs/research/spike-08-decomposer-validator/comparisons/引用目标存在性.md 用同一组固定合成输入比较两种处理策略；验收：表格列出输入、观察、取舍和结论限制，且本地命令可重放。
 - [ ] 4.9 在 spikes/spike-08-decomposer-validator/benchmarks/bench_引用目标存在性.py 建立可重复规模阶梯并记录“引用目标存在性”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 4.10 在 docs/research/spike-08-decomposer-validator/findings/引用目标存在性.md 总结“引用目标存在性”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。

@@ -1,0 +1,43 @@
+{
+  "ideas": [
+    {
+      "id": "idea.synthetic.refs",
+      "statement": "Synthetic idea."
+    }
+  ],
+  "architecture": [
+    {
+      "id": "architecture.synthetic.refs",
+      "ideaRefs": [
+        "idea.synthetic.refs"
+      ],
+      "kind": "decision",
+      "status": "confirmed",
+      "statement": "Synthetic architecture decision."
+    }
+  ],
+  "flows": [
+    {
+      "id": "flow.synthetic.refs",
+      "architectureRefs": [
+        ""
+      ],
+      "description": "Synthetic flow."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "task.synthetic.refs",
+      "flowRefs": [
+        "flow.synthetic.refs"
+      ],
+      "description": "Synthetic task.",
+      "assertions": [
+        {
+          "description": "Run a synthetic local check.",
+          "expected": "The synthetic check passes."
+        }
+      ]
+    }
+  ]
+}

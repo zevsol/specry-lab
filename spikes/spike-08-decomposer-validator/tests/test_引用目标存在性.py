@@ -2,6 +2,7 @@ import copy
 import json
 from pathlib import Path
 import sys
+import unicodedata
 import unittest
 
 SPIKE_DIR = Path(__file__).resolve().parents[1]
@@ -69,6 +70,81 @@ class ReferenceTargetExistenceTests(unittest.TestCase):
             "任务 'task.synthetic.refs' 的流程引用 "
             "'flow.synthetic.missing' 不存在。",
         )
+
+    def test_null_reference_is_invalid_instead_of_a_missing_target(self):
+        fixture_path = (
+            SPIKE_DIR / "fixtures" / "引用目标存在性-boundary-null.json"
+        )
+        with fixture_path.open(encoding="utf-8") as fixture_file:
+            document = json.load(fixture_file)
+        original = copy.deepcopy(document)
+        expected = [
+            {
+                "code": "invalid_reference",
+                "path": "/architecture/0/ideaRefs/0",
+                "message": (
+                    "架构记录 'architecture.synthetic.refs' 的来源想法"
+                    "必须是非空字符串 ID。"
+                ),
+            }
+        ]
+
+        self.assertIsNone(document["architecture"][0]["ideaRefs"][0])
+        self.assertEqual(expected, validate_document(document))
+        self.assertEqual(original, document)
+
+    def test_empty_reference_is_invalid_instead_of_a_missing_target(self):
+        fixture_path = (
+            SPIKE_DIR / "fixtures" / "引用目标存在性-boundary-empty.json"
+        )
+        with fixture_path.open(encoding="utf-8") as fixture_file:
+            document = json.load(fixture_file)
+        original = copy.deepcopy(document)
+        expected = [
+            {
+                "code": "invalid_reference",
+                "path": "/flows/0/architectureRefs/0",
+                "message": (
+                    "流程 'flow.synthetic.refs' 的架构引用必须是非空字符串 ID。"
+                ),
+            }
+        ]
+
+        self.assertEqual("", document["flows"][0]["architectureRefs"][0])
+        self.assertEqual(expected, validate_document(document))
+        self.assertEqual(original, document)
+
+    def test_unicode_references_use_exact_equality_without_normalization(self):
+        fixture_path = (
+            SPIKE_DIR / "fixtures" / "引用目标存在性-boundary-unicode.json"
+        )
+        with fixture_path.open(encoding="utf-8") as fixture_file:
+            document = json.load(fixture_file)
+        original = copy.deepcopy(document)
+        composed_id = document["ideas"][0]["id"]
+        exact_reference = document["architecture"][0]["ideaRefs"][0]
+        decomposed_reference = document["architecture"][0]["ideaRefs"][1]
+        expected = [
+            {
+                "code": "dangling_reference",
+                "path": "/architecture/0/ideaRefs/1",
+                "message": (
+                    "架构记录 'architecture.synthetic.refs' 的来源想法 "
+                    f"'{decomposed_reference}' 不存在。"
+                ),
+            }
+        ]
+
+        self.assertEqual("idea.\u00e9.雪.🧪", composed_id)
+        self.assertEqual(composed_id, exact_reference)
+        self.assertEqual("idea.e\u0301.雪.🧪", decomposed_reference)
+        self.assertNotEqual(composed_id, decomposed_reference)
+        self.assertEqual(
+            unicodedata.normalize("NFC", composed_id),
+            unicodedata.normalize("NFC", decomposed_reference),
+        )
+        self.assertEqual(expected, validate_document(document))
+        self.assertEqual(original, document)
 
     def test_invalid_fixture_returns_exact_stable_diagnostic(self):
         fixture_path = SPIKE_DIR / "fixtures" / "引用目标存在性-invalid.json"

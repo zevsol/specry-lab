@@ -455,6 +455,16 @@ python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v
 - **稳定诊断（任务 4.6）**：返回且仅返回一个诊断，`code` 为 `dangling_reference`，`path` 为 `/architecture/0/ideaRefs/0`，完整 `message` 为 `架构记录 'architecture.synthetic.refs' 的来源想法 'idea.synthetic.missing' 不存在。`，且校验不修改输入。诊断字典只包含这三个字段。
 - **稳定排序**：多个目标不存在诊断按 `path` 字符串升序返回；测试用完整诊断列表断言顺序，并验证反转根字段插入顺序不改变结果。该约定仅限本 Spike，不构成长期诊断协议。
 
+### 边界合成案例（任务 4.7）
+
+| 夹具 | 边界输入 | 明确预期处理 |
+| --- | --- | --- |
+| `fixtures/引用目标存在性-boundary-null.json` | `/architecture/0/ideaRefs/0` 为 `null` | 返回且仅返回 `invalid_reference`，路径指向该元素，消息为 `架构记录 'architecture.synthetic.refs' 的来源想法必须是非空字符串 ID。`；不把 Python `None` 格式化为缺失 ID，也不额外返回 `dangling_reference`。 |
+| `fixtures/引用目标存在性-boundary-empty.json` | `/flows/0/architectureRefs/0` 为空字符串 | 返回且仅返回 `invalid_reference`，路径为 `/flows/0/architectureRefs/0`，消息为 `流程 'flow.synthetic.refs' 的架构引用必须是非空字符串 ID。`；不额外返回 `dangling_reference`。 |
+| `fixtures/引用目标存在性-boundary-unicode.json` | Idea ID 与首项引用都是 `idea.é.雪.🧪`，其中 `é` 为 U+00E9；第二项引用使用原始不同但 NFC 等价的 U+0065 + U+0301 序列 | 首项按原始字符串精确相等命中目标；第二项不做 Unicode 规范化，只返回 `/architecture/0/ideaRefs/1` 的 `dangling_reference`，消息保留原始分解序列。 |
+
+`src/引用目标存在性.py` 在目标集合查找前先拒绝非字符串和空字符串引用，再对非空字符串做精确成员检查。`tests/test_引用目标存在性.py` 分别用 `assertIsNone`、空字符串相等断言及 NFC 等价/原始不等断言固定边界构造，并对三例的完整诊断列表和输入不变性作断言。这里不虚构尚未确认的 ID 长度上限。
+
 ### 本地解析
 
 从仓库根目录运行：
@@ -462,19 +472,26 @@ python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v
 ```bash
 python -m json.tool spikes/spike-08-decomposer-validator/fixtures/引用目标存在性-valid.json
 python -m json.tool spikes/spike-08-decomposer-validator/fixtures/引用目标存在性-invalid.json
+python -m json.tool spikes/spike-08-decomposer-validator/fixtures/引用目标存在性-boundary-null.json
+python -m json.tool spikes/spike-08-decomposer-validator/fixtures/引用目标存在性-boundary-empty.json
+python -m json.tool spikes/spike-08-decomposer-validator/fixtures/引用目标存在性-boundary-unicode.json
+python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v
 ```
 
 ### 观察结果
 
-- 2026-12-03 的既有记录表明有效夹具解析命令成功；本次实际运行无效夹具解析命令，JSON 文本解析成功，退出码为 0。
-- 两个夹具均使用固定的本地合成数据；有效夹具的三类内部引用均有目标，无效夹具仅缺少上述 Idea 目标。解析过程未调用外部模型、付费 API 或公网服务。
+- 2026-12-03 的既有记录表明有效夹具解析命令成功；任务 4.5 实际运行无效夹具解析命令，JSON 文本解析成功，退出码为 0。任务 4.7 新增的三个边界夹具也已分别通过 `python -m json.tool` 解析。
+- 所有夹具均使用固定的本地合成数据；有效夹具的三类内部引用均有目标，无效夹具仅缺少上述 Idea 目标。解析与测试过程未调用外部模型、付费 API 或公网服务。
+- 2026-12-03 任务 4.7 完整测试实际结果为 `Ran 123 tests in 4.001s`、`OK`，无失败、错误或跳过。本主题 9 项测试全部通过，其中新增 3 项分别覆盖 `null`、空字符串和 Unicode；耗时只是本次本地观察，不是性能目标。
 
 ### 限制
 
-- `python -m json.tool` 只证明两个夹具的 JSON 文本可解析，不证明有效夹具的引用目标存在，也不会发现无效夹具的悬空引用；该命令不执行 JSON Schema、Spike 03 或 Spike 08 校验器。
-- 当前有效与无效夹具各只覆盖一个合成案例；单元测试另从有效文档构造四个同时缺失的内部引用，用于验证精确消息和路径排序。尚未覆盖重复 ID、跨阶段同 ID、外部注册表或真实项目数据。
+- `python -m json.tool` 只证明 JSON 文本可解析，不证明有效夹具的引用目标存在，也不会发现无效夹具的悬空引用；该命令不执行 JSON Schema、Spike 03 或 Spike 08 校验器。
+- 当前入口只检查三类内部来源引用及其值形状，不是完整 Schema validator。基础测试另构造四个同时缺失的内部引用以验证精确消息和路径排序；尚未覆盖重复 ID、跨阶段同 ID、外部注册表或真实项目数据。
+- 三个边界夹具不覆盖纯空白、大小写折叠、其他 Unicode 规范化形式、引用数组长度上限或非字符串容器等全部组合。完整套件通过不证明跨主题诊断组合或生产兼容性。
 
 ### 未验证假设
 
 - 按预期阶段查找目标及原始字符串精确相等只是证据基线的探索性语义；长期命名空间、外部目标注册和规范化规则尚未决定。
+- 将 `null` 与空字符串分类为 `invalid_reference` 沿用 Spike 03 的局部行为，只是本 Spike 的实验选择；长期诊断码、是否与其他形状错误聚合及消息兼容性尚未验证。
 - 这些夹具及其字段关系不构成 Specry 生产 API、存储格式、诊断协议或架构的批准。
