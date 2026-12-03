@@ -109,6 +109,35 @@ python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v
 
 “重试沿用逻辑请求标识和幂等键、但使用新 `run_id`”仅是后续合成实验的输入约定，能否满足 CLI/HTTP parity、并发终态唯一性及真实 runner 语义尚未验证。
 
+## topic-02：固定种子请求序列
+
+夹具：`fixtures/mutations/topic-02.json`；生成器：`src/generate_topic_02_mutations.py`。生成器只使用 Python 标准库和本地合成数据，默认种子固定为 `90211`。
+
+### 合成契约
+
+根对象的 `seed` 记录种子，`requests` 的顺序就是请求序列。每个请求尝试包含 `request_id`、`run_id`、`idempotency_key`、`attempt` 和 `planned_outcome`。`planned_outcome` 是计划注入的 `succeeded`、`cancelled` 或 `timed_out`，不是真实 runner 的观察结果。
+
+固定序列包含直接成功、取消、超时，以及一次“首次超时、第二次成功”的重试。随机数只用于打乱四个逻辑请求的顺序；同一逻辑请求的各尝试保持相邻且按 `attempt` 递增排列。重试沿用 `request_id` 和 `idempotency_key`，但使用新的 `run_id`。
+
+### 本地复现
+
+从仓库根目录执行以下命令会原地重建夹具；相同代码和种子产生相同 UTF-8 字节内容：
+
+```sh
+python spikes/spike-09-runner-reliability/src/generate_topic_02_mutations.py
+python -m unittest discover -s spikes/spike-09-runner-reliability/tests -p 'test_generate_topic_02_mutations.py' -v
+```
+
+测试还在隔离的临时输出路径上跨进程重复生成并逐字节比较，不需要网络或外部模型。实测记录见 `docs/research/spike-09-runner-reliability/findings/topic-02-request-sequence.md`。
+
+### 限制
+
+本任务只生成故障计划，不执行请求、不推进状态机，也不验证串行或并行时间线、取消传播、实际超时、自动重试或幂等裁决。重复生成只在当前本地 Python 环境中验证，不声明跨 Python 版本的 `random.shuffle` 顺序兼容性。
+
+### 未验证假设
+
+“重试沿用逻辑请求标识和幂等键、但使用新 `run_id`”仅是后续合成实验的输入约定；它能否与串并行启动、CLI/HTTP parity 和终态唯一性组合，尚未验证。
+
 ## 并发启动的串行与并行语义：有效夹具
 
 夹具：`fixtures/并发启动的串行与并行语义-valid.json`。它以本地纯数据固定任务 2.1 证据基线中的串行与并行两个候选验收例，不需要真实时钟、随机数、线程、网络或外部模型。
