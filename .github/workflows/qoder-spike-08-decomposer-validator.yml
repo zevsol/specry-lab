@@ -1,4 +1,4 @@
-name: Qoder Worker 03 - Decomposer Contract
+name: Qoder Worker 03 - Decomposer contract validator
 
 on:
   workflow_dispatch:
@@ -9,7 +9,7 @@ on:
         type: number
         default: 0
       start_pool_slot:
-        description: "First credential slot in this worker's pool (1-5)"
+        description: "First credential slot in this worker's pool (1-9)"
         required: false
         type: number
         default: 1
@@ -39,12 +39,12 @@ jobs:
         uses: ./.github/actions/qoder-worker
         with:
           worker-id: "03"
-          change-name: spike-03-decomposer-contract
-          work-branch: feat/qoder-worker-03-decomposer-contract
-          workflow-file: qoder-spike-03-decomposer-contract.yml
-          research-path: docs/research/spike-03-decomposer-contract
-          spike-path: spikes/spike-03-decomposer-contract
-          pr-title: "[Specry SPIKE-03] decomposition contract"
+          change-name: spike-08-decomposer-validator
+          work-branch: feat/qoder-worker-03-decomposer-validator
+          workflow-file: qoder-spike-08-decomposer-validator.yml
+          research-path: docs/research/spike-08-decomposer-validator
+          spike-path: spikes/spike-08-decomposer-validator
+          pr-title: "[Specry SPIKE-08] Decomposer contract validator"
           max-tasks: ${{ inputs.max_tasks }}
           start-pool-slot: ${{ inputs.start_pool_slot }}
           gh-token: ${{ secrets.GITHUB_TOKEN }}
@@ -53,3 +53,7 @@ jobs:
           qoder-token-3: ${{ secrets.QODER_TOKEN_13 }}
           qoder-token-4: ${{ secrets.QODER_TOKEN_14 }}
           qoder-token-5: ${{ secrets.QODER_TOKEN_15 }}
+          qoder-token-6: ${{ secrets.Q9 }}
+          qoder-token-7: ${{ secrets.Q10 }}
+          qoder-token-8: ${{ secrets.Q11 }}
+          qoder-token-9: ${{ secrets.Q12 }}

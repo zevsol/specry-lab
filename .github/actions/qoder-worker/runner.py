@@ -210,7 +210,7 @@ def main():
         if not (path.startswith("docs/research/") or path.startswith("spikes/")) or ".." in Path(path).parts:
             raise SystemExit(f"Unsafe worker output path: {path}")
 
-    tokens = [os.environ.get(f"QODER_TOKEN_{index}", "").strip() for index in range(1, 6)]
+    tokens = [os.environ.get(f"QODER_TOKEN_{index}", "").strip() for index in range(1, 11)]
     if not any(tokens):
         raise SystemExit(f"Worker {worker_id} has no configured Qoder tokens")
     try:
@@ -218,11 +218,12 @@ def main():
         max_tasks = int(os.environ.get("MAX_TASKS", "0") or "0")
     except ValueError as exc:
         raise SystemExit("START_POOL_SLOT and MAX_TASKS must be integers") from exc
-    if not 1 <= start_slot <= 5 or max_tasks < 0:
-        raise SystemExit("START_POOL_SLOT must be 1-5 and MAX_TASKS must be 0 or greater")
+    if not 1 <= start_slot <= 10 or max_tasks < 0:
+        raise SystemExit("START_POOL_SLOT must be 1-10 and MAX_TASKS must be 0 or greater")
 
     prepare_branch(branch)
     slot_index = start_slot - 1
+    pool_size = max(index + 1 for index, token in enumerate(tokens) if token)
     cfg_root = Path("/tmp") / f"qoder-worker-{worker_id}"
     started_at = time.time()
     completed_count = 0
@@ -250,11 +251,11 @@ def main():
             token = tokens[slot_index]
             slot_number = slot_index + 1
             if not token:
-                print(f"Credential slot {slot_number}/5 is empty; rotating.")
+                print(f"Credential slot {slot_number}/{pool_size} is empty; rotating.")
                 slot_index += 1
                 continue
 
-            print(f"Trying Qoder credential slot {slot_number}/5 with Kimi-K3.1-Pro, max effort, 1M context.")
+            print(f"Trying Qoder credential slot {slot_number}/{pool_size} with Kimi-K3.1-Pro, max effort, 1M context.")
             status = run_qoder(
                 slot_number,
                 token,
@@ -279,7 +280,7 @@ def main():
                 task_done = True
                 break
             if status == "QUOTA_OR_AUTH":
-                print(f"Credential slot {slot_number}/5 is unavailable; rotating to the next token.")
+                print(f"Credential slot {slot_number}/{pool_size} is unavailable; rotating to the next token.")
                 slot_index += 1
                 continue
 
