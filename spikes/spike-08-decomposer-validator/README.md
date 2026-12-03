@@ -170,25 +170,34 @@ python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v
 - `/tasks/0/flowRefs/0` 引用 `/flows/0/id`，值为 `flow.synthetic.nested`。
 - `/tasks/0/assertions/0` 从属于该任务，通过 `description` 与 `expected` 表达验收意图；它不是独立任务，也不表示存在检查执行器。
 
+### 无效夹具与预期拒绝
+
+无效夹具：`fixtures/嵌套必填字段-invalid.json`。它在有效夹具的深拷贝语义上仅删除 `tasks[0].assertions[0].expected`，其余字段和引用关系不变。
+
+- **无效字段**：缺失的 `tasks[0].assertions[0].expected`，JSON Pointer 为 `/tasks/0/assertions/0/expected`。
+- **预期拒绝原因**：探索性 Schema 草案要求每个任务断言对象必须同时包含 `description` 和 `expected`；该夹具的断言只保留 `description`，缺少必填字段 `expected`，因此文档应被拒绝并定位到上述路径。
+- 本任务只固定缺陷及字段位置，不提前固定任务 2.6 的稳定诊断码、完整消息或排序协议。
+
 ### 本地解析
 
 从仓库根目录运行：
 
 ```bash
 python -m json.tool spikes/spike-08-decomposer-validator/fixtures/嵌套必填字段-valid.json
+python -m json.tool spikes/spike-08-decomposer-validator/fixtures/嵌套必填字段-invalid.json
 ```
 
 ### 观察结果
 
-- 夹具使用固定的本地合成数据，与证据基线 A1 的共同有效输入一致，不依赖外部模型、付费 API、公网服务或真实项目资料。
-- 引用字段的值与对应目标记录的 `id` 逐项相同；任务省略了证据基线列出的三个可选引用字段。
+- 两个夹具使用固定的本地合成数据，不依赖外部模型、付费 API、公网服务或真实项目资料；有效夹具与证据基线 A1 的共同有效输入一致，无效夹具对应 A3 的单字段缺失变化。
+- 两个夹具的引用字段值均与对应目标记录的 `id` 逐项相同；任务省略了证据基线列出的三个可选引用字段，因此无效夹具的拒绝原因可单独归因于深层 `expected` 缺失。
 
 ### 限制
 
-- `python -m json.tool` 只证明 JSON 文本可解析，不证明符合探索性 Schema，也不执行 Spike 03 或 Spike 08 校验器。
-- 本任务只提供有效夹具及字段、关系说明，没有实现嵌套必填字段校验逻辑，也没有验证缺失字段诊断、可选性变化或完整 Schema parity。
+- `python -m json.tool` 只证明 JSON 文本可解析，不证明符合或违反探索性 Schema，也不执行 Spike 03 或 Spike 08 校验器。
+- 无效夹具只覆盖一个第二层嵌套对象的必填字段缺失，不覆盖 `null`、错误类型、空字符串、多个字段同时缺失、可选性变化或完整 Schema parity；稳定诊断由后续任务单独验证。
 
 ### 未验证假设
 
 - 当前必填字段集合、三个任务引用字段的可选性以及字段级定位方式仅是后续隔离实验的探索性基线；长期版本兼容、条件必填规则和诊断协议尚未验证。
-- 此合成文档及其关系不批准 Specry 生产 API、存储格式或架构。
+- 这些合成文档及其关系不批准 Specry 生产 API、存储格式或架构。

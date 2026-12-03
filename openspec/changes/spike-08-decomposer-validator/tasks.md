@@ -27,7 +27,7 @@
 - [x] 2.2 为“嵌套必填字段”新增本地有效合成夹具 spikes/spike-08-decomposer-validator/fixtures/嵌套必填字段-valid.json，并在 spikes/spike-08-decomposer-validator/README.md 说明字段和关系；验收：python -m json.tool spikes/spike-08-decomposer-validator/fixtures/嵌套必填字段-valid.json 可解析。
 - [x] 2.3 在 spikes/spike-08-decomposer-validator/tests/test_嵌套必填字段.py 写预期行为测试，并在 spikes/spike-08-decomposer-validator/src/嵌套必填字段.py 放置显式未实现 stub；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：失败点是预期行为断言而不是导入或语法错误。
 - [x] 2.4 实现 spikes/spike-08-decomposer-validator/src/嵌套必填字段.py 中处理“嵌套必填字段”的确定性逻辑；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：前一项有效案例测试通过且结果与契约一致。
-- [ ] 2.5 新增 spikes/spike-08-decomposer-validator/fixtures/嵌套必填字段-invalid.json 表示“嵌套必填字段”的一个明确无效输入，并记录预期拒绝原因；验收：python -m json.tool spikes/spike-08-decomposer-validator/fixtures/嵌套必填字段-invalid.json 可解析且 README 指出无效字段。
+- [x] 2.5 新增 spikes/spike-08-decomposer-validator/fixtures/嵌套必填字段-invalid.json 表示“嵌套必填字段”的一个明确无效输入，并记录预期拒绝原因；验收：python -m json.tool spikes/spike-08-decomposer-validator/fixtures/嵌套必填字段-invalid.json 可解析且 README 指出无效字段。
 - [ ] 2.6 为“嵌套必填字段”定义稳定诊断码和可定位消息，并补充到 test_嵌套必填字段.py；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：测试断言精确错误码、位置和稳定排序。
 - [ ] 2.7 增加“嵌套必填字段”至少两个边界值的合成案例并实现预期处理；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：空值、上限或 Unicode 等边界由测试明确断言。
 - [ ] 2.8 在 docs/research/spike-08-decomposer-validator/comparisons/嵌套必填字段.md 用同一组固定合成输入比较两种处理策略；验收：表格列出输入、观察、取舍和结论限制，且本地命令可重放。
