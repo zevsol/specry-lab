@@ -191,6 +191,18 @@ python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v
 
 `validate_document` 在返回前将全部诊断按 `path` 的字符串字典序升序排列。`tests/test_嵌套必填字段.py` 对 `missing_id`、普通字段缺失、深层断言字段缺失及任务断言缺失逐项断言完整诊断字典；多错误案例还断言 `/architecture/0/kind`、`/flows/0/description`、`/ideas/0/statement`、`/tasks/0/assertions/0/expected` 的精确顺序，并要求反转根字段插入顺序后结果不变。
 
+### 边界合成案例（任务 2.7）
+
+三个夹具都在有效夹具的深拷贝语义上只修改一个第二层嵌套断言字段；测试直接断言边界值构造、精确预期处理和输入不变性。
+
+| 夹具 | 边界输入 | 预期处理 |
+| --- | --- | --- |
+| `fixtures/嵌套必填字段-boundary-null.json` | `tasks[0].assertions[0].expected` 为 `null` | 返回且仅返回 `invalid_text`，`path` 为 `/tasks/0/assertions/0/expected`；消息指出 `expected` 必须是非空字符串。 |
+| `fixtures/嵌套必填字段-boundary-empty.json` | `tasks[0].assertions[0].description` 为空字符串 | 返回且仅返回 `invalid_text`，`path` 为 `/tasks/0/assertions/0/description`；消息指出 `description` 必须是非空字符串。 |
+| `fixtures/嵌套必填字段-boundary-unicode.json` | `tasks[0].assertions[0].expected` 为非空 Unicode 字符串 `检查通过：雪 結果 / ~` | 返回 `[]`，不因非 ASCII 字符拒绝或改写文本。 |
+
+前两类诊断的完整消息分别为 `任务 'task.synthetic.nested' 的验收断言 /tasks/0/assertions/0 的 'expected' 必须是非空字符串。` 和 `任务 'task.synthetic.nested' 的验收断言 /tasks/0/assertions/0 的 'description' 必须是非空字符串。`。字段缺失仍使用上节 `missing_required_field`，不会因本次值检查额外产生重复诊断。
+
 ### 本地解析
 
 从仓库根目录运行：
@@ -198,18 +210,21 @@ python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v
 ```bash
 python -m json.tool spikes/spike-08-decomposer-validator/fixtures/嵌套必填字段-valid.json
 python -m json.tool spikes/spike-08-decomposer-validator/fixtures/嵌套必填字段-invalid.json
+python -m json.tool spikes/spike-08-decomposer-validator/fixtures/嵌套必填字段-boundary-null.json
+python -m json.tool spikes/spike-08-decomposer-validator/fixtures/嵌套必填字段-boundary-empty.json
+python -m json.tool spikes/spike-08-decomposer-validator/fixtures/嵌套必填字段-boundary-unicode.json
 ```
 
 ### 观察结果
 
 - 两个夹具使用固定的本地合成数据，不依赖外部模型、付费 API、公网服务或真实项目资料；有效夹具与证据基线 A1 的共同有效输入一致，无效夹具对应 A3 的单字段缺失变化。
 - 两个夹具的引用字段值均与对应目标记录的 `id` 逐项相同；任务省略了证据基线列出的三个可选引用字段，因此无效夹具的拒绝原因可单独归因于深层 `expected` 缺失。
-- 2026-12-03 运行完整本地套件，实际结果为 `Ran 42 tests in 0.779s`、`OK`。本主题的 6 项测试全部通过，其中 4 项单错误测试精确断言错误码、路径和完整消息，多错误测试精确断言 4 项诊断排序及根字段顺序变化前后的一致性。
+- 2026-12-03 运行完整本地套件，实际结果为 `Ran 45 tests in 0.851s`、`OK`，无失败或跳过。本主题的 9 项测试全部通过：既有测试覆盖缺失字段的精确诊断和排序，新增测试覆盖嵌套 `null`、空字符串及 Unicode 值；两个无效边界返回精确单项 `invalid_text`，Unicode 边界返回 `[]`，三者均保持输入不变。
 
 ### 限制
 
 - `python -m json.tool` 只证明 JSON 文本可解析，不证明符合或违反探索性 Schema，也不执行 Spike 03 或 Spike 08 校验器。
-- 无效夹具只覆盖一个第二层嵌套对象的必填字段缺失，不覆盖 `null`、错误类型、空字符串、可选性变化或完整 Schema parity；任务 2.6 的多错误输入由测试内联合成，只覆盖四条缺失字段诊断，不证明其他错误类别或跨主题排序稳定。
+- 值检查仅加入任务断言的 `description`、`expected`；现有案例不覆盖其他记录文本、引用数组、空断言数组、数值/数组/对象等其他错误类型、纯空白字符串、文本长度上限、Unicode 规范化等价或完整 Schema parity。任务 2.6 的多错误输入仍只覆盖四条缺失字段诊断，不证明其他错误类别或跨主题排序稳定。
 
 ### 未验证假设
 

@@ -67,13 +67,30 @@ def _check_assertions(task, path, diagnostics):
                 )
             )
             continue
+        fields = ("description", "expected")
         _check_required_fields(
             assertion,
-            ("description", "expected"),
+            fields,
             assertion_path,
             f"任务 {location} 的验收断言",
             diagnostics,
         )
+        for field in fields:
+            if field not in assertion:
+                continue
+            value = assertion[field]
+            if isinstance(value, str) and value:
+                continue
+            diagnostics.append(
+                _diagnostic(
+                    "invalid_text",
+                    f"{assertion_path}/{field}",
+                    (
+                        f"任务 {location} 的验收断言 {assertion_path} 的 "
+                        f"'{field}' 必须是非空字符串。"
+                    ),
+                )
+            )
 
 
 def validate_document(document):

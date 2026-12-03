@@ -1,0 +1,43 @@
+{
+  "ideas": [
+    {
+      "id": "idea.synthetic.nested",
+      "statement": "Synthetic idea."
+    }
+  ],
+  "architecture": [
+    {
+      "id": "architecture.synthetic.nested",
+      "ideaRefs": [
+        "idea.synthetic.nested"
+      ],
+      "kind": "decision",
+      "status": "confirmed",
+      "statement": "Synthetic architecture decision."
+    }
+  ],
+  "flows": [
+    {
+      "id": "flow.synthetic.nested",
+      "architectureRefs": [
+        "architecture.synthetic.nested"
+      ],
+      "description": "Synthetic flow."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "task.synthetic.nested",
+      "flowRefs": [
+        "flow.synthetic.nested"
+      ],
+      "description": "Synthetic task.",
+      "assertions": [
+        {
+          "description": "",
+          "expected": "The synthetic check passes."
+        }
+      ]
+    }
+  ]
+}

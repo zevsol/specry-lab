@@ -30,6 +30,65 @@ class NestedRequiredFieldsTests(unittest.TestCase):
         self.assertEqual([], validate_document(document))
         self.assertEqual(original, document)
 
+    def test_null_nested_assertion_expected_is_invalid_text(self):
+        fixture_path = (
+            SPIKE_DIR / "fixtures" / "嵌套必填字段-boundary-null.json"
+        )
+        with fixture_path.open(encoding="utf-8") as fixture_file:
+            document = json.load(fixture_file)
+        original = copy.deepcopy(document)
+        expected = [
+            {
+                "code": "invalid_text",
+                "path": "/tasks/0/assertions/0/expected",
+                "message": (
+                    "任务 'task.synthetic.nested' 的验收断言 "
+                    "/tasks/0/assertions/0 的 'expected' 必须是非空字符串。"
+                ),
+            }
+        ]
+
+        self.assertIsNone(document["tasks"][0]["assertions"][0]["expected"])
+        self.assertEqual(expected, validate_document(document))
+        self.assertEqual(original, document)
+
+    def test_empty_nested_assertion_description_is_invalid_text(self):
+        fixture_path = (
+            SPIKE_DIR / "fixtures" / "嵌套必填字段-boundary-empty.json"
+        )
+        with fixture_path.open(encoding="utf-8") as fixture_file:
+            document = json.load(fixture_file)
+        original = copy.deepcopy(document)
+        expected = [
+            {
+                "code": "invalid_text",
+                "path": "/tasks/0/assertions/0/description",
+                "message": (
+                    "任务 'task.synthetic.nested' 的验收断言 "
+                    "/tasks/0/assertions/0 的 'description' 必须是非空字符串。"
+                ),
+            }
+        ]
+
+        self.assertEqual("", document["tasks"][0]["assertions"][0]["description"])
+        self.assertEqual(expected, validate_document(document))
+        self.assertEqual(original, document)
+
+    def test_unicode_nested_assertion_expected_is_accepted_without_mutation(self):
+        fixture_path = (
+            SPIKE_DIR / "fixtures" / "嵌套必填字段-boundary-unicode.json"
+        )
+        with fixture_path.open(encoding="utf-8") as fixture_file:
+            document = json.load(fixture_file)
+        original = copy.deepcopy(document)
+
+        self.assertEqual(
+            "检查通过：雪 結果 / ~",
+            document["tasks"][0]["assertions"][0]["expected"],
+        )
+        self.assertEqual([], validate_document(document))
+        self.assertEqual(original, document)
+
     def test_missing_idea_id_uses_stable_specialized_diagnostic(self):
         document = copy.deepcopy(self.valid_document)
         del document["ideas"][0]["id"]
