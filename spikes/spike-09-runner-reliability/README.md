@@ -214,3 +214,50 @@ python -m json.tool spikes/spike-09-runner-reliability/fixtures/并发启动的�
 ### 未验证假设
 
 后续处理器能否以结构化诊断拒绝未知启动模式，以及该拒绝如何映射到 CLI 与 HTTP adapter，均尚未验证。
+
+## 幂等请求键：有效夹具
+
+夹具：`fixtures/幂等请求键-valid.json`。它以本地纯数据固定任务 3.1 证据基线中的首次执行与完全相等请求重放案例，不需要时钟、随机数、网络或外部模型。
+
+### 字段
+
+| 字段 | 含义 |
+| --- | --- |
+| `fixture_id` | 本地合成夹具的稳定标识；属于夹具元数据，不是处理器输入。 |
+| `input.fixture_id` | 合成请求序列标识；处理时应原样复制到 `expected.fixture_id`。 |
+| `input.requests` | 按裁决顺序排列的非空请求数组；本夹具包含两个字段和值完全相同的请求。 |
+| `input.requests[].request_id` | 逻辑请求标识；两项均为 `SYNTH-IDEMPOTENCY-REQUEST-01`。 |
+| `input.requests[].run_id` | 单次尝试的运行标识；两项均为 `SYNTH-IDEMPOTENCY-RUN-01`。 |
+| `input.requests[].idempotency_key` | 用于定位已保存合成响应的幂等键；两项均为 `synth-idempotency-01`。 |
+| `input.requests[].attempt` | 从 1 开始的正整数尝试编号；本例两项均为 `1`。 |
+| `input.requests[].planned_outcome` | 计划注入的合成终态；本例固定为 `succeeded`，不是真实执行观察。 |
+| `expected.fixture_id` | 与 `input.fixture_id` 相同的序列标识。 |
+| `expected.results` | 与输入请求一一对应且保持输入顺序的候选裁决结果。 |
+| `expected.results[].disposition` | 首次出现的键为 `executed`，完全相等的后续请求为 `replayed`。 |
+| `expected.results[].response` | 合成成功响应；`result` 保留请求标识与尝试编号，并包含映射后的 `outcome`。 |
+| `expected.execution_count` | `disposition` 为 `executed` 的结果数；本例为 `1`。 |
+
+### 字段关系
+
+- 两项输入请求的完整 JSON 字段和值相同，因此第一项产生并保存合成成功响应，第二项重放等值响应而不增加执行计数。
+- 每个 `response.result` 原样保留对应请求的 `request_id`、`run_id`、`idempotency_key` 和 `attempt`，并将 `planned_outcome = succeeded` 映射为 `outcome = succeeded`。
+- 两个 `response` 对象的字段和值完全相等；`results` 仍按输入顺序包含 `executed`、`replayed` 两项。
+- 后续处理器的完整逻辑输出应与 `expected` 对象精确相等；根级 `fixture_id` 只用于定位夹具，不参与该比较。对象键的书写顺序不影响请求相等性，数组顺序属于输入语义。
+
+### 本地验收
+
+```sh
+python -m json.tool spikes/spike-09-runner-reliability/fixtures/幂等请求键-valid.json
+```
+
+### 观察范围
+
+这些字段和值是对 `docs/research/spike-09-runner-reliability/topics/幂等请求键.md` 中候选验收例的静态转写，不是对既有或生产 runner 幂等行为的动态观察。JSON 可解析不代表后续处理器已经实现或通过上述裁决。
+
+### 限制
+
+本夹具只覆盖成功响应和完全相等请求的顺序重放，不覆盖同键新 `attempt`、字段冲突、并发等待、失败或取消响应重放、持久化、崩溃恢复、多实例仲裁、过期回收以及 CLI/HTTP 端到端行为。本任务不新增处理器或单元测试，也不裁决合法重试策略。
+
+### 未验证假设
+
+以完整 JSON 请求相等识别重放、保存并重放完整响应，以及顺序纯数据处理器能否复用于 CLI/HTTP，均只是后续合成实验的候选约定，尚未验证或批准为 Specry 架构。
