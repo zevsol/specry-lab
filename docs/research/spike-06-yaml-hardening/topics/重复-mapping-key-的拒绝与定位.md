@@ -82,3 +82,26 @@ metadata:
 
 - “一律拒绝并报告第二次 key，同时在消息中引用首次 key”只是后续实验要检验的候选策略，不是已批准的 Specry 产品决策。
 - 沿用 Spike 01 的诊断字段与点分路径只是为了便于比较实验结果；其长期字段命名、路径语法和用户修复体验均未验证。
+
+## 任务 1.6 实验记录（2026-12-03）
+
+### 观察结果
+
+- 本次可替换原型将普通字符串重复 mapping key 的实验诊断码固定为 `duplicate-mapping-key`。无效夹具对应消息的精确文本为 `duplicate mapping key 'owner' at metadata.owner; first defined at <synthetic>:2:3`。
+- `Diagnostic.line/column` 仍指向第二次 key 的 1 基起始位置；`message` 中首次定义位置现在包含逻辑 `source`。完整格式化结果为 `<synthetic>:3:3: metadata.owner: duplicate-mapping-key: duplicate mapping key 'owner' at metadata.owner; first defined at <synthetic>:2:3`。
+- 原型收集本次遍历发现的全部重复 key 诊断，并按 `(line, column, path, code, message)` 升序排列，主顺序因此是第二次 key 的源码位置。两个分别为 `zeta.owner`、`alpha.owner` 的合成重复 key 按 `(3, 3)`、`(6, 3)` 排列，没有按路径字母序改成 `alpha.owner` 在前。
+- `spikes/spike-06-yaml-hardening/tests/test_重复_mapping_key_的拒绝与定位.py` 精确断言诊断码、第二次 key 行列、完整消息、两个诊断的顺序，以及同一输入两次加载的诊断和格式化文本相等。
+- 在仓库根目录实际运行 `python -m unittest discover -s spikes/spike-06-yaml-hardening/tests -v`，结果为 `Ran 3 tests`、`OK`。测试仅使用本地合成数据，没有调用外部模型、付费 API 或公网服务。
+
+### 限制
+
+- 实测范围仅是未加引号的普通字符串 key、两个有效/无效小文档和新增的双重复 key 文档；没有验证带引号 key、Unicode 规范化、非字符串 key、merge key、复杂 key 或 YAML 语法错误。
+- 新增顺序案例的每个 mapping 都恰好出现两次同一 key；同一 key 出现三次及以上时的诊断数量与消息虽由当前实现决定，但本次没有独立测试覆盖。
+- 排序键是当前原型的显式实验规则；本次只验证两个不同源码位置及同一输入重复执行，不构成大规模、多文档或真实项目中的排序证据。
+- 上述测试数量与结果只对应 2026-12-03 的本次本地运行，不是性能结论，也不证明其他 Spike 或生产加载器行为。
+
+### 未验证假设
+
+- `duplicate-mapping-key`、消息措辞和排序键只是任务 1.6 的可替换实验契约，尚未经过真实用户可理解性、本地化或兼容性验证，不是已批准的 Specry 稳定 API。
+- 把逻辑 `source` 同时放入首次定义位置是否足以支持实际编辑器跳转尚未验证；当前只断言文本确定且坐标可定位。
+- 以第二次 key 位置作为主排序依据是否适用于未来错误恢复、多文档或其他诊断类型仍未决定，需要独立契约与证据。

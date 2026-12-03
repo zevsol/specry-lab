@@ -64,7 +64,14 @@ python -m json.tool spikes/spike-06-yaml-hardening/fixtures/重复-mapping-key-�
 | `expected.document` | 期望为 `null`，不向后续投影提供文档。 |
 | `expected.rejection_reason` | 明确记录拒绝原因：同一 mapping 重复定义普通字符串 key `owner`，必须拒绝第二次定义。 |
 | `expected.diagnostics` | 期望恰好一项诊断；`source` 为 `<synthetic>`，`path` 为 `metadata.owner`，1 基 `line` 和 `column` 分别为 `3`、`3`。 |
-| `expected.diagnostics[0].message_contains` | 期望消息同时包含重复 key `owner`、逻辑路径 `metadata.owner` 和首次定义位置 `2:3`；本任务不固定完整消息或诊断码。 |
+| `expected.diagnostics[0].message_contains` | 夹具要求消息同时包含重复 key `owner`、逻辑路径 `metadata.owner` 和首次定义位置 `2:3`；任务 1.6 的精确消息见下节。 |
+
+### 稳定诊断码、消息与排序（任务 1.6）
+
+- 当前实验诊断码固定为 `duplicate-mapping-key`；测试直接断言该字面值，而不是只排除其他错误码。
+- 上述无效夹具的精确 `message` 为 `duplicate mapping key 'owner' at metadata.owner; first defined at <synthetic>:2:3`。主位置仍是第二次 key 的 `<synthetic>:3:3`，完整 `str(diagnostic)` 同时包含主位置、路径、诊断码和首次定义位置。
+- 当前原型收集检测到的重复 key 诊断，并按 `(line, column, path, code, message)` 升序排列。新增测试以 `zeta.owner` 先于 `alpha.owner` 的源码位置断言精确顺序，并对同一输入重复加载比较诊断及格式化文本。
+- 这些规则仅是本 Spike 的实验契约，不是已批准的 Specry 生产 API 或长期诊断标准。
 
 ### 本地验证与观察结果
 
@@ -75,7 +82,7 @@ python -m json.tool spikes/spike-06-yaml-hardening/fixtures/重复-mapping-key-�
 python -m unittest discover -s spikes/spike-06-yaml-hardening/tests -v
 ```
 
-2026-12-03 本地运行结果：第一条命令成功解析并输出 JSON；第二条命令执行 2 项测试，结果为 `OK`。现有重复 key 测试使用与夹具等价的内联 YAML，尚未直接读取本无效夹具，因此测试通过不等于 `expected` 各字段已被逐项断言。
+任务 1.6 于 2026-12-03 实际运行第二条命令，执行 3 项测试，结果为 `OK`。现有重复 key 测试使用与夹具等价的内联 YAML，尚未直接读取本无效夹具，因此测试通过不等于 `expected` 各字段已被逐项断言。
 
 ### 限制
 
@@ -86,4 +93,4 @@ python -m unittest discover -s spikes/spike-06-yaml-hardening/tests -v
 ### 未验证假设
 
 - `expected.rejection_reason`、`message_contains` 及其余字段形状是本 Spike 的实验性夹具契约，不是已批准的长期 Schema。
-- 精确稳定诊断码、完整消息文本及其产品化语义留待后续任务验证；本案例不批准 Specry 生产 API、解析器选型或长期架构。
+- 任务 1.6 固定的诊断码、完整消息和排序规则仅在当前合成案例中验证；其真实用户可理解性、本地化与兼容性尚未验证。本案例不批准 Specry 生产 API、解析器选型或长期架构。

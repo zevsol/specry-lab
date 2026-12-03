@@ -28,7 +28,7 @@ class DuplicateMappingKeyTests(unittest.TestCase):
         self.assertEqual(fixture["expected"]["document"], result.document)
         self.assertEqual(fixture["expected"]["diagnostics"], result.diagnostics)
 
-    def test_duplicate_key_is_rejected_at_second_key_deterministically(self):
+    def test_duplicate_key_has_exact_code_location_and_message(self):
         source = "<synthetic>"
         yaml_text = "metadata:\n  owner: first\n  owner: second\n"
 
@@ -40,15 +40,69 @@ class DuplicateMappingKeyTests(unittest.TestCase):
         self.assertEqual(1, len(first.diagnostics))
 
         diagnostic = first.diagnostics[0]
-        self.assertNotEqual("duplicate-id", diagnostic.code)
+        self.assertEqual("duplicate-mapping-key", diagnostic.code)
         self.assertEqual(source, diagnostic.source)
         self.assertEqual("metadata.owner", diagnostic.path)
         self.assertEqual(3, diagnostic.line)
         self.assertEqual(3, diagnostic.column)
-        self.assertIn("owner", diagnostic.message)
-        self.assertIn("metadata.owner", diagnostic.message)
-        self.assertIn("2:3", diagnostic.message)
+        self.assertEqual(
+            "duplicate mapping key 'owner' at metadata.owner; "
+            "first defined at <synthetic>:2:3",
+            diagnostic.message,
+        )
+        self.assertEqual(
+            "<synthetic>:3:3: metadata.owner: duplicate-mapping-key: "
+            "duplicate mapping key 'owner' at metadata.owner; "
+            "first defined at <synthetic>:2:3",
+            str(diagnostic),
+        )
 
+        self.assertEqual(first.diagnostics, second.diagnostics)
+        self.assertEqual(
+            [str(item) for item in first.diagnostics],
+            [str(item) for item in second.diagnostics],
+        )
+
+    def test_multiple_diagnostics_have_exact_stable_source_order(self):
+        source = "<synthetic>"
+        yaml_text = (
+            "zeta:\n"
+            "  owner: first\n"
+            "  owner: second\n"
+            "alpha:\n"
+            "  owner: third\n"
+            "  owner: fourth\n"
+        )
+
+        first = load_document(yaml_text, source)
+        second = load_document(yaml_text, source)
+
+        self.assertIs(first.valid, False)
+        self.assertIsNone(first.document)
+        self.assertEqual(
+            [
+                (
+                    "duplicate-mapping-key",
+                    "zeta.owner",
+                    3,
+                    3,
+                    "duplicate mapping key 'owner' at zeta.owner; "
+                    "first defined at <synthetic>:2:3",
+                ),
+                (
+                    "duplicate-mapping-key",
+                    "alpha.owner",
+                    6,
+                    3,
+                    "duplicate mapping key 'owner' at alpha.owner; "
+                    "first defined at <synthetic>:5:3",
+                ),
+            ],
+            [
+                (item.code, item.path, item.line, item.column, item.message)
+                for item in first.diagnostics
+            ],
+        )
         self.assertEqual(first.diagnostics, second.diagnostics)
         self.assertEqual(
             [str(item) for item in first.diagnostics],

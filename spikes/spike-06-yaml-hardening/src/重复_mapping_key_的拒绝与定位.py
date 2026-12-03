@@ -36,18 +36,28 @@ def load_document(yaml_text: str, source: str) -> LoadResult:
         if node is None:
             return LoadResult(valid=True)
 
-        diagnostic = _find_duplicate_key(node, "", source)
-        if diagnostic is not None:
-            return LoadResult(valid=False, diagnostics=[diagnostic])
+        diagnostics = _find_duplicate_keys(node, "", source)
+        if diagnostics:
+            diagnostics.sort(
+                key=lambda item: (
+                    item.line,
+                    item.column,
+                    item.path,
+                    item.code,
+                    item.message,
+                )
+            )
+            return LoadResult(valid=False, diagnostics=diagnostics)
 
         return LoadResult(valid=True, document=loader.construct_document(node))
     finally:
         loader.dispose()
 
 
-def _find_duplicate_key(
+def _find_duplicate_keys(
     node: Node, path: str, source: str
-) -> Diagnostic | None:
+) -> list[Diagnostic]:
+    diagnostics: list[Diagnostic] = []
     if isinstance(node, MappingNode):
         seen: dict[str, ScalarNode] = {}
         for key_node, value_node in node.value:
@@ -63,28 +73,27 @@ def _find_duplicate_key(
                 if first_key_node is not None:
                     first_mark = first_key_node.start_mark
                     second_mark = key_node.start_mark
-                    return Diagnostic(
-                        code="duplicate-mapping-key",
-                        path=key_path,
-                        message=(
-                            f"duplicate mapping key {key!r} at {key_path}; "
-                            f"first defined at "
-                            f"{first_mark.line + 1}:{first_mark.column + 1}"
-                        ),
-                        source=source,
-                        line=second_mark.line + 1,
-                        column=second_mark.column + 1,
+                    diagnostics.append(
+                        Diagnostic(
+                            code="duplicate-mapping-key",
+                            path=key_path,
+                            message=(
+                                f"duplicate mapping key {key!r} at {key_path}; "
+                                f"first defined at {source}:"
+                                f"{first_mark.line + 1}:{first_mark.column + 1}"
+                            ),
+                            source=source,
+                            line=second_mark.line + 1,
+                            column=second_mark.column + 1,
+                        )
                     )
-                seen[key] = key_node
+                else:
+                    seen[key] = key_node
 
-            diagnostic = _find_duplicate_key(value_node, key_path, source)
-            if diagnostic is not None:
-                return diagnostic
+            diagnostics.extend(_find_duplicate_keys(value_node, key_path, source))
     elif isinstance(node, SequenceNode):
         for index, item in enumerate(node.value):
             item_path = f"{path}[{index}]" if path else f"[{index}]"
-            diagnostic = _find_duplicate_key(item, item_path, source)
-            if diagnostic is not None:
-                return diagnostic
+            diagnostics.extend(_find_duplicate_keys(item, item_path, source))
 
-    return None
+    return diagnostics
