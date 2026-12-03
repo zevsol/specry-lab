@@ -54,21 +54,41 @@
 | `expected_rejection` | object | 预期拒绝信息。 |
 | `expected_rejection.reason` | string | 拒绝原因：flow sequence 未闭合，解析器在输入结束前需要 `,` 或 `]`。 |
 
-### 预期拒绝
+### 预期拒绝与稳定诊断
 
-后续原型应拒绝整个 `source` 并说明未闭合的 flow sequence，不得返回部分 canonical YAML。本夹具不固定诊断码、精确位置或消息排序。
+`canonicalize()` 通过抛出 `CanonicalizationError` 拒绝整个 `source`，不返回部分 canonical YAML。异常的 `diagnostics` 是确定性排序的 `Diagnostic` 元组；每个诊断包含以下字段：
+
+| 字段 | 本夹具的精确值 | 含义 |
+| --- | --- | --- |
+| `code` | `invalid-yaml` | 稳定的 YAML 语法错误分类。 |
+| `path` | `$` | 文档根逻辑路径；语法解析失败时不推断不完整节点的更深路径。 |
+| `message` | `unclosed flow sequence; expected ',' or ']' before end of input` | 原型定义的固定消息，不直接暴露 PyYAML 的完整异常文本。 |
+| `line` | `2` | PyYAML `problem_mark` 的 1 起始行号。 |
+| `column` | `1` | PyYAML `problem_mark` 的 1 起始列号。 |
+
+`str(diagnostic)` 将位置并入消息，本夹具的精确结果为：
+
+```text
+<input>:2:1: $: invalid-yaml: unclosed flow sequence; expected ',' or ']' before end of input
+```
+
+多个诊断按行、列、诊断码、逻辑路径、消息排序；已知位置排在未知位置之前。其他未专门分类的 YAML 解析错误使用同一代码及固定消息 `invalid YAML syntax`，能取得标记时仍报告其行列。
 
 ### 观察结果
 
 - 外层夹具是有效 JSON，无效内容是 `invalid_field` 指向的 `source` 字段。
-- 本任务仅新增静态夹具和说明，没有增加无效输入行为测试，也不声明现有规范化器已经满足稳定诊断契约。
+- `tests/test_yaml_canonicalization.py` 使用本夹具断言精确错误码、路径、消息、`2:1` 位置、格式化消息和重复调用相等；另一个合成测试以不同输入顺序验证诊断排序。
+- 本地命令 `python -m unittest discover -s spikes/spike-12-dataflow-roundtrip/tests -v` 实际运行 3 项测试，结果为 `OK`。
 - 可用 `python -m json.tool spikes/spike-12-dataflow-roundtrip/fixtures/yaml-canonicalization-invalid.json` 验证外层夹具的 JSON 语法。
 
 ### 限制
 
 - 该反例只覆盖未闭合 flow sequence，不覆盖重复键、多文档、非字符串键、自定义 tag 或损坏编码。
+- `2:1` 是输入结束处的问题标记，不是未闭合 `[` 的 `1:4` 上下文标记；路径只定位到根节点。
+- 排序测试直接构造多个本地合成诊断。当前解析在首个语法错误处拒绝输入，没有实现或验证单次解析收集多个语法错误。
 - JSON 解析命令只验证夹具包装可解析，不验证 YAML 拒绝行为或诊断内容。
 
 ### 未验证假设
 
-- 精确诊断码、源位置和稳定排序仍待后续行为测试固定；本夹具的预期拒绝原因不构成生产 API 或 Specry 架构决定。
+- 假设单一 `invalid-yaml` 分类足以支持后续实验；是否满足真实恢复流程所需的错误细分尚未验证。
+- 假设当前排序键适合后续诊断展示；跨 PyYAML 版本的标记位置一致性和真实项目中的多诊断需求均未验证。本契约不构成生产 API 或 Specry 架构决定。
