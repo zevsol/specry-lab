@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "unicode_normalization": "NFC",
+  "pairs": [
+    {
+      "id": "mixed-percent-utf8-equivalent",
+      "boundary": "percent-encoding",
+      "left": "synthetic\\work\\repo\\docs\\caf%C3%A9.txt",
+      "right": "synthetic\\work\\repo\\docs\\café.txt",
+      "expected": {
+        "decision": "equivalent",
+        "reason": "canonical_match",
+        "left_canonical": "synthetic/work/repo/docs/café.txt",
+        "right_canonical": "synthetic/work/repo/docs/café.txt",
+        "diagnostic": null
+      }
+    },
+    {
+      "id": "mixed-percent-malformed-rejected",
+      "boundary": "percent-encoding",
+      "left": "synthetic\\work\\repo\\docs\\bad%2.txt",
+      "right": "synthetic\\work\\repo\\docs\\bad2.txt",
+      "expected": {
+        "decision": "reject",
+        "reason": "malformed_percent_encoding",
+        "left_canonical": null,
+        "right_canonical": null,
+        "diagnostic": {
+          "member": "left",
+          "offset": 28,
+          "message": "left[28]: percent-encoding 在 '%' 后必须恰好包含两个十六进制数字。"
+        }
+      }
+    },
+    {
+      "id": "mixed-percent-invalid-utf8-rejected",
+      "boundary": "percent-encoding",
+      "left": "synthetic\\work\\repo\\docs\\%FF.txt",
+      "right": "synthetic\\work\\repo\\docs\\.txt",
+      "expected": {
+        "decision": "reject",
+        "reason": "invalid_percent_utf8",
+        "left_canonical": null,
+        "right_canonical": null,
+        "diagnostic": {
+          "member": "left",
+          "offset": 25,
+          "message": "left[25]: percent-decoded 字节不是有效 UTF-8。"
+        }
+      }
+    },
+    {
+      "id": "mixed-percent-encoded-separator-rejected",
+      "boundary": "percent-encoding",
+      "left": "synthetic\\work\\repo\\docs%2Fguide.md",
+      "right": "synthetic\\work\\repo\\docs\\guide.md",
+      "expected": {
+        "decision": "reject",
+        "reason": "encoded_separator",
+        "left_canonical": null,
+        "right_canonical": null,
+        "diagnostic": {
+          "member": "left",
+          "offset": 24,
+          "message": "left[24]: percent-encoding 不得引入 '/' 或 '\\' 路径分隔符。"
+        }
+      }
+    },
+    {
+      "id": "mixed-unicode-nfc-nfd-equivalent",
+      "boundary": "unicode-normalization",
+      "left": "synthetic\\work\\repo\\docs\\café.txt",
+      "right": "synthetic\\work\\repo\\docs\\café.txt",
+      "expected": {
+        "decision": "equivalent",
+        "reason": "canonical_match",
+        "left_canonical": "synthetic/work/repo/docs/café.txt",
+        "right_canonical": "synthetic/work/repo/docs/café.txt",
+        "diagnostic": null
+      }
+    },
+    {
+      "id": "mixed-unicode-compatibility-mismatch-rejected",
+      "boundary": "unicode-normalization",
+      "left": "synthetic\\work\\repo\\docs\\①.txt",
+      "right": "synthetic\\work\\repo\\docs\\1.txt",
+      "expected": {
+        "decision": "reject",
+        "reason": "canonical_mismatch",
+        "left_canonical": "synthetic/work/repo/docs/①.txt",
+        "right_canonical": "synthetic/work/repo/docs/1.txt",
+        "diagnostic": null
+      }
+    },
+    {
+      "id": "mixed-uniform-separator-equivalent",
+      "boundary": "mixed-separator",
+      "left": "synthetic\\work\\repo\\docs\\guide.md",
+      "right": "synthetic/work/repo/docs/guide.md",
+      "expected": {
+        "decision": "equivalent",
+        "reason": "canonical_match",
+        "left_canonical": "synthetic/work/repo/docs/guide.md",
+        "right_canonical": "synthetic/work/repo/docs/guide.md",
+        "diagnostic": null
+      }
+    },
+    {
+      "id": "mixed-within-one-path-rejected",
+      "boundary": "mixed-separator",
+      "left": "synthetic\\work\\repo\\docs\\draft/guide.md",
+      "right": "synthetic/work/repo/docs/draft/guide.md",
+      "expected": {
+        "decision": "reject",
+        "reason": "mixed_separator",
+        "left_canonical": null,
+        "right_canonical": null,
+        "diagnostic": {
+          "member": "left",
+          "offset": 30,
+          "message": "left[30]: 同一路径不得混用 '/' 和 '\\' 分隔符。"
+        }
+      }
+    }
+  ]
+}
