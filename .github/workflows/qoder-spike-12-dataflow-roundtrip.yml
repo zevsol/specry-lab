@@ -9,7 +9,7 @@ on:
         type: number
         default: 0
       start_pool_slot:
-        description: "First credential slot in this worker's pool (1-5)"
+        description: "First credential slot in this worker's pool (1-4)"
         required: false
         type: number
         default: 1
@@ -48,8 +48,7 @@ jobs:
           max-tasks: ${{ inputs.max_tasks }}
           start-pool-slot: ${{ inputs.start_pool_slot }}
           gh-token: ${{ secrets.GITHUB_TOKEN }}
-          qoder-token-1: ${{ secrets.QODER_TOKEN_31 }}
-          qoder-token-2: ${{ secrets.QODER_TOKEN_32 }}
-          qoder-token-3: ${{ secrets.QODER_TOKEN_33 }}
-          qoder-token-4: ${{ secrets.QODER_TOKEN_34 }}
-          qoder-token-5: ${{ secrets.QODER_TOKEN_35 }}
+          qoder-token-1: ${{ secrets.Q25 }}
+          qoder-token-2: ${{ secrets.Q26 }}
+          qoder-token-3: ${{ secrets.Q27 }}
+          qoder-token-4: ${{ secrets.Q28 }}

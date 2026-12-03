@@ -48,8 +48,8 @@ jobs:
           max-tasks: ${{ inputs.max_tasks }}
           start-pool-slot: ${{ inputs.start_pool_slot }}
           gh-token: ${{ secrets.GITHUB_TOKEN }}
-          qoder-token-1: ${{ secrets.QODER_TOKEN_46 }}
-          qoder-token-2: ${{ secrets.QODER_TOKEN_47 }}
-          qoder-token-3: ${{ secrets.QODER_TOKEN_48 }}
-          qoder-token-4: ${{ secrets.QODER_TOKEN_49 }}
-          qoder-token-5: ${{ secrets.QODER_TOKEN_50 }}
+          qoder-token-1: ${{ secrets.Q35 }}
+          qoder-token-2: ${{ secrets.Q36 }}
+          qoder-token-3: ${{ secrets.Q37 }}
+          qoder-token-4: ${{ secrets.Q38 }}
+          qoder-token-5: ${{ secrets.Q39 }}

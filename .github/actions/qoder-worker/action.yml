@@ -1,5 +1,5 @@
 name: Qoder research worker
-description: Run one isolated Specry OpenSpec queue with a five-seat credential failover pool.
+description: Run one isolated Specry OpenSpec queue with an up-to-five-seat credential failover pool.
 inputs:
   worker-id:
     description: Stable worker number used in logs and temporary config paths.

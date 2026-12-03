@@ -1,33 +1,33 @@
 # Qoder research workers
 
-These ten independent workflow_dispatch workflows each own one OpenSpec queue, one output branch, and one non-overlapping five-seat Qoder credential pool. They can run concurrently, subject to the repository and organization Actions runner limits.
+These ten independent workflow_dispatch workflows each own one OpenSpec queue, one output branch, and one non-overlapping pool of three to five Qoder seats. They can run concurrently, subject to the repository and organization Actions runner limits.
 
 | Worker | Workflow | OpenSpec queue | Output branch | Qoder secrets |
 | --- | --- | --- | --- | --- |
-| 01 | qoder-spike-06-yaml-hardening.yml | spike-06-yaml-hardening | feat/qoder-worker-01-yaml-hardening | QODER_TOKEN_1–QODER_TOKEN_5 |
-| 02 | qoder-spike-07-path-linter-portability.yml | spike-07-path-linter-portability | feat/qoder-worker-02-path-linter-portability | QODER_TOKEN_6–QODER_TOKEN_10 |
-| 03 | qoder-spike-08-decomposer-validator.yml | spike-08-decomposer-validator | feat/qoder-worker-03-decomposer-validator | QODER_TOKEN_11–QODER_TOKEN_15 |
-| 04 | qoder-spike-09-runner-reliability.yml | spike-09-runner-reliability | feat/qoder-worker-04-runner-reliability | QODER_TOKEN_16–QODER_TOKEN_20 |
-| 05 | qoder-spike-10-integration-evidence.yml | spike-10-integration-evidence | feat/qoder-worker-05-integration-evidence | QODER_TOKEN_21–QODER_TOKEN_25 |
-| 06 | qoder-spike-11-topology-benchmarks.yml | spike-11-topology-benchmarks | feat/qoder-worker-06-topology-benchmarks | QODER_TOKEN_26–QODER_TOKEN_30 |
-| 07 | qoder-spike-12-dataflow-roundtrip.yml | spike-12-dataflow-roundtrip | feat/qoder-worker-07-dataflow-roundtrip | QODER_TOKEN_31–QODER_TOKEN_35 |
-| 08 | qoder-spike-13-unit-identity-migration.yml | spike-13-unit-identity-migration | feat/qoder-worker-08-unit-identity-migration | QODER_TOKEN_36–QODER_TOKEN_40 |
-| 09 | qoder-spike-14-ux-validation-kit.yml | spike-14-ux-validation-kit | feat/qoder-worker-09-ux-validation-kit | QODER_TOKEN_41–QODER_TOKEN_45 |
-| 10 | qoder-spike-15-project-site.yml | spike-15-project-site | feat/qoder-worker-10-project-site | QODER_TOKEN_46–QODER_TOKEN_50 |
+| 01 | qoder-spike-06-yaml-hardening.yml | spike-06-yaml-hardening | feat/qoder-worker-01-yaml-hardening | Q1–Q4 |
+| 02 | qoder-spike-07-path-linter-portability.yml | spike-07-path-linter-portability | feat/qoder-worker-02-path-linter-portability | Q5–Q8 |
+| 03 | qoder-spike-08-decomposer-validator.yml | spike-08-decomposer-validator | feat/qoder-worker-03-decomposer-validator | Q9–Q12 |
+| 04 | qoder-spike-09-runner-reliability.yml | spike-09-runner-reliability | feat/qoder-worker-04-runner-reliability | Q13–Q16 |
+| 05 | qoder-spike-10-integration-evidence.yml | spike-10-integration-evidence | feat/qoder-worker-05-integration-evidence | Q17–Q20 |
+| 06 | qoder-spike-11-topology-benchmarks.yml | spike-11-topology-benchmarks | feat/qoder-worker-06-topology-benchmarks | Q21–Q24 |
+| 07 | qoder-spike-12-dataflow-roundtrip.yml | spike-12-dataflow-roundtrip | feat/qoder-worker-07-dataflow-roundtrip | Q25–Q28 |
+| 08 | qoder-spike-13-unit-identity-migration.yml | spike-13-unit-identity-migration | feat/qoder-worker-08-unit-identity-migration | Q29–Q31 |
+| 09 | qoder-spike-14-ux-validation-kit.yml | spike-14-ux-validation-kit | feat/qoder-worker-09-ux-validation-kit | Q32–Q34 |
+| 10 | qoder-spike-15-project-site.yml | spike-15-project-site | feat/qoder-worker-10-project-site | Q35–Q39 |
 
 ## Credential rotation and parallelism
 
-Each workflow uses its first configured token until Qoder reports an authentication, quota, or rate-limit failure, then rotates through the remaining four tokens in that worker's pool. The pools do not overlap. This gives up to ten simultaneous Qoder sessions; the five tokens inside one pool are sequential failover, not five simultaneous sessions. Empty secrets are skipped. If a task is in progress when a worker reaches its soft runtime limit, it relays the queue to the next non-empty slot.
+Each workflow uses its first configured token until Qoder reports an authentication, quota, or rate-limit failure, then rotates through the remaining tokens in that worker's pool. The pools do not overlap. This gives up to ten simultaneous Qoder sessions; members of one pool are sequential failover, not simultaneous sessions. Empty secrets are skipped. If a task is in progress when a worker reaches its soft runtime limit, it relays the queue to the next non-empty slot.
 
 Every Qoder call remains pinned to Kimi-K3.1-Pro, max reasoning effort, and a 1,000,000-token context window. The workflows use synthetic/local data and must not call external paid APIs.
 
 ## Workload estimate
 
-The previous five queues contained about five tasks per worker, and the user observed roughly 400 credits consumed per account. Scaling the task count by 3,000 / 400 gives about 38 tasks per seat. This wave therefore prepares 190 tasks per worker (19 topics × 10 checkable steps), or 1,900 task rows across 50 seats. It is an estimate from one observed run, not a promise that every seat will consume exactly 3,000 credits. Actual usage, task duration, and whether a pool reaches all five accounts will vary. Check Qoder's account usage during the run.
+The previous five queues contained about five tasks per worker, and the user observed roughly 400 credits consumed per account. Scaling the task count by 3,000 / 400 gives about 38 tasks per seat. This wave therefore prepares 190 tasks per worker (19 topics × 10 checkable steps), or 1,900 task rows across 39 seats (about 49 rows per seat). The ratio-based baseline is about 1,482 rows, so the queue has roughly 28% headroom for usage variation, retries, or uneven account consumption. It is an estimate from one observed run, not a promise that every seat will consume exactly 3,000 credits. Actual usage, task duration, and whether a pool reaches every account in its pool will vary. Check Qoder's account usage during the run.
 
 ## Start the workers
 
-1. Create QODER_TOKEN_26 through QODER_TOKEN_50 before dispatch; the first 25 secrets were already configured.
+1. Confirm the repository contains all 39 secrets, Q1 through Q39, before dispatch.
 2. Open Actions and dispatch each of the ten Qoder Worker workflows from main.
 3. Use max_tasks=0 and start_pool_slot=1 to drain each queue and let quota failover/timeout relay work automatically.
 4. Review each worker's branch and pull request before merging. Workers are isolated by output directory and branch.

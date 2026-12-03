@@ -2,9 +2,9 @@
 
 > For agentic workers: Use the assigned OpenSpec change and existing qoder-worker action. Work only on the paths named by that worker.
 
-**Goal:** Prepare ten independent, useful Specry work queues using 50 non-overlapping Qoder seat secrets, with worker 10 dedicated to a deployable GitHub Pages site.
+**Goal:** Prepare ten independent, useful Specry work queues using 39 non-overlapping Qoder seat secrets, with worker 10 dedicated to a deployable GitHub Pages site.
 
-**Architecture:** Ten workflow_dispatch workflows each run one isolated OpenSpec queue and one five-secret failover pool. The shared action remains pinned to Kimi-K3.1-Pro, max reasoning, and a 1,000,000-token context. Worker 10 builds the static site inside its isolated spike directory; a separate Pages workflow deploys that subdirectory only when manually triggered.
+**Architecture:** Ten workflow_dispatch workflows each run one isolated OpenSpec queue and one failover pool of three to five secrets. The shared action remains pinned to Kimi-K3.1-Pro, max reasoning, and a 1,000,000-token context. Worker 10 builds the static site inside its isolated spike directory; a separate Pages workflow deploys that subdirectory only when manually triggered.
 
 **Tech Stack:** GitHub Actions YAML, Python composite-action runner, OpenSpec Markdown, static HTML/CSS/JavaScript, GitHub Pages.
 
@@ -12,11 +12,11 @@
 
 ## Global Constraints
 
-- Map secrets QODER_TOKEN_1 through QODER_TOKEN_50 exactly once across ten pools of five.
+- Map secrets Q1 through Q39 exactly once across ten non-overlapping pools of three to five.
 - Keep Kimi-K3.1-Pro, max reasoning, and 1,000,000-token context.
 - Keep each worker's outputs isolated under its own docs/research/spike-NN-* and spikes/spike-NN-* paths.
 - Use synthetic/local data only. Do not call paid external APIs or claim research/user outcomes that were not observed.
-- Each queue contains 190 atomic tasks (19 topics × 10 checkable steps) to scale from the observed ~400 credits per account toward the 3,000-credit seat size. This is a workload estimate, not a guarantee of exact quota consumption.
+- Each queue contains 190 atomic tasks (19 topics × 10 checkable steps) to scale from the observed ~400 credits per account toward the 3,000-credit seat size; 1,900 rows leave headroom over the 1,482-row ratio estimate. This is a workload estimate, not a guarantee of exact quota consumption.
 - Pages deployment is manually triggered after site review and merge.
 
 ## Review Focus
@@ -42,7 +42,7 @@ Files: openspec/changes/spike-06-* through spike-15-*
 Files: .github/workflows/qoder-spike-06-* through qoder-spike-15-*
 
 - Remove the five completed worker entry points.
-- Create ten manual worker workflows with isolated branches and five-secret pools, covering 1–50 without overlap.
+- Create ten manual worker workflows with isolated branches and three-to-five-secret pools, covering Q1–Q39 without overlap.
 - Preserve independent concurrency groups, automatic quota failover, and timeout relay.
 
 ### Task 3: Add manual GitHub Pages deployment
@@ -62,6 +62,6 @@ File: .github/workflows/README.md
 
 ### Task 5: Review and deliver
 
-- Validate the ten workflow mappings, 1–50 secret coverage, 190-task queue counts, and OpenSpec artifacts.
+- Validate the ten workflow mappings, Q1–Q39 secret coverage, 190-task queue counts, and OpenSpec artifacts.
 - Confirm the site deployment trigger is manual-only and no worker is dispatched as part of this change.
 - Commit and push the branch, then open a reviewable PR against main.
