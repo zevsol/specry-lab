@@ -109,6 +109,55 @@ class DataFormatSelectionMatrixTests(unittest.TestCase):
         self.assertEqual(first_result, expected)
         self.assertEqual(second_result, expected)
 
+    def test_empty_formats_boundary_returns_empty_result(self):
+        fixture_path = SPIKE_DIR / "fixtures" / "数据格式选择矩阵-boundary-empty.json"
+        with fixture_path.open(encoding="utf-8") as fixture_file:
+            document = json.load(fixture_file)
+
+        expected = {"formats": [], "diagnostics": []}
+
+        self.assertEqual(matrix.build_matrix(document), expected)
+
+    def test_unicode_boundary_uses_code_point_order_without_normalization(self):
+        fixture_path = SPIKE_DIR / "fixtures" / "数据格式选择矩阵-boundary-unicode.json"
+        with fixture_path.open(encoding="utf-8") as fixture_file:
+            document = json.load(fixture_file)
+
+        expected = {
+            "formats": [
+                {
+                    "format_id": "format.é",
+                    "source_path": (
+                        "docs/research/spike-10-integration-evidence/topics/"
+                        "数据格式选择矩阵.md"
+                    ),
+                    "input_contract": "组合序列 é 必须原样保留",
+                    "output_contract": "原样保留 Unicode 字段",
+                },
+                {
+                    "format_id": "format.é",
+                    "source_path": (
+                        "docs/research/spike-10-integration-evidence/topics/"
+                        "数据格式选择矩阵.md"
+                    ),
+                    "input_contract": "预组字符 é 与组合序列保持区分",
+                    "output_contract": "原样保留 Unicode 字段",
+                },
+                {
+                    "format_id": "format.😀",
+                    "source_path": (
+                        "docs/research/spike-10-integration-evidence/topics/"
+                        "数据格式选择矩阵.md"
+                    ),
+                    "input_contract": "补充平面字符 😀 参与码点排序",
+                    "output_contract": "原样保留 Unicode 字段",
+                },
+            ],
+            "diagnostics": [],
+        }
+
+        self.assertEqual(matrix.build_matrix(document), expected)
+
 
 if __name__ == "__main__":
     unittest.main()

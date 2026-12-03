@@ -1,0 +1,22 @@
+{
+  "formats": [
+    {
+      "format_id": "format.é",
+      "source_path": "docs/research/spike-10-integration-evidence/topics/数据格式选择矩阵.md",
+      "input_contract": "预组字符 é 与组合序列保持区分",
+      "output_contract": "原样保留 Unicode 字段"
+    },
+    {
+      "format_id": "format.😀",
+      "source_path": "docs/research/spike-10-integration-evidence/topics/数据格式选择矩阵.md",
+      "input_contract": "补充平面字符 😀 参与码点排序",
+      "output_contract": "原样保留 Unicode 字段"
+    },
+    {
+      "format_id": "format.é",
+      "source_path": "docs/research/spike-10-integration-evidence/topics/数据格式选择矩阵.md",
+      "input_contract": "组合序列 é 必须原样保留",
+      "output_contract": "原样保留 Unicode 字段"
+    }
+  ]
+}
