@@ -246,3 +246,40 @@ python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v
 - 暂定“每个案例只改变一个条件”便于后续归因，但真实消费者是否需要多错误组合、操作序列或更紧凑的 Patch 表示尚未验证。
 - 暂定 `format`、`kind`、`path`、`document`、`from_type` 和 `to_type` 足以支持后续本地实验；该语料格式及其字段命名不是稳定或已批准的 Specry 契约。
 - 暂定这四类根数组及三种变异类别足以为任务 1.14 的 Schema/validator parity 提供输入；实际诊断聚合、排序和跨字段语义仍需后续实验验证。
+
+## 任务 1.12：root object 与引用/依赖图的 cross-field 回归
+
+### 方法与本地复现
+
+本节只记录可替换 Phase-0 原型的组合实验，不批准 Specry Schema、诊断协议或架构。`spikes/spike-08-decomposer-validator/src/topic_01_cross_field.py` 提供独立组合入口：先调用本主题 `root_object_与_additional_properties.py` 的根类型/额外属性检查，再调用仓库现有 `spikes/spike-03-decomposer-contract/validator.py` 的结构与引用目标存在性检查。非对象根值只返回一次 `invalid_document`，避免两个入口重复报告同一根错误。除此之外，本任务没有修改两个被组合的校验器。
+
+本地命名夹具为：
+
+- `spikes/spike-08-decomposer-validator/fixtures/topic-01-cross-field-valid.json`：一个 Idea、两个架构记录、一个 Flow 和两个 Task 的合成图，包含合法任务依赖；所有根属性均已声明。
+- `spikes/spike-08-decomposer-validator/fixtures/topic-01-cross-field-invalid.json`：在相同图上只加入额外根属性 `unexpected`，把 `/architecture/0/ideaRefs/0` 改为不存在的 Idea ID，并把 `/tasks/1/dependsOn/0` 改为不存在的 Task ID。
+
+回归测试位于 `spikes/spike-08-decomposer-validator/tests/test_topic_01_cross_field.py`。从仓库根目录运行：
+
+```bash
+python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v
+```
+
+### 观察结果
+
+- 无效夹具实际返回三项诊断：`unknown_root_property` 的路径为 `/unexpected`；来源想法的 `dangling_reference` 路径为 `/architecture/0/ideaRefs/0`；任务依赖的 `dangling_reference` 路径为 `/tasks/1/dependsOn/0`。路径分别定位额外根属性、触发悬空来源引用的数组元素和触发悬空依赖的数组元素，而不是只定位所属记录或根对象。
+- 有效夹具返回 `[]`。将两个任务倒序形成合法前向依赖后仍返回 `[]`，说明组合入口保留了先收集 ID 再检查依赖的既有行为。
+- 非对象根值只返回一个 `invalid_document`，路径为根路径 `""`。有效、无效和前向依赖案例均断言校验前后输入相等。
+- 2026-12-03 实际运行上述完整命令，结果为 **`Ran 21 tests`、`OK`**，无失败或跳过；其中本任务新增 4 项测试，既有 17 项测试仍通过。所有输入均为本地合成数据，没有调用外部模型、付费 API 或公网服务。
+
+### 任务 1.12 限制
+
+- 本实验组合的是根额外属性检查与 Spike 03 已实现的目标存在性检查，不是通用 JSON Schema 引擎，也没有新增嵌套 `additionalProperties`、全局 ID 唯一性、任务自依赖或 DAG 环路检测。
+- 无效夹具同时包含三类已知缺陷，只用于验证组合后诊断仍可定位；没有覆盖深度、超大数组、诊断数量上限或任意多错误排序，也不推断真实项目中的错误分布。
+- 当前输出顺序是根诊断在前、Spike 03 遍历诊断在后的本地组合结果；本任务没有定义跨所有校验主题的全局诊断排序协议。
+- 组合入口直接读取仓库内 Spike 03 原型，因此本次结果依赖该本地文件当前的已实现子集；没有验证它独立演化后的兼容策略，也没有执行外部技能/平台解析或验收断言。
+
+### 任务 1.12 未验证假设
+
+- 暂定把额外根属性与引用/依赖目标错误聚合返回，且保留各自 RFC 6901 路径；这是否是长期产品所需的聚合、首错或排序语义尚未验证。
+- 暂定复用 Spike 03 的 `dangling_reference` 分类和中文消息用于本实验；其长期稳定性、本地化及机器消费兼容性仍未决定。
+- 合法前向依赖与悬空目标检查只在这份固定合成图上得到回归验证；真实项目是否需要自依赖、环路、跨阶段引用或不同 ID 作用域规则仍是未决问题。

@@ -72,7 +72,7 @@ python -m json.tool spikes/spike-08-decomposer-validator/fixtures/root-object-�
 ### 限制
 
 - `python -m json.tool` 只证明 JSON 文本可解析，不证明符合或违反 Schema，也不执行 Spike 03 或 Spike 08 校验器。
-- 单元测试覆盖非对象根值、单个未知根属性、两个未知根属性在相反插入顺序下的精确诊断和排序，以及空名/`null` 值和 Unicode/保留字符属性名边界；尚未覆盖属性名长度上限、Unicode 规范化等价、嵌套字段、跨数组引用或未知字段与其他错误的组合。
+- 根对象专项测试覆盖非对象根值、单个未知根属性、两个未知根属性在相反插入顺序下的精确诊断和排序，以及空名/`null` 值和 Unicode/保留字符属性名边界；尚未覆盖属性名长度上限、Unicode 规范化等价或嵌套字段。跨数组引用及未知根字段与图错误的组合由任务 1.12 的独立组合原型另行覆盖。
 
 ### 未验证假设
 
@@ -98,3 +98,15 @@ python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v
 ```
 
 第一条命令默认覆盖 `fixtures/mutations/topic-01.json`；也可用 `--output` 指定隔离输出路径。2026-12-03 连续生成两次的 SHA-256 均为 `10696786cc36a6b7f57aa4cc712253dc7aa2bea0e3bb6350f769f9168a012326`，JSON 解析成功；完整测试实际为 `Ran 17 tests in 0.163s`、`OK`，其中新增 3 项语料测试。
+
+## 任务 1.12：cross-field 组合回归
+
+`src/topic_01_cross_field.py` 组合本主题的严格根属性检查和 Spike 03 的引用/任务依赖目标存在性检查。`fixtures/topic-01-cross-field-valid.json` 是有效合成图；`fixtures/topic-01-cross-field-invalid.json` 同时包含额外根属性、悬空来源想法引用和悬空任务依赖。`tests/test_topic_01_cross_field.py` 断言对应错误路径分别为 `/unexpected`、`/architecture/0/ideaRefs/0` 和 `/tasks/1/dependsOn/0`，并覆盖有效图、合法前向依赖、非对象根值不重复诊断及输入不变性。
+
+从仓库根目录运行：
+
+```bash
+python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v
+```
+
+2026-12-03 实际运行结果为 `Ran 21 tests`、`OK`。该组合仍是可替换 Phase-0 实验，不覆盖全局 ID 唯一性、自依赖或 DAG 环路，不构成 Specry 生产契约或架构批准；详细证据边界、限制和未验证假设见 `docs/research/spike-08-decomposer-validator/topics/root-object-与-additional-properties.md` 的任务 1.12 一节。
