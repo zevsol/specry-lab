@@ -1,0 +1,18 @@
+{
+  "capabilities": [
+    {
+      "capability_id": "spike-04.normalize-text",
+      "source_path": "docs/research/spike-04-capability-runners/findings.md",
+      "input_contract": "包含 text 的纯数据对象",
+      "output_contract": "规范化文本、字符计数或 invalid_input",
+      "evidence_status": "observed"
+    },
+    {
+      "capability_id": "spike-02.path-lint",
+      "source_path": "docs/research/spike-02-path-linter/findings.md",
+      "input_contract": "合成路径条目和显式规则配置",
+      "output_contract": "pass、reject、ambiguous 及可定位诊断",
+      "evidence_status": "observed"
+    }
+  ]
+}

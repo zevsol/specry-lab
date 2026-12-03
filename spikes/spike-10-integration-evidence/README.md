@@ -1,0 +1,50 @@
+# Spike-10 集成证据
+
+本目录当前仅包含“能力与证据目录”的本地有效合成夹具，用于验证可离线复现的合成证据契约。本工作是可替换的 Phase-0 Spike，不代表已批准的 Specry 架构或生产 API。
+
+## 能力与证据目录有效夹具
+
+- 夹具路径：`fixtures/能力与证据目录-valid.json`
+- 来源：`docs/research/spike-10-integration-evidence/topics/能力与证据目录.md:66-115`
+- 输入类型：纯 JSON 对象，不含传输层、函数或外部引用。
+- 用途：为后续任务 1.3、1.4 提供有效的候选输入。
+
+### 字段
+
+| 字段 | 类型与约束 | 含义 |
+| --- | --- | --- |
+| `capabilities` | 数组，根对象唯一字段 | 目录项集合；本夹具包含两个对象，每个对象必须有下列五个字段。 |
+| `capability_id` | 非空字符串，在当前数组内唯一 | 仅在当前目录内标识能力，不声明跨 Spike 的全局身份。 |
+| `source_path` | 非空字符串，指向仓库相对路径 | 支撑该目录项的本地证据来源。 |
+| `input_contract` | 非空字符串 | 对来源中能力输入的窄描述，不等同于完整 Schema。 |
+| `output_contract` | 非空字符串 | 对来源中能力输出的窄描述，不声称覆盖未测行为。 |
+| `evidence_status` | `observed` 或 `proposed` | `observed` 仅表示来源记录了本地合成观察；本夹具两项均为 `observed`。 |
+
+### 关系
+
+- 每个目录项将 `capability_id` 与其 `source_path`、`input_contract`、`output_contract`、`evidence_status` 绑定在一起；`source_path` 是其余描述的审查入口。
+- `capability_id` 在当前 `capabilities` 数组内必须唯一；不同 Spike 的同名 ID 不自动具有共同语义。
+- 各目录项彼此独立，无父子、包含或跨项引用关系；`source_path` 是仓库内文件定位符，不是运行时对象引用。
+- 本夹具故意将 `spike-04.normalize-text` 放在 `spike-02.path-lint` 之前，构成逆序输入。后续候选处理器按 `capability_id` Unicode 码点升序排序时，应仅调整顺序、保留五个字段的原值；有效输入的候选输出另含 `diagnostics: []`。该排序关系尚未在本任务中实现或验证。
+
+### 本地解析检查
+
+在仓库根目录运行：
+
+```sh
+python -m json.tool spikes/spike-10-integration-evidence/fixtures/能力与证据目录-valid.json
+```
+
+该命令只验证 JSON 可解析性；字段约束、引用完整性和排序行为不属于本次检查。
+
+### 观察结果
+
+任务 1.1 的证据基线（`docs/research/spike-10-integration-evidence/topics/能力与证据目录.md:20-41`）已经给出根对象、五个必填字段和两条逆序合成目录项。本夹具沿用该案例，不新增能力事实。
+
+### 限制
+
+本任务只新增有效夹具和说明，不实现目录处理器、诊断、引用校验或单元测试，也不重放被引用 Spike 的历史测试。夹具仅覆盖两个有效条目，不能代表真实项目分布或非法输入行为。
+
+### 未验证假设
+
+`source_path` 与 `evidence_status: observed` 是否足以支持后续集成判断仍未验证；本夹具不证明证据新鲜、跨 Spike 兼容或生产批准。
