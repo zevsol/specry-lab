@@ -53,7 +53,7 @@
 - [x] 3.7 增加“身份和引用键交接”至少两个边界值的合成案例并实现预期处理；运行 python -m unittest discover -s spikes/spike-10-integration-evidence/tests -v，验收：空值、上限或 Unicode 等边界由测试明确断言。
 - [x] 3.8 在 docs/research/spike-10-integration-evidence/comparisons/身份和引用键交接.md 用同一组固定合成输入比较两种处理策略；验收：表格列出输入、观察、取舍和结论限制，且本地命令可重放。
 - [x] 3.9 在 spikes/spike-10-integration-evidence/benchmarks/bench_身份和引用键交接.py 建立可重复规模阶梯并记录“身份和引用键交接”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
-- [ ] 3.10 在 docs/research/spike-10-integration-evidence/findings/身份和引用键交接.md 总结“身份和引用键交接”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-10-integration-evidence/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
+- [x] 3.10 在 docs/research/spike-10-integration-evidence/findings/身份和引用键交接.md 总结“身份和引用键交接”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-10-integration-evidence/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
 - [ ] 3.11 为该主题建立有来源路径的 evidence ledger 增量并记录冲突项；验收：docs/research/spike-10-integration-evidence/topics/topic-03-ledger.md 区分事实、推断和未知。
 - [ ] 3.12 组合该主题与另一已合并 Spike 的契约，新增一条 cross-spike 纵向路径；验收：docs/research/spike-10-integration-evidence/scenarios/topic-03-handoff.md 列出输入、输出和失败边界。
