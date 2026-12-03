@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "path_syntax": "url-percent-escape-lexical",
+  "cases": [
+    {
+      "id": "malformed-short-escape",
+      "path": "docs/bad%2.txt",
+      "invalid_field": "path",
+      "expected_rejection_reason": "path 中偏移 8 的 '%' 后只有 '2' 一个 ASCII 十六进制数字，随后即 '.'，违反每个 '%' 后必须恰好有两个 ASCII 十六进制数字的候选输入约束。"
+    }
+  ]
+}

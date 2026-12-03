@@ -1,6 +1,6 @@
 # Spike-07：路径检查器可移植性
 
-本目录包含可替换的 Phase-0 合成实验材料，不代表已批准的 Specry 架构、生产 API 或仓库安全策略。当前包含“POSIX dot segment 归一化”的有效/无效输入夹具与候选归一化实现、“Windows drive 与根目录语义”的有效/无效输入夹具、“UNC 网络路径识别”的有效/无效输入夹具、“混合斜杠规范化”的有效/无效输入夹具，以及“URL percent escape 解码策略”的有效输入夹具。
+本目录包含可替换的 Phase-0 合成实验材料，不代表已批准的 Specry 架构、生产 API 或仓库安全策略。当前包含“POSIX dot segment 归一化”的有效/无效输入夹具与候选归一化实现、“Windows drive 与根目录语义”的有效/无效输入夹具、“UNC 网络路径识别”的有效/无效输入夹具、“混合斜杠规范化”的有效/无效输入夹具，以及“URL percent escape 解码策略”的有效/无效输入夹具。
 
 ## URL percent escape 解码策略有效夹具（任务 5.2）
 
@@ -44,6 +44,35 @@ python -m json.tool spikes/spike-07-path-linter-portability/fixtures/url-percent
 ```
 
 该命令只验证 JSON 语法，不验证候选解码行为。
+
+## URL percent escape 解码策略无效夹具（任务 5.5）
+
+`fixtures/url-percent-escape-解码策略-invalid.json` 收录一个本地合成的明确无效输入。唯一无效字段是 `cases[0].path`，并由 `cases[0].invalid_field = "path"` 明确指出。其值 `docs/bad%2.txt` 在从零开始的偏移 `8` 处包含 `%`，其后只有 `2` 一个 ASCII 十六进制数字，随后即 `.`，违反每个 `%` 后必须恰好有两个 ASCII 十六进制数字的候选输入约束。
+
+本夹具复用有效夹具的 `schema_version`、`path_syntax`、`cases[].id` 和 `cases[].path`，并增加以下字段：
+
+| 字段 | 含义 |
+| --- | --- |
+| `cases[].invalid_field` | 相对当前案例对象的无效字段路径；本例为 `path`，对应 `cases[0].path`。 |
+| `cases[].expected_rejection_reason` | 预期拒绝原因；本例明确指出 `path` 中偏移 `8` 的 `%` 后不足两个 ASCII 十六进制数字。 |
+
+### 观察结果
+
+从仓库根目录实际运行下方 JSON 校验命令，退出码为 `0` 并输出格式化 JSON。该结果只证明夹具语法可解析，不是当前解码实现对无效输入的拒绝观察。
+
+### 限制
+
+`expected_rejection_reason` 是依据候选输入契约记录的预期，不是稳定诊断码、错误位置契约或当前 `decode_url_percent_escapes` 的实测输出。本任务不修改解码实现或行为测试；JSON 语法解析不验证该预期拒绝原因，也不访问文件系统或网络。
+
+### 未验证假设
+
+拒绝畸形 percent escape 及使用原始 `%` 的偏移定位缺陷来自本 Spike 的候选契约。这些规则是否适合长期 API、真实调用方或完整 URL 上下文尚未验证；本夹具不构成已批准的 Specry 架构、生产 API 或安全政策。
+
+### 本地验证
+
+```sh
+python -m json.tool spikes/spike-07-path-linter-portability/fixtures/url-percent-escape-解码策略-invalid.json
+```
 
 ## 混合斜杠规范化有效夹具（任务 4.2）
 
