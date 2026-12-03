@@ -44,7 +44,7 @@
 - [x] 2.18 在 docs/research/spike-06-yaml-hardening/findings/topic-02-closure.md 汇总 18 项任务中该主题产物与未验证限制；运行 python -m unittest discover -s spikes/spike-06-yaml-hardening/tests -v，验收：引用路径存在且完整 spike suite 通过。
 ## 3. 多文档分隔符语义
 
-- [ ] 3.1 在 docs/research/spike-06-yaml-hardening/topics/多文档分隔符语义.md 建立“多文档分隔符语义”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
+- [x] 3.1 在 docs/research/spike-06-yaml-hardening/topics/多文档分隔符语义.md 建立“多文档分隔符语义”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
 - [ ] 3.2 为“多文档分隔符语义”新增本地有效合成夹具 spikes/spike-06-yaml-hardening/fixtures/多文档分隔符语义-valid.json，并在 spikes/spike-06-yaml-hardening/README.md 说明字段和关系；验收：python -m json.tool spikes/spike-06-yaml-hardening/fixtures/多文档分隔符语义-valid.json 可解析。
 - [ ] 3.3 在 spikes/spike-06-yaml-hardening/tests/test_多文档分隔符语义.py 写预期行为测试，并在 spikes/spike-06-yaml-hardening/src/多文档分隔符语义.py 放置显式未实现 stub；运行 python -m unittest discover -s spikes/spike-06-yaml-hardening/tests -v，验收：失败点是预期行为断言而不是导入或语法错误。
 - [ ] 3.4 实现 spikes/spike-06-yaml-hardening/src/多文档分隔符语义.py 中处理“多文档分隔符语义”的确定性逻辑；运行 python -m unittest discover -s spikes/spike-06-yaml-hardening/tests -v，验收：前一项有效案例测试通过且结果与契约一致。
