@@ -1,0 +1,132 @@
+# unit ID 全局唯一性：证据基线
+
+## 范围
+
+本文对应任务 3.1，只建立“unit ID 全局唯一性”的可替换 Phase-0 证据基线，不批准 Specry 生产 API、存储格式、诊断协议或架构。路径均相对仓库根目录；证据来自当前仓库文件和本地合成数据，没有调用外部模型、付费 API 或公网服务。
+
+本 change 的研究边界见 `openspec/changes/spike-08-decomposer-validator/proposal.md:24-26`、`openspec/changes/spike-08-decomposer-validator/design.md:19-24`；仓库观察、合成结果、假设和未决决策的分类要求见 `openspec/changes/spike-08-decomposer-validator/specs/decomposer-contract-validation/spec.md:27-34`。
+
+## Evidence
+
+### 仓库来源路径与观察结果
+
+| 来源路径 | 可定位内容 | 仓库观察 |
+| --- | --- | --- |
+| `spikes/spike-03-decomposer-contract/decomposer-contract.schema.json:13-39` | 四个 unit 根数组 | `ideas`、`architecture`、`flows`、`tasks` 分别包含对应记录；这些数组没有声明 `uniqueItems`。即使对记录数组使用 `uniqueItems`，也不能直接等同于按 `id` 跨记录查重。 |
+| `spikes/spike-03-decomposer-contract/decomposer-contract.schema.json:41-62` | 公共 ID 与引用定义 | unit ID 只被约束为 `minLength: 1` 的字符串；`uniqueItems: true` 出现在 `references` 和 `optionalReferences` 上，约束的是引用数组元素，不是 unit 定义的全局 ID 唯一性。 |
+| `spikes/spike-03-decomposer-contract/decomposer-contract.schema.json:64-113` | Idea 与 Architecture 记录 | 两类对象均必填 `id`，并引用公共非空字符串定义；这里没有跨对象或跨数组的唯一性断言。 |
+| `spikes/spike-03-decomposer-contract/decomposer-contract.schema.json:158-213` | Flow 与 Task 记录 | 两类对象同样必填 `id`；Task 的 `dependsOn` 等引用字段不构成新的 unit 定义。 |
+| `spikes/spike-03-decomposer-contract/validator.py:144-177` | 手写 validator 的 ID 收集 | ID 按四个根数组分别放入四个 `set`；对象缺少 `id` 得到 `missing_id`，非字符串或空字符串得到 `invalid_id`，有效 ID 直接加入对应集合，此段没有重复检测分支。分类型集合也不会把同一 ID 的跨类型出现合并为一个全局命名空间。 |
+| `docs/research/spike-03-decomposer-contract/validator.md:5-15` | 校验器接口和遍历方式 | `validate_document(document)` 接收已解析值并返回诊断字典列表；所有对象 ID 先收集再检查任务依赖。这是只读手写子集，不是通用 JSON Schema 引擎。 |
+| `docs/research/spike-03-decomposer-contract/validator.md:33-39` | 已实现范围限制 | 既有研究明确列出“对象 ID 重复”未覆盖；精确诊断消息也尚不代表稳定协议。 |
+| `docs/research/spike-03-decomposer-contract/schema.md:84-95` | Schema 限制与命名假设 | 既有研究把跨数组 ID 唯一性留给后续校验器，并指出 `minLength: 1` 不排除纯空白字符串，ID 命名规则尚未确定。 |
+| `docs/research/spike-03-decomposer-contract/validator.md:41-46` | 未验证假设 | 既有研究明确指出“ID 唯一性作用域”未确定，不应从该 Spike 推断生产架构。 |
+
+### 输入契约
+
+现有材料包含两层不可混同的输入约定：
+
+1. **Schema 草案约定**：输入是 JSON 文档；unit 是 `ideas`、`architecture`、`flows`、`tasks` 四个数组中的记录对象。每类记录的 `id` 必填且为非空字符串。当前 Schema 没有声明这些 ID 在单个数组或四个数组之间唯一，因此“符合当前 Schema”不能推出“unit ID 全局唯一”。
+2. **Spike 03 手写 validator 实际输入**：`validate_document(document)` 接收已解析的 Python 值，不负责读取文件或解析 JSON 文本。它检查 ID 是否存在且为非空字符串，再按根数组分别收集；当前不把重复 ID 本身分类为错误。
+
+后续 Spike 08 验收例采用的**探索性工作定义**是：只把上述四类记录视为 unit 定义，把四类记录的 `id` 放入同一个全局命名空间；`ideaRefs`、`architectureRefs`、`flowRefs`、`dependsOn` 等字段中的 ID 是引用，不额外计为 unit 定义。这个工作定义不是现有 Schema 已表达的规则，也不是已批准产品语义。
+
+### 输出契约
+
+现有 `validate_document(document)` 返回诊断字典列表，每项具有 `code`、RFC 6901 `path` 和 `message`。没有诊断时返回 `[]`，但这只表示已实现子集未报告问题；尤其在当前未实现 ID 查重的情况下，`[]` 不能作为全局唯一性的证明。
+
+当前 ID 结构诊断使用 `missing_id` 或 `invalid_id`，路径指向对应记录的 `/id` 属性。仓库没有现成的重复 unit ID 诊断码、消息或排序约定。后续 Spike 08 的稳定诊断码和精确消息由任务 3.6 定义，本基线只要求验收例能判定重复是否被发现、定位是否正确以及输入是否保持不变。
+
+### 本地合成观察
+
+以下只读探测从仓库根目录执行；`-I -B` 避免写入字节码，未创建夹具、原型或测试文件。`valid` 同时作为下文 Acceptance 的共同有效输入：
+
+```bash
+python -I -B - <<'PY'
+import copy
+import json
+import runpy
+
+validate_document = runpy.run_path("spikes/spike-03-decomposer-contract/validator.py")["validate_document"]
+valid = {
+    "ideas": [{"id": "idea.synthetic.unique", "statement": "Synthetic idea."}],
+    "architecture": [{
+        "id": "architecture.synthetic.unique",
+        "ideaRefs": ["idea.synthetic.unique"],
+        "kind": "decision",
+        "status": "confirmed",
+        "statement": "Synthetic architecture decision.",
+    }],
+    "flows": [{
+        "id": "flow.synthetic.unique",
+        "architectureRefs": ["architecture.synthetic.unique"],
+        "description": "Synthetic flow.",
+    }],
+    "tasks": [{
+        "id": "task.synthetic.unique",
+        "flowRefs": ["flow.synthetic.unique"],
+        "description": "Synthetic task.",
+        "assertions": [{
+            "description": "Run a synthetic local check.",
+            "expected": "The synthetic check passes.",
+        }],
+    }],
+}
+within_tasks = copy.deepcopy(valid)
+within_tasks["tasks"].append(copy.deepcopy(within_tasks["tasks"][0]))
+across_collections = copy.deepcopy(valid)
+across_collections["tasks"][0]["id"] = across_collections["flows"][0]["id"]
+for name, document in (
+    ("valid", valid),
+    ("duplicate_within_tasks", within_tasks),
+    ("duplicate_across_collections", across_collections),
+):
+    before = copy.deepcopy(document)
+    diagnostics = validate_document(document)
+    print(json.dumps({
+        "case": name,
+        "diagnostics": diagnostics,
+        "unchanged": document == before,
+    }, ensure_ascii=False, sort_keys=True))
+PY
+```
+
+2026-12-03 实际输出：
+
+```jsonl
+{"case": "valid", "diagnostics": [], "unchanged": true}
+{"case": "duplicate_within_tasks", "diagnostics": [], "unchanged": true}
+{"case": "duplicate_across_collections", "diagnostics": [], "unchanged": true}
+```
+
+这三个结果只代表现有 Spike 03 validator 对内联合成输入的实际行为：两个重复案例均被静默接受。它们不表示 Spike 08 已实现查重，也不表示当前 Schema 已声明全局唯一性。
+
+## Unknown
+
+1. **全局唯一性的作用域尚未决定。**`docs/research/spike-03-decomposer-contract/validator.md:41-46` 明确将“ID 唯一性作用域”列为未确定项。当前 validator 按根数组分别建立 ID 集合，只描述了引用目标的查找实现，不能据此认定产品已经选择分类型命名空间；同样，任务名称中的“全局”也不构成跨四类记录共享命名空间的产品批准。下文 Acceptance 为形成可判定的隔离实验，暂采用四类 unit 共享命名空间，并用 A3 与分类型查重策略作区分；长期应采用全文档原始 ID 还是 `(collection, id)` 仍待独立决策。
+
+## Acceptance
+
+以下是后续 Spike 08 原型的**探索性验收预期**，不是当前 Spike 03 已满足的行为，也不是已批准产品契约。共同有效输入为上述 `valid` 值；每个无效案例都从它的深拷贝开始，只增加或修改指定 unit ID。遍历顺序暂按 `ideas`、`architecture`、`flows`、`tasks` 及各数组索引递增，重复诊断指向首次出现之后的那个 `/id` 属性。
+
+| 编号 | 合成输入变化 | 可判定预期输出 | 当前 Spike 03 观察 |
+| --- | --- | --- | --- |
+| A1 | 不修改共同有效输入；四个 unit ID 各不相同 | 返回 `[]`，且校验前后输入相等。 | 已满足：本地探测返回 `[]`，输入未变；这同时确认共同输入未触发其他已实现诊断。 |
+| A2 | 将 `/tasks/0` 深拷贝追加为 `/tasks/1`，两项因此都使用 `task.synthetic.unique`；其余内容不变 | 返回且仅返回一个重复 ID 诊断；`path == "/tasks/1/id"`，`code` 为非空字符串，`message` 明确包含重复值 `task.synthetic.unique`；输入不被修改。 | 未满足：本地探测返回 `[]`，同数组重复被忽略。 |
+| A3 | 只把 `/tasks/0/id` 改为已有 Flow ID `flow.synthetic.unique`，其余内容不变 | 返回且仅返回一个重复 ID 诊断；`path == "/tasks/0/id"`，`code` 为非空字符串，`message` 明确包含重复值 `flow.synthetic.unique`；输入不被修改。 | 未满足：本地探测返回 `[]`，跨数组重复被忽略。 |
+
+A2 可区分“检查重复”与“只收集 ID”，A3 进一步区分“每个数组各自查重”与“四类 unit 共享一个全局命名空间”。三例都断言诊断总数和输入不变性；非空 `code` 与消息包含重复值的判据足以验证可诊断性，同时避免在任务 3.1 提前固定任务 3.6 的精确诊断协议。
+
+## 限制
+
+- 证据只覆盖当前 Spike 03 Schema、手写 validator、既有研究说明和三个内联合成输入；未使用真实项目数据、外部 Schema 引擎、外部模型或网络服务。
+- 合成探测未覆盖空 ID、错误类型、多个重复组、同一 ID 出现三次以上、重复 JSON 键、畸形 JSON 文本、大小写、空白或 Unicode 规范化，也没有验证多错误排序、诊断数量上限或性能。
+- A1 的零诊断只表示当前手写子集接受该输入，不证明所有 Schema 约束均已由 validator 执行；A2 与 A3 的零诊断是当前缺少查重的观察，不是可接受性的产品结论。
+- 本任务只运行只读现状探测，没有创建 Spike 08 夹具、原型或单元测试；任务 3.1 未要求运行测试套件，因此本次没有运行 `python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v`。
+
+## 未验证假设
+
+- Acceptance 暂定把重复诊断定位到首次之后的 `/id` 属性；该定位方式仅用于后续隔离实验，长期是否报告全部出现位置、只报告首处或首错返回尚未验证。
+- 验收例暂定原始 ASCII 字符串精确相等即构成重复；真实 ID 是否需要大小写、空白、Unicode 规范化或转义规则尚未验证。
+- 本基线暂定复用 `code`、RFC 6901 `path` 和 `message` 的诊断形状；其长期机器消费、本地化及行列信息映射需求尚未评估。
+- 所有验收预期都以输入已完成 JSON 解析为前提；解析失败、重复键和非 JSON Python 值是否共用诊断协议不在本主题基线内。
