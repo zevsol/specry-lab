@@ -108,6 +108,35 @@ python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v
 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v
 ```
 
+## Windows drive 与根目录语义边界实验（任务 2.7）
+
+`tests/test_windows_drive_与根目录语义.py` 使用四个本地合成输入验证空串、长度上限两侧和 Unicode 原样保留。`src/windows_drive_与根目录语义.py` 中的 `MAX_PATH_CODE_POINTS = 4096` 是本实验自行声明的完整 `path` 上限，包含 drive 和 root，单位是 Python `len(path)` 计数的 Unicode code point，不是 UTF-16 code unit、UTF-8 字节数、操作系统路径上限或已批准的 Specry 限制。
+
+| 合成输入 | 预期处理 |
+| --- | --- |
+| 空字符串 | 分类函数抛出精确消息的 `ValueError`；诊断返回 `empty_path`，`offset = 0` 表示空输入的插入点。 |
+| `"C:\\" + "界" * 4093`，总长 4096 | 恰好达到实验上限；分类为 `drive-absolute`，`anchor = "C:\\"`，remainder 为 4093 个 `界`，诊断列表为空。 |
+| 上一输入再追加一个 `界`，总长 4097 | 分类函数抛出精确消息的 `ValueError`；诊断返回 `path_too_long`，指向首个越界 code point 的 `offset = 4096`。 |
+| `C:\e\u0301\📁\認証\🚀` | 保持 `C:\` anchor 和 `drive-absolute` 分类；remainder 逐字保留组合 acute accent、非 BMP 字符和汉字，不执行 Unicode normalization。 |
+
+### 观察结果
+
+从仓库根目录运行下方 `unittest` 命令，实际结果为 `Ran 28 tests`、`OK`。三个新增测试分别精确断言空串的异常消息和完整诊断、4096/4097 code point 上限两侧的完整分类或诊断，以及 Unicode 输入的六字段分类和空诊断列表；既有 25 项测试仍通过。空串和超长输入的诊断函数在边界处直接返回，不继续检查 remainder 中的其他词法缺陷。
+
+### 限制
+
+这些结果只覆盖本地合成字符串，不是 Windows 实机、文件系统或真实项目分布验证。4096/4097 边界只验证本实验常量，不断言 Windows `MAX_PATH`、扩展长度路径或任何操作系统限制。Unicode 案例只验证逐字保留，不验证 NFC/NFD 等价、大小写等价、保留设备名或文件身份。`classify_windows_drive_path` 仍不给出仓库边界 allow/reject 结论。
+
+### 未验证假设
+
+4096 code point 上限及其按完整输入计长的方式是否适合真实调用方尚未验证。`ValueError` 与结构化诊断并行、边界诊断短路的处理方式是否适合长期 API 尚未验证。普通 Unicode 段逐字保留是否满足后续规范化或跨平台碰撞要求也未决定；这些规则不构成已批准的 Specry 架构或生产 API。
+
+### 本地验证
+
+```sh
+python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v
+```
+
 ## POSIX dot segment 归一化有效夹具
 
 `fixtures/posix-dot-segment-归一化-valid.json` 收录证据基线 `docs/research/spike-07-path-linter-portability/topics/posix-dot-segment-归一化.md` 中的六个候选验收例。这里的 `N` 仅指该基线定义的纯词法归一化候选函数。
