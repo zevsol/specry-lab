@@ -176,3 +176,30 @@ PY
 - 四种算子、`spike-06-mutation-corpus/v1` 字段形状及期望诊断摘要只是任务 1.11 的可替换实验契约，不是已批准的 Specry 架构、生产 API 或长期 fixture Schema。
 - 以 NFC 等价构造重复变体沿用任务 1.7 的实验选择，尚未证明这是长期 YAML key 等价规则。
 - 固定种子与固定规模是否足以支持未来回归、兼容性或安全研究仍未验证；任何扩展都需要独立证据，不能把本次确定性结果解释为产品决策。
+
+## 任务 1.12 投影/引用组合回归记录（2026-12-03）
+
+### 仓库观察
+
+- `spikes/spike-01-yaml-projector/projector.py:8-25` 和 `:62-85` 显示，既有可替换实验先校验文档再投影，并按 operation、data node 和 edge 的 ID 关系排序；`spikes/spike-01-yaml-projector/loader.py:284-360` 显示引用列表逐项校验，缺失 ID 使用 `missing-reference`。这些只是相邻实验的静态参照，不是 Spike 06 已批准的架构。
+- 本次读取 `openspec/changes/spike-06-yaml-hardening/tasks.md` 时，同 Spike 的 alias、前向/悬空引用和投影输出顺序主题尚未提供可组合实现。因此新增 `spikes/spike-06-yaml-hardening/src/topic_01_projection_references.py` 作为任务 1.12 的窄范围组合适配器，而不是提前实现上述主题的完整契约。
+
+### 观察结果
+
+- 新增独立回归文件 `spikes/spike-06-yaml-hardening/tests/test_topic_01_projection_references.py`，只使用内联、本地合成 YAML。组合入口先调用本主题 `load_document()`；重复 key 诊断存在时不构造投影，无重复 key 时才检查 operation 的 `input_ids/output_ids` 是否指向已定义 data node。
+- 有效案例把 operations 写在 data_nodes 之前，并故意使用非排序 ID。测试逐项断言五个排序节点和五条排序 edge 的精确输入输出关系、空诊断以及两次执行结果相等，覆盖可在同一文档后段解析的引用。
+- 重复 key 案例包含 `operations[0].input_ids` 和 `operations[1].output_ids` 两处重复。测试精确断言 `projection is None`，以及两项 `duplicate-mapping-key` 按第二次 key 的源码位置 `(4,5)`、`(9,5)` 排列；路径字母序相反，因而可区分源码顺序与路径排序。完整消息中的首次定义位置分别为 `3:5`、`8:5`，两次执行结果相等。
+- 缺失引用案例故意让 `data.missing-z` 先于 `data.missing-a`。测试精确断言两项 `missing-reference` 仍按引用路径 `operations[0].input_ids[0]`、`[1]` 排列，消息保留对应输入 ID，位置字段为 `None`，且不返回投影；没有用消息字母序替代引用顺序。
+- 在仓库根目录实际运行 `python -m unittest discover -s spikes/spike-06-yaml-hardening/tests -v`，结果为 `Ran 14 tests in 0.186s`、`OK`。14 项由新增 3 项和既有 11 项组成；该耗时仅为本次命令输出，不是性能结论。测试没有调用外部模型、付费 API 或公网服务。
+
+### 限制
+
+- 组合适配器只覆盖本任务所需的 operation 到 data node 引用和 data-flow 节点/边投影；不覆盖 alias 深度、operation parent、tree、slice、impact 查询、多文档、schema 校验或生产加载流程。
+- 重复 key 与缺失引用分别由独立输入验证，没有在本任务中生成多缺陷边界组合；后者属于后续任务范围。缺失引用诊断尚无行列定位，测试明确固定的是当前 `None` 输出，而不是宣称定位能力已经完成。
+- 有效投影只有一个固定小图，缺失引用只有一个 operation 的两个输入；结果不能外推到真实项目分布、大型图、循环依赖、性能或其他 YAML 解析器。
+
+### 未验证假设
+
+- “重复 key 或缺失引用出现时阻断整个投影”、引用诊断按路径排序以及当前精简投影形状均为任务 1.12 的可替换实验选择，不是已批准的 Specry 生产 API、诊断 Schema 或长期架构。
+- data node 在 YAML 后段定义是否应被称为产品语义上的前向引用、是否所有引用都应支持这种顺序，仍需独立契约验证；本次只证明当前合成输入的确定性行为。
+- 将 Spike 01 的排序和 `missing-reference` 行为作为窄范围参照是否适合长期兼容策略尚未验证，不能由 14 项本地测试通过推定。
