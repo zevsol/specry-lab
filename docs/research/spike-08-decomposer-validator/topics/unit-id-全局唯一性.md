@@ -164,3 +164,50 @@ python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v
 - 暂定只把首次之后的定义报告为重复，并在消息中保留首次路径；长期是否报告所有出现位置、聚合每个重复组或首错返回尚未验证。
 - 暂定 `duplicate_unit_id`、当前中文消息模板和 `path` 字典序适合本隔离实验的机器断言；长期命名、本地化、跨版本兼容及新增诊断类别的排序规则尚未验证，也不是已批准的 Specry 决策。
 - 本任务不决定全文档 ID 与 `(collection, id)` 两种长期唯一性作用域，也不批准 Specry 生产 API、诊断协议或架构。
+
+## 任务 3.7：空值与 Unicode 边界实验
+
+### 合成案例与探索性预期处理
+
+本任务新增三个本地合成 JSON 夹具，并在 `spikes/spike-08-decomposer-validator/tests/test_unit_id_全局唯一性.py` 中直接断言边界构造、完整处理和输入不变性。这里的输入都是已解析 JSON 值；预期仅属于当前隔离的 unit ID 查重入口。
+
+| 夹具 | 固定边界 | 预期处理 |
+| --- | --- | --- |
+| `spikes/spike-08-decomposer-validator/fixtures/unit-id-全局唯一性-boundary-null.json` | Idea 与 Task 的 `id` 都为 `null` | 非字符串 ID 不进入 `seen_ids`，两个 `null` 不被报告为重复；返回 `[]`，输入保持不变。 |
+| `spikes/spike-08-decomposer-validator/fixtures/unit-id-全局唯一性-boundary-empty.json` | Idea 与 Task 的 `id` 都为空字符串 | 空字符串不进入 `seen_ids`，两个空值不被报告为重复；返回 `[]`，输入保持不变。 |
+| `spikes/spike-08-decomposer-validator/fixtures/unit-id-全局唯一性-boundary-unicode.json` | Idea ID 为 `unit.é.雪`（`é` 是 U+00E9），Architecture ID 为 `unit.é.雪`（`e` 后接 U+0301）；Flow 与 Task ID 都为 `流程.雪.🧪` | 前两者原始字符串不同但 NFC 规范化后相同，不合并为重复；后两者原始字符串精确相同，只诊断 `/tasks/0/id`，首次路径为 `/flows/0/id`，消息原样保留 `流程.雪.🧪`。 |
+
+`null` 测试用两个 `assertIsNone` 固定值，空字符串测试用两个 `assertEqual("", ...)` 固定值，两者都要求完整结果为 `[]` 且输入不变。Unicode 测试先断言两个规范化等价 ID 的原始字符串不相等、NFC 结果相等，再对精确重复项断言 `duplicate_unit_id`、路径和完整中文消息。这样零诊断不会被误读为“没有构造边界值”，Unicode 案例也能区分精确比较与规范化比较。
+
+`spikes/spike-08-decomposer-validator/src/unit_id_全局唯一性.py:11-13` 已有非字符串/空字符串守卫，字典键比较已提供原始字符串精确相等语义。新增预期测试在该实现下直接通过，因此本任务没有修改原型逻辑；这是一项仓库观察，不是额外架构决策。
+
+### 本地复现
+
+从仓库根目录运行：
+
+```bash
+python -m json.tool spikes/spike-08-decomposer-validator/fixtures/unit-id-全局唯一性-boundary-null.json
+python -m json.tool spikes/spike-08-decomposer-validator/fixtures/unit-id-全局唯一性-boundary-empty.json
+python -m json.tool spikes/spike-08-decomposer-validator/fixtures/unit-id-全局唯一性-boundary-unicode.json
+python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v
+```
+
+### 观察结果
+
+- 2026-12-03 实际运行上述三条 `python -m json.tool` 命令，三个新增夹具均解析成功。
+- 新增测试后实际运行完整 unittest 命令，结果为 **`Ran 82 tests in 1.717s`、`OK`**，无失败或跳过；相比修改前 79 项，新增 3 项分别为重复 `null`、重复空字符串和 Unicode 精确比较/规范化边界。既有 79 项也全部通过。
+- 所有输入都是固定本地合成数据；解析和测试未调用外部模型、付费 API 或公网服务。耗时只是本次命令输出，不是性能目标。
+
+### 限制
+
+- `null` 与空字符串案例中的 `[]` 仅表示本专项查重器没有产生重复诊断，不表示这些 ID 符合非空字符串 Schema，也不表示文档整体有效。两份夹具只修改两个 ID、保留其他字段，因此原引用可能不再指向现存有效 ID；它们不是引用或图校验夹具。
+- Unicode 案例只验证一对 NFC 等价的 Latin 字符和一组包含中文、Emoji 的精确重复；未覆盖 NFD/NFKC/NFKD 全矩阵、大小写折叠、空白 trim、不可见字符、易混淆字符或真实项目 ID 分布。
+- 当前 Schema 只有 `minLength: 1`，没有已确认的 ID 长度上限，因此本任务没有虚构“上限”数值；也未覆盖同一 ID 三次以上、畸形 JSON、重复 JSON 键、解析行列或性能。
+- `python -m json.tool` 只证明文本可解析；完整 82 项测试通过只证明当前本地回归结果，不证明完整 Schema parity、跨主题诊断协议或生产兼容性。
+
+### 未验证假设
+
+- 暂定 `null`、空字符串及其他非字符串 ID 的结构诊断由其他校验职责负责，本查重入口只跳过它们；长期是否由同一入口返回 `invalid_id`、如何聚合结构错误与重复错误尚未验证。
+- 暂定 unit ID 使用原始字符串精确相等，不做 Unicode 规范化、大小写折叠或空白清理；长期命名与等价规则仍未决定。
+- 暂定 Unicode 诊断消息保留原始 ID，且不另设转义或规范化表示；机器消费者、本地化及日志安全需求尚未评估。
+- 这些合成案例与预期不构成已批准的 Specry 生产 API、Schema、诊断协议或架构。

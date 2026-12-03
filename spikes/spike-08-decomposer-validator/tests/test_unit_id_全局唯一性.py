@@ -2,6 +2,7 @@ import copy
 import json
 from pathlib import Path
 import sys
+import unicodedata
 import unittest
 
 SPIKE_DIR = Path(__file__).resolve().parents[1]
@@ -39,6 +40,57 @@ class UnitIdGlobalUniquenessTests(unittest.TestCase):
 
         self.assertEqual([], validate_document(document))
         self.assertEqual(original, document)
+
+    def test_null_ids_do_not_produce_duplicate_diagnostics(self):
+        fixture_path = (
+            SPIKE_DIR / "fixtures" / "unit-id-全局唯一性-boundary-null.json"
+        )
+        with fixture_path.open(encoding="utf-8") as fixture_file:
+            document = json.load(fixture_file)
+        original = copy.deepcopy(document)
+
+        self.assertIsNone(document["ideas"][0]["id"])
+        self.assertIsNone(document["tasks"][0]["id"])
+        self.assertEqual([], validate_document(document))
+        self.assertEqual(original, document)
+
+    def test_empty_ids_do_not_produce_duplicate_diagnostics(self):
+        fixture_path = (
+            SPIKE_DIR / "fixtures" / "unit-id-全局唯一性-boundary-empty.json"
+        )
+        with fixture_path.open(encoding="utf-8") as fixture_file:
+            document = json.load(fixture_file)
+        original = copy.deepcopy(document)
+
+        self.assertEqual("", document["ideas"][0]["id"])
+        self.assertEqual("", document["tasks"][0]["id"])
+        self.assertEqual([], validate_document(document))
+        self.assertEqual(original, document)
+
+    def test_unicode_ids_use_exact_equality_without_normalization(self):
+        fixture_path = (
+            SPIKE_DIR / "fixtures" / "unit-id-全局唯一性-boundary-unicode.json"
+        )
+        with fixture_path.open(encoding="utf-8") as fixture_file:
+            document = json.load(fixture_file)
+        composed_id = document["ideas"][0]["id"]
+        decomposed_id = document["architecture"][0]["id"]
+
+        self.assertEqual("unit.é.雪", composed_id)
+        self.assertEqual("unit.é.雪", decomposed_id)
+        self.assertNotEqual(composed_id, decomposed_id)
+        self.assertEqual(
+            unicodedata.normalize("NFC", composed_id),
+            unicodedata.normalize("NFC", decomposed_id),
+        )
+        self.assertEqual("流程.雪.🧪", document["flows"][0]["id"])
+        self.assertEqual(document["flows"][0]["id"], document["tasks"][0]["id"])
+        self.assert_single_duplicate_diagnostic(
+            document,
+            "/tasks/0/id",
+            "流程.雪.🧪",
+            "/flows/0/id",
+        )
 
     def test_duplicate_id_within_one_collection_is_diagnosed_at_later_record(self):
         document = copy.deepcopy(self.valid_document)

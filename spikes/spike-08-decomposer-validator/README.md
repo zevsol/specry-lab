@@ -337,6 +337,18 @@ python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v
 
 首次定义按 `ideas`、`architecture`、`flows`、`tasks` 及各数组索引递增的固定遍历顺序确定；引用字段中的 ID 不参与查重。返回前全部诊断按 `path` 的字符串字典序升序排列。`tests/test_unit_id_全局唯一性.py` 对同数组与跨数组重复断言完整诊断字典，并对四组重复的精确顺序、根字段插入顺序反转后的相同结果及输入不变性作回归断言。
 
+### 边界合成案例（任务 3.7）
+
+本入口只负责非空字符串 ID 的重复诊断。`null` 与空字符串沿用现有守卫，不进入 `seen_ids`，也不在本入口新增 `invalid_id`；因此下表的 `[]` 只表示没有重复诊断，不表示 ID 或文档整体有效。
+
+| 夹具 | 边界输入 | 明确预期处理 |
+| --- | --- | --- |
+| `fixtures/unit-id-全局唯一性-boundary-null.json` | `/ideas/0/id` 与 `/tasks/0/id` 均为 `null` | 两个 `null` 不进入全局 ID 映射，不因同值产生 `duplicate_unit_id`；返回 `[]` 且不修改输入。 |
+| `fixtures/unit-id-全局唯一性-boundary-empty.json` | `/ideas/0/id` 与 `/tasks/0/id` 均为空字符串 | 两个空字符串不进入全局 ID 映射，不因同值产生 `duplicate_unit_id`；返回 `[]` 且不修改输入。 |
+| `fixtures/unit-id-全局唯一性-boundary-unicode.json` | Idea 使用 `unit.é.雪`，Architecture 使用原始字符串不同但 NFC 等价的 `unit.é.雪`；Flow 与 Task 均使用 `流程.雪.🧪` | 不做 Unicode 规范化合并，前两者不构成重复；后两者按原始字符串精确相等，只返回 `/tasks/0/id` 的 `duplicate_unit_id`，消息保留 Unicode 并指向首次路径 `/flows/0/id`。 |
+
+测试分别用 `assertIsNone`、空字符串相等断言和 NFC 等价/原始字符串不等断言固定边界构造；Unicode 案例还精确断言完整诊断字典及输入不变性。现有 `src/unit_id_全局唯一性.py` 已覆盖这些预期，本任务无需修改查重逻辑。
+
 ### 本地解析
 
 从仓库根目录运行：
@@ -344,21 +356,29 @@ python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v
 ```bash
 python -m json.tool spikes/spike-08-decomposer-validator/fixtures/unit-id-全局唯一性-valid.json
 python -m json.tool spikes/spike-08-decomposer-validator/fixtures/unit-id-全局唯一性-invalid.json
+python -m json.tool spikes/spike-08-decomposer-validator/fixtures/unit-id-全局唯一性-boundary-null.json
+python -m json.tool spikes/spike-08-decomposer-validator/fixtures/unit-id-全局唯一性-boundary-empty.json
+python -m json.tool spikes/spike-08-decomposer-validator/fixtures/unit-id-全局唯一性-boundary-unicode.json
+python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v
 ```
 
 ### 观察结果
 
-- 两个夹具使用固定的本地合成数据，分别对应证据基线 A1 和 A3，不依赖外部模型、付费 API、公网服务或真实项目资料。
-- 2026-12-03 运行上述两条 `python -m json.tool` 命令，两份 JSON 文本均解析成功。
+- 两个基础夹具使用固定的本地合成数据，分别对应证据基线 A1 和 A3；三个边界夹具同样是本地合成数据，不依赖外部模型、付费 API、公网服务或真实项目资料。
+- 2026-12-03 运行基础夹具的两条 `python -m json.tool` 命令，两份 JSON 文本均解析成功；任务 3.7 新增的三个边界夹具也分别解析成功。
 - 无效夹具仍有四个 unit 定义，但只有三个不同的 ID；三个引用字段及其目标保持不变，拒绝原因可单独归因于 `/tasks/0/id` 与 `/flows/0/id` 跨数组重复。
+- 2026-12-03 新增边界测试后实际运行完整套件，结果为 `Ran 82 tests in 1.717s`、`OK`，无失败或跳过。本主题现有 7 项测试全部通过；重复 `null`、重复空字符串均返回 `[]`，Unicode 案例只返回一个精确预期的重复诊断，三者都不修改输入。
 
 ### 限制
 
 - `python -m json.tool` 只证明 JSON 文本可解析，不证明符合或违反探索性 Schema，也不执行全局 ID 查重、引用检查或 Spike 03/Spike 08 校验器。
-- 任务 3.5 只新增无效夹具和说明，没有扩展任务 3.4 的查重逻辑或新增单元测试；当前两个夹具只覆盖 ID 全部不同和单个跨数组重复。同数组重复、错误 ID 类型、空值、大小写、空白、Unicode 规范化和多错误排序由其他案例或后续任务验证。
+- 基础有效/无效夹具只覆盖 ID 全部不同和单个跨数组重复；同数组重复与多错误排序由既有测试覆盖。任务 3.7 新增 `null`、空字符串和 Unicode 边界，但没有覆盖纯空白、大小写折叠、ID 长度上限、同一 ID 三次以上或完整 Schema/图组合。
+- `null` 与空字符串案例的零诊断只表示本查重入口不报告重复，不表示 ID 或文档整体有效；这两份夹具未用于引用目标或图校验。Unicode 案例只验证一对 NFC 等价值和一组精确重复值，不证明其他规范化形式或真实项目分布。
+- 当前 Schema 没有已确认的 ID 长度上限，因此本任务不虚构上限数值。完整 82 项测试通过也不证明跨主题诊断协议或生产兼容性。
 
 ### 未验证假设
 
 - 把四类 unit 的原始 ID 放入同一个全局命名空间只是证据基线为隔离实验采用的工作定义；长期采用全文档 ID 还是 `(collection, id)` 尚未决定。
 - 将重复诊断定位到首次出现之后的 `/id` 属性只是当前探索性预期；长期是否报告全部出现位置或采用其他定位方式尚未验证。
+- 暂定 `null`、空字符串和其他非字符串 ID 的结构诊断由其他校验职责负责；长期是否由本入口返回 `invalid_id` 尚未验证。原始字符串精确比较及不做 Unicode 规范化、大小写折叠或空白清理同样只是本实验假设。
 - 这些夹具及字段关系不批准 Specry 生产 API、存储格式、诊断协议或架构。
