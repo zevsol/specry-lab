@@ -61,7 +61,7 @@
 - [x] 3.14 在 docs/research/spike-08-decomposer-validator/comparisons/topic-03-schema-parity.md 比较 JSON Schema 与手写 validator；验收：有效和无效样例逐项对应。
 - [x] 3.15 在 spikes/spike-08-decomposer-validator/benchmarks/topic-03-scale.py 对 10、100、1000 个 unit 执行校验；验收：记录耗时和诊断数量，不虚构 SLA。
 - [x] 3.16 加入错误码、行列定位及 CLI exit code 的联合回归；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：相同错误在 JSON 与文本输出保持同一分类。
-- [ ] 3.17 新增包含 schema、图检查和迁移步骤的本地纵向 fixture；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：迁移前后关键 ID 与边关系一致。
+- [x] 3.17 新增包含 schema、图检查和迁移步骤的本地纵向 fixture；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：迁移前后关键 ID 与边关系一致。
 - [ ] 3.18 在 docs/research/spike-08-decomposer-validator/findings/topic-03-closure.md 记录 schema/validator 差异关闭情况；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：每条结论有 fixture 证据且全 suite 通过。
 ## 4. 引用目标存在性
 

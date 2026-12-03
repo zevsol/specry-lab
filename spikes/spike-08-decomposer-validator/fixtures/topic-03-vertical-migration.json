@@ -1,0 +1,541 @@
+{
+  "format": "spike-08-topic-03-vertical-migration-v1",
+  "description": "可替换 Phase-0 合成案例：五个全局唯一 unit ID 在四个引用字段重命名前后保持不变，规范化边一致。",
+  "schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "Synthetic unit-ID vertical migration documents",
+    "$defs": {
+      "id": {
+        "type": "string",
+        "minLength": 1
+      },
+      "text": {
+        "type": "string",
+        "minLength": 1
+      },
+      "references": {
+        "type": "array",
+        "minItems": 1,
+        "uniqueItems": true,
+        "items": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "optionalReferences": {
+        "type": "array",
+        "uniqueItems": true,
+        "items": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "assertion": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["description", "expected"],
+        "properties": {
+          "description": {
+            "$ref": "#/$defs/text"
+          },
+          "expected": {
+            "$ref": "#/$defs/text"
+          }
+        }
+      },
+      "idea": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "statement"],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "statement": {
+            "$ref": "#/$defs/text"
+          }
+        }
+      },
+      "beforeArchitecture": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "sourceIdeaIds", "kind", "status", "statement"],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "sourceIdeaIds": {
+            "$ref": "#/$defs/references"
+          },
+          "kind": {
+            "enum": ["decision", "assumption", "question"]
+          },
+          "status": {
+            "enum": ["confirmed", "pending"]
+          },
+          "statement": {
+            "$ref": "#/$defs/text"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "decision"
+                }
+              },
+              "required": ["kind"]
+            },
+            "then": {
+              "properties": {
+                "status": {
+                  "const": "confirmed"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "enum": ["assumption", "question"]
+                }
+              },
+              "required": ["kind"]
+            },
+            "then": {
+              "properties": {
+                "status": {
+                  "const": "pending"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "afterArchitecture": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "ideaRefs", "kind", "status", "statement"],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "ideaRefs": {
+            "$ref": "#/$defs/references"
+          },
+          "kind": {
+            "enum": ["decision", "assumption", "question"]
+          },
+          "status": {
+            "enum": ["confirmed", "pending"]
+          },
+          "statement": {
+            "$ref": "#/$defs/text"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "decision"
+                }
+              },
+              "required": ["kind"]
+            },
+            "then": {
+              "properties": {
+                "status": {
+                  "const": "confirmed"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "enum": ["assumption", "question"]
+                }
+              },
+              "required": ["kind"]
+            },
+            "then": {
+              "properties": {
+                "status": {
+                  "const": "pending"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "beforeFlow": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "architectureIds", "description"],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "architectureIds": {
+            "$ref": "#/$defs/references"
+          },
+          "description": {
+            "$ref": "#/$defs/text"
+          }
+        }
+      },
+      "afterFlow": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "architectureRefs", "description"],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "architectureRefs": {
+            "$ref": "#/$defs/references"
+          },
+          "description": {
+            "$ref": "#/$defs/text"
+          }
+        }
+      },
+      "beforeTask": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "flowIds",
+          "dependencyIds",
+          "description",
+          "assertions"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "flowIds": {
+            "$ref": "#/$defs/references"
+          },
+          "dependencyIds": {
+            "$ref": "#/$defs/optionalReferences"
+          },
+          "description": {
+            "$ref": "#/$defs/text"
+          },
+          "assertions": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/$defs/assertion"
+            }
+          }
+        }
+      },
+      "afterTask": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "flowRefs", "description", "assertions"],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "flowRefs": {
+            "$ref": "#/$defs/references"
+          },
+          "dependsOn": {
+            "$ref": "#/$defs/optionalReferences"
+          },
+          "description": {
+            "$ref": "#/$defs/text"
+          },
+          "assertions": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/$defs/assertion"
+            }
+          }
+        }
+      },
+      "beforeDocument": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["ideas", "architecture", "flows", "tasks"],
+        "properties": {
+          "ideas": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/$defs/idea"
+            }
+          },
+          "architecture": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/beforeArchitecture"
+            }
+          },
+          "flows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/beforeFlow"
+            }
+          },
+          "tasks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/beforeTask"
+            }
+          }
+        }
+      },
+      "afterDocument": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["ideas", "architecture", "flows", "tasks"],
+        "properties": {
+          "ideas": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/$defs/idea"
+            }
+          },
+          "architecture": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/afterArchitecture"
+            }
+          },
+          "flows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/afterFlow"
+            }
+          },
+          "tasks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/afterTask"
+            }
+          }
+        }
+      }
+    },
+    "oneOf": [
+      {
+        "$ref": "#/$defs/beforeDocument"
+      },
+      {
+        "$ref": "#/$defs/afterDocument"
+      }
+    ]
+  },
+  "graphChecks": [
+    {
+      "id": "architecture-idea",
+      "collection": "architecture",
+      "referenceFields": {
+        "before": "sourceIdeaIds",
+        "after": "ideaRefs"
+      },
+      "targetCollection": "ideas"
+    },
+    {
+      "id": "flow-architecture",
+      "collection": "flows",
+      "referenceFields": {
+        "before": "architectureIds",
+        "after": "architectureRefs"
+      },
+      "targetCollection": "architecture"
+    },
+    {
+      "id": "task-flow",
+      "collection": "tasks",
+      "referenceFields": {
+        "before": "flowIds",
+        "after": "flowRefs"
+      },
+      "targetCollection": "flows"
+    },
+    {
+      "id": "task-dependency",
+      "collection": "tasks",
+      "referenceFields": {
+        "before": "dependencyIds",
+        "after": "dependsOn"
+      },
+      "targetCollection": "tasks"
+    }
+  ],
+  "migration": {
+    "from": "synthetic-unit-id-v1",
+    "to": "synthetic-unit-id-v2",
+    "steps": [
+      {
+        "op": "rename_field",
+        "collection": "architecture",
+        "from": "sourceIdeaIds",
+        "to": "ideaRefs"
+      },
+      {
+        "op": "rename_field",
+        "collection": "flows",
+        "from": "architectureIds",
+        "to": "architectureRefs"
+      },
+      {
+        "op": "rename_field",
+        "collection": "tasks",
+        "from": "flowIds",
+        "to": "flowRefs"
+      },
+      {
+        "op": "rename_field",
+        "collection": "tasks",
+        "from": "dependencyIds",
+        "to": "dependsOn"
+      }
+    ]
+  },
+  "before": {
+    "ideas": [
+      {
+        "id": "idea.synthetic.unique-migration",
+        "statement": "为虚构项目验证全局唯一 unit ID 在本地纵向迁移中保持不变。"
+      }
+    ],
+    "architecture": [
+      {
+        "id": "architecture.synthetic.unique-migration",
+        "sourceIdeaIds": ["idea.synthetic.unique-migration"],
+        "kind": "decision",
+        "status": "confirmed",
+        "statement": "迁移只重命名合成引用字段，不重写任何 unit ID。"
+      }
+    ],
+    "flows": [
+      {
+        "id": "flow.synthetic.unique-migration",
+        "architectureIds": ["architecture.synthetic.unique-migration"],
+        "description": "校验迁移前文档，执行四步重命名，再校验唯一 ID 与图。"
+      }
+    ],
+    "tasks": [
+      {
+        "id": "task.synthetic.unique-collect",
+        "flowIds": ["flow.synthetic.unique-migration"],
+        "dependencyIds": [],
+        "description": "收集迁移前的合成 unit ID 和引用边。",
+        "assertions": [
+          {
+            "description": "读取迁移前文档中的关键 ID 和引用字段。",
+            "expected": "得到一个 Idea、一个架构决策、一个 Flow、两个 Task 及对应边。"
+          }
+        ]
+      },
+      {
+        "id": "task.synthetic.unique-verify",
+        "flowIds": ["flow.synthetic.unique-migration"],
+        "dependencyIds": ["task.synthetic.unique-collect"],
+        "description": "迁移后重新收集关键 unit ID 和引用边并比较。",
+        "assertions": [
+          {
+            "description": "比较迁移前后的全局 ID 集合和规范化图快照。",
+            "expected": "五个关键 ID 保持两两不同，五条规范化边逐项一致。"
+          }
+        ]
+      }
+    ]
+  },
+  "expectedAfter": {
+    "ideas": [
+      {
+        "id": "idea.synthetic.unique-migration",
+        "statement": "为虚构项目验证全局唯一 unit ID 在本地纵向迁移中保持不变。"
+      }
+    ],
+    "architecture": [
+      {
+        "id": "architecture.synthetic.unique-migration",
+        "ideaRefs": ["idea.synthetic.unique-migration"],
+        "kind": "decision",
+        "status": "confirmed",
+        "statement": "迁移只重命名合成引用字段，不重写任何 unit ID。"
+      }
+    ],
+    "flows": [
+      {
+        "id": "flow.synthetic.unique-migration",
+        "architectureRefs": ["architecture.synthetic.unique-migration"],
+        "description": "校验迁移前文档，执行四步重命名，再校验唯一 ID 与图。"
+      }
+    ],
+    "tasks": [
+      {
+        "id": "task.synthetic.unique-collect",
+        "flowRefs": ["flow.synthetic.unique-migration"],
+        "dependsOn": [],
+        "description": "收集迁移前的合成 unit ID 和引用边。",
+        "assertions": [
+          {
+            "description": "读取迁移前文档中的关键 ID 和引用字段。",
+            "expected": "得到一个 Idea、一个架构决策、一个 Flow、两个 Task 及对应边。"
+          }
+        ]
+      },
+      {
+        "id": "task.synthetic.unique-verify",
+        "flowRefs": ["flow.synthetic.unique-migration"],
+        "dependsOn": ["task.synthetic.unique-collect"],
+        "description": "迁移后重新收集关键 unit ID 和引用边并比较。",
+        "assertions": [
+          {
+            "description": "比较迁移前后的全局 ID 集合和规范化图快照。",
+            "expected": "五个关键 ID 保持两两不同，五条规范化边逐项一致。"
+          }
+        ]
+      }
+    ]
+  },
+  "expectedCriticalIds": {
+    "ideas": ["idea.synthetic.unique-migration"],
+    "architecture": ["architecture.synthetic.unique-migration"],
+    "flows": ["flow.synthetic.unique-migration"],
+    "tasks": [
+      "task.synthetic.unique-collect",
+      "task.synthetic.unique-verify"
+    ]
+  },
+  "expectedEdges": [
+    {
+      "relation": "architecture-idea",
+      "from": "architecture.synthetic.unique-migration",
+      "to": "idea.synthetic.unique-migration"
+    },
+    {
+      "relation": "flow-architecture",
+      "from": "flow.synthetic.unique-migration",
+      "to": "architecture.synthetic.unique-migration"
+    },
+    {
+      "relation": "task-flow",
+      "from": "task.synthetic.unique-collect",
+      "to": "flow.synthetic.unique-migration"
+    },
+    {
+      "relation": "task-flow",
+      "from": "task.synthetic.unique-verify",
+      "to": "flow.synthetic.unique-migration"
+    },
+    {
+      "relation": "task-dependency",
+      "from": "task.synthetic.unique-verify",
+      "to": "task.synthetic.unique-collect"
+    }
+  ]
+}

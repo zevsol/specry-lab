@@ -408,3 +408,14 @@ python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v
 ```
 
 2026-12-03 实际运行结果为 **`Ran 110 tests in 4.114s`**、**`OK`**，无失败、错误或跳过。新增 3 项回归通过真实子进程联合断言错误码、精确行列和退出码；无效文档在 JSON 与文本中还原后的完整诊断列表相等，畸形 JSON 在两种格式中均为 `invalid_json`。详细观察、限制和未验证假设见 `docs/research/spike-08-decomposer-validator/findings/topic-03-diagnostics.md`。本任务不构成 Specry 生产诊断协议或架构批准。
+
+## 任务 3.17：schema、图检查与迁移纵向 fixture
+
+`fixtures/topic-03-vertical-migration.json` 在同一本地合成夹具中包含迁移前后 JSON Schema、四类声明式图检查、四步字段重命名以及预期 ID/边快照。`src/topic_03_vertical_migration.py` 执行深拷贝迁移并生成规范化 `relation/from/to` 边；`tests/test_topic_03_vertical_migration.py` 还调用现有组合校验器检查迁移后文档，并用缺失 ID、跨集合重复 ID 与悬空引用三个负例确认 Schema、全局查重和图检查生效。
+
+```bash
+python -m json.tool spikes/spike-08-decomposer-validator/fixtures/topic-03-vertical-migration.json >/dev/null
+python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v
+```
+
+2026-12-03 实际运行结果为 **`Ran 114 tests in 4.542s`**、**`OK`**，无失败、错误或跳过。迁移前后 5 个两两不同的关键实体 ID 与 5 条规范化边逐项一致，迁移结果等于 `expectedAfter`，输入夹具未被修改。该观察只覆盖本合成字段重命名案例，不批准 Specry ID 命名空间、版本迁移协议或架构；限制和未验证假设见 `docs/research/spike-08-decomposer-validator/findings/topic-03-vertical-migration.md`。
