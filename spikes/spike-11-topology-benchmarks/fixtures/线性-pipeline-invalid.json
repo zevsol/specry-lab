@@ -1,0 +1,49 @@
+{
+  "fixture": "线性-pipeline-invalid",
+  "raw": "x",
+  "stages": [
+    {
+      "name": "A",
+      "inputs": [
+        "raw"
+      ],
+      "outputs": [
+        "a"
+      ],
+      "operation": {
+        "type": "append",
+        "suffix": "A"
+      }
+    },
+    {
+      "name": "B",
+      "inputs": [
+        "missing"
+      ],
+      "outputs": [
+        "b"
+      ],
+      "operation": {
+        "type": "append",
+        "suffix": "B"
+      }
+    },
+    {
+      "name": "C",
+      "inputs": [
+        "b"
+      ],
+      "outputs": [
+        "c"
+      ],
+      "operation": {
+        "type": "append",
+        "suffix": "C"
+      }
+    }
+  ],
+  "expected": {
+    "ok": false,
+    "error": "stages[1].inputs[0] 引用了未提供的键 missing；它不等于 raw，也不是任何前序阶段的输出"
+  }
+}
