@@ -81,6 +81,18 @@ python -m json.tool spikes/spike-07-path-linter-portability/fixtures/unc-网络�
 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v
 ```
 
+## UNC 网络路径识别诊断契约（任务 3.6）
+
+`src/unc_网络路径识别.py` 中的 `diagnose_unc_path(path)` 返回字典列表。每项包含稳定错误码 `code`、字段名 `path`、从零开始的 Python 字符串偏移 `offset`，以及以 `path[offset]` 开头的完整 `message`。结果按 `(offset, code, message)` 升序排列。
+
+| 错误码 | 触发条件 | 位置 |
+| --- | --- | --- |
+| `empty_share` | server 后连续出现两个反斜杠，使 share 为空。 | 产生空 share 的第二个反斜杠在原输入中的偏移；此时无法确定后续 remainder，报告该诊断后停止检查。 |
+| `empty_segment` | remainder 中连续的反斜杠产生空段。 | 产生该空段的反斜杠在原输入中的偏移。 |
+| `trailing_separator` | remainder 以 `\` 结尾，产生空尾段。 | remainder 末尾反斜杠在原输入中的偏移。 |
+
+无效夹具测试精确断言 `empty_share`、`path`、偏移 `9` 和完整消息；合成输入 `\\server\share\docs\\guide\` 的测试精确断言偏移 `20` 的 `empty_segment` 先于偏移 `26` 的 `trailing_separator`，并断言两次调用结果相同。四个有效夹具案例均返回空诊断列表。实测观察、限制、未验证假设及复现命令见 `docs/research/spike-07-path-linter-portability/findings/unc-网络路径识别-diagnostics.md`。
+
 ## Windows drive 与根目录语义有效夹具（任务 2.2）
 
 `fixtures/windows-drive-与根目录语义-valid.json` 收录证据基线 `docs/research/spike-07-path-linter-portability/topics/windows-drive-与根目录语义.md` 中 Acceptance 的七个候选验收例。这里的 `W` 仅指该基线定义的纯词法分类候选函数；本任务不实现 `W`。
