@@ -333,3 +333,25 @@ python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v
 ```
 
 本任务新增 2 项回归测试后，实际结果为 JSON 校验退出码 `0`，聚焦测试 `Ran 2 tests`、`OK`，完整套件 `Ran 37 tests in 0.480s`、`OK`。详细案例、观察结果、限制和未验证假设见 `docs/research/spike-07-path-linter-portability/findings/topic-02-repository-boundary.md`。
+
+## Windows drive 成对编码与分隔符边界（任务 2.13）
+
+`fixtures/topic-02-pairwise-boundaries.json` 固定八对带 `C:` drive/root 的合成路径，`tests/test_topic_02_pairwise_boundaries.py` 直接复用 `src/topic_01_pairwise_boundaries.py` 的 `compare_path_pair(left, right)`，对每对的完整结果字典作精确断言。该任务不修改 Windows drive 分类器或仓库根边界入口，也不新增生产抽象。
+
+| 边界 | 等价对 | 拒绝对 |
+| --- | --- | --- |
+| percent-encoding | UTF-8 `%C3%A9` 与原始 `é` | 畸形 `%`、无效 UTF-8、编码路径分隔符 |
+| Unicode normalization | NFC `é` 与 NFD `e` + 组合 acute accent | NFC 下仍不同的兼容字符 `①` 与 `1` |
+| mixed separator | 全部使用 `\` 与全部使用 `/` 的同一 drive-absolute 文本 | 单一路径内混用 `\` 和 `/` |
+
+等价结果必须给出相同的左右 canonical 字符串；拒绝结果必须给出 `canonical_mismatch` 或带成员、Python 字符串偏移和完整消息的稳定转换诊断。等价对还交换左右输入重跑，三类边界各自同时具有等价对与拒绝对。这里的 `equivalent` 只是候选词法关系，不表示仓库边界允许、真实文件系统身份或安全授权。
+
+从仓库根目录运行：
+
+```sh
+python -m json.tool spikes/spike-07-path-linter-portability/fixtures/topic-02-pairwise-boundaries.json > /dev/null
+python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -p 'test_topic_02_pairwise_boundaries.py' -v
+python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v
+```
+
+本任务实际结果为 JSON 校验退出码 `0`，专项测试 `Ran 2 tests in 0.001s`、`OK`，完整套件 `Ran 39 tests in 0.476s`、`OK`；耗时仅为本次观察。详细输入、实测结果、限制和未验证假设见 `docs/research/spike-07-path-linter-portability/findings/topic-02-pairwise-boundaries.md`。这些规则仍是可替换的 Phase-0 实验，不是已批准的 Specry 架构或生产 API。

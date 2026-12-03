@@ -36,7 +36,7 @@
 
 - [x] 2.11 为该主题生成带固定种子的路径 mutation corpus；验收：POSIX、Windows、UNC 变体写入 spikes/spike-07-path-linter-portability/fixtures/mutations/topic-02.json 且重复生成字节一致。
 - [x] 2.12 组合该主题与父目录穿越/相似前缀案例，新增回归测试；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：仓库根边界的允许/拒绝结果清楚。
-- [ ] 2.13 加入 percent-encoding、Unicode normalization、mixed separator 的成对边界；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：每对路径有明确等价或拒绝断言。
+- [x] 2.13 加入 percent-encoding、Unicode normalization、mixed separator 的成对边界；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：每对路径有明确等价或拒绝断言。
 - [ ] 2.14 在 docs/research/spike-07-path-linter-portability/comparisons/topic-02-platform-matrix.md 比较 POSIX/Windows 语义；验收：差异列出输入、预期、实现观察和来源。
 - [ ] 2.15 在 spikes/spike-07-path-linter-portability/benchmarks/topic-02-scale.py 对 10、100、1000 个路径生成 linter 结果；验收：机器可读计数可重复。
 - [ ] 2.16 为该主题增加拒绝路径与建议修复的安全测试；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：建议不会把越界路径自动改写为看似安全的路径。
