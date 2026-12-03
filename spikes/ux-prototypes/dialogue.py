@@ -28,19 +28,48 @@ TURN_OPTIONS = "options"
 TURN_CHOICE = "choice"
 TURN_CONFIRM_REQUEST = "confirm_request"
 TURN_CONFIRM = "confirm"
+TURN_FEEDBACK = "feedback"
 TURN_SUMMARY = "summary"
 TURN_END = "end"
 
-# 确认决策与结束状态：对话形态中用户确认后的结果，区别于场景里默认的待决策。
+# 确认决策与结束状态：拒绝会停止，取消会等待，缺失回答会请求补充信息。
 DECISION_CONFIRMED = "confirmed"
+DECISION_REJECTED = "rejected"
+DECISION_CANCELLED = "cancelled"
+DECISION_MISSING = "missing"
 END_STATE_CONFIRMED = "confirmed"
+END_STATE_STOPPED = "stopped"
+END_STATE_WAITING = "waiting"
+END_STATE_NEEDS_INFO = "needs_info"
+
+FEEDBACK_STOP = "stop"
+FEEDBACK_WAIT = "wait"
+FEEDBACK_REQUEST_INFO = "request_info"
 
 # 本地预置选择：脚本不等待真人输入，固定选择 OPT-B（即时面板）以走通"选择→确认"分支。
 PRESET_CHOICE_ID = "OPT-B"
 
+_DECISION_END_STATES = {
+    DECISION_CONFIRMED: END_STATE_CONFIRMED,
+    DECISION_REJECTED: END_STATE_STOPPED,
+    DECISION_CANCELLED: END_STATE_WAITING,
+    DECISION_MISSING: END_STATE_NEEDS_INFO,
+}
 
-def build_turns(bundle: Optional[Dict[str, Any]] = None) -> List[Dict[str, Any]]:
+
+def _end_state_for(decision: str) -> str:
+    try:
+        return _DECISION_END_STATES[decision]
+    except KeyError as exc:
+        raise ValueError(f"未知确认决策：{decision}") from exc
+
+
+def build_turns(
+    bundle: Optional[Dict[str, Any]] = None,
+    decision: str = DECISION_CONFIRMED,
+) -> List[Dict[str, Any]]:
     """把共同情境重放为有序对话轮次，顺序固定，重复调用得到相同轨迹。"""
+    _end_state_for(decision)
     if bundle is None:
         bundle = scenario.build_scenario_bundle()
 
@@ -126,25 +155,85 @@ def build_turns(bundle: Optional[Dict[str, Any]] = None) -> List[Dict[str, Any]]
             "prompt": "是否确认采纳该解释及其影响？",
         }
     )
+    if decision == DECISION_MISSING:
+        turns.append(
+            {
+                "turn": 7,
+                "speaker": ROLE_SYSTEM,
+                "kind": TURN_FEEDBACK,
+                "feedback_kind": FEEDBACK_REQUEST_INFO,
+                "confirmation_id": confirmation.id,
+                "text": "未收到确认回答，请补充“确认”“拒绝”或“取消”；回答前不登记影响。",
+            }
+        )
+        turns.append(
+            {
+                "turn": 8,
+                "speaker": ROLE_SYSTEM,
+                "kind": TURN_END,
+                "end_state": END_STATE_NEEDS_INFO,
+                "text": "对话等待补充信息：尚未收到确认回答，未采纳解释或登记影响。",
+            }
+        )
+        return turns
+
+    decision_texts = {
+        DECISION_CONFIRMED: "确认",
+        DECISION_REJECTED: "拒绝",
+        DECISION_CANCELLED: "取消",
+    }
     turns.append(
         {
             "turn": 7,
             "speaker": ROLE_USER,
             "kind": TURN_CONFIRM,
             "confirmation_id": confirmation.id,
-            "decision": DECISION_CONFIRMED,
-            "text": "确认",
+            "decision": decision,
+            "text": decision_texts[decision],
         }
     )
+    if decision == DECISION_CONFIRMED:
+        turns.append(
+            {
+                "turn": 8,
+                "speaker": ROLE_SYSTEM,
+                "kind": TURN_SUMMARY,
+                "risk_signal_id": risk.id,
+                "text": risk.summary,
+                "uncertain": [risk.id],
+                "suggested_actions": list(risk.suggested_actions),
+            }
+        )
+        turns.append(
+            {
+                "turn": 9,
+                "speaker": ROLE_SYSTEM,
+                "kind": TURN_END,
+                "end_state": END_STATE_CONFIRMED,
+                "text": (
+                    f"对话结束：已确认采用 {chosen.id}（{chosen.label}），影响已登记；"
+                    f"风险信号 {risk.id} 仍需人工复核。"
+                ),
+            }
+        )
+        return turns
+
+    if decision == DECISION_REJECTED:
+        feedback_kind = FEEDBACK_STOP
+        feedback_text = "已拒绝确认：停止本次对话，不采纳解释或登记影响。"
+        end_text = "对话停止：确认被拒绝，未采纳解释或登记影响。"
+    else:
+        feedback_kind = FEEDBACK_WAIT
+        feedback_text = "已取消确认：保留当前选择并等待后续操作，不登记影响。"
+        end_text = "对话等待：本次确认已取消，可稍后重新确认。"
     turns.append(
         {
             "turn": 8,
             "speaker": ROLE_SYSTEM,
-            "kind": TURN_SUMMARY,
-            "risk_signal_id": risk.id,
-            "text": risk.summary,
-            "uncertain": [risk.id],
-            "suggested_actions": list(risk.suggested_actions),
+            "kind": TURN_FEEDBACK,
+            "feedback_kind": feedback_kind,
+            "confirmation_id": confirmation.id,
+            "text": feedback_text,
         }
     )
     turns.append(
@@ -152,18 +241,19 @@ def build_turns(bundle: Optional[Dict[str, Any]] = None) -> List[Dict[str, Any]]
             "turn": 9,
             "speaker": ROLE_SYSTEM,
             "kind": TURN_END,
-            "end_state": END_STATE_CONFIRMED,
-            "text": (
-                f"对话结束：已确认采用 {chosen.id}（{chosen.label}），影响已登记；"
-                f"风险信号 {risk.id} 仍需人工复核。"
-            ),
+            "end_state": _end_state_for(decision),
+            "text": end_text,
         }
     )
     return turns
 
 
-def run(bundle: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
-    """播放完整对话，返回带轮次轨迹的会话摘要（含选择、确认与结束状态）。"""
+def run(
+    bundle: Optional[Dict[str, Any]] = None,
+    decision: str = DECISION_CONFIRMED,
+) -> Dict[str, Any]:
+    """播放对话，返回指定确认决策的轮次轨迹、反馈与结束状态。"""
+    end_state = _end_state_for(decision)
     if bundle is None:
         bundle = scenario.build_scenario_bundle()
 
@@ -178,15 +268,18 @@ def run(bundle: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         "requirement_id": requirement.id,
         "chosen_option_id": chosen.id,
         "confirmation_id": confirmation.id,
-        "resolution": DECISION_CONFIRMED,
-        "end_state": END_STATE_CONFIRMED,
-        "turns": build_turns(bundle),
+        "resolution": decision,
+        "end_state": end_state,
+        "turns": build_turns(bundle, decision),
     }
 
 
-def serialize(bundle: Optional[Dict[str, Any]] = None) -> str:
+def serialize(
+    bundle: Optional[Dict[str, Any]] = None,
+    decision: str = DECISION_CONFIRMED,
+) -> str:
     """把会话摘要序列化为稳定 JSON，重复调用得到相同字节。"""
-    return json.dumps(run(bundle), sort_keys=True, ensure_ascii=False)
+    return json.dumps(run(bundle, decision), sort_keys=True, ensure_ascii=False)
 
 
 def _turn_by_kind(turns: List[Dict[str, Any]], kind: str) -> Dict[str, Any]:
