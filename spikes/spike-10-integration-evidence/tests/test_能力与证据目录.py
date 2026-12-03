@@ -40,6 +40,68 @@ class CapabilityEvidenceCatalogTests(unittest.TestCase):
 
         self.assertEqual(actual, expected)
 
+    def test_invalid_fixture_returns_precise_locatable_diagnostic(self):
+        fixture_path = SPIKE_DIR / "fixtures" / "能力与证据目录-invalid.json"
+        with fixture_path.open(encoding="utf-8") as fixture_file:
+            document = json.load(fixture_file)
+
+        expected = {
+            "capabilities": [],
+            "diagnostics": [
+                {
+                    "code": "empty_required_field",
+                    "location": "capabilities[0].source_path",
+                    "message": (
+                        "capabilities[0].source_path: "
+                        "required field must not be empty."
+                    ),
+                }
+            ],
+        }
+
+        self.assertEqual(catalog.build_catalog(document), expected)
+
+    def test_diagnostics_have_stable_location_order(self):
+        fixture_path = SPIKE_DIR / "fixtures" / "能力与证据目录-valid.json"
+        with fixture_path.open(encoding="utf-8") as fixture_file:
+            document = json.load(fixture_file)
+
+        duplicate_id = document["capabilities"][0]["capability_id"]
+        document["capabilities"][1]["capability_id"] = duplicate_id
+        empty_source_entry = dict(document["capabilities"][0])
+        empty_source_entry["capability_id"] = "spike-05.empty-source"
+        empty_source_entry["source_path"] = ""
+        document["capabilities"].append(empty_source_entry)
+
+        expected = {
+            "capabilities": [],
+            "diagnostics": [
+                {
+                    "code": "duplicate_capability_id",
+                    "location": "capabilities[1].capability_id",
+                    "message": (
+                        "capabilities[1].capability_id: duplicate capability_id "
+                        "'spike-04.normalize-text'; first declared at "
+                        "capabilities[0].capability_id."
+                    ),
+                },
+                {
+                    "code": "empty_required_field",
+                    "location": "capabilities[2].source_path",
+                    "message": (
+                        "capabilities[2].source_path: "
+                        "required field must not be empty."
+                    ),
+                },
+            ],
+        }
+
+        first_result = catalog.build_catalog(document)
+        second_result = catalog.build_catalog(document)
+
+        self.assertEqual(first_result, expected)
+        self.assertEqual(second_result, expected)
+
 
 if __name__ == "__main__":
     unittest.main()

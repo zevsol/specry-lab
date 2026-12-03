@@ -77,4 +77,4 @@ python -m json.tool spikes/spike-10-integration-evidence/fixtures/能力与证�
 
 ### 无效夹具的未验证假设
 
-未来实现是否会把该缺陷映射为特定诊断码和消息仍未验证；本夹具不预先批准任何诊断格式或生产校验规则。
+任务 1.6 已将该缺陷映射为 `empty_required_field`，位置为 `capabilities[0].source_path`，并由本地单元测试断言精确消息；该候选映射是否适合长期产品仍未验证，不预先批准任何生产诊断格式或完整校验规则。
