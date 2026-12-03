@@ -1,0 +1,82 @@
+{
+  "ideas": [
+    {
+      "id": "idea.synthetic.weekly-digest",
+      "statement": "为虚构社区生成一份可核对的每周活动摘要，全程不连接真实服务。"
+    }
+  ],
+  "architecture": [
+    {
+      "id": "decision.synthetic.local-only",
+      "ideaRefs": [
+        "idea.synthetic.missing-source"
+      ],
+      "kind": "decision",
+      "status": "confirmed",
+      "statement": "只处理夹具内的合成活动记录，不访问外部模型、付费 API 或公网服务。"
+    },
+    {
+      "id": "assumption.synthetic.review-window",
+      "ideaRefs": [
+        "idea.synthetic.weekly-digest"
+      ],
+      "kind": "assumption",
+      "status": "pending",
+      "statement": "假设虚构维护者会在每周一核对摘要；该节奏尚未确认。"
+    }
+  ],
+  "flows": [
+    {
+      "id": "flow.synthetic.weekly-digest",
+      "architectureRefs": [
+        "decision.synthetic.local-only",
+        "assumption.synthetic.review-window"
+      ],
+      "description": "整理合成活动记录并生成待核对摘要，同时保留核对节奏待确认的状态。"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "task.synthetic.collect-records",
+      "flowRefs": [
+        "flow.synthetic.weekly-digest"
+      ],
+      "description": "将三条虚构活动记录整理为摘要输入。",
+      "dependsOn": [],
+      "skillRefs": [
+        "skill.synthetic.record-normalizer"
+      ],
+      "platformRefs": [
+        "platform.synthetic.local-files"
+      ],
+      "assertions": [
+        {
+          "description": "对夹具内的三条虚构活动记录执行整理步骤。",
+          "expected": "得到三条按虚构日期升序排列的记录，且每条保留合成活动 ID。"
+        }
+      ]
+    },
+    {
+      "id": "task.synthetic.render-digest",
+      "flowRefs": [
+        "flow.synthetic.weekly-digest"
+      ],
+      "description": "根据整理后的虚构记录生成待核对摘要。",
+      "dependsOn": [
+        "task.synthetic.missing-prerequisite"
+      ],
+      "skillRefs": [
+        "skill.synthetic.markdown-renderer"
+      ],
+      "platformRefs": [
+        "platform.synthetic.static-document"
+      ],
+      "assertions": [
+        {
+          "description": "使用整理后的三条虚构记录生成摘要。",
+          "expected": "摘要包含三个合成活动 ID，并明确标注核对节奏待确认。"
+        }
+      ]
+    }
+  ]
+}
