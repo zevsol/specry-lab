@@ -91,7 +91,7 @@
 - [x] 5.3 在 spikes/spike-07-path-linter-portability/tests/test_url_percent_escape_解码策略.py 写预期行为测试，并在 spikes/spike-07-path-linter-portability/src/url_percent_escape_解码策略.py 放置显式未实现 stub；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：失败点是预期行为断言而不是导入或语法错误。
 - [x] 5.4 实现 spikes/spike-07-path-linter-portability/src/url_percent_escape_解码策略.py 中处理“URL percent escape 解码策略”的确定性逻辑；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：前一项有效案例测试通过且结果与契约一致。
 - [x] 5.5 新增 spikes/spike-07-path-linter-portability/fixtures/url-percent-escape-解码策略-invalid.json 表示“URL percent escape 解码策略”的一个明确无效输入，并记录预期拒绝原因；验收：python -m json.tool spikes/spike-07-path-linter-portability/fixtures/url-percent-escape-解码策略-invalid.json 可解析且 README 指出无效字段。
-- [ ] 5.6 为“URL percent escape 解码策略”定义稳定诊断码和可定位消息，并补充到 test_url_percent_escape_解码策略.py；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：测试断言精确错误码、位置和稳定排序。
+- [x] 5.6 为“URL percent escape 解码策略”定义稳定诊断码和可定位消息，并补充到 test_url_percent_escape_解码策略.py；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：测试断言精确错误码、位置和稳定排序。
 - [ ] 5.7 增加“URL percent escape 解码策略”至少两个边界值的合成案例并实现预期处理；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：空值、上限或 Unicode 等边界由测试明确断言。
 - [ ] 5.8 在 docs/research/spike-07-path-linter-portability/comparisons/url-percent-escape-解码策略.md 用同一组固定合成输入比较两种处理策略；验收：表格列出输入、观察、取舍和结论限制，且本地命令可重放。
 - [ ] 5.9 在 spikes/spike-07-path-linter-portability/benchmarks/bench_url_percent_escape_解码策略.py 建立可重复规模阶梯并记录“URL percent escape 解码策略”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
