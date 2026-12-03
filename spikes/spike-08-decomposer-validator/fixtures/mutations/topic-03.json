@@ -1,0 +1,604 @@
+{
+  "base_fixture": "spikes/spike-08-decomposer-validator/fixtures/unit-id-全局唯一性-valid.json",
+  "format": "spike-08-json-mutation-corpus-v1",
+  "mutations": [
+    {
+      "document": {
+        "architecture": [
+          {
+            "id": "architecture.synthetic.unique",
+            "ideaRefs": [
+              "idea.synthetic.unique"
+            ],
+            "kind": "decision",
+            "statement": "Synthetic architecture decision.",
+            "status": "confirmed"
+          }
+        ],
+        "flows": [
+          {
+            "architectureRefs": [
+              "architecture.synthetic.unique"
+            ],
+            "description": "Synthetic flow.",
+            "id": "flow.synthetic.unique"
+          }
+        ],
+        "ideas": [
+          {
+            "statement": "Synthetic idea."
+          }
+        ],
+        "tasks": [
+          {
+            "assertions": [
+              {
+                "description": "Run a synthetic local check.",
+                "expected": "The synthetic check passes."
+              }
+            ],
+            "description": "Synthetic task.",
+            "flowRefs": [
+              "flow.synthetic.unique"
+            ],
+            "id": "task.synthetic.unique"
+          }
+        ]
+      },
+      "id": "missing-ideas-0-id",
+      "kind": "missing_field",
+      "path": "/ideas/0/id"
+    },
+    {
+      "document": {
+        "architecture": [
+          {
+            "ideaRefs": [
+              "idea.synthetic.unique"
+            ],
+            "kind": "decision",
+            "statement": "Synthetic architecture decision.",
+            "status": "confirmed"
+          }
+        ],
+        "flows": [
+          {
+            "architectureRefs": [
+              "architecture.synthetic.unique"
+            ],
+            "description": "Synthetic flow.",
+            "id": "flow.synthetic.unique"
+          }
+        ],
+        "ideas": [
+          {
+            "id": "idea.synthetic.unique",
+            "statement": "Synthetic idea."
+          }
+        ],
+        "tasks": [
+          {
+            "assertions": [
+              {
+                "description": "Run a synthetic local check.",
+                "expected": "The synthetic check passes."
+              }
+            ],
+            "description": "Synthetic task.",
+            "flowRefs": [
+              "flow.synthetic.unique"
+            ],
+            "id": "task.synthetic.unique"
+          }
+        ]
+      },
+      "id": "missing-architecture-0-id",
+      "kind": "missing_field",
+      "path": "/architecture/0/id"
+    },
+    {
+      "document": {
+        "architecture": [
+          {
+            "id": "architecture.synthetic.unique",
+            "ideaRefs": [
+              "idea.synthetic.unique"
+            ],
+            "kind": "decision",
+            "statement": "Synthetic architecture decision.",
+            "status": "confirmed"
+          }
+        ],
+        "flows": [
+          {
+            "architectureRefs": [
+              "architecture.synthetic.unique"
+            ],
+            "description": "Synthetic flow."
+          }
+        ],
+        "ideas": [
+          {
+            "id": "idea.synthetic.unique",
+            "statement": "Synthetic idea."
+          }
+        ],
+        "tasks": [
+          {
+            "assertions": [
+              {
+                "description": "Run a synthetic local check.",
+                "expected": "The synthetic check passes."
+              }
+            ],
+            "description": "Synthetic task.",
+            "flowRefs": [
+              "flow.synthetic.unique"
+            ],
+            "id": "task.synthetic.unique"
+          }
+        ]
+      },
+      "id": "missing-flows-0-id",
+      "kind": "missing_field",
+      "path": "/flows/0/id"
+    },
+    {
+      "document": {
+        "architecture": [
+          {
+            "id": "architecture.synthetic.unique",
+            "ideaRefs": [
+              "idea.synthetic.unique"
+            ],
+            "kind": "decision",
+            "statement": "Synthetic architecture decision.",
+            "status": "confirmed"
+          }
+        ],
+        "flows": [
+          {
+            "architectureRefs": [
+              "architecture.synthetic.unique"
+            ],
+            "description": "Synthetic flow.",
+            "id": "flow.synthetic.unique"
+          }
+        ],
+        "ideas": [
+          {
+            "id": "idea.synthetic.unique",
+            "statement": "Synthetic idea."
+          }
+        ],
+        "tasks": [
+          {
+            "assertions": [
+              {
+                "description": "Run a synthetic local check.",
+                "expected": "The synthetic check passes."
+              }
+            ],
+            "description": "Synthetic task.",
+            "flowRefs": [
+              "flow.synthetic.unique"
+            ]
+          }
+        ]
+      },
+      "id": "missing-tasks-0-id",
+      "kind": "missing_field",
+      "path": "/tasks/0/id"
+    },
+    {
+      "document": {
+        "architecture": [
+          {
+            "id": "architecture.synthetic.unique",
+            "ideaRefs": [
+              "idea.synthetic.unique"
+            ],
+            "kind": "decision",
+            "statement": "Synthetic architecture decision.",
+            "status": "confirmed"
+          }
+        ],
+        "flows": [
+          {
+            "architectureRefs": [
+              "architecture.synthetic.unique"
+            ],
+            "description": "Synthetic flow.",
+            "id": "flow.synthetic.unique"
+          }
+        ],
+        "ideas": [
+          {
+            "id": "idea.synthetic.unique",
+            "statement": "Synthetic idea.",
+            "synthetic_0_a4d76c6f": {
+              "synthetic_mutation": 0
+            }
+          }
+        ],
+        "tasks": [
+          {
+            "assertions": [
+              {
+                "description": "Run a synthetic local check.",
+                "expected": "The synthetic check passes."
+              }
+            ],
+            "description": "Synthetic task.",
+            "flowRefs": [
+              "flow.synthetic.unique"
+            ],
+            "id": "task.synthetic.unique"
+          }
+        ]
+      },
+      "id": "additional-00",
+      "kind": "additional_field",
+      "path": "/ideas/0/synthetic_0_a4d76c6f"
+    },
+    {
+      "document": {
+        "architecture": [
+          {
+            "id": "architecture.synthetic.unique",
+            "ideaRefs": [
+              "idea.synthetic.unique"
+            ],
+            "kind": "decision",
+            "statement": "Synthetic architecture decision.",
+            "status": "confirmed",
+            "synthetic_1_4460a538": {
+              "synthetic_mutation": 1
+            }
+          }
+        ],
+        "flows": [
+          {
+            "architectureRefs": [
+              "architecture.synthetic.unique"
+            ],
+            "description": "Synthetic flow.",
+            "id": "flow.synthetic.unique"
+          }
+        ],
+        "ideas": [
+          {
+            "id": "idea.synthetic.unique",
+            "statement": "Synthetic idea."
+          }
+        ],
+        "tasks": [
+          {
+            "assertions": [
+              {
+                "description": "Run a synthetic local check.",
+                "expected": "The synthetic check passes."
+              }
+            ],
+            "description": "Synthetic task.",
+            "flowRefs": [
+              "flow.synthetic.unique"
+            ],
+            "id": "task.synthetic.unique"
+          }
+        ]
+      },
+      "id": "additional-01",
+      "kind": "additional_field",
+      "path": "/architecture/0/synthetic_1_4460a538"
+    },
+    {
+      "document": {
+        "architecture": [
+          {
+            "id": "architecture.synthetic.unique",
+            "ideaRefs": [
+              "idea.synthetic.unique"
+            ],
+            "kind": "decision",
+            "statement": "Synthetic architecture decision.",
+            "status": "confirmed"
+          }
+        ],
+        "flows": [
+          {
+            "architectureRefs": [
+              "architecture.synthetic.unique"
+            ],
+            "description": "Synthetic flow.",
+            "id": "flow.synthetic.unique",
+            "synthetic_2_b649514b": {
+              "synthetic_mutation": 2
+            }
+          }
+        ],
+        "ideas": [
+          {
+            "id": "idea.synthetic.unique",
+            "statement": "Synthetic idea."
+          }
+        ],
+        "tasks": [
+          {
+            "assertions": [
+              {
+                "description": "Run a synthetic local check.",
+                "expected": "The synthetic check passes."
+              }
+            ],
+            "description": "Synthetic task.",
+            "flowRefs": [
+              "flow.synthetic.unique"
+            ],
+            "id": "task.synthetic.unique"
+          }
+        ]
+      },
+      "id": "additional-02",
+      "kind": "additional_field",
+      "path": "/flows/0/synthetic_2_b649514b"
+    },
+    {
+      "document": {
+        "architecture": [
+          {
+            "id": "architecture.synthetic.unique",
+            "ideaRefs": [
+              "idea.synthetic.unique"
+            ],
+            "kind": "decision",
+            "statement": "Synthetic architecture decision.",
+            "status": "confirmed"
+          }
+        ],
+        "flows": [
+          {
+            "architectureRefs": [
+              "architecture.synthetic.unique"
+            ],
+            "description": "Synthetic flow.",
+            "id": "flow.synthetic.unique"
+          }
+        ],
+        "ideas": [
+          {
+            "id": "idea.synthetic.unique",
+            "statement": "Synthetic idea."
+          }
+        ],
+        "tasks": [
+          {
+            "assertions": [
+              {
+                "description": "Run a synthetic local check.",
+                "expected": "The synthetic check passes."
+              }
+            ],
+            "description": "Synthetic task.",
+            "flowRefs": [
+              "flow.synthetic.unique"
+            ],
+            "id": "task.synthetic.unique",
+            "synthetic_3_050bbd75": {
+              "synthetic_mutation": 3
+            }
+          }
+        ]
+      },
+      "id": "additional-03",
+      "kind": "additional_field",
+      "path": "/tasks/0/synthetic_3_050bbd75"
+    },
+    {
+      "document": {
+        "architecture": [
+          {
+            "id": "architecture.synthetic.unique",
+            "ideaRefs": [
+              "idea.synthetic.unique"
+            ],
+            "kind": "decision",
+            "statement": "Synthetic architecture decision.",
+            "status": "confirmed"
+          }
+        ],
+        "flows": [
+          {
+            "architectureRefs": [
+              "architecture.synthetic.unique"
+            ],
+            "description": "Synthetic flow.",
+            "id": "flow.synthetic.unique"
+          }
+        ],
+        "ideas": [
+          {
+            "id": null,
+            "statement": "Synthetic idea."
+          }
+        ],
+        "tasks": [
+          {
+            "assertions": [
+              {
+                "description": "Run a synthetic local check.",
+                "expected": "The synthetic check passes."
+              }
+            ],
+            "description": "Synthetic task.",
+            "flowRefs": [
+              "flow.synthetic.unique"
+            ],
+            "id": "task.synthetic.unique"
+          }
+        ]
+      },
+      "from_type": "string",
+      "id": "type-ideas-0-id",
+      "kind": "type_changed",
+      "path": "/ideas/0/id",
+      "to_type": "null"
+    },
+    {
+      "document": {
+        "architecture": [
+          {
+            "id": [
+              "synthetic-type-mutation"
+            ],
+            "ideaRefs": [
+              "idea.synthetic.unique"
+            ],
+            "kind": "decision",
+            "statement": "Synthetic architecture decision.",
+            "status": "confirmed"
+          }
+        ],
+        "flows": [
+          {
+            "architectureRefs": [
+              "architecture.synthetic.unique"
+            ],
+            "description": "Synthetic flow.",
+            "id": "flow.synthetic.unique"
+          }
+        ],
+        "ideas": [
+          {
+            "id": "idea.synthetic.unique",
+            "statement": "Synthetic idea."
+          }
+        ],
+        "tasks": [
+          {
+            "assertions": [
+              {
+                "description": "Run a synthetic local check.",
+                "expected": "The synthetic check passes."
+              }
+            ],
+            "description": "Synthetic task.",
+            "flowRefs": [
+              "flow.synthetic.unique"
+            ],
+            "id": "task.synthetic.unique"
+          }
+        ]
+      },
+      "from_type": "string",
+      "id": "type-architecture-0-id",
+      "kind": "type_changed",
+      "path": "/architecture/0/id",
+      "to_type": "array"
+    },
+    {
+      "document": {
+        "architecture": [
+          {
+            "id": "architecture.synthetic.unique",
+            "ideaRefs": [
+              "idea.synthetic.unique"
+            ],
+            "kind": "decision",
+            "statement": "Synthetic architecture decision.",
+            "status": "confirmed"
+          }
+        ],
+        "flows": [
+          {
+            "architectureRefs": [
+              "architecture.synthetic.unique"
+            ],
+            "description": "Synthetic flow.",
+            "id": [
+              "synthetic-type-mutation"
+            ]
+          }
+        ],
+        "ideas": [
+          {
+            "id": "idea.synthetic.unique",
+            "statement": "Synthetic idea."
+          }
+        ],
+        "tasks": [
+          {
+            "assertions": [
+              {
+                "description": "Run a synthetic local check.",
+                "expected": "The synthetic check passes."
+              }
+            ],
+            "description": "Synthetic task.",
+            "flowRefs": [
+              "flow.synthetic.unique"
+            ],
+            "id": "task.synthetic.unique"
+          }
+        ]
+      },
+      "from_type": "string",
+      "id": "type-flows-0-id",
+      "kind": "type_changed",
+      "path": "/flows/0/id",
+      "to_type": "array"
+    },
+    {
+      "document": {
+        "architecture": [
+          {
+            "id": "architecture.synthetic.unique",
+            "ideaRefs": [
+              "idea.synthetic.unique"
+            ],
+            "kind": "decision",
+            "statement": "Synthetic architecture decision.",
+            "status": "confirmed"
+          }
+        ],
+        "flows": [
+          {
+            "architectureRefs": [
+              "architecture.synthetic.unique"
+            ],
+            "description": "Synthetic flow.",
+            "id": "flow.synthetic.unique"
+          }
+        ],
+        "ideas": [
+          {
+            "id": "idea.synthetic.unique",
+            "statement": "Synthetic idea."
+          }
+        ],
+        "tasks": [
+          {
+            "assertions": [
+              {
+                "description": "Run a synthetic local check.",
+                "expected": "The synthetic check passes."
+              }
+            ],
+            "description": "Synthetic task.",
+            "flowRefs": [
+              "flow.synthetic.unique"
+            ],
+            "id": false
+          }
+        ]
+      },
+      "from_type": "string",
+      "id": "type-tasks-0-id",
+      "kind": "type_changed",
+      "path": "/tasks/0/id",
+      "to_type": "boolean"
+    }
+  ],
+  "seed": 80311,
+  "topic": "topic-03"
+}
