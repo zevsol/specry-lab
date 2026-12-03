@@ -1,0 +1,81 @@
+{
+  "benchmark": "unc-network-path-recognition-scale",
+  "path_counts": [
+    10,
+    100,
+    1000
+  ],
+  "results": [
+    {
+      "absolute_count": 10,
+      "family_counts": {
+        "unc-case-and-unicode-preserved": 2,
+        "unc-punctuation-in-anchor": 2,
+        "unc-share-root": 3,
+        "unc-with-remainder": 3
+      },
+      "kind_counts": {
+        "unc-path": 7,
+        "unc-share-root": 3
+      },
+      "path_count": 10,
+      "recognition_count": 10,
+      "remainder_present_count": 7,
+      "results_sha256": "aed1950382658a5d578ab397db70f93ab957be969b3ab446e2583f418064283d",
+      "unique_path_count": 10
+    },
+    {
+      "absolute_count": 100,
+      "family_counts": {
+        "unc-case-and-unicode-preserved": 25,
+        "unc-punctuation-in-anchor": 25,
+        "unc-share-root": 25,
+        "unc-with-remainder": 25
+      },
+      "kind_counts": {
+        "unc-path": 75,
+        "unc-share-root": 25
+      },
+      "path_count": 100,
+      "recognition_count": 100,
+      "remainder_present_count": 75,
+      "results_sha256": "5d9ce289158eca8d8d868bcccc628c88e44c935bc545a954427c687f5b504cd5",
+      "unique_path_count": 100
+    },
+    {
+      "absolute_count": 1000,
+      "family_counts": {
+        "unc-case-and-unicode-preserved": 250,
+        "unc-punctuation-in-anchor": 250,
+        "unc-share-root": 250,
+        "unc-with-remainder": 250
+      },
+      "kind_counts": {
+        "unc-path": 750,
+        "unc-share-root": 250
+      },
+      "path_count": 1000,
+      "recognition_count": 1000,
+      "remainder_present_count": 750,
+      "results_sha256": "5c542dc929368a2a0aea881b40e739af35ba415325f729dbd49e4011849e3ef8",
+      "unique_path_count": 1000
+    }
+  ],
+  "scale_unit": "paths",
+  "schema_version": 1,
+  "source_function": "recognize_unc_path",
+  "synthetic_families": [
+    "unc-share-root",
+    "unc-with-remainder",
+    "unc-case-and-unicode-preserved",
+    "unc-punctuation-in-anchor"
+  ],
+  "synthetic_templates": {
+    "unc-case-and-unicode-preserved": "\\\\Server\\共享\\目录\\café-{index}.txt",
+    "unc-punctuation-in-anchor": "\\\\file-server01\\team.share\\drafts\\guide-{index}.md",
+    "unc-share-root": "\\\\server\\share-{index}",
+    "unc-with-remainder": "\\\\server\\share\\docs\\guide-{index}.md"
+  },
+  "topic": "UNC 网络路径识别",
+  "validation_function": "diagnose_unc_path"
+}
