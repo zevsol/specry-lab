@@ -373,3 +373,18 @@ python -m unittest discover -s spikes/spike-06-yaml-hardening/tests -v
 
 - 实验预算、诊断字段与排序、短路优先级及“不报告全部缺陷仍满足组合拒绝”的解释都不是已批准的 Specry 产品契约。
 - 详细证据边界和未决项见 `docs/research/spike-06-yaml-hardening/findings/topic-02-boundary-combinations.md`。
+
+## Topic 02 本地纵向场景（任务 2.17）
+
+`fixtures/topic-02-vertical.json` 是唯一输入夹具，只包含逻辑 `source`、一段有效合成 `yaml` 和显式 alias `limits`，不保存预生成的加载、校验或投影输出。三个 scalar alias 的深度均为 1、展开总数为 3，恰好达到夹具给定的两项上限。
+
+`tests/test_topic_02_vertical.py` 从该夹具依次调用 alias `load_document()`、共享 `validate_document()` 和 `project_document()`，完整断言三阶段输出，并重复执行比较结果及稳定 JSON 序列化。测试还检查既有 `topic_02_boundary_combinations.load_and_project()` 对同一 YAML 返回相同投影；该组合入口使用自身固定预算，此比较不证明不同预算配置等价。
+
+在仓库根目录运行：
+
+```sh
+python -m json.tool spikes/spike-06-yaml-hardening/fixtures/topic-02-vertical.json
+python -m unittest discover -s spikes/spike-06-yaml-hardening/tests -v
+```
+
+该场景只覆盖一个小型有效输入，不覆盖超限或无效输入的纵向路径、重复 key 与三阶段的交互、跨进程或跨版本稳定性。详细实测、限制和未验证假设见 `docs/research/spike-06-yaml-hardening/findings/topic-02-vertical.md`。这些实验函数和夹具不是已批准的 Specry 生产 API、资源预算或长期 Schema。

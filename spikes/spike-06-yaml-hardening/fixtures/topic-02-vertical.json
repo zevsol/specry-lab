@@ -1,0 +1,8 @@
+{
+  "source": "<topic-02-vertical>",
+  "yaml": "data_nodes:\n  - id: &raw_id data.raw\n  - id: &report_id data.report\noperations:\n  - id: op.publish\n    input_ids: [*report_id]\n    output_ids: []\n  - id: op.collect\n    input_ids: [*raw_id]\n    output_ids: [*report_id]\n",
+  "limits": {
+    "max_alias_depth": 1,
+    "max_alias_expansions": 3
+  }
+}
