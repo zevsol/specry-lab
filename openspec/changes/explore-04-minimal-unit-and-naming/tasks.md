@@ -13,7 +13,7 @@
 ## 3. 语义路径标识策略
 
 - [x] 3.1 创建 `spikes/unit-indexing/semantic_path.py` 与 `spikes/unit-indexing/tests/test_semantic_path.py`，从范围及名称片段生成语义路径标识并暴露其依据。验收：`python -m unittest discover -s spikes/unit-indexing/tests -p "test_semantic_path.py" -v`
-- [ ] 3.2 扩展 `spikes/unit-indexing/semantic_path.py` 与 `spikes/unit-indexing/tests/test_semantic_edges.py`，覆盖同名消歧、跨语种归一化和改名传播，并与顺序号结果对照。验收：`python -m unittest discover -s spikes/unit-indexing/tests -p "test_semantic_edges.py" -v`
+- [x] 3.2 扩展 `spikes/unit-indexing/semantic_path.py` 与 `spikes/unit-indexing/tests/test_semantic_edges.py`，覆盖同名消歧、跨语种归一化和改名传播，并与顺序号结果对照。验收：`python -m unittest discover -s spikes/unit-indexing/tests -p "test_semantic_edges.py" -v`
 
 ## 4. 不透明 ID 与别名策略
 
