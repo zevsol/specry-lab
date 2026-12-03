@@ -1,0 +1,232 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Specry decomposer contract spike",
+  "description": "Exploratory, replaceable contract for synthetic decomposition data; not an approved Specry API or architecture.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "ideas",
+    "architecture",
+    "flows",
+    "tasks"
+  ],
+  "properties": {
+    "ideas": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/idea"
+      }
+    },
+    "architecture": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/architectureRecord"
+      }
+    },
+    "flows": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/flow"
+      }
+    },
+    "tasks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/task"
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "references": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/id"
+      }
+    },
+    "optionalReferences": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/id"
+      }
+    },
+    "idea": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "statement"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "statement": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "architectureRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "ideaRefs",
+        "kind",
+        "status",
+        "statement"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "ideaRefs": {
+          "$ref": "#/$defs/references"
+        },
+        "kind": {
+          "enum": [
+            "decision",
+            "assumption",
+            "question"
+          ]
+        },
+        "status": {
+          "enum": [
+            "confirmed",
+            "pending"
+          ]
+        },
+        "statement": {
+          "$ref": "#/$defs/text"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "decision"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "status": {
+                "const": "confirmed"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "assumption",
+                  "question"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "status": {
+                "const": "pending"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "flow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "architectureRefs",
+        "description"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "architectureRefs": {
+          "$ref": "#/$defs/references"
+        },
+        "description": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "flowRefs",
+        "description",
+        "assertions"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "flowRefs": {
+          "$ref": "#/$defs/references"
+        },
+        "description": {
+          "$ref": "#/$defs/text"
+        },
+        "dependsOn": {
+          "$ref": "#/$defs/optionalReferences"
+        },
+        "skillRefs": {
+          "$ref": "#/$defs/optionalReferences"
+        },
+        "platformRefs": {
+          "$ref": "#/$defs/optionalReferences"
+        },
+        "assertions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/assertion"
+          }
+        }
+      }
+    },
+    "assertion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "description",
+        "expected"
+      ],
+      "properties": {
+        "description": {
+          "$ref": "#/$defs/text"
+        },
+        "expected": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    }
+  }
+}
