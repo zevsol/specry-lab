@@ -318,3 +318,18 @@ python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v
 ```
 
 本任务实际生成 POSIX、Windows、UNC 各 7 条案例，JSON 校验退出码为 `0`，完整套件报告 `Ran 35 tests` 和 `OK`。连续三次默认生成的 SHA-256 均为 `4249e0f69278a0f5cf5832b8d52a27faa6f6fd2580cbc2b8403d078d8055b7cc`；新增测试还精确比较两个独立 CLI 进程及落盘夹具的字节。详细观察、限制和未验证假设见 `docs/research/spike-07-path-linter-portability/findings/topic-02-mutations.md`。这些材料仍是可替换的 Phase-0 实验，不是已批准的 Specry 架构。
+
+## Windows 仓库根边界组合回归（任务 2.12）
+
+`src/topic_02_repository_boundary.py` 以 `PureWindowsPath.relative_to` 按完整路径段判断根包含关系，再组合既有 dot-segment 归一化与未匹配前导 `..` 检查。`fixtures/topic-02-repository-boundary.json` 固定合成根 `C:\synthetic\work\repo` 及七条 drive-absolute 候选路径；`tests/test_topic_02_repository_boundary.py` 精确断言每条的 `decision`、`reason` 和 `normalized_relative`。
+
+根内 `.`、可抵消的 `..` 和名为 `repo-other` 的根内普通目录得到 `allow`；父目录逃逸及先越界再看似重入得到 `reject / parent_directory_escape`。`C:\synthetic\work\repo-other\secret.md` 虽然以根字符串开头，但属于兄弟目录，得到 `reject / outside_repository_root`。这些结果仅是本地纯词法合成观察，不覆盖 Windows 实机、文件系统身份或其他 drive/root 形态，也不是已批准的 Specry 安全架构。
+
+从仓库根目录运行：
+
+```sh
+python -m json.tool spikes/spike-07-path-linter-portability/fixtures/topic-02-repository-boundary.json > /dev/null
+python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v
+```
+
+本任务新增 2 项回归测试后，实际结果为 JSON 校验退出码 `0`，聚焦测试 `Ran 2 tests`、`OK`，完整套件 `Ran 37 tests in 0.480s`、`OK`。详细案例、观察结果、限制和未验证假设见 `docs/research/spike-07-path-linter-portability/findings/topic-02-repository-boundary.md`。
