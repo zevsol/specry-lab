@@ -16,7 +16,7 @@
 - [x] 1.11 生成该主题的固定种子格式变体，覆盖缩进、顺序、CRLF 和 Unicode；验收：spikes/spike-12-dataflow-roundtrip/fixtures/mutations/topic-01.json 可重复生成。
 - [x] 1.12 组合该格式与注释/未知字段/多行字符串行为，新增 round-trip 测试；运行 python -m unittest discover -s spikes/spike-12-dataflow-roundtrip/tests -v，验收：保留项和丢失项被精确断言。
 - [x] 1.13 加入多格式转换链 A→B→C→A 的边界案例；运行 python -m unittest discover -s spikes/spike-12-dataflow-roundtrip/tests -v，验收：语义差异被归类而非静默丢弃。
-- [ ] 1.14 在 docs/research/spike-12-dataflow-roundtrip/comparisons/topic-01-loss-matrix.md 比较格式转换损失；验收：每种格式有可执行 fixture 和明确损失栏。
+- [x] 1.14 在 docs/research/spike-12-dataflow-roundtrip/comparisons/topic-01-loss-matrix.md 比较格式转换损失；验收：每种格式有可执行 fixture 和明确损失栏。
 - [ ] 1.15 在 spikes/spike-12-dataflow-roundtrip/benchmarks/topic-01-scale.py 测量 10、100、1000 个节点的往返过程；验收：报告行数和损失计数。
 - [ ] 1.16 加入损坏编码、重复 key 和错误链接的恢复测试；运行 python -m unittest discover -s spikes/spike-12-dataflow-roundtrip/tests -v，验收：诊断带稳定分类且输入保持本地。
 - [ ] 1.17 新增跨格式引用一致性的纵向用例；运行 python -m unittest discover -s spikes/spike-12-dataflow-roundtrip/tests -v，验收：unit ID、node ID 与 source link 可互相追溯。
