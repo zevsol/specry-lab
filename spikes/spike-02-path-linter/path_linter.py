@@ -19,6 +19,7 @@ class Diagnostic:
     rule_id: str
     path: str
     explanation: str
+    outcome: str = "reject"
 
 
 @dataclass(frozen=True)
@@ -56,9 +57,13 @@ def scan(root: Path, rules: Iterable[Rule]) -> list[Diagnostic]:
 
 
 def lint_entries(
-    entries: Iterable[LintEntry], *, max_path_length: int | None = None
+    entries: Iterable[LintEntry],
+    *,
+    max_path_length: int | None = None,
+    ambiguous_names: Iterable[str] = (),
 ) -> list[Diagnostic]:
     materialized = tuple(entries)
+    configured_ambiguous_names = frozenset(ambiguous_names)
     diagnostics = [
         Diagnostic(
             "PL001",
@@ -97,6 +102,17 @@ def lint_entries(
                         f"{max_path_length} Unicode code points",
                     )
                 )
+
+    diagnostics.extend(
+        Diagnostic(
+            "PL004",
+            entry.path.as_posix(),
+            f"semantic name {entry.path.name!r} requires manual meaning confirmation",
+            outcome="ambiguous",
+        )
+        for entry in materialized
+        if entry.path.name in configured_ambiguous_names
+    )
 
     return sorted(
         diagnostics,

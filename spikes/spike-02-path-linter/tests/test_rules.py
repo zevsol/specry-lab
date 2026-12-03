@@ -12,7 +12,7 @@ from path_linter import Diagnostic, LintEntry, lint_entries
 FIXTURES_PATH = Path(__file__).parents[1] / "fixtures" / "cases.json"
 
 
-class MechanicalRuleTests(unittest.TestCase):
+class LintRuleTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         with FIXTURES_PATH.open(encoding="utf-8") as fixture_file:
@@ -109,6 +109,41 @@ class MechanicalRuleTests(unittest.TestCase):
                 )
             ],
         )
+
+    def test_ambiguous_names_emit_review_outcome_not_pass_or_reject(self):
+        case = self.case("semantic-generic-names-need-review")
+        entries = self.entries_for(case)
+        ambiguous_names = case["ambiguous_names"]
+
+        diagnostics = lint_entries(entries, ambiguous_names=ambiguous_names)
+
+        expected = [
+            Diagnostic(
+                "PL004",
+                "capabilities/en/misc",
+                "semantic name 'misc' requires manual meaning confirmation",
+                outcome="ambiguous",
+            ),
+            Diagnostic(
+                "PL004",
+                "capabilities/ja/その他",
+                "semantic name 'その他' requires manual meaning confirmation",
+                outcome="ambiguous",
+            ),
+        ]
+        self.assertEqual(diagnostics, expected)
+        self.assertEqual(
+            lint_entries(reversed(entries), ambiguous_names=ambiguous_names), expected
+        )
+        for diagnostic in diagnostics:
+            self.assertNotIn(diagnostic.outcome, {"pass", "reject"})
+
+    def test_unmatched_name_does_not_emit_semantic_verdict(self):
+        entries = [
+            LintEntry(PurePosixPath("capabilities/en/authentication"), "SK-09")
+        ]
+
+        self.assertEqual(lint_entries(entries, ambiguous_names=["misc"]), [])
 
 
 if __name__ == "__main__":

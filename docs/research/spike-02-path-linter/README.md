@@ -2,7 +2,7 @@
 
 ## 本任务范围
 
-本记录覆盖任务 1.1 的候选规则与合成夹具、任务 2.1 的只读扫描核心，以及任务 2.2 的三类机械检查。详细规则、夹具索引、接口和运行方式见 `spikes/spike-02-path-linter/README.md`；机器可读数据位于 `spikes/spike-02-path-linter/fixtures/cases.json`，扫描与检查原型位于 `spikes/spike-02-path-linter/path_linter.py`。
+本记录覆盖任务 1.1 的候选规则与合成夹具、任务 2.1 的只读扫描核心、任务 2.2 的三类机械检查，以及任务 2.3 的含义待确认输出。详细规则、夹具索引、接口和运行方式见 `spikes/spike-02-path-linter/README.md`；机器可读数据位于 `spikes/spike-02-path-linter/fixtures/cases.json`，扫描与检查原型位于 `spikes/spike-02-path-linter/path_linter.py`。
 
 ## 观察结果
 
@@ -15,13 +15,15 @@
 - 任务 2.2 的实际检查中，`SK-01` 通过完整匹配；一位数字、小写前缀、全角数字和额外后缀均产生带相对路径的 `PL001` 诊断。
 - 同一标识跨直接父目录复用没有产生 `PL002`，同父目录重复则在两个条目路径上各产生一项诊断；将输入条目逆序后结果相同，同父目录中不同标识也没有重复诊断。
 - 路径长度等于配置上限时不产生 `PL003`，超过一个码点时产生诊断；`capabilities/ja/短` 在上限 17 时通过、上限 16 时拒绝，说明该原型的配置单位是码点而非 UTF-8 字节。
-- 本地命令 `python -m unittest discover -s spikes/spike-02-path-linter/tests -v` 实际运行 15 个测试，全部通过。
+- 任务 2.3 的实际检查中，配置为含糊的 `misc` 和 `その他` 均只产生 `PL004` 诊断，`Diagnostic.outcome` 为 `ambiguous`，解释要求人工确认含义；测试逐项断言该结果不属于 `pass` 或 `reject`，逆序输入结果不变。
+- 未命中 `ambiguous_names` 的 `authentication` 没有产生诊断，该观察只表示未触发 `PL004`，不能解释为名称语义通过。`outcome` 是单条规则诊断的属性，不是整个条目的汇总裁决。
+- 本地命令 `python -m unittest discover -s spikes/spike-02-path-linter/tests -v` 实际运行 17 个测试，全部通过。
 
 以上仅是合成数据观察，不是对 Specry 架构或仓库命名规范的批准结论。
 
 ## 限制
 
-- 任务 2.2 的 `lint_entries` 只处理调用方提供的内存 `LintEntry`；尚未把标识元数据的发现或路径关联接入 `scan(root, rules)`，也未实现任务 2.3 的语义待确认输出。
+- `lint_entries` 只处理调用方提供的内存 `LintEntry`；尚未把标识元数据的发现或路径关联接入 `scan(root, rules)`，`PL004` 也仅在该内存接口中按调用方配置精确匹配。
 - 只读测试比较相对路径、路径类型和文件字节，不比较权限、时间戳、扩展属性等元数据，也不证明扫描器能防止被注入规则自行写入文件。
 - 单元测试验证夹具契约、扫描核心与机械检查行为，不验证真实仓库或未来完整检查器的行为。
 - 夹具只使用相对 POSIX 字符串；真实目录测试仅覆盖本地临时目录中的普通文件和目录，没有覆盖 Windows 分隔符、保留名、符号链接、特殊文件、并发变更、大小写不敏感文件系统或 Unicode 规范化冲突。
