@@ -29,6 +29,14 @@ class StableIdInvariantError(ValueError):
 
 def _diagnose_stable_ids(fixture):
     diagnostics = []
+    id_length = fixture["id_length"]
+    if not 1 <= id_length <= 64:
+        diagnostics.append(StableIdDiagnostic(
+            code="STABLE_ID_LENGTH_OUT_OF_RANGE",
+            location="id_length",
+            message="id_length must be between 1 and 64",
+        ))
+
     snapshot_ids = {}
     for snapshot_name in ("before", "after"):
         location = f"snapshots.{snapshot_name}.id"

@@ -76,6 +76,7 @@ python -m json.tool spikes/spike-13-unit-identity-migration/fixtures/稳定-id-�
 | --- | --- | --- |
 | `STABLE_ID_EMPTY` | 对应的 `snapshots.before.id` 或 `snapshots.after.id` | `unit id must be a non-empty string` |
 | `STABLE_ID_MISMATCH` | `snapshots.after.id` | 当前无效夹具精确为 `expected snapshots.after.id to equal snapshots.before.id ('search'), got 'lookup'` |
+| `STABLE_ID_LENGTH_OUT_OF_RANGE` | `id_length` | `id_length must be between 1 and 64` |
 
 这些错误码和排序规则仅属于本可替换 Spike，不是 Specry 全局诊断规范。
 
@@ -87,19 +88,33 @@ python -m json.tool spikes/spike-13-unit-identity-migration/fixtures/稳定-id-�
 
 该命令只验证 JSON 可解析，不执行字段校验或证明拒绝行为。
 
+## 稳定 ID 不变量：任务 1.7 边界案例
+
+四个边界测试均以本地有效夹具为控制底稿，只修改下表所列字段；输入值、预期标识和诊断均由测试明确断言。
+
+| 边界 | 合成变更 | 明确预期 |
+| --- | --- | --- |
+| 空字符串 | `before.id` 与 `after.id` 都改为 `""` | 拒绝输入，分别对 `snapshots.after.id`、`snapshots.before.id` 返回一个 `STABLE_ID_EMPTY`，且不混入 ID 不一致诊断。 |
+| 长度上限 | `id_length=64` | 接受输入；两个快照都返回完整 64 位 SHA-256 十六进制值 `2419329067823cab5b4e5ac5dd18a6abf1f57f45e753f5fc934292f3085a3717`。 |
+| 超过上限 | `id_length=65` | 在派生前以 `STABLE_ID_LENGTH_OUT_OF_RANGE` 拒绝，位置为 `id_length`，消息为 `id_length must be between 1 and 64`。 |
+| Unicode 原始 ID | 两快照 ID 都改为 `搜索🔎`，其余有效例变化保持不变 | 接受输入；两个快照都返回 UTF-8 字节 SHA-256 的前 12 位 `ea6fd3021a98`。 |
+
+这些案例不覆盖 NFC/NFD、跨平台别名归一化或真实身份治理；后者不能用单个 Unicode 派生例推定。
+
 ## 观察结果
 
 - 既有 `spikes/unit-indexing/opaque_alias.py` 仅根据原始 `unit.id` 和 `id_length` 派生标识，并根据展示名称及显式别名建立可修改索引。
 - 有效夹具中的标识值和查询结果来自上述源码及任务 1.1 的验收定义；它们在任务 1.2 中是待执行预期，不是当时新增原型的测试观察。
-- 任务 1.5 仅新增无效输入及预期拒绝元数据，当时尚未实现显式校验；任务 1.6 已加入上述 Spike 局部诊断。
-- 本地运行 `python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v`，3 项测试全部通过：有效行为保持不变；无效夹具精确断言错误码、位置和消息；包含两项缺陷的合成输入精确断言排序后的诊断序列。
+- 任务 1.5 仅新增无效输入及预期拒绝元数据，当时尚未实现显式校验；任务 1.6 已加入空 ID 与 ID 不一致诊断，任务 1.7 加入 `id_length` 越界诊断。
+- 本地运行 `python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v`，实际结果为 `Ran 7 tests`、`OK`：原有 3 项行为保持通过，新增空字符串、64 上限、65 越界和 Unicode 4 项边界断言全部通过。
 
 ## 限制
 
 - 本例只有一个 unit、两个快照，不覆盖真实项目分布、ID 生成与持久化、跨项目导入、合并、拆分或引用自动迁移。
-- 12 个十六进制字符只是既有实验参数，不构成全局唯一性或无碰撞保证。
+- 64 个十六进制字符是既有实验允许的上限，不构成全局唯一性、无碰撞或生产长度决策；越界诊断也不定义截断或恢复策略。
+- 空值边界仅覆盖空字符串；JSON `null`、缺失字段、错误类型、重复派生 ID 及其他 schema 错误尚无本主题稳定错误码。
+- Unicode 案例只验证原始 ID 的 UTF-8 派生及跨快照稳定性，不验证 NFC/NFD、大小写折叠、别名碰撞或跨平台一致性。
 - JSON 语法验收不能证明任何 `expected` 或 `expected_rejection` 行为；行为验证由对应测试与实现任务负责。
-- 当前稳定诊断只覆盖空字符串 ID 和两快照 ID 不一致；缺失字段、错误类型、重复派生 ID 及其他 schema 错误尚无本主题稳定错误码。
 - 排序测试使用两个本地合成缺陷验证确定性，不证明该顺序适合所有真实工具或用户界面。
 
 ## 未验证假设
@@ -107,3 +122,4 @@ python -m json.tool spikes/spike-13-unit-identity-migration/fixtures/稳定-id-�
 - 真实重命名或移动流程能否持续提供同一个原始 `unit.id` 尚未验证；本例固定该字段只是实验控制条件。
 - 本原型满足有效夹具不代表 Specry 已采用该身份模型，也不证明真实系统会保留原始 ID。
 - 错误码、点分位置、英文消息和排序规则能否直接服务真实调用方尚未验证；它们只是便于本 Spike 复核的实验接口。
+- 64 是否应成为真实系统上限，以及 Unicode 原始 ID 在派生前是否应归一化，均是未决产品问题，本任务不作选择。

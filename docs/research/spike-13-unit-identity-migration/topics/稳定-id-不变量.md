@@ -1,6 +1,6 @@
 # 稳定 ID 不变量：证据基线
 
-> 范围：Specry Phase-0、可替换的 Spike-13 研究材料，不是已批准的 Specry 架构、统一身份规范或生产 API。本文件保留任务 1.1 的证据基线，并在末尾追加任务 1.6 的诊断观察；不宣称合并、导入或自动引用迁移已经得到验证。
+> 范围：Specry Phase-0、可替换的 Spike-13 研究材料，不是已批准的 Specry 架构、统一身份规范或生产 API。本文件保留任务 1.1 的证据基线，并在末尾追加任务 1.6 的诊断观察与任务 1.7 的边界观察；不宣称合并、导入或自动引用迁移已经得到验证。
 
 ## Evidence
 
@@ -114,3 +114,39 @@ python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v
 - 点分路径、英文消息及 `(location, code, message)` 排序是否适合真实调用方尚未验证。
 - 真实重命名、移动、合并和导入流程是否持续提供同一个非空原始 ID 尚未验证。
 - 本任务没有请求或获得 Specry 生产错误码、诊断格式或身份模型决策；后续产品化必须独立评审。
+
+## 任务 1.7：稳定 ID 边界合成观察
+
+### 合成输入与预期
+
+四个用例都在 `spikes/spike-13-unit-identity-migration/tests/test_稳定_id_不变量.py` 中读取命名的本地有效夹具 `稳定-id-不变量-valid.json`，再仅修改下表字段。所有值均为合成数据，测试直接断言精确结果，而不是只检查“未崩溃”。
+
+| 边界 | 合成输入变化 | 可判定预期 |
+| --- | --- | --- |
+| 空字符串 | 两快照的 `id` 均为 `""` | 返回且仅返回两个 `STABLE_ID_EMPTY`：按稳定排序分别定位 `snapshots.after.id`、`snapshots.before.id`；相同空值不额外制造 `STABLE_ID_MISMATCH`。 |
+| 派生长度上限 | `id_length=64` | 接受输入，两个标识都精确等于 `sha256(b"search")` 的完整 64 位十六进制值 `2419329067823cab5b4e5ac5dd18a6abf1f57f45e753f5fc934292f3085a3717`。 |
+| 超过派生长度上限 | `id_length=65` | 在派生前以 `StableIdInvariantError` 拒绝，唯一诊断精确为 `STABLE_ID_LENGTH_OUT_OF_RANGE`、`id_length`、`id_length must be between 1 and 64`。 |
+| Unicode 原始 ID | 两快照的 `id` 均为 `搜索🔎`，有效例原有显示名、范围和别名变化保持不变 | 接受输入，两个标识都精确等于 `sha256("搜索🔎".encode("utf-8"))` 的前 12 位 `ea6fd3021a98`。 |
+
+`spikes/spike-13-unit-identity-migration/src/稳定_id_不变量.py` 在既有空 ID 与不一致检查之外，将 `id_length` 越界转换为上述 Spike 局部诊断，避免把底层 `ValueError("length must be between 1 and 64")` 当作本主题的精确定位契约。
+
+### 观察结果
+
+- 测试先行时，空字符串、`id_length=64` 和 Unicode 三项已经满足预期；`id_length=65` 一项如预期暴露出未分类的底层 `ValueError`。补充局部诊断后，该项转为精确断言 `StableIdInvariantError`。
+- 2026-12-03 在仓库根目录运行 `python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v`，最终实际结果为 `Ran 7 tests`、`OK`，没有跳过或预期失败项。
+- 原有有效例、无效例及诊断排序测试仍通过；新增四项测试名称分别明确包含 empty string、upper boundary 64、above upper boundary 和 Unicode，可在 `-v` 输出中逐项定位。
+- 实验只使用仓库源码、标准库和本地合成值，未调用外部模型、付费 API 或公网服务。
+
+### 限制
+
+- 空值边界只覆盖空字符串，不覆盖 JSON `null`、缺失 ID、非字符串类型或完整 schema 校验。
+- `id_length=64` 是既有可替换派生器的上限；接受完整 SHA-256 字符串不构成唯一性或无碰撞保证，`65` 的拒绝也不定义截断、扩容或迁移策略。
+- Unicode 用例只观察原始 ID 经 UTF-8 编码后的确定性派生和两快照稳定性，不覆盖 NFC/NFD、大小写折叠、别名冲突、跨平台文件系统或任务 1.16 的组合安全场景。
+- 这些小型合成例不验证真实项目中的 ID 生成、持久化、重命名、移动、合并、导入、引用修复或性能分布。
+
+### 未验证假设
+
+- 真实系统是否应采用 64 作为生产上限尚未验证；本任务只复用既有实验边界。
+- 原始 Unicode ID 在派生前是否应归一化，以及不同 Unicode 表示是否应被视为同一身份，仍是独立产品决策，本任务不作选择。
+- 新错误码、字段位置和英文消息是否适合真实调用方尚未验证；它们仅是本 Spike 的可替换诊断接口。
+- 上述结果不构成对已批准 Specry 身份架构、生产 API 或迁移策略的证明。
