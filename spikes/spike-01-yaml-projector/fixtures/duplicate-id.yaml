@@ -1,0 +1,15 @@
+operations:
+  - id: op.duplicate
+    name: First definition
+    parent_id: null
+    input_ids: []
+    output_ids: []
+  - id: op.duplicate
+    name: Duplicate definition
+    parent_id: null
+    input_ids: []
+    output_ids: []
+
+data_nodes: []
+
+slices: []
