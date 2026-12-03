@@ -34,7 +34,7 @@
 - [x] 2.9 在 spikes/spike-12-dataflow-roundtrip/benchmarks/bench_json_canonicalization.py 建立可重复规模阶梯并记录“JSON canonicalization”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [x] 2.10 在 docs/research/spike-12-dataflow-roundtrip/findings/json-canonicalization.md 总结“JSON canonicalization”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-12-dataflow-roundtrip/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
-- [ ] 2.11 生成该主题的固定种子格式变体，覆盖缩进、顺序、CRLF 和 Unicode；验收：spikes/spike-12-dataflow-roundtrip/fixtures/mutations/topic-02.json 可重复生成。
+- [x] 2.11 生成该主题的固定种子格式变体，覆盖缩进、顺序、CRLF 和 Unicode；验收：spikes/spike-12-dataflow-roundtrip/fixtures/mutations/topic-02.json 可重复生成。
 - [ ] 2.12 组合该格式与注释/未知字段/多行字符串行为，新增 round-trip 测试；运行 python -m unittest discover -s spikes/spike-12-dataflow-roundtrip/tests -v，验收：保留项和丢失项被精确断言。
 - [ ] 2.13 加入多格式转换链 A→B→C→A 的边界案例；运行 python -m unittest discover -s spikes/spike-12-dataflow-roundtrip/tests -v，验收：语义差异被归类而非静默丢弃。
 - [ ] 2.14 在 docs/research/spike-12-dataflow-roundtrip/comparisons/topic-02-loss-matrix.md 比较格式转换损失；验收：每种格式有可执行 fixture 和明确损失栏。

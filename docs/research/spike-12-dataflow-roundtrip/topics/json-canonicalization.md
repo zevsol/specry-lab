@@ -100,3 +100,44 @@ expected = '{"a":{"empty":null,"snow":"雪"},"z":[2,1]}\n'
 - 假设保留显式 `null` 而不是省略对应 key 是后续比较所需的候选行为；是否满足真实 authoring 和数据流交换需求尚未验证。
 - 假设 canonicalization 应保留 Unicode 码点而不执行 NFC/NFD，并优先直接输出非 ASCII 字符；这一数据等价与文本表示选择尚未经过跨实现或真实用户需求验证。
 - 后续仍需独立决策这些候选行为是否进入长期契约；本实验不批准 Specry 架构、生产 API、诊断 schema、外部 canonical JSON 标准兼容性或 JSON 作为最终格式。
+
+## 任务 2.11：固定种子格式变体
+
+### 观察结果（合成实验）
+
+生成器 `spikes/spike-12-dataflow-roundtrip/src/generate_topic_02_mutations.py` 以固定种子 `120211` 和一份本地合成嵌套 object/array 文档生成 `spikes/spike-12-dataflow-roundtrip/fixtures/mutations/topic-02.json`。夹具包含 6 个命名 `source`：2/4 空格缩进、SHA-256 种子键序、反向键序、CRLF 和 Unicode 转义变体；基准变体使用 LF 与字面 Unicode。字段定义和逐变体格式的表见 `spikes/spike-12-dataflow-roundtrip/README.md` 的“JSON canonicalization 固定种子格式变体”小节。
+
+`spikes/spike-12-dataflow-roundtrip/tests/test_topic_02_mutations.py` 的 5 项测试观察到：
+
+- 两次调用 `render_fixture()` 得到相同字符串，且其 UTF-8 字节与检入夹具完全相同；种子字段等于 `120211`。
+- 所有变体经同一个拒绝重复 key 的加载器解析后均等于 `expected_data`，`nodes` array 始终按 `source`、`sink` 排列；当前 `canonicalize()` 将它们归一到夹具中的同一精确 `expected_canonical`。
+- `order-seeded` 与 `order-reversed` 均把根 object 的 `nodes` 放在 `metadata` 前，但嵌套 object 的键序不同；种子排序键由 `seed`、object 路径和 key 计算，不依赖 Python 进程哈希随机化。该观察只涉及 object，不表示 array 被重排。
+- `crlf` 的每个排版换行均为 CRLF，将 CRLF 替换为 LF 后与 `base-indent-2` 完全相等。外层夹具以 JSON 字符串转义保存这些字符，因此这里检查的是解析外层夹具后的 `source`，不是外层文件的原始换行字节。
+- `unicode-escaped` 是纯 ASCII 文本，以 `\u96ea`、代理对 `\ud83d\ude00` 和 `e\u0301` 表示相应字符；解析后分别保持 U+96EA、U+1F600 以及 U+0065/U+0301，与字面量变体数据相等，没有执行 NFC 归一化。
+
+2026-12-03 从仓库根目录实际执行：
+
+```bash
+python spikes/spike-12-dataflow-roundtrip/src/generate_topic_02_mutations.py
+python spikes/spike-12-dataflow-roundtrip/src/generate_topic_02_mutations.py
+python -m json.tool spikes/spike-12-dataflow-roundtrip/fixtures/mutations/topic-02.json >/dev/null
+python -m unittest discover -s spikes/spike-12-dataflow-roundtrip/tests -p test_topic_02_mutations.py -v
+python -m unittest discover -s spikes/spike-12-dataflow-roundtrip/tests -v
+```
+
+两次独立生成均报告 SHA-256 `0774470fcdf41261f259e73d1c0dbcd1b5c53dc9473ed4a2c778a3775ee5e262`，另以生成前后的 `sha256sum` 结果做相等检查，退出码为 0。JSON 语法检查退出码为 0；专项 discovery 实际运行 **5 项测试**，结果为 **`OK`**；完整 discovery 实际运行 **57 项测试**，结果为 **`OK`**。所有输入和代码均在本地，未调用外部模型、付费 API 或公网服务。
+
+### 限制
+
+- 样本只有一个固定的小型嵌套文档、两个 array 项和有限标量值；没有覆盖分数、指数、大整数、非有限数、深层嵌套、重复 key、非法 Unicode、损坏 UTF-8 或真实项目分布。
+- 数据等价由同一个 Python JSON 加载器判定，canonical 收敛由当前本地原型判定；没有验证跨解析器、跨运行时或跨 Python 版本的文本一致性。记录的哈希用于重放当前检入夹具，不是跨环境稳定性承诺。
+- 种子键序只证明该固定输入上的确定性 object 重排；测试没有穷举所有路径、键名或种子，也没有证明哈希排序具有均匀分布等性质。
+- 变体保留的是本实验检查的解析后数据和 array 顺序，不保留原始 object 键序、缩进、CRLF/LF 或字符串转义书写形式；该生成器不是逐字无损往返实现。
+- `json.tool` 只验证外层夹具语法，不能替代内嵌 `source` 的数据等价、精确 canonical 文本、码点与换行断言。
+
+### 未验证假设
+
+- 假设 object 键序属于可在本组实验中忽略的展示差异，而 array 顺序属于数据语义；真实 authoring 是否赋予 object 键序额外意义尚未裁决。
+- 假设当前固定种子与路径参与排序的方式足以支持后续损失实验；其跨实现必要性、长期可维护性和是否需要成为稳定契约均未验证。
+- 假设解析后数据等价与 canonical 文本收敛是这组格式变体的合适首轮判定标准；是否满足真实项目和跨工具交换需求仍需独立决策。
+- 本任务只是可替换的 Phase-0 合成实验，不批准 Specry 数据模型、生产 API、诊断 schema、外部 canonical JSON 标准兼容性或 JSON 作为最终格式。

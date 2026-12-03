@@ -279,3 +279,43 @@ python -m unittest discover -s spikes/spike-12-dataflow-roundtrip/tests -v
 
 - 假设保留显式 `null`、保留原始 Unicode 码点且不执行 NFC/NFD 适合后续数据流实验；是否符合作者和跨实现交换需求尚未验证。
 - 直接输出非 ASCII 字符是本 Spike 的候选文本约定，不声称兼容外部 canonical JSON 标准；这些选择不是已批准的 Specry 架构或生产 API 契约。
+
+## JSON canonicalization 固定种子格式变体
+
+`fixtures/mutations/topic-02.json` 由 `src/generate_topic_02_mutations.py` 使用固定种子 `120211` 生成。6 个变体来自同一份嵌套合成文档，包含有序节点 `source`、`sink`，字面量 `雪😀` 和分解码点序列 `e\u0301`；不包含真实项目数据。
+
+### 字段
+
+| 字段 | 类型 | 含义 |
+| --- | --- | --- |
+| `seed` | integer | 种子键序使用的固定整数 `120211`。 |
+| `expected_data` | object | 所有 `source` 经同一个拒绝重复 key 的 JSON 加载器解析后应得到的相同数据。 |
+| `expected_canonical` | string | 所有变体经当前 `canonicalize()` 后应得到的同一 canonical JSON。 |
+| `variants` | array | 6 个命名变体，各项包含 `name`、`format` 和 `source`。 |
+| `format.indent` | integer | JSON 发射缩进宽度，为 `2` 或 `4`。 |
+| `format.key_order` | string | `declared`、`seeded` 或 `reversed`；只改变 object 键序，不改变 array 顺序。 |
+| `format.line_ending` | string | `LF` 或 `CRLF`，描述解析外层 JSON 后 `source` 字符串中的排版换行。 |
+| `format.unicode` | string | `literal` 保留可读 Unicode，`escaped` 使用 JSON `\u` 转义及非 BMP 代理对；两者保持相同码点。 |
+
+种子键序使用 `SHA-256(seed、object 路径、key)` 作为排序键，不依赖进程哈希随机化。各变体的格式组合如下：
+
+| `name` | 缩进 | 键序 | 换行 | Unicode |
+| --- | --- | --- | --- | --- |
+| `base-indent-2` | 2 | declared | LF | literal |
+| `indent-4` | 4 | declared | LF | literal |
+| `order-seeded` | 2 | seeded | LF | literal |
+| `order-reversed` | 2 | reversed | LF | literal |
+| `crlf` | 2 | declared | CRLF | literal |
+| `unicode-escaped` | 2 | declared | LF | escaped |
+
+### 本地重放
+
+从仓库根目录运行以下命令会原地重建夹具；重复生成的文件应逐字节相同：
+
+```bash
+python spikes/spike-12-dataflow-roundtrip/src/generate_topic_02_mutations.py
+python -m json.tool spikes/spike-12-dataflow-roundtrip/fixtures/mutations/topic-02.json >/dev/null
+python -m unittest discover -s spikes/spike-12-dataflow-roundtrip/tests -v
+```
+
+`tests/test_topic_02_mutations.py` 逐字节比较磁盘夹具与两次内存生成结果，并断言缩进、object 键序、CRLF 和 Unicode 覆盖、array 顺序、解析后数据等价及 canonical 文本收敛。实际观察、限制和未验证假设记录在 `docs/research/spike-12-dataflow-roundtrip/topics/json-canonicalization.md` 的任务 2.11 小节；该生成器不是生产 API 或 Specry 架构决定。
