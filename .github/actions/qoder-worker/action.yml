@@ -1,5 +1,5 @@
 name: Qoder research worker
-description: Run one isolated Specry OpenSpec queue with an up-to-five-seat credential failover pool.
+description: Run one isolated Specry OpenSpec queue with an up-to-ten-seat credential failover pool.
 inputs:
   worker-id:
     description: Stable worker number used in logs and temporary config paths.
@@ -28,7 +28,7 @@ inputs:
     required: false
     default: "0"
   start-pool-slot:
-    description: First credential slot in this worker's five-token pool.
+    description: First credential slot in this worker's up-to-ten-token pool.
     required: false
     default: "1"
   gh-token:
@@ -43,6 +43,16 @@ inputs:
   qoder-token-4:
     required: false
   qoder-token-5:
+    required: false
+  qoder-token-6:
+    required: false
+  qoder-token-7:
+    required: false
+  qoder-token-8:
+    required: false
+  qoder-token-9:
+    required: false
+  qoder-token-10:
     required: false
 runs:
   using: composite
@@ -98,4 +108,9 @@ runs:
         QODER_TOKEN_3: ${{ inputs.qoder-token-3 }}
         QODER_TOKEN_4: ${{ inputs.qoder-token-4 }}
         QODER_TOKEN_5: ${{ inputs.qoder-token-5 }}
+        QODER_TOKEN_6: ${{ inputs.qoder-token-6 }}
+        QODER_TOKEN_7: ${{ inputs.qoder-token-7 }}
+        QODER_TOKEN_8: ${{ inputs.qoder-token-8 }}
+        QODER_TOKEN_9: ${{ inputs.qoder-token-9 }}
+        QODER_TOKEN_10: ${{ inputs.qoder-token-10 }}
       run: python3 "$GITHUB_WORKSPACE/.github/actions/qoder-worker/runner.py"

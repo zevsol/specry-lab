@@ -13,6 +13,14 @@
 - [ ] 1.9 在 spikes/spike-09-runner-reliability/benchmarks/bench_runner_状态转换表.py 建立可重复规模阶梯并记录“runner 状态转换表”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 1.10 在 docs/research/spike-09-runner-reliability/findings/runner-状态转换表.md 总结“runner 状态转换表”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 1.11 为该主题生成固定种子的 request sequence，混合成功、取消、超时和重试；验收：spikes/spike-09-runner-reliability/fixtures/mutations/topic-01.json 可重复生成。
+- [ ] 1.12 组合该主题与 CLI/HTTP 两个 adapter，新增 parity 测试；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：同一 synthetic request 的结果和 error code 一致。
+- [ ] 1.13 加入并发请求、截止时间竞态和重复 idempotency key 的边界；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：请求上下文隔离且终态唯一。
+- [ ] 1.14 在 docs/research/spike-09-runner-reliability/comparisons/topic-01-failure-matrix.md 比较瞬时与永久失败策略；验收：每个类别有重试决定和依据。
+- [ ] 1.15 在 spikes/spike-09-runner-reliability/benchmarks/topic-01-scale.py 模拟 10、100、1000 个本地请求；验收：计数、排队和失败结果输出为机器可读数据。
+- [ ] 1.16 为该主题加入 token 脱敏、stdout 截断和异常清理的安全测试；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：合成凭据片段不出现在日志输出。
+- [ ] 1.17 新增从 dispatch 到取消/收尾的端到端故障场景；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：子进程状态和 runner 终态均可预测。
+- [ ] 1.18 在 docs/research/spike-09-runner-reliability/findings/topic-01-closure.md 汇总故障注入证据与缺口；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：复现命令可执行且完整 suite 通过。
 ## 2. 并发启动的串行与并行语义
 
 - [ ] 2.1 在 docs/research/spike-09-runner-reliability/topics/并发启动的串行与并行语义.md 建立“并发启动的串行与并行语义”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -26,6 +34,14 @@
 - [ ] 2.9 在 spikes/spike-09-runner-reliability/benchmarks/bench_并发启动的串行与并行语义.py 建立可重复规模阶梯并记录“并发启动的串行与并行语义”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 2.10 在 docs/research/spike-09-runner-reliability/findings/并发启动的串行与并行语义.md 总结“并发启动的串行与并行语义”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 2.11 为该主题生成固定种子的 request sequence，混合成功、取消、超时和重试；验收：spikes/spike-09-runner-reliability/fixtures/mutations/topic-02.json 可重复生成。
+- [ ] 2.12 组合该主题与 CLI/HTTP 两个 adapter，新增 parity 测试；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：同一 synthetic request 的结果和 error code 一致。
+- [ ] 2.13 加入并发请求、截止时间竞态和重复 idempotency key 的边界；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：请求上下文隔离且终态唯一。
+- [ ] 2.14 在 docs/research/spike-09-runner-reliability/comparisons/topic-02-failure-matrix.md 比较瞬时与永久失败策略；验收：每个类别有重试决定和依据。
+- [ ] 2.15 在 spikes/spike-09-runner-reliability/benchmarks/topic-02-scale.py 模拟 10、100、1000 个本地请求；验收：计数、排队和失败结果输出为机器可读数据。
+- [ ] 2.16 为该主题加入 token 脱敏、stdout 截断和异常清理的安全测试；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：合成凭据片段不出现在日志输出。
+- [ ] 2.17 新增从 dispatch 到取消/收尾的端到端故障场景；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：子进程状态和 runner 终态均可预测。
+- [ ] 2.18 在 docs/research/spike-09-runner-reliability/findings/topic-02-closure.md 汇总故障注入证据与缺口；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：复现命令可执行且完整 suite 通过。
 ## 3. 幂等请求键
 
 - [ ] 3.1 在 docs/research/spike-09-runner-reliability/topics/幂等请求键.md 建立“幂等请求键”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -39,6 +55,14 @@
 - [ ] 3.9 在 spikes/spike-09-runner-reliability/benchmarks/bench_幂等请求键.py 建立可重复规模阶梯并记录“幂等请求键”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 3.10 在 docs/research/spike-09-runner-reliability/findings/幂等请求键.md 总结“幂等请求键”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 3.11 为该主题生成固定种子的 request sequence，混合成功、取消、超时和重试；验收：spikes/spike-09-runner-reliability/fixtures/mutations/topic-03.json 可重复生成。
+- [ ] 3.12 组合该主题与 CLI/HTTP 两个 adapter，新增 parity 测试；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：同一 synthetic request 的结果和 error code 一致。
+- [ ] 3.13 加入并发请求、截止时间竞态和重复 idempotency key 的边界；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：请求上下文隔离且终态唯一。
+- [ ] 3.14 在 docs/research/spike-09-runner-reliability/comparisons/topic-03-failure-matrix.md 比较瞬时与永久失败策略；验收：每个类别有重试决定和依据。
+- [ ] 3.15 在 spikes/spike-09-runner-reliability/benchmarks/topic-03-scale.py 模拟 10、100、1000 个本地请求；验收：计数、排队和失败结果输出为机器可读数据。
+- [ ] 3.16 为该主题加入 token 脱敏、stdout 截断和异常清理的安全测试；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：合成凭据片段不出现在日志输出。
+- [ ] 3.17 新增从 dispatch 到取消/收尾的端到端故障场景；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：子进程状态和 runner 终态均可预测。
+- [ ] 3.18 在 docs/research/spike-09-runner-reliability/findings/topic-03-closure.md 汇总故障注入证据与缺口；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：复现命令可执行且完整 suite 通过。
 ## 4. deadline 与取消传播
 
 - [ ] 4.1 在 docs/research/spike-09-runner-reliability/topics/deadline-与取消传播.md 建立“deadline 与取消传播”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -52,6 +76,14 @@
 - [ ] 4.9 在 spikes/spike-09-runner-reliability/benchmarks/bench_deadline_与取消传播.py 建立可重复规模阶梯并记录“deadline 与取消传播”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 4.10 在 docs/research/spike-09-runner-reliability/findings/deadline-与取消传播.md 总结“deadline 与取消传播”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 4.11 为该主题生成固定种子的 request sequence，混合成功、取消、超时和重试；验收：spikes/spike-09-runner-reliability/fixtures/mutations/topic-04.json 可重复生成。
+- [ ] 4.12 组合该主题与 CLI/HTTP 两个 adapter，新增 parity 测试；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：同一 synthetic request 的结果和 error code 一致。
+- [ ] 4.13 加入并发请求、截止时间竞态和重复 idempotency key 的边界；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：请求上下文隔离且终态唯一。
+- [ ] 4.14 在 docs/research/spike-09-runner-reliability/comparisons/topic-04-failure-matrix.md 比较瞬时与永久失败策略；验收：每个类别有重试决定和依据。
+- [ ] 4.15 在 spikes/spike-09-runner-reliability/benchmarks/topic-04-scale.py 模拟 10、100、1000 个本地请求；验收：计数、排队和失败结果输出为机器可读数据。
+- [ ] 4.16 为该主题加入 token 脱敏、stdout 截断和异常清理的安全测试；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：合成凭据片段不出现在日志输出。
+- [ ] 4.17 新增从 dispatch 到取消/收尾的端到端故障场景；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：子进程状态和 runner 终态均可预测。
+- [ ] 4.18 在 docs/research/spike-09-runner-reliability/findings/topic-04-closure.md 汇总故障注入证据与缺口；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：复现命令可执行且完整 suite 通过。
 ## 5. 瞬时错误和永久错误重试分类
 
 - [ ] 5.1 在 docs/research/spike-09-runner-reliability/topics/瞬时错误和永久错误重试分类.md 建立“瞬时错误和永久错误重试分类”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -65,6 +97,14 @@
 - [ ] 5.9 在 spikes/spike-09-runner-reliability/benchmarks/bench_瞬时错误和永久错误重试分类.py 建立可重复规模阶梯并记录“瞬时错误和永久错误重试分类”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 5.10 在 docs/research/spike-09-runner-reliability/findings/瞬时错误和永久错误重试分类.md 总结“瞬时错误和永久错误重试分类”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 5.11 为该主题生成固定种子的 request sequence，混合成功、取消、超时和重试；验收：spikes/spike-09-runner-reliability/fixtures/mutations/topic-05.json 可重复生成。
+- [ ] 5.12 组合该主题与 CLI/HTTP 两个 adapter，新增 parity 测试；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：同一 synthetic request 的结果和 error code 一致。
+- [ ] 5.13 加入并发请求、截止时间竞态和重复 idempotency key 的边界；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：请求上下文隔离且终态唯一。
+- [ ] 5.14 在 docs/research/spike-09-runner-reliability/comparisons/topic-05-failure-matrix.md 比较瞬时与永久失败策略；验收：每个类别有重试决定和依据。
+- [ ] 5.15 在 spikes/spike-09-runner-reliability/benchmarks/topic-05-scale.py 模拟 10、100、1000 个本地请求；验收：计数、排队和失败结果输出为机器可读数据。
+- [ ] 5.16 为该主题加入 token 脱敏、stdout 截断和异常清理的安全测试；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：合成凭据片段不出现在日志输出。
+- [ ] 5.17 新增从 dispatch 到取消/收尾的端到端故障场景；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：子进程状态和 runner 终态均可预测。
+- [ ] 5.18 在 docs/research/spike-09-runner-reliability/findings/topic-05-closure.md 汇总故障注入证据与缺口；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：复现命令可执行且完整 suite 通过。
 ## 6. CLI 与 HTTP adapter 结果映射
 
 - [ ] 6.1 在 docs/research/spike-09-runner-reliability/topics/cli-与-http-adapter-结果映射.md 建立“CLI 与 HTTP adapter 结果映射”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -78,6 +118,14 @@
 - [ ] 6.9 在 spikes/spike-09-runner-reliability/benchmarks/bench_cli_与_http_adapter_结果映射.py 建立可重复规模阶梯并记录“CLI 与 HTTP adapter 结果映射”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 6.10 在 docs/research/spike-09-runner-reliability/findings/cli-与-http-adapter-结果映射.md 总结“CLI 与 HTTP adapter 结果映射”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 6.11 为该主题生成固定种子的 request sequence，混合成功、取消、超时和重试；验收：spikes/spike-09-runner-reliability/fixtures/mutations/topic-06.json 可重复生成。
+- [ ] 6.12 组合该主题与 CLI/HTTP 两个 adapter，新增 parity 测试；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：同一 synthetic request 的结果和 error code 一致。
+- [ ] 6.13 加入并发请求、截止时间竞态和重复 idempotency key 的边界；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：请求上下文隔离且终态唯一。
+- [ ] 6.14 在 docs/research/spike-09-runner-reliability/comparisons/topic-06-failure-matrix.md 比较瞬时与永久失败策略；验收：每个类别有重试决定和依据。
+- [ ] 6.15 在 spikes/spike-09-runner-reliability/benchmarks/topic-06-scale.py 模拟 10、100、1000 个本地请求；验收：计数、排队和失败结果输出为机器可读数据。
+- [ ] 6.16 为该主题加入 token 脱敏、stdout 截断和异常清理的安全测试；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：合成凭据片段不出现在日志输出。
+- [ ] 6.17 新增从 dispatch 到取消/收尾的端到端故障场景；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：子进程状态和 runner 终态均可预测。
+- [ ] 6.18 在 docs/research/spike-09-runner-reliability/findings/topic-06-closure.md 汇总故障注入证据与缺口；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：复现命令可执行且完整 suite 通过。
 ## 7. 认证信息脱敏
 
 - [ ] 7.1 在 docs/research/spike-09-runner-reliability/topics/认证信息脱敏.md 建立“认证信息脱敏”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -91,6 +139,14 @@
 - [ ] 7.9 在 spikes/spike-09-runner-reliability/benchmarks/bench_认证信息脱敏.py 建立可重复规模阶梯并记录“认证信息脱敏”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 7.10 在 docs/research/spike-09-runner-reliability/findings/认证信息脱敏.md 总结“认证信息脱敏”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 7.11 为该主题生成固定种子的 request sequence，混合成功、取消、超时和重试；验收：spikes/spike-09-runner-reliability/fixtures/mutations/topic-07.json 可重复生成。
+- [ ] 7.12 组合该主题与 CLI/HTTP 两个 adapter，新增 parity 测试；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：同一 synthetic request 的结果和 error code 一致。
+- [ ] 7.13 加入并发请求、截止时间竞态和重复 idempotency key 的边界；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：请求上下文隔离且终态唯一。
+- [ ] 7.14 在 docs/research/spike-09-runner-reliability/comparisons/topic-07-failure-matrix.md 比较瞬时与永久失败策略；验收：每个类别有重试决定和依据。
+- [ ] 7.15 在 spikes/spike-09-runner-reliability/benchmarks/topic-07-scale.py 模拟 10、100、1000 个本地请求；验收：计数、排队和失败结果输出为机器可读数据。
+- [ ] 7.16 为该主题加入 token 脱敏、stdout 截断和异常清理的安全测试；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：合成凭据片段不出现在日志输出。
+- [ ] 7.17 新增从 dispatch 到取消/收尾的端到端故障场景；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：子进程状态和 runner 终态均可预测。
+- [ ] 7.18 在 docs/research/spike-09-runner-reliability/findings/topic-07-closure.md 汇总故障注入证据与缺口；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：复现命令可执行且完整 suite 通过。
 ## 8. 配额耗尽响应分类
 
 - [ ] 8.1 在 docs/research/spike-09-runner-reliability/topics/配额耗尽响应分类.md 建立“配额耗尽响应分类”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -104,6 +160,14 @@
 - [ ] 8.9 在 spikes/spike-09-runner-reliability/benchmarks/bench_配额耗尽响应分类.py 建立可重复规模阶梯并记录“配额耗尽响应分类”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 8.10 在 docs/research/spike-09-runner-reliability/findings/配额耗尽响应分类.md 总结“配额耗尽响应分类”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 8.11 为该主题生成固定种子的 request sequence，混合成功、取消、超时和重试；验收：spikes/spike-09-runner-reliability/fixtures/mutations/topic-08.json 可重复生成。
+- [ ] 8.12 组合该主题与 CLI/HTTP 两个 adapter，新增 parity 测试；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：同一 synthetic request 的结果和 error code 一致。
+- [ ] 8.13 加入并发请求、截止时间竞态和重复 idempotency key 的边界；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：请求上下文隔离且终态唯一。
+- [ ] 8.14 在 docs/research/spike-09-runner-reliability/comparisons/topic-08-failure-matrix.md 比较瞬时与永久失败策略；验收：每个类别有重试决定和依据。
+- [ ] 8.15 在 spikes/spike-09-runner-reliability/benchmarks/topic-08-scale.py 模拟 10、100、1000 个本地请求；验收：计数、排队和失败结果输出为机器可读数据。
+- [ ] 8.16 为该主题加入 token 脱敏、stdout 截断和异常清理的安全测试；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：合成凭据片段不出现在日志输出。
+- [ ] 8.17 新增从 dispatch 到取消/收尾的端到端故障场景；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：子进程状态和 runner 终态均可预测。
+- [ ] 8.18 在 docs/research/spike-09-runner-reliability/findings/topic-08-closure.md 汇总故障注入证据与缺口；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：复现命令可执行且完整 suite 通过。
 ## 9. stdout 增量输出与截断
 
 - [ ] 9.1 在 docs/research/spike-09-runner-reliability/topics/stdout-增量输出与截断.md 建立“stdout 增量输出与截断”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -117,6 +181,14 @@
 - [ ] 9.9 在 spikes/spike-09-runner-reliability/benchmarks/bench_stdout_增量输出与截断.py 建立可重复规模阶梯并记录“stdout 增量输出与截断”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 9.10 在 docs/research/spike-09-runner-reliability/findings/stdout-增量输出与截断.md 总结“stdout 增量输出与截断”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 9.11 为该主题生成固定种子的 request sequence，混合成功、取消、超时和重试；验收：spikes/spike-09-runner-reliability/fixtures/mutations/topic-09.json 可重复生成。
+- [ ] 9.12 组合该主题与 CLI/HTTP 两个 adapter，新增 parity 测试；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：同一 synthetic request 的结果和 error code 一致。
+- [ ] 9.13 加入并发请求、截止时间竞态和重复 idempotency key 的边界；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：请求上下文隔离且终态唯一。
+- [ ] 9.14 在 docs/research/spike-09-runner-reliability/comparisons/topic-09-failure-matrix.md 比较瞬时与永久失败策略；验收：每个类别有重试决定和依据。
+- [ ] 9.15 在 spikes/spike-09-runner-reliability/benchmarks/topic-09-scale.py 模拟 10、100、1000 个本地请求；验收：计数、排队和失败结果输出为机器可读数据。
+- [ ] 9.16 为该主题加入 token 脱敏、stdout 截断和异常清理的安全测试；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：合成凭据片段不出现在日志输出。
+- [ ] 9.17 新增从 dispatch 到取消/收尾的端到端故障场景；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：子进程状态和 runner 终态均可预测。
+- [ ] 9.18 在 docs/research/spike-09-runner-reliability/findings/topic-09-closure.md 汇总故障注入证据与缺口；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：复现命令可执行且完整 suite 通过。
 ## 10. 结构化错误 envelope
 
 - [ ] 10.1 在 docs/research/spike-09-runner-reliability/topics/结构化错误-envelope.md 建立“结构化错误 envelope”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -130,6 +202,14 @@
 - [ ] 10.9 在 spikes/spike-09-runner-reliability/benchmarks/bench_结构化错误_envelope.py 建立可重复规模阶梯并记录“结构化错误 envelope”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 10.10 在 docs/research/spike-09-runner-reliability/findings/结构化错误-envelope.md 总结“结构化错误 envelope”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 10.11 为该主题生成固定种子的 request sequence，混合成功、取消、超时和重试；验收：spikes/spike-09-runner-reliability/fixtures/mutations/topic-10.json 可重复生成。
+- [ ] 10.12 组合该主题与 CLI/HTTP 两个 adapter，新增 parity 测试；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：同一 synthetic request 的结果和 error code 一致。
+- [ ] 10.13 加入并发请求、截止时间竞态和重复 idempotency key 的边界；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：请求上下文隔离且终态唯一。
+- [ ] 10.14 在 docs/research/spike-09-runner-reliability/comparisons/topic-10-failure-matrix.md 比较瞬时与永久失败策略；验收：每个类别有重试决定和依据。
+- [ ] 10.15 在 spikes/spike-09-runner-reliability/benchmarks/topic-10-scale.py 模拟 10、100、1000 个本地请求；验收：计数、排队和失败结果输出为机器可读数据。
+- [ ] 10.16 为该主题加入 token 脱敏、stdout 截断和异常清理的安全测试；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：合成凭据片段不出现在日志输出。
+- [ ] 10.17 新增从 dispatch 到取消/收尾的端到端故障场景；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：子进程状态和 runner 终态均可预测。
+- [ ] 10.18 在 docs/research/spike-09-runner-reliability/findings/topic-10-closure.md 汇总故障注入证据与缺口；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：复现命令可执行且完整 suite 通过。
 ## 11. 离线本地 command dispatch
 
 - [ ] 11.1 在 docs/research/spike-09-runner-reliability/topics/离线本地-command-dispatch.md 建立“离线本地 command dispatch”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -143,6 +223,14 @@
 - [ ] 11.9 在 spikes/spike-09-runner-reliability/benchmarks/bench_离线本地_command_dispatch.py 建立可重复规模阶梯并记录“离线本地 command dispatch”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 11.10 在 docs/research/spike-09-runner-reliability/findings/离线本地-command-dispatch.md 总结“离线本地 command dispatch”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 11.11 为该主题生成固定种子的 request sequence，混合成功、取消、超时和重试；验收：spikes/spike-09-runner-reliability/fixtures/mutations/topic-11.json 可重复生成。
+- [ ] 11.12 组合该主题与 CLI/HTTP 两个 adapter，新增 parity 测试；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：同一 synthetic request 的结果和 error code 一致。
+- [ ] 11.13 加入并发请求、截止时间竞态和重复 idempotency key 的边界；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：请求上下文隔离且终态唯一。
+- [ ] 11.14 在 docs/research/spike-09-runner-reliability/comparisons/topic-11-failure-matrix.md 比较瞬时与永久失败策略；验收：每个类别有重试决定和依据。
+- [ ] 11.15 在 spikes/spike-09-runner-reliability/benchmarks/topic-11-scale.py 模拟 10、100、1000 个本地请求；验收：计数、排队和失败结果输出为机器可读数据。
+- [ ] 11.16 为该主题加入 token 脱敏、stdout 截断和异常清理的安全测试；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：合成凭据片段不出现在日志输出。
+- [ ] 11.17 新增从 dispatch 到取消/收尾的端到端故障场景；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：子进程状态和 runner 终态均可预测。
+- [ ] 11.18 在 docs/research/spike-09-runner-reliability/findings/topic-11-closure.md 汇总故障注入证据与缺口；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：复现命令可执行且完整 suite 通过。
 ## 12. 超时后的子进程清理
 
 - [ ] 12.1 在 docs/research/spike-09-runner-reliability/topics/超时后的子进程清理.md 建立“超时后的子进程清理”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -156,6 +244,14 @@
 - [ ] 12.9 在 spikes/spike-09-runner-reliability/benchmarks/bench_超时后的子进程清理.py 建立可重复规模阶梯并记录“超时后的子进程清理”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 12.10 在 docs/research/spike-09-runner-reliability/findings/超时后的子进程清理.md 总结“超时后的子进程清理”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 12.11 为该主题生成固定种子的 request sequence，混合成功、取消、超时和重试；验收：spikes/spike-09-runner-reliability/fixtures/mutations/topic-12.json 可重复生成。
+- [ ] 12.12 组合该主题与 CLI/HTTP 两个 adapter，新增 parity 测试；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：同一 synthetic request 的结果和 error code 一致。
+- [ ] 12.13 加入并发请求、截止时间竞态和重复 idempotency key 的边界；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：请求上下文隔离且终态唯一。
+- [ ] 12.14 在 docs/research/spike-09-runner-reliability/comparisons/topic-12-failure-matrix.md 比较瞬时与永久失败策略；验收：每个类别有重试决定和依据。
+- [ ] 12.15 在 spikes/spike-09-runner-reliability/benchmarks/topic-12-scale.py 模拟 10、100、1000 个本地请求；验收：计数、排队和失败结果输出为机器可读数据。
+- [ ] 12.16 为该主题加入 token 脱敏、stdout 截断和异常清理的安全测试；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：合成凭据片段不出现在日志输出。
+- [ ] 12.17 新增从 dispatch 到取消/收尾的端到端故障场景；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：子进程状态和 runner 终态均可预测。
+- [ ] 12.18 在 docs/research/spike-09-runner-reliability/findings/topic-12-closure.md 汇总故障注入证据与缺口；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：复现命令可执行且完整 suite 通过。
 ## 13. 并发请求上下文隔离
 
 - [ ] 13.1 在 docs/research/spike-09-runner-reliability/topics/并发请求上下文隔离.md 建立“并发请求上下文隔离”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -169,6 +265,14 @@
 - [ ] 13.9 在 spikes/spike-09-runner-reliability/benchmarks/bench_并发请求上下文隔离.py 建立可重复规模阶梯并记录“并发请求上下文隔离”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 13.10 在 docs/research/spike-09-runner-reliability/findings/并发请求上下文隔离.md 总结“并发请求上下文隔离”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 13.11 为该主题生成固定种子的 request sequence，混合成功、取消、超时和重试；验收：spikes/spike-09-runner-reliability/fixtures/mutations/topic-13.json 可重复生成。
+- [ ] 13.12 组合该主题与 CLI/HTTP 两个 adapter，新增 parity 测试；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：同一 synthetic request 的结果和 error code 一致。
+- [ ] 13.13 加入并发请求、截止时间竞态和重复 idempotency key 的边界；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：请求上下文隔离且终态唯一。
+- [ ] 13.14 在 docs/research/spike-09-runner-reliability/comparisons/topic-13-failure-matrix.md 比较瞬时与永久失败策略；验收：每个类别有重试决定和依据。
+- [ ] 13.15 在 spikes/spike-09-runner-reliability/benchmarks/topic-13-scale.py 模拟 10、100、1000 个本地请求；验收：计数、排队和失败结果输出为机器可读数据。
+- [ ] 13.16 为该主题加入 token 脱敏、stdout 截断和异常清理的安全测试；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：合成凭据片段不出现在日志输出。
+- [ ] 13.17 新增从 dispatch 到取消/收尾的端到端故障场景；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：子进程状态和 runner 终态均可预测。
+- [ ] 13.18 在 docs/research/spike-09-runner-reliability/findings/topic-13-closure.md 汇总故障注入证据与缺口；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：复现命令可执行且完整 suite 通过。
 ## 14. 队列 backpressure 行为
 
 - [ ] 14.1 在 docs/research/spike-09-runner-reliability/topics/队列-backpressure-行为.md 建立“队列 backpressure 行为”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -182,6 +286,14 @@
 - [ ] 14.9 在 spikes/spike-09-runner-reliability/benchmarks/bench_队列_backpressure_行为.py 建立可重复规模阶梯并记录“队列 backpressure 行为”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 14.10 在 docs/research/spike-09-runner-reliability/findings/队列-backpressure-行为.md 总结“队列 backpressure 行为”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 14.11 为该主题生成固定种子的 request sequence，混合成功、取消、超时和重试；验收：spikes/spike-09-runner-reliability/fixtures/mutations/topic-14.json 可重复生成。
+- [ ] 14.12 组合该主题与 CLI/HTTP 两个 adapter，新增 parity 测试；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：同一 synthetic request 的结果和 error code 一致。
+- [ ] 14.13 加入并发请求、截止时间竞态和重复 idempotency key 的边界；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：请求上下文隔离且终态唯一。
+- [ ] 14.14 在 docs/research/spike-09-runner-reliability/comparisons/topic-14-failure-matrix.md 比较瞬时与永久失败策略；验收：每个类别有重试决定和依据。
+- [ ] 14.15 在 spikes/spike-09-runner-reliability/benchmarks/topic-14-scale.py 模拟 10、100、1000 个本地请求；验收：计数、排队和失败结果输出为机器可读数据。
+- [ ] 14.16 为该主题加入 token 脱敏、stdout 截断和异常清理的安全测试；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：合成凭据片段不出现在日志输出。
+- [ ] 14.17 新增从 dispatch 到取消/收尾的端到端故障场景；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：子进程状态和 runner 终态均可预测。
+- [ ] 14.18 在 docs/research/spike-09-runner-reliability/findings/topic-14-closure.md 汇总故障注入证据与缺口；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：复现命令可执行且完整 suite 通过。
 ## 15. 优雅 shutdown 与排空
 
 - [ ] 15.1 在 docs/research/spike-09-runner-reliability/topics/优雅-shutdown-与排空.md 建立“优雅 shutdown 与排空”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -195,6 +307,14 @@
 - [ ] 15.9 在 spikes/spike-09-runner-reliability/benchmarks/bench_优雅_shutdown_与排空.py 建立可重复规模阶梯并记录“优雅 shutdown 与排空”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 15.10 在 docs/research/spike-09-runner-reliability/findings/优雅-shutdown-与排空.md 总结“优雅 shutdown 与排空”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 15.11 为该主题生成固定种子的 request sequence，混合成功、取消、超时和重试；验收：spikes/spike-09-runner-reliability/fixtures/mutations/topic-15.json 可重复生成。
+- [ ] 15.12 组合该主题与 CLI/HTTP 两个 adapter，新增 parity 测试；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：同一 synthetic request 的结果和 error code 一致。
+- [ ] 15.13 加入并发请求、截止时间竞态和重复 idempotency key 的边界；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：请求上下文隔离且终态唯一。
+- [ ] 15.14 在 docs/research/spike-09-runner-reliability/comparisons/topic-15-failure-matrix.md 比较瞬时与永久失败策略；验收：每个类别有重试决定和依据。
+- [ ] 15.15 在 spikes/spike-09-runner-reliability/benchmarks/topic-15-scale.py 模拟 10、100、1000 个本地请求；验收：计数、排队和失败结果输出为机器可读数据。
+- [ ] 15.16 为该主题加入 token 脱敏、stdout 截断和异常清理的安全测试；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：合成凭据片段不出现在日志输出。
+- [ ] 15.17 新增从 dispatch 到取消/收尾的端到端故障场景；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：子进程状态和 runner 终态均可预测。
+- [ ] 15.18 在 docs/research/spike-09-runner-reliability/findings/topic-15-closure.md 汇总故障注入证据与缺口；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：复现命令可执行且完整 suite 通过。
 ## 16. 资源配额和超限拒绝
 
 - [ ] 16.1 在 docs/research/spike-09-runner-reliability/topics/资源配额和超限拒绝.md 建立“资源配额和超限拒绝”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -208,6 +328,14 @@
 - [ ] 16.9 在 spikes/spike-09-runner-reliability/benchmarks/bench_资源配额和超限拒绝.py 建立可重复规模阶梯并记录“资源配额和超限拒绝”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 16.10 在 docs/research/spike-09-runner-reliability/findings/资源配额和超限拒绝.md 总结“资源配额和超限拒绝”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 16.11 为该主题生成固定种子的 request sequence，混合成功、取消、超时和重试；验收：spikes/spike-09-runner-reliability/fixtures/mutations/topic-16.json 可重复生成。
+- [ ] 16.12 组合该主题与 CLI/HTTP 两个 adapter，新增 parity 测试；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：同一 synthetic request 的结果和 error code 一致。
+- [ ] 16.13 加入并发请求、截止时间竞态和重复 idempotency key 的边界；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：请求上下文隔离且终态唯一。
+- [ ] 16.14 在 docs/research/spike-09-runner-reliability/comparisons/topic-16-failure-matrix.md 比较瞬时与永久失败策略；验收：每个类别有重试决定和依据。
+- [ ] 16.15 在 spikes/spike-09-runner-reliability/benchmarks/topic-16-scale.py 模拟 10、100、1000 个本地请求；验收：计数、排队和失败结果输出为机器可读数据。
+- [ ] 16.16 为该主题加入 token 脱敏、stdout 截断和异常清理的安全测试；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：合成凭据片段不出现在日志输出。
+- [ ] 16.17 新增从 dispatch 到取消/收尾的端到端故障场景；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：子进程状态和 runner 终态均可预测。
+- [ ] 16.18 在 docs/research/spike-09-runner-reliability/findings/topic-16-closure.md 汇总故障注入证据与缺口；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：复现命令可执行且完整 suite 通过。
 ## 17. correlation ID 与日志定位
 
 - [ ] 17.1 在 docs/research/spike-09-runner-reliability/topics/correlation-id-与日志定位.md 建立“correlation ID 与日志定位”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -221,6 +349,14 @@
 - [ ] 17.9 在 spikes/spike-09-runner-reliability/benchmarks/bench_correlation_id_与日志定位.py 建立可重复规模阶梯并记录“correlation ID 与日志定位”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 17.10 在 docs/research/spike-09-runner-reliability/findings/correlation-id-与日志定位.md 总结“correlation ID 与日志定位”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 17.11 为该主题生成固定种子的 request sequence，混合成功、取消、超时和重试；验收：spikes/spike-09-runner-reliability/fixtures/mutations/topic-17.json 可重复生成。
+- [ ] 17.12 组合该主题与 CLI/HTTP 两个 adapter，新增 parity 测试；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：同一 synthetic request 的结果和 error code 一致。
+- [ ] 17.13 加入并发请求、截止时间竞态和重复 idempotency key 的边界；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：请求上下文隔离且终态唯一。
+- [ ] 17.14 在 docs/research/spike-09-runner-reliability/comparisons/topic-17-failure-matrix.md 比较瞬时与永久失败策略；验收：每个类别有重试决定和依据。
+- [ ] 17.15 在 spikes/spike-09-runner-reliability/benchmarks/topic-17-scale.py 模拟 10、100、1000 个本地请求；验收：计数、排队和失败结果输出为机器可读数据。
+- [ ] 17.16 为该主题加入 token 脱敏、stdout 截断和异常清理的安全测试；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：合成凭据片段不出现在日志输出。
+- [ ] 17.17 新增从 dispatch 到取消/收尾的端到端故障场景；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：子进程状态和 runner 终态均可预测。
+- [ ] 17.18 在 docs/research/spike-09-runner-reliability/findings/topic-17-closure.md 汇总故障注入证据与缺口；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：复现命令可执行且完整 suite 通过。
 ## 18. 能力协商和不支持能力处理
 
 - [ ] 18.1 在 docs/research/spike-09-runner-reliability/topics/能力协商和不支持能力处理.md 建立“能力协商和不支持能力处理”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -234,6 +370,14 @@
 - [ ] 18.9 在 spikes/spike-09-runner-reliability/benchmarks/bench_能力协商和不支持能力处理.py 建立可重复规模阶梯并记录“能力协商和不支持能力处理”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 18.10 在 docs/research/spike-09-runner-reliability/findings/能力协商和不支持能力处理.md 总结“能力协商和不支持能力处理”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 18.11 为该主题生成固定种子的 request sequence，混合成功、取消、超时和重试；验收：spikes/spike-09-runner-reliability/fixtures/mutations/topic-18.json 可重复生成。
+- [ ] 18.12 组合该主题与 CLI/HTTP 两个 adapter，新增 parity 测试；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：同一 synthetic request 的结果和 error code 一致。
+- [ ] 18.13 加入并发请求、截止时间竞态和重复 idempotency key 的边界；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：请求上下文隔离且终态唯一。
+- [ ] 18.14 在 docs/research/spike-09-runner-reliability/comparisons/topic-18-failure-matrix.md 比较瞬时与永久失败策略；验收：每个类别有重试决定和依据。
+- [ ] 18.15 在 spikes/spike-09-runner-reliability/benchmarks/topic-18-scale.py 模拟 10、100、1000 个本地请求；验收：计数、排队和失败结果输出为机器可读数据。
+- [ ] 18.16 为该主题加入 token 脱敏、stdout 截断和异常清理的安全测试；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：合成凭据片段不出现在日志输出。
+- [ ] 18.17 新增从 dispatch 到取消/收尾的端到端故障场景；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：子进程状态和 runner 终态均可预测。
+- [ ] 18.18 在 docs/research/spike-09-runner-reliability/findings/topic-18-closure.md 汇总故障注入证据与缺口；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：复现命令可执行且完整 suite 通过。
 ## 19. 合成端到端故障注入
 
 - [ ] 19.1 在 docs/research/spike-09-runner-reliability/topics/合成端到端故障注入.md 建立“合成端到端故障注入”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -247,6 +391,14 @@
 - [ ] 19.9 在 spikes/spike-09-runner-reliability/benchmarks/bench_合成端到端故障注入.py 建立可重复规模阶梯并记录“合成端到端故障注入”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 19.10 在 docs/research/spike-09-runner-reliability/findings/合成端到端故障注入.md 总结“合成端到端故障注入”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 19.11 为该主题生成固定种子的 request sequence，混合成功、取消、超时和重试；验收：spikes/spike-09-runner-reliability/fixtures/mutations/topic-19.json 可重复生成。
+- [ ] 19.12 组合该主题与 CLI/HTTP 两个 adapter，新增 parity 测试；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：同一 synthetic request 的结果和 error code 一致。
+- [ ] 19.13 加入并发请求、截止时间竞态和重复 idempotency key 的边界；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：请求上下文隔离且终态唯一。
+- [ ] 19.14 在 docs/research/spike-09-runner-reliability/comparisons/topic-19-failure-matrix.md 比较瞬时与永久失败策略；验收：每个类别有重试决定和依据。
+- [ ] 19.15 在 spikes/spike-09-runner-reliability/benchmarks/topic-19-scale.py 模拟 10、100、1000 个本地请求；验收：计数、排队和失败结果输出为机器可读数据。
+- [ ] 19.16 为该主题加入 token 脱敏、stdout 截断和异常清理的安全测试；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：合成凭据片段不出现在日志输出。
+- [ ] 19.17 新增从 dispatch 到取消/收尾的端到端故障场景；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：子进程状态和 runner 终态均可预测。
+- [ ] 19.18 在 docs/research/spike-09-runner-reliability/findings/topic-19-closure.md 汇总故障注入证据与缺口；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：复现命令可执行且完整 suite 通过。
 ## Workflow follow-up
 
 - Review the research and prototype outputs before archiving the change.

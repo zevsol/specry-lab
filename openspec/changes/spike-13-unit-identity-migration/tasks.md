@@ -13,6 +13,14 @@
 - [ ] 1.9 在 spikes/spike-13-unit-identity-migration/benchmarks/bench_稳定_id_不变量.py 建立可重复规模阶梯并记录“稳定 ID 不变量”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 1.10 在 docs/research/spike-13-unit-identity-migration/findings/稳定-id-不变量.md 总结“稳定 ID 不变量”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 1.11 为该身份场景生成固定种子的 rename/move/import 操作序列；验收：spikes/spike-13-unit-identity-migration/fixtures/mutations/topic-01.json 重复生成完全一致。
+- [ ] 1.12 组合该主题与 alias/reference 更新，新增身份连续性测试；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：重命名后引用目标仍唯一。
+- [ ] 1.13 加入 merge collision、tombstone restore 和历史 alias 冲突边界；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：冲突结果与设计表一致。
+- [ ] 1.14 在 docs/research/spike-13-unit-identity-migration/comparisons/topic-01-identity-matrix.md 比较 ID、路径和 alias 策略；验收：每项取舍有合成用例支持。
+- [ ] 1.15 在 spikes/spike-13-unit-identity-migration/benchmarks/topic-01-scale.py 对 10、100、1000 个 unit 测查找和迁移；验收：输出机器可读计数。
+- [ ] 1.16 加入 Unicode、NFC/NFD 和大小写折叠组合安全测试；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：不同平台碰撞结果明确且可重复。
+- [ ] 1.17 新增导入、迁移、引用更新、撤销的端到端 sequence；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：undo 后身份与引用回到预期状态。
+- [ ] 1.18 在 docs/research/spike-13-unit-identity-migration/findings/topic-01-closure.md 汇总身份稳定性证据与迁移限制；验收：fixture 可定位且全套测试通过。
 ## 2. 相同 display name 的区分
 
 - [ ] 2.1 在 docs/research/spike-13-unit-identity-migration/topics/相同-display-name-的区分.md 建立“相同 display name 的区分”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -26,6 +34,14 @@
 - [ ] 2.9 在 spikes/spike-13-unit-identity-migration/benchmarks/bench_相同_display_name_的区分.py 建立可重复规模阶梯并记录“相同 display name 的区分”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 2.10 在 docs/research/spike-13-unit-identity-migration/findings/相同-display-name-的区分.md 总结“相同 display name 的区分”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 2.11 为该身份场景生成固定种子的 rename/move/import 操作序列；验收：spikes/spike-13-unit-identity-migration/fixtures/mutations/topic-02.json 重复生成完全一致。
+- [ ] 2.12 组合该主题与 alias/reference 更新，新增身份连续性测试；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：重命名后引用目标仍唯一。
+- [ ] 2.13 加入 merge collision、tombstone restore 和历史 alias 冲突边界；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：冲突结果与设计表一致。
+- [ ] 2.14 在 docs/research/spike-13-unit-identity-migration/comparisons/topic-02-identity-matrix.md 比较 ID、路径和 alias 策略；验收：每项取舍有合成用例支持。
+- [ ] 2.15 在 spikes/spike-13-unit-identity-migration/benchmarks/topic-02-scale.py 对 10、100、1000 个 unit 测查找和迁移；验收：输出机器可读计数。
+- [ ] 2.16 加入 Unicode、NFC/NFD 和大小写折叠组合安全测试；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：不同平台碰撞结果明确且可重复。
+- [ ] 2.17 新增导入、迁移、引用更新、撤销的端到端 sequence；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：undo 后身份与引用回到预期状态。
+- [ ] 2.18 在 docs/research/spike-13-unit-identity-migration/findings/topic-02-closure.md 汇总身份稳定性证据与迁移限制；验收：fixture 可定位且全套测试通过。
 ## 3. 源文件路径移动
 
 - [ ] 3.1 在 docs/research/spike-13-unit-identity-migration/topics/源文件路径移动.md 建立“源文件路径移动”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -39,6 +55,14 @@
 - [ ] 3.9 在 spikes/spike-13-unit-identity-migration/benchmarks/bench_源文件路径移动.py 建立可重复规模阶梯并记录“源文件路径移动”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 3.10 在 docs/research/spike-13-unit-identity-migration/findings/源文件路径移动.md 总结“源文件路径移动”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 3.11 为该身份场景生成固定种子的 rename/move/import 操作序列；验收：spikes/spike-13-unit-identity-migration/fixtures/mutations/topic-03.json 重复生成完全一致。
+- [ ] 3.12 组合该主题与 alias/reference 更新，新增身份连续性测试；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：重命名后引用目标仍唯一。
+- [ ] 3.13 加入 merge collision、tombstone restore 和历史 alias 冲突边界；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：冲突结果与设计表一致。
+- [ ] 3.14 在 docs/research/spike-13-unit-identity-migration/comparisons/topic-03-identity-matrix.md 比较 ID、路径和 alias 策略；验收：每项取舍有合成用例支持。
+- [ ] 3.15 在 spikes/spike-13-unit-identity-migration/benchmarks/topic-03-scale.py 对 10、100、1000 个 unit 测查找和迁移；验收：输出机器可读计数。
+- [ ] 3.16 加入 Unicode、NFC/NFD 和大小写折叠组合安全测试；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：不同平台碰撞结果明确且可重复。
+- [ ] 3.17 新增导入、迁移、引用更新、撤销的端到端 sequence；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：undo 后身份与引用回到预期状态。
+- [ ] 3.18 在 docs/research/spike-13-unit-identity-migration/findings/topic-03-closure.md 汇总身份稳定性证据与迁移限制；验收：fixture 可定位且全套测试通过。
 ## 4. 重命名识别规则
 
 - [ ] 4.1 在 docs/research/spike-13-unit-identity-migration/topics/重命名识别规则.md 建立“重命名识别规则”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -52,6 +76,14 @@
 - [ ] 4.9 在 spikes/spike-13-unit-identity-migration/benchmarks/bench_重命名识别规则.py 建立可重复规模阶梯并记录“重命名识别规则”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 4.10 在 docs/research/spike-13-unit-identity-migration/findings/重命名识别规则.md 总结“重命名识别规则”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 4.11 为该身份场景生成固定种子的 rename/move/import 操作序列；验收：spikes/spike-13-unit-identity-migration/fixtures/mutations/topic-04.json 重复生成完全一致。
+- [ ] 4.12 组合该主题与 alias/reference 更新，新增身份连续性测试；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：重命名后引用目标仍唯一。
+- [ ] 4.13 加入 merge collision、tombstone restore 和历史 alias 冲突边界；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：冲突结果与设计表一致。
+- [ ] 4.14 在 docs/research/spike-13-unit-identity-migration/comparisons/topic-04-identity-matrix.md 比较 ID、路径和 alias 策略；验收：每项取舍有合成用例支持。
+- [ ] 4.15 在 spikes/spike-13-unit-identity-migration/benchmarks/topic-04-scale.py 对 10、100、1000 个 unit 测查找和迁移；验收：输出机器可读计数。
+- [ ] 4.16 加入 Unicode、NFC/NFD 和大小写折叠组合安全测试；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：不同平台碰撞结果明确且可重复。
+- [ ] 4.17 新增导入、迁移、引用更新、撤销的端到端 sequence；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：undo 后身份与引用回到预期状态。
+- [ ] 4.18 在 docs/research/spike-13-unit-identity-migration/findings/topic-04-closure.md 汇总身份稳定性证据与迁移限制；验收：fixture 可定位且全套测试通过。
 ## 5. 重命名后的引用更新
 
 - [ ] 5.1 在 docs/research/spike-13-unit-identity-migration/topics/重命名后的引用更新.md 建立“重命名后的引用更新”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -65,6 +97,14 @@
 - [ ] 5.9 在 spikes/spike-13-unit-identity-migration/benchmarks/bench_重命名后的引用更新.py 建立可重复规模阶梯并记录“重命名后的引用更新”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 5.10 在 docs/research/spike-13-unit-identity-migration/findings/重命名后的引用更新.md 总结“重命名后的引用更新”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 5.11 为该身份场景生成固定种子的 rename/move/import 操作序列；验收：spikes/spike-13-unit-identity-migration/fixtures/mutations/topic-05.json 重复生成完全一致。
+- [ ] 5.12 组合该主题与 alias/reference 更新，新增身份连续性测试；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：重命名后引用目标仍唯一。
+- [ ] 5.13 加入 merge collision、tombstone restore 和历史 alias 冲突边界；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：冲突结果与设计表一致。
+- [ ] 5.14 在 docs/research/spike-13-unit-identity-migration/comparisons/topic-05-identity-matrix.md 比较 ID、路径和 alias 策略；验收：每项取舍有合成用例支持。
+- [ ] 5.15 在 spikes/spike-13-unit-identity-migration/benchmarks/topic-05-scale.py 对 10、100、1000 个 unit 测查找和迁移；验收：输出机器可读计数。
+- [ ] 5.16 加入 Unicode、NFC/NFD 和大小写折叠组合安全测试；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：不同平台碰撞结果明确且可重复。
+- [ ] 5.17 新增导入、迁移、引用更新、撤销的端到端 sequence；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：undo 后身份与引用回到预期状态。
+- [ ] 5.18 在 docs/research/spike-13-unit-identity-migration/findings/topic-05-closure.md 汇总身份稳定性证据与迁移限制；验收：fixture 可定位且全套测试通过。
 ## 6. 跨项目导入 ID 冲突
 
 - [ ] 6.1 在 docs/research/spike-13-unit-identity-migration/topics/跨项目导入-id-冲突.md 建立“跨项目导入 ID 冲突”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -78,6 +118,14 @@
 - [ ] 6.9 在 spikes/spike-13-unit-identity-migration/benchmarks/bench_跨项目导入_id_冲突.py 建立可重复规模阶梯并记录“跨项目导入 ID 冲突”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 6.10 在 docs/research/spike-13-unit-identity-migration/findings/跨项目导入-id-冲突.md 总结“跨项目导入 ID 冲突”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 6.11 为该身份场景生成固定种子的 rename/move/import 操作序列；验收：spikes/spike-13-unit-identity-migration/fixtures/mutations/topic-06.json 重复生成完全一致。
+- [ ] 6.12 组合该主题与 alias/reference 更新，新增身份连续性测试；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：重命名后引用目标仍唯一。
+- [ ] 6.13 加入 merge collision、tombstone restore 和历史 alias 冲突边界；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：冲突结果与设计表一致。
+- [ ] 6.14 在 docs/research/spike-13-unit-identity-migration/comparisons/topic-06-identity-matrix.md 比较 ID、路径和 alias 策略；验收：每项取舍有合成用例支持。
+- [ ] 6.15 在 spikes/spike-13-unit-identity-migration/benchmarks/topic-06-scale.py 对 10、100、1000 个 unit 测查找和迁移；验收：输出机器可读计数。
+- [ ] 6.16 加入 Unicode、NFC/NFD 和大小写折叠组合安全测试；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：不同平台碰撞结果明确且可重复。
+- [ ] 6.17 新增导入、迁移、引用更新、撤销的端到端 sequence；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：undo 后身份与引用回到预期状态。
+- [ ] 6.18 在 docs/research/spike-13-unit-identity-migration/findings/topic-06-closure.md 汇总身份稳定性证据与迁移限制；验收：fixture 可定位且全套测试通过。
 ## 7. Unicode 名称与 slug 生成
 
 - [ ] 7.1 在 docs/research/spike-13-unit-identity-migration/topics/unicode-名称与-slug-生成.md 建立“Unicode 名称与 slug 生成”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -91,6 +139,14 @@
 - [ ] 7.9 在 spikes/spike-13-unit-identity-migration/benchmarks/bench_unicode_名称与_slug_生成.py 建立可重复规模阶梯并记录“Unicode 名称与 slug 生成”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 7.10 在 docs/research/spike-13-unit-identity-migration/findings/unicode-名称与-slug-生成.md 总结“Unicode 名称与 slug 生成”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 7.11 为该身份场景生成固定种子的 rename/move/import 操作序列；验收：spikes/spike-13-unit-identity-migration/fixtures/mutations/topic-07.json 重复生成完全一致。
+- [ ] 7.12 组合该主题与 alias/reference 更新，新增身份连续性测试；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：重命名后引用目标仍唯一。
+- [ ] 7.13 加入 merge collision、tombstone restore 和历史 alias 冲突边界；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：冲突结果与设计表一致。
+- [ ] 7.14 在 docs/research/spike-13-unit-identity-migration/comparisons/topic-07-identity-matrix.md 比较 ID、路径和 alias 策略；验收：每项取舍有合成用例支持。
+- [ ] 7.15 在 spikes/spike-13-unit-identity-migration/benchmarks/topic-07-scale.py 对 10、100、1000 个 unit 测查找和迁移；验收：输出机器可读计数。
+- [ ] 7.16 加入 Unicode、NFC/NFD 和大小写折叠组合安全测试；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：不同平台碰撞结果明确且可重复。
+- [ ] 7.17 新增导入、迁移、引用更新、撤销的端到端 sequence；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：undo 后身份与引用回到预期状态。
+- [ ] 7.18 在 docs/research/spike-13-unit-identity-migration/findings/topic-07-closure.md 汇总身份稳定性证据与迁移限制；验收：fixture 可定位且全套测试通过。
 ## 8. 旧 ID alias 历史
 
 - [ ] 8.1 在 docs/research/spike-13-unit-identity-migration/topics/旧-id-alias-历史.md 建立“旧 ID alias 历史”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -104,6 +160,14 @@
 - [ ] 8.9 在 spikes/spike-13-unit-identity-migration/benchmarks/bench_旧_id_alias_历史.py 建立可重复规模阶梯并记录“旧 ID alias 历史”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 8.10 在 docs/research/spike-13-unit-identity-migration/findings/旧-id-alias-历史.md 总结“旧 ID alias 历史”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 8.11 为该身份场景生成固定种子的 rename/move/import 操作序列；验收：spikes/spike-13-unit-identity-migration/fixtures/mutations/topic-08.json 重复生成完全一致。
+- [ ] 8.12 组合该主题与 alias/reference 更新，新增身份连续性测试；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：重命名后引用目标仍唯一。
+- [ ] 8.13 加入 merge collision、tombstone restore 和历史 alias 冲突边界；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：冲突结果与设计表一致。
+- [ ] 8.14 在 docs/research/spike-13-unit-identity-migration/comparisons/topic-08-identity-matrix.md 比较 ID、路径和 alias 策略；验收：每项取舍有合成用例支持。
+- [ ] 8.15 在 spikes/spike-13-unit-identity-migration/benchmarks/topic-08-scale.py 对 10、100、1000 个 unit 测查找和迁移；验收：输出机器可读计数。
+- [ ] 8.16 加入 Unicode、NFC/NFD 和大小写折叠组合安全测试；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：不同平台碰撞结果明确且可重复。
+- [ ] 8.17 新增导入、迁移、引用更新、撤销的端到端 sequence；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：undo 后身份与引用回到预期状态。
+- [ ] 8.18 在 docs/research/spike-13-unit-identity-migration/findings/topic-08-closure.md 汇总身份稳定性证据与迁移限制；验收：fixture 可定位且全套测试通过。
 ## 9. 删除条目的 tombstone
 
 - [ ] 9.1 在 docs/research/spike-13-unit-identity-migration/topics/删除条目的-tombstone.md 建立“删除条目的 tombstone”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -117,6 +181,14 @@
 - [ ] 9.9 在 spikes/spike-13-unit-identity-migration/benchmarks/bench_删除条目的_tombstone.py 建立可重复规模阶梯并记录“删除条目的 tombstone”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 9.10 在 docs/research/spike-13-unit-identity-migration/findings/删除条目的-tombstone.md 总结“删除条目的 tombstone”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 9.11 为该身份场景生成固定种子的 rename/move/import 操作序列；验收：spikes/spike-13-unit-identity-migration/fixtures/mutations/topic-09.json 重复生成完全一致。
+- [ ] 9.12 组合该主题与 alias/reference 更新，新增身份连续性测试；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：重命名后引用目标仍唯一。
+- [ ] 9.13 加入 merge collision、tombstone restore 和历史 alias 冲突边界；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：冲突结果与设计表一致。
+- [ ] 9.14 在 docs/research/spike-13-unit-identity-migration/comparisons/topic-09-identity-matrix.md 比较 ID、路径和 alias 策略；验收：每项取舍有合成用例支持。
+- [ ] 9.15 在 spikes/spike-13-unit-identity-migration/benchmarks/topic-09-scale.py 对 10、100、1000 个 unit 测查找和迁移；验收：输出机器可读计数。
+- [ ] 9.16 加入 Unicode、NFC/NFD 和大小写折叠组合安全测试；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：不同平台碰撞结果明确且可重复。
+- [ ] 9.17 新增导入、迁移、引用更新、撤销的端到端 sequence；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：undo 后身份与引用回到预期状态。
+- [ ] 9.18 在 docs/research/spike-13-unit-identity-migration/findings/topic-09-closure.md 汇总身份稳定性证据与迁移限制；验收：fixture 可定位且全套测试通过。
 ## 10. 撤销和恢复语义
 
 - [ ] 10.1 在 docs/research/spike-13-unit-identity-migration/topics/撤销和恢复语义.md 建立“撤销和恢复语义”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -130,6 +202,14 @@
 - [ ] 10.9 在 spikes/spike-13-unit-identity-migration/benchmarks/bench_撤销和恢复语义.py 建立可重复规模阶梯并记录“撤销和恢复语义”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 10.10 在 docs/research/spike-13-unit-identity-migration/findings/撤销和恢复语义.md 总结“撤销和恢复语义”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 10.11 为该身份场景生成固定种子的 rename/move/import 操作序列；验收：spikes/spike-13-unit-identity-migration/fixtures/mutations/topic-10.json 重复生成完全一致。
+- [ ] 10.12 组合该主题与 alias/reference 更新，新增身份连续性测试；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：重命名后引用目标仍唯一。
+- [ ] 10.13 加入 merge collision、tombstone restore 和历史 alias 冲突边界；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：冲突结果与设计表一致。
+- [ ] 10.14 在 docs/research/spike-13-unit-identity-migration/comparisons/topic-10-identity-matrix.md 比较 ID、路径和 alias 策略；验收：每项取舍有合成用例支持。
+- [ ] 10.15 在 spikes/spike-13-unit-identity-migration/benchmarks/topic-10-scale.py 对 10、100、1000 个 unit 测查找和迁移；验收：输出机器可读计数。
+- [ ] 10.16 加入 Unicode、NFC/NFD 和大小写折叠组合安全测试；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：不同平台碰撞结果明确且可重复。
+- [ ] 10.17 新增导入、迁移、引用更新、撤销的端到端 sequence；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：undo 后身份与引用回到预期状态。
+- [ ] 10.18 在 docs/research/spike-13-unit-identity-migration/findings/topic-10-closure.md 汇总身份稳定性证据与迁移限制；验收：fixture 可定位且全套测试通过。
 ## 11. ID schema 版本迁移
 
 - [ ] 11.1 在 docs/research/spike-13-unit-identity-migration/topics/id-schema-版本迁移.md 建立“ID schema 版本迁移”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -143,6 +223,14 @@
 - [ ] 11.9 在 spikes/spike-13-unit-identity-migration/benchmarks/bench_id_schema_版本迁移.py 建立可重复规模阶梯并记录“ID schema 版本迁移”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 11.10 在 docs/research/spike-13-unit-identity-migration/findings/id-schema-版本迁移.md 总结“ID schema 版本迁移”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 11.11 为该身份场景生成固定种子的 rename/move/import 操作序列；验收：spikes/spike-13-unit-identity-migration/fixtures/mutations/topic-11.json 重复生成完全一致。
+- [ ] 11.12 组合该主题与 alias/reference 更新，新增身份连续性测试；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：重命名后引用目标仍唯一。
+- [ ] 11.13 加入 merge collision、tombstone restore 和历史 alias 冲突边界；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：冲突结果与设计表一致。
+- [ ] 11.14 在 docs/research/spike-13-unit-identity-migration/comparisons/topic-11-identity-matrix.md 比较 ID、路径和 alias 策略；验收：每项取舍有合成用例支持。
+- [ ] 11.15 在 spikes/spike-13-unit-identity-migration/benchmarks/topic-11-scale.py 对 10、100、1000 个 unit 测查找和迁移；验收：输出机器可读计数。
+- [ ] 11.16 加入 Unicode、NFC/NFD 和大小写折叠组合安全测试；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：不同平台碰撞结果明确且可重复。
+- [ ] 11.17 新增导入、迁移、引用更新、撤销的端到端 sequence；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：undo 后身份与引用回到预期状态。
+- [ ] 11.18 在 docs/research/spike-13-unit-identity-migration/findings/topic-11-closure.md 汇总身份稳定性证据与迁移限制；验收：fixture 可定位且全套测试通过。
 ## 12. 合并冲突优先级
 
 - [ ] 12.1 在 docs/research/spike-13-unit-identity-migration/topics/合并冲突优先级.md 建立“合并冲突优先级”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -156,6 +244,14 @@
 - [ ] 12.9 在 spikes/spike-13-unit-identity-migration/benchmarks/bench_合并冲突优先级.py 建立可重复规模阶梯并记录“合并冲突优先级”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 12.10 在 docs/research/spike-13-unit-identity-migration/findings/合并冲突优先级.md 总结“合并冲突优先级”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 12.11 为该身份场景生成固定种子的 rename/move/import 操作序列；验收：spikes/spike-13-unit-identity-migration/fixtures/mutations/topic-12.json 重复生成完全一致。
+- [ ] 12.12 组合该主题与 alias/reference 更新，新增身份连续性测试；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：重命名后引用目标仍唯一。
+- [ ] 12.13 加入 merge collision、tombstone restore 和历史 alias 冲突边界；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：冲突结果与设计表一致。
+- [ ] 12.14 在 docs/research/spike-13-unit-identity-migration/comparisons/topic-12-identity-matrix.md 比较 ID、路径和 alias 策略；验收：每项取舍有合成用例支持。
+- [ ] 12.15 在 spikes/spike-13-unit-identity-migration/benchmarks/topic-12-scale.py 对 10、100、1000 个 unit 测查找和迁移；验收：输出机器可读计数。
+- [ ] 12.16 加入 Unicode、NFC/NFD 和大小写折叠组合安全测试；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：不同平台碰撞结果明确且可重复。
+- [ ] 12.17 新增导入、迁移、引用更新、撤销的端到端 sequence；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：undo 后身份与引用回到预期状态。
+- [ ] 12.18 在 docs/research/spike-13-unit-identity-migration/findings/topic-12-closure.md 汇总身份稳定性证据与迁移限制；验收：fixture 可定位且全套测试通过。
 ## 13. 多操作系统大小写敏感性
 
 - [ ] 13.1 在 docs/research/spike-13-unit-identity-migration/topics/多操作系统大小写敏感性.md 建立“多操作系统大小写敏感性”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -169,6 +265,14 @@
 - [ ] 13.9 在 spikes/spike-13-unit-identity-migration/benchmarks/bench_多操作系统大小写敏感性.py 建立可重复规模阶梯并记录“多操作系统大小写敏感性”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 13.10 在 docs/research/spike-13-unit-identity-migration/findings/多操作系统大小写敏感性.md 总结“多操作系统大小写敏感性”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 13.11 为该身份场景生成固定种子的 rename/move/import 操作序列；验收：spikes/spike-13-unit-identity-migration/fixtures/mutations/topic-13.json 重复生成完全一致。
+- [ ] 13.12 组合该主题与 alias/reference 更新，新增身份连续性测试；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：重命名后引用目标仍唯一。
+- [ ] 13.13 加入 merge collision、tombstone restore 和历史 alias 冲突边界；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：冲突结果与设计表一致。
+- [ ] 13.14 在 docs/research/spike-13-unit-identity-migration/comparisons/topic-13-identity-matrix.md 比较 ID、路径和 alias 策略；验收：每项取舍有合成用例支持。
+- [ ] 13.15 在 spikes/spike-13-unit-identity-migration/benchmarks/topic-13-scale.py 对 10、100、1000 个 unit 测查找和迁移；验收：输出机器可读计数。
+- [ ] 13.16 加入 Unicode、NFC/NFD 和大小写折叠组合安全测试；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：不同平台碰撞结果明确且可重复。
+- [ ] 13.17 新增导入、迁移、引用更新、撤销的端到端 sequence；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：undo 后身份与引用回到预期状态。
+- [ ] 13.18 在 docs/research/spike-13-unit-identity-migration/findings/topic-13-closure.md 汇总身份稳定性证据与迁移限制；验收：fixture 可定位且全套测试通过。
 ## 14. 旧路径派生 ID 兼容
 
 - [ ] 14.1 在 docs/research/spike-13-unit-identity-migration/topics/旧路径派生-id-兼容.md 建立“旧路径派生 ID 兼容”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -182,6 +286,14 @@
 - [ ] 14.9 在 spikes/spike-13-unit-identity-migration/benchmarks/bench_旧路径派生_id_兼容.py 建立可重复规模阶梯并记录“旧路径派生 ID 兼容”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 14.10 在 docs/research/spike-13-unit-identity-migration/findings/旧路径派生-id-兼容.md 总结“旧路径派生 ID 兼容”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 14.11 为该身份场景生成固定种子的 rename/move/import 操作序列；验收：spikes/spike-13-unit-identity-migration/fixtures/mutations/topic-14.json 重复生成完全一致。
+- [ ] 14.12 组合该主题与 alias/reference 更新，新增身份连续性测试；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：重命名后引用目标仍唯一。
+- [ ] 14.13 加入 merge collision、tombstone restore 和历史 alias 冲突边界；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：冲突结果与设计表一致。
+- [ ] 14.14 在 docs/research/spike-13-unit-identity-migration/comparisons/topic-14-identity-matrix.md 比较 ID、路径和 alias 策略；验收：每项取舍有合成用例支持。
+- [ ] 14.15 在 spikes/spike-13-unit-identity-migration/benchmarks/topic-14-scale.py 对 10、100、1000 个 unit 测查找和迁移；验收：输出机器可读计数。
+- [ ] 14.16 加入 Unicode、NFC/NFD 和大小写折叠组合安全测试；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：不同平台碰撞结果明确且可重复。
+- [ ] 14.17 新增导入、迁移、引用更新、撤销的端到端 sequence；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：undo 后身份与引用回到预期状态。
+- [ ] 14.18 在 docs/research/spike-13-unit-identity-migration/findings/topic-14-closure.md 汇总身份稳定性证据与迁移限制；验收：fixture 可定位且全套测试通过。
 ## 15. 外部系统 ID 保留策略
 
 - [ ] 15.1 在 docs/research/spike-13-unit-identity-migration/topics/外部系统-id-保留策略.md 建立“外部系统 ID 保留策略”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -195,6 +307,14 @@
 - [ ] 15.9 在 spikes/spike-13-unit-identity-migration/benchmarks/bench_外部系统_id_保留策略.py 建立可重复规模阶梯并记录“外部系统 ID 保留策略”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 15.10 在 docs/research/spike-13-unit-identity-migration/findings/外部系统-id-保留策略.md 总结“外部系统 ID 保留策略”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 15.11 为该身份场景生成固定种子的 rename/move/import 操作序列；验收：spikes/spike-13-unit-identity-migration/fixtures/mutations/topic-15.json 重复生成完全一致。
+- [ ] 15.12 组合该主题与 alias/reference 更新，新增身份连续性测试；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：重命名后引用目标仍唯一。
+- [ ] 15.13 加入 merge collision、tombstone restore 和历史 alias 冲突边界；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：冲突结果与设计表一致。
+- [ ] 15.14 在 docs/research/spike-13-unit-identity-migration/comparisons/topic-15-identity-matrix.md 比较 ID、路径和 alias 策略；验收：每项取舍有合成用例支持。
+- [ ] 15.15 在 spikes/spike-13-unit-identity-migration/benchmarks/topic-15-scale.py 对 10、100、1000 个 unit 测查找和迁移；验收：输出机器可读计数。
+- [ ] 15.16 加入 Unicode、NFC/NFD 和大小写折叠组合安全测试；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：不同平台碰撞结果明确且可重复。
+- [ ] 15.17 新增导入、迁移、引用更新、撤销的端到端 sequence；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：undo 后身份与引用回到预期状态。
+- [ ] 15.18 在 docs/research/spike-13-unit-identity-migration/findings/topic-15-closure.md 汇总身份稳定性证据与迁移限制；验收：fixture 可定位且全套测试通过。
 ## 16. graph node 与 unit 所属关系
 
 - [ ] 16.1 在 docs/research/spike-13-unit-identity-migration/topics/graph-node-与-unit-所属关系.md 建立“graph node 与 unit 所属关系”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -208,6 +328,14 @@
 - [ ] 16.9 在 spikes/spike-13-unit-identity-migration/benchmarks/bench_graph_node_与_unit_所属关系.py 建立可重复规模阶梯并记录“graph node 与 unit 所属关系”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 16.10 在 docs/research/spike-13-unit-identity-migration/findings/graph-node-与-unit-所属关系.md 总结“graph node 与 unit 所属关系”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 16.11 为该身份场景生成固定种子的 rename/move/import 操作序列；验收：spikes/spike-13-unit-identity-migration/fixtures/mutations/topic-16.json 重复生成完全一致。
+- [ ] 16.12 组合该主题与 alias/reference 更新，新增身份连续性测试；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：重命名后引用目标仍唯一。
+- [ ] 16.13 加入 merge collision、tombstone restore 和历史 alias 冲突边界；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：冲突结果与设计表一致。
+- [ ] 16.14 在 docs/research/spike-13-unit-identity-migration/comparisons/topic-16-identity-matrix.md 比较 ID、路径和 alias 策略；验收：每项取舍有合成用例支持。
+- [ ] 16.15 在 spikes/spike-13-unit-identity-migration/benchmarks/topic-16-scale.py 对 10、100、1000 个 unit 测查找和迁移；验收：输出机器可读计数。
+- [ ] 16.16 加入 Unicode、NFC/NFD 和大小写折叠组合安全测试；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：不同平台碰撞结果明确且可重复。
+- [ ] 16.17 新增导入、迁移、引用更新、撤销的端到端 sequence；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：undo 后身份与引用回到预期状态。
+- [ ] 16.18 在 docs/research/spike-13-unit-identity-migration/findings/topic-16-closure.md 汇总身份稳定性证据与迁移限制；验收：fixture 可定位且全套测试通过。
 ## 17. rename-aware diff
 
 - [ ] 17.1 在 docs/research/spike-13-unit-identity-migration/topics/rename-aware-diff.md 建立“rename-aware diff”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -221,6 +349,14 @@
 - [ ] 17.9 在 spikes/spike-13-unit-identity-migration/benchmarks/bench_rename_aware_diff.py 建立可重复规模阶梯并记录“rename-aware diff”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 17.10 在 docs/research/spike-13-unit-identity-migration/findings/rename-aware-diff.md 总结“rename-aware diff”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 17.11 为该身份场景生成固定种子的 rename/move/import 操作序列；验收：spikes/spike-13-unit-identity-migration/fixtures/mutations/topic-17.json 重复生成完全一致。
+- [ ] 17.12 组合该主题与 alias/reference 更新，新增身份连续性测试；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：重命名后引用目标仍唯一。
+- [ ] 17.13 加入 merge collision、tombstone restore 和历史 alias 冲突边界；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：冲突结果与设计表一致。
+- [ ] 17.14 在 docs/research/spike-13-unit-identity-migration/comparisons/topic-17-identity-matrix.md 比较 ID、路径和 alias 策略；验收：每项取舍有合成用例支持。
+- [ ] 17.15 在 spikes/spike-13-unit-identity-migration/benchmarks/topic-17-scale.py 对 10、100、1000 个 unit 测查找和迁移；验收：输出机器可读计数。
+- [ ] 17.16 加入 Unicode、NFC/NFD 和大小写折叠组合安全测试；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：不同平台碰撞结果明确且可重复。
+- [ ] 17.17 新增导入、迁移、引用更新、撤销的端到端 sequence；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：undo 后身份与引用回到预期状态。
+- [ ] 17.18 在 docs/research/spike-13-unit-identity-migration/findings/topic-17-closure.md 汇总身份稳定性证据与迁移限制；验收：fixture 可定位且全套测试通过。
 ## 18. 身份迁移合成 fixture
 
 - [ ] 18.1 在 docs/research/spike-13-unit-identity-migration/topics/身份迁移合成-fixture.md 建立“身份迁移合成 fixture”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -234,6 +370,14 @@
 - [ ] 18.9 在 spikes/spike-13-unit-identity-migration/benchmarks/bench_身份迁移合成_fixture.py 建立可重复规模阶梯并记录“身份迁移合成 fixture”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 18.10 在 docs/research/spike-13-unit-identity-migration/findings/身份迁移合成-fixture.md 总结“身份迁移合成 fixture”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 18.11 为该身份场景生成固定种子的 rename/move/import 操作序列；验收：spikes/spike-13-unit-identity-migration/fixtures/mutations/topic-18.json 重复生成完全一致。
+- [ ] 18.12 组合该主题与 alias/reference 更新，新增身份连续性测试；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：重命名后引用目标仍唯一。
+- [ ] 18.13 加入 merge collision、tombstone restore 和历史 alias 冲突边界；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：冲突结果与设计表一致。
+- [ ] 18.14 在 docs/research/spike-13-unit-identity-migration/comparisons/topic-18-identity-matrix.md 比较 ID、路径和 alias 策略；验收：每项取舍有合成用例支持。
+- [ ] 18.15 在 spikes/spike-13-unit-identity-migration/benchmarks/topic-18-scale.py 对 10、100、1000 个 unit 测查找和迁移；验收：输出机器可读计数。
+- [ ] 18.16 加入 Unicode、NFC/NFD 和大小写折叠组合安全测试；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：不同平台碰撞结果明确且可重复。
+- [ ] 18.17 新增导入、迁移、引用更新、撤销的端到端 sequence；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：undo 后身份与引用回到预期状态。
+- [ ] 18.18 在 docs/research/spike-13-unit-identity-migration/findings/topic-18-closure.md 汇总身份稳定性证据与迁移限制；验收：fixture 可定位且全套测试通过。
 ## 19. 稳定性和查找规模测试
 
 - [ ] 19.1 在 docs/research/spike-13-unit-identity-migration/topics/稳定性和查找规模测试.md 建立“稳定性和查找规模测试”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -247,6 +391,14 @@
 - [ ] 19.9 在 spikes/spike-13-unit-identity-migration/benchmarks/bench_稳定性和查找规模测试.py 建立可重复规模阶梯并记录“稳定性和查找规模测试”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 19.10 在 docs/research/spike-13-unit-identity-migration/findings/稳定性和查找规模测试.md 总结“稳定性和查找规模测试”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 19.11 为该身份场景生成固定种子的 rename/move/import 操作序列；验收：spikes/spike-13-unit-identity-migration/fixtures/mutations/topic-19.json 重复生成完全一致。
+- [ ] 19.12 组合该主题与 alias/reference 更新，新增身份连续性测试；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：重命名后引用目标仍唯一。
+- [ ] 19.13 加入 merge collision、tombstone restore 和历史 alias 冲突边界；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：冲突结果与设计表一致。
+- [ ] 19.14 在 docs/research/spike-13-unit-identity-migration/comparisons/topic-19-identity-matrix.md 比较 ID、路径和 alias 策略；验收：每项取舍有合成用例支持。
+- [ ] 19.15 在 spikes/spike-13-unit-identity-migration/benchmarks/topic-19-scale.py 对 10、100、1000 个 unit 测查找和迁移；验收：输出机器可读计数。
+- [ ] 19.16 加入 Unicode、NFC/NFD 和大小写折叠组合安全测试；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：不同平台碰撞结果明确且可重复。
+- [ ] 19.17 新增导入、迁移、引用更新、撤销的端到端 sequence；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：undo 后身份与引用回到预期状态。
+- [ ] 19.18 在 docs/research/spike-13-unit-identity-migration/findings/topic-19-closure.md 汇总身份稳定性证据与迁移限制；验收：fixture 可定位且全套测试通过。
 ## Workflow follow-up
 
 - Review the research and prototype outputs before archiving the change.

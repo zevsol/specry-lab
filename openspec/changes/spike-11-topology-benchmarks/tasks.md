@@ -13,6 +13,14 @@
 - [ ] 1.9 在 spikes/spike-11-topology-benchmarks/benchmarks/bench_线性_pipeline.py 建立可重复规模阶梯并记录“线性 pipeline”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 1.10 在 docs/research/spike-11-topology-benchmarks/findings/线性-pipeline.md 总结“线性 pipeline”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 1.11 为该拓扑加入固定种子随机图生成器和不变量断言；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：同 seed 的节点/边顺序与结果一致。
+- [ ] 1.12 比较该拓扑在 FIFO 与 critical-path 两种调度下的完成序列；验收：docs/research/spike-11-topology-benchmarks/comparisons/topic-01-schedule.md 展示相同 workload 的观测。
+- [ ] 1.13 加入高扇入、宽度和深度边界图；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：调度器拒绝环路并在资源上限处有界终止。
+- [ ] 1.14 在 docs/research/spike-11-topology-benchmarks/comparisons/topic-01-fairness.md 对多个 synthetic task class 记录公平性差异；验收：指标定义和种子可复现。
+- [ ] 1.15 在 spikes/spike-11-topology-benchmarks/benchmarks/topic-01-scale.py 对 10、100、1000 个节点执行调度；验收：机器可读报告含节点数、边数和失败数。
+- [ ] 1.16 注入节点失败、重试失败和取消竞态；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：每个节点有且仅有一个最终状态。
+- [ ] 1.17 新增 topology 与背压/重算行为组合场景；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：依赖节点不会被重复提交且输出顺序稳定。
+- [ ] 1.18 在 docs/research/spike-11-topology-benchmarks/findings/topic-01-closure.md 汇总图形、seed、命令和限制；验收：独立重跑结果一致且完整 suite 通过。
 ## 2. fan-out 与 fan-in
 
 - [ ] 2.1 在 docs/research/spike-11-topology-benchmarks/topics/fan-out-与-fan-in.md 建立“fan-out 与 fan-in”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -26,6 +34,14 @@
 - [ ] 2.9 在 spikes/spike-11-topology-benchmarks/benchmarks/bench_fan_out_与_fan_in.py 建立可重复规模阶梯并记录“fan-out 与 fan-in”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 2.10 在 docs/research/spike-11-topology-benchmarks/findings/fan-out-与-fan-in.md 总结“fan-out 与 fan-in”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 2.11 为该拓扑加入固定种子随机图生成器和不变量断言；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：同 seed 的节点/边顺序与结果一致。
+- [ ] 2.12 比较该拓扑在 FIFO 与 critical-path 两种调度下的完成序列；验收：docs/research/spike-11-topology-benchmarks/comparisons/topic-02-schedule.md 展示相同 workload 的观测。
+- [ ] 2.13 加入高扇入、宽度和深度边界图；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：调度器拒绝环路并在资源上限处有界终止。
+- [ ] 2.14 在 docs/research/spike-11-topology-benchmarks/comparisons/topic-02-fairness.md 对多个 synthetic task class 记录公平性差异；验收：指标定义和种子可复现。
+- [ ] 2.15 在 spikes/spike-11-topology-benchmarks/benchmarks/topic-02-scale.py 对 10、100、1000 个节点执行调度；验收：机器可读报告含节点数、边数和失败数。
+- [ ] 2.16 注入节点失败、重试失败和取消竞态；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：每个节点有且仅有一个最终状态。
+- [ ] 2.17 新增 topology 与背压/重算行为组合场景；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：依赖节点不会被重复提交且输出顺序稳定。
+- [ ] 2.18 在 docs/research/spike-11-topology-benchmarks/findings/topic-02-closure.md 汇总图形、seed、命令和限制；验收：独立重跑结果一致且完整 suite 通过。
 ## 3. 嵌套 subflow
 
 - [ ] 3.1 在 docs/research/spike-11-topology-benchmarks/topics/嵌套-subflow.md 建立“嵌套 subflow”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -39,6 +55,14 @@
 - [ ] 3.9 在 spikes/spike-11-topology-benchmarks/benchmarks/bench_嵌套_subflow.py 建立可重复规模阶梯并记录“嵌套 subflow”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 3.10 在 docs/research/spike-11-topology-benchmarks/findings/嵌套-subflow.md 总结“嵌套 subflow”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 3.11 为该拓扑加入固定种子随机图生成器和不变量断言；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：同 seed 的节点/边顺序与结果一致。
+- [ ] 3.12 比较该拓扑在 FIFO 与 critical-path 两种调度下的完成序列；验收：docs/research/spike-11-topology-benchmarks/comparisons/topic-03-schedule.md 展示相同 workload 的观测。
+- [ ] 3.13 加入高扇入、宽度和深度边界图；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：调度器拒绝环路并在资源上限处有界终止。
+- [ ] 3.14 在 docs/research/spike-11-topology-benchmarks/comparisons/topic-03-fairness.md 对多个 synthetic task class 记录公平性差异；验收：指标定义和种子可复现。
+- [ ] 3.15 在 spikes/spike-11-topology-benchmarks/benchmarks/topic-03-scale.py 对 10、100、1000 个节点执行调度；验收：机器可读报告含节点数、边数和失败数。
+- [ ] 3.16 注入节点失败、重试失败和取消竞态；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：每个节点有且仅有一个最终状态。
+- [ ] 3.17 新增 topology 与背压/重算行为组合场景；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：依赖节点不会被重复提交且输出顺序稳定。
+- [ ] 3.18 在 docs/research/spike-11-topology-benchmarks/findings/topic-03-closure.md 汇总图形、seed、命令和限制；验收：独立重跑结果一致且完整 suite 通过。
 ## 4. 共享依赖节点
 
 - [ ] 4.1 在 docs/research/spike-11-topology-benchmarks/topics/共享依赖节点.md 建立“共享依赖节点”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -52,6 +76,14 @@
 - [ ] 4.9 在 spikes/spike-11-topology-benchmarks/benchmarks/bench_共享依赖节点.py 建立可重复规模阶梯并记录“共享依赖节点”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 4.10 在 docs/research/spike-11-topology-benchmarks/findings/共享依赖节点.md 总结“共享依赖节点”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 4.11 为该拓扑加入固定种子随机图生成器和不变量断言；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：同 seed 的节点/边顺序与结果一致。
+- [ ] 4.12 比较该拓扑在 FIFO 与 critical-path 两种调度下的完成序列；验收：docs/research/spike-11-topology-benchmarks/comparisons/topic-04-schedule.md 展示相同 workload 的观测。
+- [ ] 4.13 加入高扇入、宽度和深度边界图；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：调度器拒绝环路并在资源上限处有界终止。
+- [ ] 4.14 在 docs/research/spike-11-topology-benchmarks/comparisons/topic-04-fairness.md 对多个 synthetic task class 记录公平性差异；验收：指标定义和种子可复现。
+- [ ] 4.15 在 spikes/spike-11-topology-benchmarks/benchmarks/topic-04-scale.py 对 10、100、1000 个节点执行调度；验收：机器可读报告含节点数、边数和失败数。
+- [ ] 4.16 注入节点失败、重试失败和取消竞态；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：每个节点有且仅有一个最终状态。
+- [ ] 4.17 新增 topology 与背压/重算行为组合场景；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：依赖节点不会被重复提交且输出顺序稳定。
+- [ ] 4.18 在 docs/research/spike-11-topology-benchmarks/findings/topic-04-closure.md 汇总图形、seed、命令和限制；验收：独立重跑结果一致且完整 suite 通过。
 ## 5. critical path 优先策略
 
 - [ ] 5.1 在 docs/research/spike-11-topology-benchmarks/topics/critical-path-优先策略.md 建立“critical path 优先策略”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -65,6 +97,14 @@
 - [ ] 5.9 在 spikes/spike-11-topology-benchmarks/benchmarks/bench_critical_path_优先策略.py 建立可重复规模阶梯并记录“critical path 优先策略”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 5.10 在 docs/research/spike-11-topology-benchmarks/findings/critical-path-优先策略.md 总结“critical path 优先策略”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 5.11 为该拓扑加入固定种子随机图生成器和不变量断言；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：同 seed 的节点/边顺序与结果一致。
+- [ ] 5.12 比较该拓扑在 FIFO 与 critical-path 两种调度下的完成序列；验收：docs/research/spike-11-topology-benchmarks/comparisons/topic-05-schedule.md 展示相同 workload 的观测。
+- [ ] 5.13 加入高扇入、宽度和深度边界图；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：调度器拒绝环路并在资源上限处有界终止。
+- [ ] 5.14 在 docs/research/spike-11-topology-benchmarks/comparisons/topic-05-fairness.md 对多个 synthetic task class 记录公平性差异；验收：指标定义和种子可复现。
+- [ ] 5.15 在 spikes/spike-11-topology-benchmarks/benchmarks/topic-05-scale.py 对 10、100、1000 个节点执行调度；验收：机器可读报告含节点数、边数和失败数。
+- [ ] 5.16 注入节点失败、重试失败和取消竞态；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：每个节点有且仅有一个最终状态。
+- [ ] 5.17 新增 topology 与背压/重算行为组合场景；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：依赖节点不会被重复提交且输出顺序稳定。
+- [ ] 5.18 在 docs/research/spike-11-topology-benchmarks/findings/topic-05-closure.md 汇总图形、seed、命令和限制；验收：独立重跑结果一致且完整 suite 通过。
 ## 6. reconvergent graph
 
 - [ ] 6.1 在 docs/research/spike-11-topology-benchmarks/topics/reconvergent-graph.md 建立“reconvergent graph”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -78,6 +118,14 @@
 - [ ] 6.9 在 spikes/spike-11-topology-benchmarks/benchmarks/bench_reconvergent_graph.py 建立可重复规模阶梯并记录“reconvergent graph”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 6.10 在 docs/research/spike-11-topology-benchmarks/findings/reconvergent-graph.md 总结“reconvergent graph”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 6.11 为该拓扑加入固定种子随机图生成器和不变量断言；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：同 seed 的节点/边顺序与结果一致。
+- [ ] 6.12 比较该拓扑在 FIFO 与 critical-path 两种调度下的完成序列；验收：docs/research/spike-11-topology-benchmarks/comparisons/topic-06-schedule.md 展示相同 workload 的观测。
+- [ ] 6.13 加入高扇入、宽度和深度边界图；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：调度器拒绝环路并在资源上限处有界终止。
+- [ ] 6.14 在 docs/research/spike-11-topology-benchmarks/comparisons/topic-06-fairness.md 对多个 synthetic task class 记录公平性差异；验收：指标定义和种子可复现。
+- [ ] 6.15 在 spikes/spike-11-topology-benchmarks/benchmarks/topic-06-scale.py 对 10、100、1000 个节点执行调度；验收：机器可读报告含节点数、边数和失败数。
+- [ ] 6.16 注入节点失败、重试失败和取消竞态；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：每个节点有且仅有一个最终状态。
+- [ ] 6.17 新增 topology 与背压/重算行为组合场景；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：依赖节点不会被重复提交且输出顺序稳定。
+- [ ] 6.18 在 docs/research/spike-11-topology-benchmarks/findings/topic-06-closure.md 汇总图形、seed、命令和限制；验收：独立重跑结果一致且完整 suite 通过。
 ## 7. 单节点失败传播
 
 - [ ] 7.1 在 docs/research/spike-11-topology-benchmarks/topics/单节点失败传播.md 建立“单节点失败传播”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -91,6 +139,14 @@
 - [ ] 7.9 在 spikes/spike-11-topology-benchmarks/benchmarks/bench_单节点失败传播.py 建立可重复规模阶梯并记录“单节点失败传播”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 7.10 在 docs/research/spike-11-topology-benchmarks/findings/单节点失败传播.md 总结“单节点失败传播”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 7.11 为该拓扑加入固定种子随机图生成器和不变量断言；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：同 seed 的节点/边顺序与结果一致。
+- [ ] 7.12 比较该拓扑在 FIFO 与 critical-path 两种调度下的完成序列；验收：docs/research/spike-11-topology-benchmarks/comparisons/topic-07-schedule.md 展示相同 workload 的观测。
+- [ ] 7.13 加入高扇入、宽度和深度边界图；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：调度器拒绝环路并在资源上限处有界终止。
+- [ ] 7.14 在 docs/research/spike-11-topology-benchmarks/comparisons/topic-07-fairness.md 对多个 synthetic task class 记录公平性差异；验收：指标定义和种子可复现。
+- [ ] 7.15 在 spikes/spike-11-topology-benchmarks/benchmarks/topic-07-scale.py 对 10、100、1000 个节点执行调度；验收：机器可读报告含节点数、边数和失败数。
+- [ ] 7.16 注入节点失败、重试失败和取消竞态；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：每个节点有且仅有一个最终状态。
+- [ ] 7.17 新增 topology 与背压/重算行为组合场景；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：依赖节点不会被重复提交且输出顺序稳定。
+- [ ] 7.18 在 docs/research/spike-11-topology-benchmarks/findings/topic-07-closure.md 汇总图形、seed、命令和限制；验收：独立重跑结果一致且完整 suite 通过。
 ## 8. retry、skip 与 abort
 
 - [ ] 8.1 在 docs/research/spike-11-topology-benchmarks/topics/retryskip-与-abort.md 建立“retry、skip 与 abort”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -104,6 +160,14 @@
 - [ ] 8.9 在 spikes/spike-11-topology-benchmarks/benchmarks/bench_retryskip_与_abort.py 建立可重复规模阶梯并记录“retry、skip 与 abort”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 8.10 在 docs/research/spike-11-topology-benchmarks/findings/retryskip-与-abort.md 总结“retry、skip 与 abort”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 8.11 为该拓扑加入固定种子随机图生成器和不变量断言；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：同 seed 的节点/边顺序与结果一致。
+- [ ] 8.12 比较该拓扑在 FIFO 与 critical-path 两种调度下的完成序列；验收：docs/research/spike-11-topology-benchmarks/comparisons/topic-08-schedule.md 展示相同 workload 的观测。
+- [ ] 8.13 加入高扇入、宽度和深度边界图；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：调度器拒绝环路并在资源上限处有界终止。
+- [ ] 8.14 在 docs/research/spike-11-topology-benchmarks/comparisons/topic-08-fairness.md 对多个 synthetic task class 记录公平性差异；验收：指标定义和种子可复现。
+- [ ] 8.15 在 spikes/spike-11-topology-benchmarks/benchmarks/topic-08-scale.py 对 10、100、1000 个节点执行调度；验收：机器可读报告含节点数、边数和失败数。
+- [ ] 8.16 注入节点失败、重试失败和取消竞态；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：每个节点有且仅有一个最终状态。
+- [ ] 8.17 新增 topology 与背压/重算行为组合场景；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：依赖节点不会被重复提交且输出顺序稳定。
+- [ ] 8.18 在 docs/research/spike-11-topology-benchmarks/findings/topic-08-closure.md 汇总图形、seed、命令和限制；验收：独立重跑结果一致且完整 suite 通过。
 ## 9. 取消信号传播
 
 - [ ] 9.1 在 docs/research/spike-11-topology-benchmarks/topics/取消信号传播.md 建立“取消信号传播”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -117,6 +181,14 @@
 - [ ] 9.9 在 spikes/spike-11-topology-benchmarks/benchmarks/bench_取消信号传播.py 建立可重复规模阶梯并记录“取消信号传播”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 9.10 在 docs/research/spike-11-topology-benchmarks/findings/取消信号传播.md 总结“取消信号传播”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 9.11 为该拓扑加入固定种子随机图生成器和不变量断言；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：同 seed 的节点/边顺序与结果一致。
+- [ ] 9.12 比较该拓扑在 FIFO 与 critical-path 两种调度下的完成序列；验收：docs/research/spike-11-topology-benchmarks/comparisons/topic-09-schedule.md 展示相同 workload 的观测。
+- [ ] 9.13 加入高扇入、宽度和深度边界图；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：调度器拒绝环路并在资源上限处有界终止。
+- [ ] 9.14 在 docs/research/spike-11-topology-benchmarks/comparisons/topic-09-fairness.md 对多个 synthetic task class 记录公平性差异；验收：指标定义和种子可复现。
+- [ ] 9.15 在 spikes/spike-11-topology-benchmarks/benchmarks/topic-09-scale.py 对 10、100、1000 个节点执行调度；验收：机器可读报告含节点数、边数和失败数。
+- [ ] 9.16 注入节点失败、重试失败和取消竞态；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：每个节点有且仅有一个最终状态。
+- [ ] 9.17 新增 topology 与背压/重算行为组合场景；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：依赖节点不会被重复提交且输出顺序稳定。
+- [ ] 9.18 在 docs/research/spike-11-topology-benchmarks/findings/topic-09-closure.md 汇总图形、seed、命令和限制；验收：独立重跑结果一致且完整 suite 通过。
 ## 10. 有界并行度
 
 - [ ] 10.1 在 docs/research/spike-11-topology-benchmarks/topics/有界并行度.md 建立“有界并行度”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -130,6 +202,14 @@
 - [ ] 10.9 在 spikes/spike-11-topology-benchmarks/benchmarks/bench_有界并行度.py 建立可重复规模阶梯并记录“有界并行度”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 10.10 在 docs/research/spike-11-topology-benchmarks/findings/有界并行度.md 总结“有界并行度”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 10.11 为该拓扑加入固定种子随机图生成器和不变量断言；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：同 seed 的节点/边顺序与结果一致。
+- [ ] 10.12 比较该拓扑在 FIFO 与 critical-path 两种调度下的完成序列；验收：docs/research/spike-11-topology-benchmarks/comparisons/topic-10-schedule.md 展示相同 workload 的观测。
+- [ ] 10.13 加入高扇入、宽度和深度边界图；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：调度器拒绝环路并在资源上限处有界终止。
+- [ ] 10.14 在 docs/research/spike-11-topology-benchmarks/comparisons/topic-10-fairness.md 对多个 synthetic task class 记录公平性差异；验收：指标定义和种子可复现。
+- [ ] 10.15 在 spikes/spike-11-topology-benchmarks/benchmarks/topic-10-scale.py 对 10、100、1000 个节点执行调度；验收：机器可读报告含节点数、边数和失败数。
+- [ ] 10.16 注入节点失败、重试失败和取消竞态；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：每个节点有且仅有一个最终状态。
+- [ ] 10.17 新增 topology 与背压/重算行为组合场景；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：依赖节点不会被重复提交且输出顺序稳定。
+- [ ] 10.18 在 docs/research/spike-11-topology-benchmarks/findings/topic-10-closure.md 汇总图形、seed、命令和限制；验收：独立重跑结果一致且完整 suite 通过。
 ## 11. 公平调度和 starvation
 
 - [ ] 11.1 在 docs/research/spike-11-topology-benchmarks/topics/公平调度和-starvation.md 建立“公平调度和 starvation”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -143,6 +223,14 @@
 - [ ] 11.9 在 spikes/spike-11-topology-benchmarks/benchmarks/bench_公平调度和_starvation.py 建立可重复规模阶梯并记录“公平调度和 starvation”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 11.10 在 docs/research/spike-11-topology-benchmarks/findings/公平调度和-starvation.md 总结“公平调度和 starvation”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 11.11 为该拓扑加入固定种子随机图生成器和不变量断言；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：同 seed 的节点/边顺序与结果一致。
+- [ ] 11.12 比较该拓扑在 FIFO 与 critical-path 两种调度下的完成序列；验收：docs/research/spike-11-topology-benchmarks/comparisons/topic-11-schedule.md 展示相同 workload 的观测。
+- [ ] 11.13 加入高扇入、宽度和深度边界图；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：调度器拒绝环路并在资源上限处有界终止。
+- [ ] 11.14 在 docs/research/spike-11-topology-benchmarks/comparisons/topic-11-fairness.md 对多个 synthetic task class 记录公平性差异；验收：指标定义和种子可复现。
+- [ ] 11.15 在 spikes/spike-11-topology-benchmarks/benchmarks/topic-11-scale.py 对 10、100、1000 个节点执行调度；验收：机器可读报告含节点数、边数和失败数。
+- [ ] 11.16 注入节点失败、重试失败和取消竞态；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：每个节点有且仅有一个最终状态。
+- [ ] 11.17 新增 topology 与背压/重算行为组合场景；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：依赖节点不会被重复提交且输出顺序稳定。
+- [ ] 11.18 在 docs/research/spike-11-topology-benchmarks/findings/topic-11-closure.md 汇总图形、seed、命令和限制；验收：独立重跑结果一致且完整 suite 通过。
 ## 12. 背压与排队延迟
 
 - [ ] 12.1 在 docs/research/spike-11-topology-benchmarks/topics/背压与排队延迟.md 建立“背压与排队延迟”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -156,6 +244,14 @@
 - [ ] 12.9 在 spikes/spike-11-topology-benchmarks/benchmarks/bench_背压与排队延迟.py 建立可重复规模阶梯并记录“背压与排队延迟”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 12.10 在 docs/research/spike-11-topology-benchmarks/findings/背压与排队延迟.md 总结“背压与排队延迟”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 12.11 为该拓扑加入固定种子随机图生成器和不变量断言；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：同 seed 的节点/边顺序与结果一致。
+- [ ] 12.12 比较该拓扑在 FIFO 与 critical-path 两种调度下的完成序列；验收：docs/research/spike-11-topology-benchmarks/comparisons/topic-12-schedule.md 展示相同 workload 的观测。
+- [ ] 12.13 加入高扇入、宽度和深度边界图；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：调度器拒绝环路并在资源上限处有界终止。
+- [ ] 12.14 在 docs/research/spike-11-topology-benchmarks/comparisons/topic-12-fairness.md 对多个 synthetic task class 记录公平性差异；验收：指标定义和种子可复现。
+- [ ] 12.15 在 spikes/spike-11-topology-benchmarks/benchmarks/topic-12-scale.py 对 10、100、1000 个节点执行调度；验收：机器可读报告含节点数、边数和失败数。
+- [ ] 12.16 注入节点失败、重试失败和取消竞态；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：每个节点有且仅有一个最终状态。
+- [ ] 12.17 新增 topology 与背压/重算行为组合场景；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：依赖节点不会被重复提交且输出顺序稳定。
+- [ ] 12.18 在 docs/research/spike-11-topology-benchmarks/findings/topic-12-closure.md 汇总图形、seed、命令和限制；验收：独立重跑结果一致且完整 suite 通过。
 ## 13. 增量重算边界
 
 - [ ] 13.1 在 docs/research/spike-11-topology-benchmarks/topics/增量重算边界.md 建立“增量重算边界”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -169,6 +265,14 @@
 - [ ] 13.9 在 spikes/spike-11-topology-benchmarks/benchmarks/bench_增量重算边界.py 建立可重复规模阶梯并记录“增量重算边界”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 13.10 在 docs/research/spike-11-topology-benchmarks/findings/增量重算边界.md 总结“增量重算边界”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 13.11 为该拓扑加入固定种子随机图生成器和不变量断言；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：同 seed 的节点/边顺序与结果一致。
+- [ ] 13.12 比较该拓扑在 FIFO 与 critical-path 两种调度下的完成序列；验收：docs/research/spike-11-topology-benchmarks/comparisons/topic-13-schedule.md 展示相同 workload 的观测。
+- [ ] 13.13 加入高扇入、宽度和深度边界图；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：调度器拒绝环路并在资源上限处有界终止。
+- [ ] 13.14 在 docs/research/spike-11-topology-benchmarks/comparisons/topic-13-fairness.md 对多个 synthetic task class 记录公平性差异；验收：指标定义和种子可复现。
+- [ ] 13.15 在 spikes/spike-11-topology-benchmarks/benchmarks/topic-13-scale.py 对 10、100、1000 个节点执行调度；验收：机器可读报告含节点数、边数和失败数。
+- [ ] 13.16 注入节点失败、重试失败和取消竞态；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：每个节点有且仅有一个最终状态。
+- [ ] 13.17 新增 topology 与背压/重算行为组合场景；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：依赖节点不会被重复提交且输出顺序稳定。
+- [ ] 13.18 在 docs/research/spike-11-topology-benchmarks/findings/topic-13-closure.md 汇总图形、seed、命令和限制；验收：独立重跑结果一致且完整 suite 通过。
 ## 14. checkpoint 持久化
 
 - [ ] 14.1 在 docs/research/spike-11-topology-benchmarks/topics/checkpoint-持久化.md 建立“checkpoint 持久化”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -182,6 +286,14 @@
 - [ ] 14.9 在 spikes/spike-11-topology-benchmarks/benchmarks/bench_checkpoint_持久化.py 建立可重复规模阶梯并记录“checkpoint 持久化”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 14.10 在 docs/research/spike-11-topology-benchmarks/findings/checkpoint-持久化.md 总结“checkpoint 持久化”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 14.11 为该拓扑加入固定种子随机图生成器和不变量断言；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：同 seed 的节点/边顺序与结果一致。
+- [ ] 14.12 比较该拓扑在 FIFO 与 critical-path 两种调度下的完成序列；验收：docs/research/spike-11-topology-benchmarks/comparisons/topic-14-schedule.md 展示相同 workload 的观测。
+- [ ] 14.13 加入高扇入、宽度和深度边界图；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：调度器拒绝环路并在资源上限处有界终止。
+- [ ] 14.14 在 docs/research/spike-11-topology-benchmarks/comparisons/topic-14-fairness.md 对多个 synthetic task class 记录公平性差异；验收：指标定义和种子可复现。
+- [ ] 14.15 在 spikes/spike-11-topology-benchmarks/benchmarks/topic-14-scale.py 对 10、100、1000 个节点执行调度；验收：机器可读报告含节点数、边数和失败数。
+- [ ] 14.16 注入节点失败、重试失败和取消竞态；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：每个节点有且仅有一个最终状态。
+- [ ] 14.17 新增 topology 与背压/重算行为组合场景；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：依赖节点不会被重复提交且输出顺序稳定。
+- [ ] 14.18 在 docs/research/spike-11-topology-benchmarks/findings/topic-14-closure.md 汇总图形、seed、命令和限制；验收：独立重跑结果一致且完整 suite 通过。
 ## 15. 环路诊断
 
 - [ ] 15.1 在 docs/research/spike-11-topology-benchmarks/topics/环路诊断.md 建立“环路诊断”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -195,6 +307,14 @@
 - [ ] 15.9 在 spikes/spike-11-topology-benchmarks/benchmarks/bench_环路诊断.py 建立可重复规模阶梯并记录“环路诊断”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 15.10 在 docs/research/spike-11-topology-benchmarks/findings/环路诊断.md 总结“环路诊断”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 15.11 为该拓扑加入固定种子随机图生成器和不变量断言；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：同 seed 的节点/边顺序与结果一致。
+- [ ] 15.12 比较该拓扑在 FIFO 与 critical-path 两种调度下的完成序列；验收：docs/research/spike-11-topology-benchmarks/comparisons/topic-15-schedule.md 展示相同 workload 的观测。
+- [ ] 15.13 加入高扇入、宽度和深度边界图；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：调度器拒绝环路并在资源上限处有界终止。
+- [ ] 15.14 在 docs/research/spike-11-topology-benchmarks/comparisons/topic-15-fairness.md 对多个 synthetic task class 记录公平性差异；验收：指标定义和种子可复现。
+- [ ] 15.15 在 spikes/spike-11-topology-benchmarks/benchmarks/topic-15-scale.py 对 10、100、1000 个节点执行调度；验收：机器可读报告含节点数、边数和失败数。
+- [ ] 15.16 注入节点失败、重试失败和取消竞态；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：每个节点有且仅有一个最终状态。
+- [ ] 15.17 新增 topology 与背压/重算行为组合场景；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：依赖节点不会被重复提交且输出顺序稳定。
+- [ ] 15.18 在 docs/research/spike-11-topology-benchmarks/findings/topic-15-closure.md 汇总图形、seed、命令和限制；验收：独立重跑结果一致且完整 suite 通过。
 ## 16. 确定性 scheduler 顺序
 
 - [ ] 16.1 在 docs/research/spike-11-topology-benchmarks/topics/确定性-scheduler-顺序.md 建立“确定性 scheduler 顺序”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -208,6 +328,14 @@
 - [ ] 16.9 在 spikes/spike-11-topology-benchmarks/benchmarks/bench_确定性_scheduler_顺序.py 建立可重复规模阶梯并记录“确定性 scheduler 顺序”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 16.10 在 docs/research/spike-11-topology-benchmarks/findings/确定性-scheduler-顺序.md 总结“确定性 scheduler 顺序”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 16.11 为该拓扑加入固定种子随机图生成器和不变量断言；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：同 seed 的节点/边顺序与结果一致。
+- [ ] 16.12 比较该拓扑在 FIFO 与 critical-path 两种调度下的完成序列；验收：docs/research/spike-11-topology-benchmarks/comparisons/topic-16-schedule.md 展示相同 workload 的观测。
+- [ ] 16.13 加入高扇入、宽度和深度边界图；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：调度器拒绝环路并在资源上限处有界终止。
+- [ ] 16.14 在 docs/research/spike-11-topology-benchmarks/comparisons/topic-16-fairness.md 对多个 synthetic task class 记录公平性差异；验收：指标定义和种子可复现。
+- [ ] 16.15 在 spikes/spike-11-topology-benchmarks/benchmarks/topic-16-scale.py 对 10、100、1000 个节点执行调度；验收：机器可读报告含节点数、边数和失败数。
+- [ ] 16.16 注入节点失败、重试失败和取消竞态；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：每个节点有且仅有一个最终状态。
+- [ ] 16.17 新增 topology 与背压/重算行为组合场景；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：依赖节点不会被重复提交且输出顺序稳定。
+- [ ] 16.18 在 docs/research/spike-11-topology-benchmarks/findings/topic-16-closure.md 汇总图形、seed、命令和限制；验收：独立重跑结果一致且完整 suite 通过。
 ## 17. 吞吐与失败指标
 
 - [ ] 17.1 在 docs/research/spike-11-topology-benchmarks/topics/吞吐与失败指标.md 建立“吞吐与失败指标”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -221,6 +349,14 @@
 - [ ] 17.9 在 spikes/spike-11-topology-benchmarks/benchmarks/bench_吞吐与失败指标.py 建立可重复规模阶梯并记录“吞吐与失败指标”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 17.10 在 docs/research/spike-11-topology-benchmarks/findings/吞吐与失败指标.md 总结“吞吐与失败指标”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 17.11 为该拓扑加入固定种子随机图生成器和不变量断言；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：同 seed 的节点/边顺序与结果一致。
+- [ ] 17.12 比较该拓扑在 FIFO 与 critical-path 两种调度下的完成序列；验收：docs/research/spike-11-topology-benchmarks/comparisons/topic-17-schedule.md 展示相同 workload 的观测。
+- [ ] 17.13 加入高扇入、宽度和深度边界图；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：调度器拒绝环路并在资源上限处有界终止。
+- [ ] 17.14 在 docs/research/spike-11-topology-benchmarks/comparisons/topic-17-fairness.md 对多个 synthetic task class 记录公平性差异；验收：指标定义和种子可复现。
+- [ ] 17.15 在 spikes/spike-11-topology-benchmarks/benchmarks/topic-17-scale.py 对 10、100、1000 个节点执行调度；验收：机器可读报告含节点数、边数和失败数。
+- [ ] 17.16 注入节点失败、重试失败和取消竞态；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：每个节点有且仅有一个最终状态。
+- [ ] 17.17 新增 topology 与背压/重算行为组合场景；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：依赖节点不会被重复提交且输出顺序稳定。
+- [ ] 17.18 在 docs/research/spike-11-topology-benchmarks/findings/topic-17-closure.md 汇总图形、seed、命令和限制；验收：独立重跑结果一致且完整 suite 通过。
 ## 18. 小中大型图规模比较
 
 - [ ] 18.1 在 docs/research/spike-11-topology-benchmarks/topics/小中大型图规模比较.md 建立“小中大型图规模比较”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -234,6 +370,14 @@
 - [ ] 18.9 在 spikes/spike-11-topology-benchmarks/benchmarks/bench_小中大型图规模比较.py 建立可重复规模阶梯并记录“小中大型图规模比较”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 18.10 在 docs/research/spike-11-topology-benchmarks/findings/小中大型图规模比较.md 总结“小中大型图规模比较”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 18.11 为该拓扑加入固定种子随机图生成器和不变量断言；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：同 seed 的节点/边顺序与结果一致。
+- [ ] 18.12 比较该拓扑在 FIFO 与 critical-path 两种调度下的完成序列；验收：docs/research/spike-11-topology-benchmarks/comparisons/topic-18-schedule.md 展示相同 workload 的观测。
+- [ ] 18.13 加入高扇入、宽度和深度边界图；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：调度器拒绝环路并在资源上限处有界终止。
+- [ ] 18.14 在 docs/research/spike-11-topology-benchmarks/comparisons/topic-18-fairness.md 对多个 synthetic task class 记录公平性差异；验收：指标定义和种子可复现。
+- [ ] 18.15 在 spikes/spike-11-topology-benchmarks/benchmarks/topic-18-scale.py 对 10、100、1000 个节点执行调度；验收：机器可读报告含节点数、边数和失败数。
+- [ ] 18.16 注入节点失败、重试失败和取消竞态；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：每个节点有且仅有一个最终状态。
+- [ ] 18.17 新增 topology 与背压/重算行为组合场景；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：依赖节点不会被重复提交且输出顺序稳定。
+- [ ] 18.18 在 docs/research/spike-11-topology-benchmarks/findings/topic-18-closure.md 汇总图形、seed、命令和限制；验收：独立重跑结果一致且完整 suite 通过。
 ## 19. 实验复现和结果说明
 
 - [ ] 19.1 在 docs/research/spike-11-topology-benchmarks/topics/实验复现和结果说明.md 建立“实验复现和结果说明”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -247,6 +391,14 @@
 - [ ] 19.9 在 spikes/spike-11-topology-benchmarks/benchmarks/bench_实验复现和结果说明.py 建立可重复规模阶梯并记录“实验复现和结果说明”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 19.10 在 docs/research/spike-11-topology-benchmarks/findings/实验复现和结果说明.md 总结“实验复现和结果说明”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 19.11 为该拓扑加入固定种子随机图生成器和不变量断言；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：同 seed 的节点/边顺序与结果一致。
+- [ ] 19.12 比较该拓扑在 FIFO 与 critical-path 两种调度下的完成序列；验收：docs/research/spike-11-topology-benchmarks/comparisons/topic-19-schedule.md 展示相同 workload 的观测。
+- [ ] 19.13 加入高扇入、宽度和深度边界图；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：调度器拒绝环路并在资源上限处有界终止。
+- [ ] 19.14 在 docs/research/spike-11-topology-benchmarks/comparisons/topic-19-fairness.md 对多个 synthetic task class 记录公平性差异；验收：指标定义和种子可复现。
+- [ ] 19.15 在 spikes/spike-11-topology-benchmarks/benchmarks/topic-19-scale.py 对 10、100、1000 个节点执行调度；验收：机器可读报告含节点数、边数和失败数。
+- [ ] 19.16 注入节点失败、重试失败和取消竞态；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：每个节点有且仅有一个最终状态。
+- [ ] 19.17 新增 topology 与背压/重算行为组合场景；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：依赖节点不会被重复提交且输出顺序稳定。
+- [ ] 19.18 在 docs/research/spike-11-topology-benchmarks/findings/topic-19-closure.md 汇总图形、seed、命令和限制；验收：独立重跑结果一致且完整 suite 通过。
 ## Workflow follow-up
 
 - Review the research and prototype outputs before archiving the change.

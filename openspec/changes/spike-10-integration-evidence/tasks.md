@@ -13,6 +13,14 @@
 - [ ] 1.9 在 spikes/spike-10-integration-evidence/benchmarks/bench_能力与证据目录.py 建立可重复规模阶梯并记录“能力与证据目录”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 1.10 在 docs/research/spike-10-integration-evidence/findings/能力与证据目录.md 总结“能力与证据目录”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-10-integration-evidence/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 1.11 为该主题建立有来源路径的 evidence ledger 增量并记录冲突项；验收：docs/research/spike-10-integration-evidence/topics/topic-01-ledger.md 区分事实、推断和未知。
+- [ ] 1.12 组合该主题与另一已合并 Spike 的契约，新增一条 cross-spike 纵向路径；验收：docs/research/spike-10-integration-evidence/scenarios/topic-01-handoff.md 列出输入、输出和失败边界。
+- [ ] 1.13 建立对该主题的反例/证据缺口清单；验收：每个缺口都标记为已知、假设或待验证且引用仓库路径。
+- [ ] 1.14 在 docs/research/spike-10-integration-evidence/comparisons/topic-01-options.md 比较至少两种交接方案；验收：用同一组真实仓库证据和合成案例评分，不宣称已批准决策。
+- [ ] 1.15 为该主题增加本地引用完整性检查脚本；运行脚本，验收：所有仓库相对路径存在，外部链接不作为事实依据。
+- [ ] 1.16 审查该主题是否隐含外部网络、凭据或用户数据需求；验收：在材料中逐项记录离线替代和剩余风险。
+- [ ] 1.17 新增一个覆盖至少两个 Spike 的 failure-recovery trace；验收：docs/research/spike-10-integration-evidence/scenarios/topic-01-recovery.md 含可重复步骤和责任边界。
+- [ ] 1.18 在 docs/research/spike-10-integration-evidence/findings/topic-01-closure.md 更新证据矩阵与决策顺序；验收：来源完整、未决问题仍明确且无架构批准暗示。
 ## 2. 数据格式选择矩阵
 
 - [ ] 2.1 在 docs/research/spike-10-integration-evidence/topics/数据格式选择矩阵.md 建立“数据格式选择矩阵”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -26,6 +34,14 @@
 - [ ] 2.9 在 spikes/spike-10-integration-evidence/benchmarks/bench_数据格式选择矩阵.py 建立可重复规模阶梯并记录“数据格式选择矩阵”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 2.10 在 docs/research/spike-10-integration-evidence/findings/数据格式选择矩阵.md 总结“数据格式选择矩阵”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-10-integration-evidence/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 2.11 为该主题建立有来源路径的 evidence ledger 增量并记录冲突项；验收：docs/research/spike-10-integration-evidence/topics/topic-02-ledger.md 区分事实、推断和未知。
+- [ ] 2.12 组合该主题与另一已合并 Spike 的契约，新增一条 cross-spike 纵向路径；验收：docs/research/spike-10-integration-evidence/scenarios/topic-02-handoff.md 列出输入、输出和失败边界。
+- [ ] 2.13 建立对该主题的反例/证据缺口清单；验收：每个缺口都标记为已知、假设或待验证且引用仓库路径。
+- [ ] 2.14 在 docs/research/spike-10-integration-evidence/comparisons/topic-02-options.md 比较至少两种交接方案；验收：用同一组真实仓库证据和合成案例评分，不宣称已批准决策。
+- [ ] 2.15 为该主题增加本地引用完整性检查脚本；运行脚本，验收：所有仓库相对路径存在，外部链接不作为事实依据。
+- [ ] 2.16 审查该主题是否隐含外部网络、凭据或用户数据需求；验收：在材料中逐项记录离线替代和剩余风险。
+- [ ] 2.17 新增一个覆盖至少两个 Spike 的 failure-recovery trace；验收：docs/research/spike-10-integration-evidence/scenarios/topic-02-recovery.md 含可重复步骤和责任边界。
+- [ ] 2.18 在 docs/research/spike-10-integration-evidence/findings/topic-02-closure.md 更新证据矩阵与决策顺序；验收：来源完整、未决问题仍明确且无架构批准暗示。
 ## 3. 身份和引用键交接
 
 - [ ] 3.1 在 docs/research/spike-10-integration-evidence/topics/身份和引用键交接.md 建立“身份和引用键交接”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -39,6 +55,14 @@
 - [ ] 3.9 在 spikes/spike-10-integration-evidence/benchmarks/bench_身份和引用键交接.py 建立可重复规模阶梯并记录“身份和引用键交接”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 3.10 在 docs/research/spike-10-integration-evidence/findings/身份和引用键交接.md 总结“身份和引用键交接”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-10-integration-evidence/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 3.11 为该主题建立有来源路径的 evidence ledger 增量并记录冲突项；验收：docs/research/spike-10-integration-evidence/topics/topic-03-ledger.md 区分事实、推断和未知。
+- [ ] 3.12 组合该主题与另一已合并 Spike 的契约，新增一条 cross-spike 纵向路径；验收：docs/research/spike-10-integration-evidence/scenarios/topic-03-handoff.md 列出输入、输出和失败边界。
+- [ ] 3.13 建立对该主题的反例/证据缺口清单；验收：每个缺口都标记为已知、假设或待验证且引用仓库路径。
+- [ ] 3.14 在 docs/research/spike-10-integration-evidence/comparisons/topic-03-options.md 比较至少两种交接方案；验收：用同一组真实仓库证据和合成案例评分，不宣称已批准决策。
+- [ ] 3.15 为该主题增加本地引用完整性检查脚本；运行脚本，验收：所有仓库相对路径存在，外部链接不作为事实依据。
+- [ ] 3.16 审查该主题是否隐含外部网络、凭据或用户数据需求；验收：在材料中逐项记录离线替代和剩余风险。
+- [ ] 3.17 新增一个覆盖至少两个 Spike 的 failure-recovery trace；验收：docs/research/spike-10-integration-evidence/scenarios/topic-03-recovery.md 含可重复步骤和责任边界。
+- [ ] 3.18 在 docs/research/spike-10-integration-evidence/findings/topic-03-closure.md 更新证据矩阵与决策顺序；验收：来源完整、未决问题仍明确且无架构批准暗示。
 ## 4. 校验与路径检查流水线
 
 - [ ] 4.1 在 docs/research/spike-10-integration-evidence/topics/校验与路径检查流水线.md 建立“校验与路径检查流水线”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -52,6 +76,14 @@
 - [ ] 4.9 在 spikes/spike-10-integration-evidence/benchmarks/bench_校验与路径检查流水线.py 建立可重复规模阶梯并记录“校验与路径检查流水线”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 4.10 在 docs/research/spike-10-integration-evidence/findings/校验与路径检查流水线.md 总结“校验与路径检查流水线”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-10-integration-evidence/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 4.11 为该主题建立有来源路径的 evidence ledger 增量并记录冲突项；验收：docs/research/spike-10-integration-evidence/topics/topic-04-ledger.md 区分事实、推断和未知。
+- [ ] 4.12 组合该主题与另一已合并 Spike 的契约，新增一条 cross-spike 纵向路径；验收：docs/research/spike-10-integration-evidence/scenarios/topic-04-handoff.md 列出输入、输出和失败边界。
+- [ ] 4.13 建立对该主题的反例/证据缺口清单；验收：每个缺口都标记为已知、假设或待验证且引用仓库路径。
+- [ ] 4.14 在 docs/research/spike-10-integration-evidence/comparisons/topic-04-options.md 比较至少两种交接方案；验收：用同一组真实仓库证据和合成案例评分，不宣称已批准决策。
+- [ ] 4.15 为该主题增加本地引用完整性检查脚本；运行脚本，验收：所有仓库相对路径存在，外部链接不作为事实依据。
+- [ ] 4.16 审查该主题是否隐含外部网络、凭据或用户数据需求；验收：在材料中逐项记录离线替代和剩余风险。
+- [ ] 4.17 新增一个覆盖至少两个 Spike 的 failure-recovery trace；验收：docs/research/spike-10-integration-evidence/scenarios/topic-04-recovery.md 含可重复步骤和责任边界。
+- [ ] 4.18 在 docs/research/spike-10-integration-evidence/findings/topic-04-closure.md 更新证据矩阵与决策顺序；验收：来源完整、未决问题仍明确且无架构批准暗示。
 ## 5. runner 请求响应 envelope
 
 - [ ] 5.1 在 docs/research/spike-10-integration-evidence/topics/runner-请求响应-envelope.md 建立“runner 请求响应 envelope”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -65,6 +97,14 @@
 - [ ] 5.9 在 spikes/spike-10-integration-evidence/benchmarks/bench_runner_请求响应_envelope.py 建立可重复规模阶梯并记录“runner 请求响应 envelope”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 5.10 在 docs/research/spike-10-integration-evidence/findings/runner-请求响应-envelope.md 总结“runner 请求响应 envelope”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-10-integration-evidence/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 5.11 为该主题建立有来源路径的 evidence ledger 增量并记录冲突项；验收：docs/research/spike-10-integration-evidence/topics/topic-05-ledger.md 区分事实、推断和未知。
+- [ ] 5.12 组合该主题与另一已合并 Spike 的契约，新增一条 cross-spike 纵向路径；验收：docs/research/spike-10-integration-evidence/scenarios/topic-05-handoff.md 列出输入、输出和失败边界。
+- [ ] 5.13 建立对该主题的反例/证据缺口清单；验收：每个缺口都标记为已知、假设或待验证且引用仓库路径。
+- [ ] 5.14 在 docs/research/spike-10-integration-evidence/comparisons/topic-05-options.md 比较至少两种交接方案；验收：用同一组真实仓库证据和合成案例评分，不宣称已批准决策。
+- [ ] 5.15 为该主题增加本地引用完整性检查脚本；运行脚本，验收：所有仓库相对路径存在，外部链接不作为事实依据。
+- [ ] 5.16 审查该主题是否隐含外部网络、凭据或用户数据需求；验收：在材料中逐项记录离线替代和剩余风险。
+- [ ] 5.17 新增一个覆盖至少两个 Spike 的 failure-recovery trace；验收：docs/research/spike-10-integration-evidence/scenarios/topic-05-recovery.md 含可重复步骤和责任边界。
+- [ ] 5.18 在 docs/research/spike-10-integration-evidence/findings/topic-05-closure.md 更新证据矩阵与决策顺序；验收：来源完整、未决问题仍明确且无架构批准暗示。
 ## 6. 策略与安全信任边界
 
 - [ ] 6.1 在 docs/research/spike-10-integration-evidence/topics/策略与安全信任边界.md 建立“策略与安全信任边界”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -78,6 +118,14 @@
 - [ ] 6.9 在 spikes/spike-10-integration-evidence/benchmarks/bench_策略与安全信任边界.py 建立可重复规模阶梯并记录“策略与安全信任边界”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 6.10 在 docs/research/spike-10-integration-evidence/findings/策略与安全信任边界.md 总结“策略与安全信任边界”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-10-integration-evidence/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 6.11 为该主题建立有来源路径的 evidence ledger 增量并记录冲突项；验收：docs/research/spike-10-integration-evidence/topics/topic-06-ledger.md 区分事实、推断和未知。
+- [ ] 6.12 组合该主题与另一已合并 Spike 的契约，新增一条 cross-spike 纵向路径；验收：docs/research/spike-10-integration-evidence/scenarios/topic-06-handoff.md 列出输入、输出和失败边界。
+- [ ] 6.13 建立对该主题的反例/证据缺口清单；验收：每个缺口都标记为已知、假设或待验证且引用仓库路径。
+- [ ] 6.14 在 docs/research/spike-10-integration-evidence/comparisons/topic-06-options.md 比较至少两种交接方案；验收：用同一组真实仓库证据和合成案例评分，不宣称已批准决策。
+- [ ] 6.15 为该主题增加本地引用完整性检查脚本；运行脚本，验收：所有仓库相对路径存在，外部链接不作为事实依据。
+- [ ] 6.16 审查该主题是否隐含外部网络、凭据或用户数据需求；验收：在材料中逐项记录离线替代和剩余风险。
+- [ ] 6.17 新增一个覆盖至少两个 Spike 的 failure-recovery trace；验收：docs/research/spike-10-integration-evidence/scenarios/topic-06-recovery.md 含可重复步骤和责任边界。
+- [ ] 6.18 在 docs/research/spike-10-integration-evidence/findings/topic-06-closure.md 更新证据矩阵与决策顺序；验收：来源完整、未决问题仍明确且无架构批准暗示。
 ## 7. 跨 Spike 错误 taxonomy
 
 - [ ] 7.1 在 docs/research/spike-10-integration-evidence/topics/跨-spike-错误-taxonomy.md 建立“跨 Spike 错误 taxonomy”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -91,6 +139,14 @@
 - [ ] 7.9 在 spikes/spike-10-integration-evidence/benchmarks/bench_跨_spike_错误_taxonomy.py 建立可重复规模阶梯并记录“跨 Spike 错误 taxonomy”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 7.10 在 docs/research/spike-10-integration-evidence/findings/跨-spike-错误-taxonomy.md 总结“跨 Spike 错误 taxonomy”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-10-integration-evidence/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 7.11 为该主题建立有来源路径的 evidence ledger 增量并记录冲突项；验收：docs/research/spike-10-integration-evidence/topics/topic-07-ledger.md 区分事实、推断和未知。
+- [ ] 7.12 组合该主题与另一已合并 Spike 的契约，新增一条 cross-spike 纵向路径；验收：docs/research/spike-10-integration-evidence/scenarios/topic-07-handoff.md 列出输入、输出和失败边界。
+- [ ] 7.13 建立对该主题的反例/证据缺口清单；验收：每个缺口都标记为已知、假设或待验证且引用仓库路径。
+- [ ] 7.14 在 docs/research/spike-10-integration-evidence/comparisons/topic-07-options.md 比较至少两种交接方案；验收：用同一组真实仓库证据和合成案例评分，不宣称已批准决策。
+- [ ] 7.15 为该主题增加本地引用完整性检查脚本；运行脚本，验收：所有仓库相对路径存在，外部链接不作为事实依据。
+- [ ] 7.16 审查该主题是否隐含外部网络、凭据或用户数据需求；验收：在材料中逐项记录离线替代和剩余风险。
+- [ ] 7.17 新增一个覆盖至少两个 Spike 的 failure-recovery trace；验收：docs/research/spike-10-integration-evidence/scenarios/topic-07-recovery.md 含可重复步骤和责任边界。
+- [ ] 7.18 在 docs/research/spike-10-integration-evidence/findings/topic-07-closure.md 更新证据矩阵与决策顺序；验收：来源完整、未决问题仍明确且无架构批准暗示。
 ## 8. 从局部模型到统一模型的迁移
 
 - [ ] 8.1 在 docs/research/spike-10-integration-evidence/topics/从局部模型到统一模型的迁移.md 建立“从局部模型到统一模型的迁移”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -104,6 +160,14 @@
 - [ ] 8.9 在 spikes/spike-10-integration-evidence/benchmarks/bench_从局部模型到统一模型的迁移.py 建立可重复规模阶梯并记录“从局部模型到统一模型的迁移”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 8.10 在 docs/research/spike-10-integration-evidence/findings/从局部模型到统一模型的迁移.md 总结“从局部模型到统一模型的迁移”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-10-integration-evidence/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 8.11 为该主题建立有来源路径的 evidence ledger 增量并记录冲突项；验收：docs/research/spike-10-integration-evidence/topics/topic-08-ledger.md 区分事实、推断和未知。
+- [ ] 8.12 组合该主题与另一已合并 Spike 的契约，新增一条 cross-spike 纵向路径；验收：docs/research/spike-10-integration-evidence/scenarios/topic-08-handoff.md 列出输入、输出和失败边界。
+- [ ] 8.13 建立对该主题的反例/证据缺口清单；验收：每个缺口都标记为已知、假设或待验证且引用仓库路径。
+- [ ] 8.14 在 docs/research/spike-10-integration-evidence/comparisons/topic-08-options.md 比较至少两种交接方案；验收：用同一组真实仓库证据和合成案例评分，不宣称已批准决策。
+- [ ] 8.15 为该主题增加本地引用完整性检查脚本；运行脚本，验收：所有仓库相对路径存在，外部链接不作为事实依据。
+- [ ] 8.16 审查该主题是否隐含外部网络、凭据或用户数据需求；验收：在材料中逐项记录离线替代和剩余风险。
+- [ ] 8.17 新增一个覆盖至少两个 Spike 的 failure-recovery trace；验收：docs/research/spike-10-integration-evidence/scenarios/topic-08-recovery.md 含可重复步骤和责任边界。
+- [ ] 8.18 在 docs/research/spike-10-integration-evidence/findings/topic-08-closure.md 更新证据矩阵与决策顺序；验收：来源完整、未决问题仍明确且无架构批准暗示。
 ## 9. 路径与来源 provenance
 
 - [ ] 9.1 在 docs/research/spike-10-integration-evidence/topics/路径与来源-provenance.md 建立“路径与来源 provenance”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -117,6 +181,14 @@
 - [ ] 9.9 在 spikes/spike-10-integration-evidence/benchmarks/bench_路径与来源_provenance.py 建立可重复规模阶梯并记录“路径与来源 provenance”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 9.10 在 docs/research/spike-10-integration-evidence/findings/路径与来源-provenance.md 总结“路径与来源 provenance”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-10-integration-evidence/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 9.11 为该主题建立有来源路径的 evidence ledger 增量并记录冲突项；验收：docs/research/spike-10-integration-evidence/topics/topic-09-ledger.md 区分事实、推断和未知。
+- [ ] 9.12 组合该主题与另一已合并 Spike 的契约，新增一条 cross-spike 纵向路径；验收：docs/research/spike-10-integration-evidence/scenarios/topic-09-handoff.md 列出输入、输出和失败边界。
+- [ ] 9.13 建立对该主题的反例/证据缺口清单；验收：每个缺口都标记为已知、假设或待验证且引用仓库路径。
+- [ ] 9.14 在 docs/research/spike-10-integration-evidence/comparisons/topic-09-options.md 比较至少两种交接方案；验收：用同一组真实仓库证据和合成案例评分，不宣称已批准决策。
+- [ ] 9.15 为该主题增加本地引用完整性检查脚本；运行脚本，验收：所有仓库相对路径存在，外部链接不作为事实依据。
+- [ ] 9.16 审查该主题是否隐含外部网络、凭据或用户数据需求；验收：在材料中逐项记录离线替代和剩余风险。
+- [ ] 9.17 新增一个覆盖至少两个 Spike 的 failure-recovery trace；验收：docs/research/spike-10-integration-evidence/scenarios/topic-09-recovery.md 含可重复步骤和责任边界。
+- [ ] 9.18 在 docs/research/spike-10-integration-evidence/findings/topic-09-closure.md 更新证据矩阵与决策顺序；验收：来源完整、未决问题仍明确且无架构批准暗示。
 ## 10. 最小纵向端到端切片
 
 - [ ] 10.1 在 docs/research/spike-10-integration-evidence/topics/最小纵向端到端切片.md 建立“最小纵向端到端切片”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -130,6 +202,14 @@
 - [ ] 10.9 在 spikes/spike-10-integration-evidence/benchmarks/bench_最小纵向端到端切片.py 建立可重复规模阶梯并记录“最小纵向端到端切片”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 10.10 在 docs/research/spike-10-integration-evidence/findings/最小纵向端到端切片.md 总结“最小纵向端到端切片”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-10-integration-evidence/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 10.11 为该主题建立有来源路径的 evidence ledger 增量并记录冲突项；验收：docs/research/spike-10-integration-evidence/topics/topic-10-ledger.md 区分事实、推断和未知。
+- [ ] 10.12 组合该主题与另一已合并 Spike 的契约，新增一条 cross-spike 纵向路径；验收：docs/research/spike-10-integration-evidence/scenarios/topic-10-handoff.md 列出输入、输出和失败边界。
+- [ ] 10.13 建立对该主题的反例/证据缺口清单；验收：每个缺口都标记为已知、假设或待验证且引用仓库路径。
+- [ ] 10.14 在 docs/research/spike-10-integration-evidence/comparisons/topic-10-options.md 比较至少两种交接方案；验收：用同一组真实仓库证据和合成案例评分，不宣称已批准决策。
+- [ ] 10.15 为该主题增加本地引用完整性检查脚本；运行脚本，验收：所有仓库相对路径存在，外部链接不作为事实依据。
+- [ ] 10.16 审查该主题是否隐含外部网络、凭据或用户数据需求；验收：在材料中逐项记录离线替代和剩余风险。
+- [ ] 10.17 新增一个覆盖至少两个 Spike 的 failure-recovery trace；验收：docs/research/spike-10-integration-evidence/scenarios/topic-10-recovery.md 含可重复步骤和责任边界。
+- [ ] 10.18 在 docs/research/spike-10-integration-evidence/findings/topic-10-closure.md 更新证据矩阵与决策顺序；验收：来源完整、未决问题仍明确且无架构批准暗示。
 ## 11. 依赖先后顺序与阻塞项
 
 - [ ] 11.1 在 docs/research/spike-10-integration-evidence/topics/依赖先后顺序与阻塞项.md 建立“依赖先后顺序与阻塞项”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -143,6 +223,14 @@
 - [ ] 11.9 在 spikes/spike-10-integration-evidence/benchmarks/bench_依赖先后顺序与阻塞项.py 建立可重复规模阶梯并记录“依赖先后顺序与阻塞项”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 11.10 在 docs/research/spike-10-integration-evidence/findings/依赖先后顺序与阻塞项.md 总结“依赖先后顺序与阻塞项”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-10-integration-evidence/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 11.11 为该主题建立有来源路径的 evidence ledger 增量并记录冲突项；验收：docs/research/spike-10-integration-evidence/topics/topic-11-ledger.md 区分事实、推断和未知。
+- [ ] 11.12 组合该主题与另一已合并 Spike 的契约，新增一条 cross-spike 纵向路径；验收：docs/research/spike-10-integration-evidence/scenarios/topic-11-handoff.md 列出输入、输出和失败边界。
+- [ ] 11.13 建立对该主题的反例/证据缺口清单；验收：每个缺口都标记为已知、假设或待验证且引用仓库路径。
+- [ ] 11.14 在 docs/research/spike-10-integration-evidence/comparisons/topic-11-options.md 比较至少两种交接方案；验收：用同一组真实仓库证据和合成案例评分，不宣称已批准决策。
+- [ ] 11.15 为该主题增加本地引用完整性检查脚本；运行脚本，验收：所有仓库相对路径存在，外部链接不作为事实依据。
+- [ ] 11.16 审查该主题是否隐含外部网络、凭据或用户数据需求；验收：在材料中逐项记录离线替代和剩余风险。
+- [ ] 11.17 新增一个覆盖至少两个 Spike 的 failure-recovery trace；验收：docs/research/spike-10-integration-evidence/scenarios/topic-11-recovery.md 含可重复步骤和责任边界。
+- [ ] 11.18 在 docs/research/spike-10-integration-evidence/findings/topic-11-closure.md 更新证据矩阵与决策顺序；验收：来源完整、未决问题仍明确且无架构批准暗示。
 ## 12. 故障恢复和降级边界
 
 - [ ] 12.1 在 docs/research/spike-10-integration-evidence/topics/故障恢复和降级边界.md 建立“故障恢复和降级边界”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -156,6 +244,14 @@
 - [ ] 12.9 在 spikes/spike-10-integration-evidence/benchmarks/bench_故障恢复和降级边界.py 建立可重复规模阶梯并记录“故障恢复和降级边界”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 12.10 在 docs/research/spike-10-integration-evidence/findings/故障恢复和降级边界.md 总结“故障恢复和降级边界”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-10-integration-evidence/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 12.11 为该主题建立有来源路径的 evidence ledger 增量并记录冲突项；验收：docs/research/spike-10-integration-evidence/topics/topic-12-ledger.md 区分事实、推断和未知。
+- [ ] 12.12 组合该主题与另一已合并 Spike 的契约，新增一条 cross-spike 纵向路径；验收：docs/research/spike-10-integration-evidence/scenarios/topic-12-handoff.md 列出输入、输出和失败边界。
+- [ ] 12.13 建立对该主题的反例/证据缺口清单；验收：每个缺口都标记为已知、假设或待验证且引用仓库路径。
+- [ ] 12.14 在 docs/research/spike-10-integration-evidence/comparisons/topic-12-options.md 比较至少两种交接方案；验收：用同一组真实仓库证据和合成案例评分，不宣称已批准决策。
+- [ ] 12.15 为该主题增加本地引用完整性检查脚本；运行脚本，验收：所有仓库相对路径存在，外部链接不作为事实依据。
+- [ ] 12.16 审查该主题是否隐含外部网络、凭据或用户数据需求；验收：在材料中逐项记录离线替代和剩余风险。
+- [ ] 12.17 新增一个覆盖至少两个 Spike 的 failure-recovery trace；验收：docs/research/spike-10-integration-evidence/scenarios/topic-12-recovery.md 含可重复步骤和责任边界。
+- [ ] 12.18 在 docs/research/spike-10-integration-evidence/findings/topic-12-closure.md 更新证据矩阵与决策顺序；验收：来源完整、未决问题仍明确且无架构批准暗示。
 ## 13. 本地离线运行边界
 
 - [ ] 13.1 在 docs/research/spike-10-integration-evidence/topics/本地离线运行边界.md 建立“本地离线运行边界”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -169,6 +265,14 @@
 - [ ] 13.9 在 spikes/spike-10-integration-evidence/benchmarks/bench_本地离线运行边界.py 建立可重复规模阶梯并记录“本地离线运行边界”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 13.10 在 docs/research/spike-10-integration-evidence/findings/本地离线运行边界.md 总结“本地离线运行边界”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-10-integration-evidence/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 13.11 为该主题建立有来源路径的 evidence ledger 增量并记录冲突项；验收：docs/research/spike-10-integration-evidence/topics/topic-13-ledger.md 区分事实、推断和未知。
+- [ ] 13.12 组合该主题与另一已合并 Spike 的契约，新增一条 cross-spike 纵向路径；验收：docs/research/spike-10-integration-evidence/scenarios/topic-13-handoff.md 列出输入、输出和失败边界。
+- [ ] 13.13 建立对该主题的反例/证据缺口清单；验收：每个缺口都标记为已知、假设或待验证且引用仓库路径。
+- [ ] 13.14 在 docs/research/spike-10-integration-evidence/comparisons/topic-13-options.md 比较至少两种交接方案；验收：用同一组真实仓库证据和合成案例评分，不宣称已批准决策。
+- [ ] 13.15 为该主题增加本地引用完整性检查脚本；运行脚本，验收：所有仓库相对路径存在，外部链接不作为事实依据。
+- [ ] 13.16 审查该主题是否隐含外部网络、凭据或用户数据需求；验收：在材料中逐项记录离线替代和剩余风险。
+- [ ] 13.17 新增一个覆盖至少两个 Spike 的 failure-recovery trace；验收：docs/research/spike-10-integration-evidence/scenarios/topic-13-recovery.md 含可重复步骤和责任边界。
+- [ ] 13.18 在 docs/research/spike-10-integration-evidence/findings/topic-13-closure.md 更新证据矩阵与决策顺序；验收：来源完整、未决问题仍明确且无架构批准暗示。
 ## 14. 性能假设与待测指标
 
 - [ ] 14.1 在 docs/research/spike-10-integration-evidence/topics/性能假设与待测指标.md 建立“性能假设与待测指标”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -182,6 +286,14 @@
 - [ ] 14.9 在 spikes/spike-10-integration-evidence/benchmarks/bench_性能假设与待测指标.py 建立可重复规模阶梯并记录“性能假设与待测指标”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 14.10 在 docs/research/spike-10-integration-evidence/findings/性能假设与待测指标.md 总结“性能假设与待测指标”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-10-integration-evidence/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 14.11 为该主题建立有来源路径的 evidence ledger 增量并记录冲突项；验收：docs/research/spike-10-integration-evidence/topics/topic-14-ledger.md 区分事实、推断和未知。
+- [ ] 14.12 组合该主题与另一已合并 Spike 的契约，新增一条 cross-spike 纵向路径；验收：docs/research/spike-10-integration-evidence/scenarios/topic-14-handoff.md 列出输入、输出和失败边界。
+- [ ] 14.13 建立对该主题的反例/证据缺口清单；验收：每个缺口都标记为已知、假设或待验证且引用仓库路径。
+- [ ] 14.14 在 docs/research/spike-10-integration-evidence/comparisons/topic-14-options.md 比较至少两种交接方案；验收：用同一组真实仓库证据和合成案例评分，不宣称已批准决策。
+- [ ] 14.15 为该主题增加本地引用完整性检查脚本；运行脚本，验收：所有仓库相对路径存在，外部链接不作为事实依据。
+- [ ] 14.16 审查该主题是否隐含外部网络、凭据或用户数据需求；验收：在材料中逐项记录离线替代和剩余风险。
+- [ ] 14.17 新增一个覆盖至少两个 Spike 的 failure-recovery trace；验收：docs/research/spike-10-integration-evidence/scenarios/topic-14-recovery.md 含可重复步骤和责任边界。
+- [ ] 14.18 在 docs/research/spike-10-integration-evidence/findings/topic-14-closure.md 更新证据矩阵与决策顺序；验收：来源完整、未决问题仍明确且无架构批准暗示。
 ## 15. 观测性字段和诊断入口
 
 - [ ] 15.1 在 docs/research/spike-10-integration-evidence/topics/观测性字段和诊断入口.md 建立“观测性字段和诊断入口”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -195,6 +307,14 @@
 - [ ] 15.9 在 spikes/spike-10-integration-evidence/benchmarks/bench_观测性字段和诊断入口.py 建立可重复规模阶梯并记录“观测性字段和诊断入口”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 15.10 在 docs/research/spike-10-integration-evidence/findings/观测性字段和诊断入口.md 总结“观测性字段和诊断入口”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-10-integration-evidence/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 15.11 为该主题建立有来源路径的 evidence ledger 增量并记录冲突项；验收：docs/research/spike-10-integration-evidence/topics/topic-15-ledger.md 区分事实、推断和未知。
+- [ ] 15.12 组合该主题与另一已合并 Spike 的契约，新增一条 cross-spike 纵向路径；验收：docs/research/spike-10-integration-evidence/scenarios/topic-15-handoff.md 列出输入、输出和失败边界。
+- [ ] 15.13 建立对该主题的反例/证据缺口清单；验收：每个缺口都标记为已知、假设或待验证且引用仓库路径。
+- [ ] 15.14 在 docs/research/spike-10-integration-evidence/comparisons/topic-15-options.md 比较至少两种交接方案；验收：用同一组真实仓库证据和合成案例评分，不宣称已批准决策。
+- [ ] 15.15 为该主题增加本地引用完整性检查脚本；运行脚本，验收：所有仓库相对路径存在，外部链接不作为事实依据。
+- [ ] 15.16 审查该主题是否隐含外部网络、凭据或用户数据需求；验收：在材料中逐项记录离线替代和剩余风险。
+- [ ] 15.17 新增一个覆盖至少两个 Spike 的 failure-recovery trace；验收：docs/research/spike-10-integration-evidence/scenarios/topic-15-recovery.md 含可重复步骤和责任边界。
+- [ ] 15.18 在 docs/research/spike-10-integration-evidence/findings/topic-15-closure.md 更新证据矩阵与决策顺序；验收：来源完整、未决问题仍明确且无架构批准暗示。
 ## 16. 版本所有权和兼容承诺
 
 - [ ] 16.1 在 docs/research/spike-10-integration-evidence/topics/版本所有权和兼容承诺.md 建立“版本所有权和兼容承诺”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -208,6 +328,14 @@
 - [ ] 16.9 在 spikes/spike-10-integration-evidence/benchmarks/bench_版本所有权和兼容承诺.py 建立可重复规模阶梯并记录“版本所有权和兼容承诺”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 16.10 在 docs/research/spike-10-integration-evidence/findings/版本所有权和兼容承诺.md 总结“版本所有权和兼容承诺”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-10-integration-evidence/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 16.11 为该主题建立有来源路径的 evidence ledger 增量并记录冲突项；验收：docs/research/spike-10-integration-evidence/topics/topic-16-ledger.md 区分事实、推断和未知。
+- [ ] 16.12 组合该主题与另一已合并 Spike 的契约，新增一条 cross-spike 纵向路径；验收：docs/research/spike-10-integration-evidence/scenarios/topic-16-handoff.md 列出输入、输出和失败边界。
+- [ ] 16.13 建立对该主题的反例/证据缺口清单；验收：每个缺口都标记为已知、假设或待验证且引用仓库路径。
+- [ ] 16.14 在 docs/research/spike-10-integration-evidence/comparisons/topic-16-options.md 比较至少两种交接方案；验收：用同一组真实仓库证据和合成案例评分，不宣称已批准决策。
+- [ ] 16.15 为该主题增加本地引用完整性检查脚本；运行脚本，验收：所有仓库相对路径存在，外部链接不作为事实依据。
+- [ ] 16.16 审查该主题是否隐含外部网络、凭据或用户数据需求；验收：在材料中逐项记录离线替代和剩余风险。
+- [ ] 16.17 新增一个覆盖至少两个 Spike 的 failure-recovery trace；验收：docs/research/spike-10-integration-evidence/scenarios/topic-16-recovery.md 含可重复步骤和责任边界。
+- [ ] 16.18 在 docs/research/spike-10-integration-evidence/findings/topic-16-closure.md 更新证据矩阵与决策顺序；验收：来源完整、未决问题仍明确且无架构批准暗示。
 ## 17. 外部集成决策门槛
 
 - [ ] 17.1 在 docs/research/spike-10-integration-evidence/topics/外部集成决策门槛.md 建立“外部集成决策门槛”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -221,6 +349,14 @@
 - [ ] 17.9 在 spikes/spike-10-integration-evidence/benchmarks/bench_外部集成决策门槛.py 建立可重复规模阶梯并记录“外部集成决策门槛”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 17.10 在 docs/research/spike-10-integration-evidence/findings/外部集成决策门槛.md 总结“外部集成决策门槛”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-10-integration-evidence/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 17.11 为该主题建立有来源路径的 evidence ledger 增量并记录冲突项；验收：docs/research/spike-10-integration-evidence/topics/topic-17-ledger.md 区分事实、推断和未知。
+- [ ] 17.12 组合该主题与另一已合并 Spike 的契约，新增一条 cross-spike 纵向路径；验收：docs/research/spike-10-integration-evidence/scenarios/topic-17-handoff.md 列出输入、输出和失败边界。
+- [ ] 17.13 建立对该主题的反例/证据缺口清单；验收：每个缺口都标记为已知、假设或待验证且引用仓库路径。
+- [ ] 17.14 在 docs/research/spike-10-integration-evidence/comparisons/topic-17-options.md 比较至少两种交接方案；验收：用同一组真实仓库证据和合成案例评分，不宣称已批准决策。
+- [ ] 17.15 为该主题增加本地引用完整性检查脚本；运行脚本，验收：所有仓库相对路径存在，外部链接不作为事实依据。
+- [ ] 17.16 审查该主题是否隐含外部网络、凭据或用户数据需求；验收：在材料中逐项记录离线替代和剩余风险。
+- [ ] 17.17 新增一个覆盖至少两个 Spike 的 failure-recovery trace；验收：docs/research/spike-10-integration-evidence/scenarios/topic-17-recovery.md 含可重复步骤和责任边界。
+- [ ] 17.18 在 docs/research/spike-10-integration-evidence/findings/topic-17-closure.md 更新证据矩阵与决策顺序；验收：来源完整、未决问题仍明确且无架构批准暗示。
 ## 18. 有证据支撑的开放问题台账
 
 - [ ] 18.1 在 docs/research/spike-10-integration-evidence/topics/有证据支撑的开放问题台账.md 建立“有证据支撑的开放问题台账”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -234,6 +370,14 @@
 - [ ] 18.9 在 spikes/spike-10-integration-evidence/benchmarks/bench_有证据支撑的开放问题台账.py 建立可重复规模阶梯并记录“有证据支撑的开放问题台账”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 18.10 在 docs/research/spike-10-integration-evidence/findings/有证据支撑的开放问题台账.md 总结“有证据支撑的开放问题台账”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-10-integration-evidence/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 18.11 为该主题建立有来源路径的 evidence ledger 增量并记录冲突项；验收：docs/research/spike-10-integration-evidence/topics/topic-18-ledger.md 区分事实、推断和未知。
+- [ ] 18.12 组合该主题与另一已合并 Spike 的契约，新增一条 cross-spike 纵向路径；验收：docs/research/spike-10-integration-evidence/scenarios/topic-18-handoff.md 列出输入、输出和失败边界。
+- [ ] 18.13 建立对该主题的反例/证据缺口清单；验收：每个缺口都标记为已知、假设或待验证且引用仓库路径。
+- [ ] 18.14 在 docs/research/spike-10-integration-evidence/comparisons/topic-18-options.md 比较至少两种交接方案；验收：用同一组真实仓库证据和合成案例评分，不宣称已批准决策。
+- [ ] 18.15 为该主题增加本地引用完整性检查脚本；运行脚本，验收：所有仓库相对路径存在，外部链接不作为事实依据。
+- [ ] 18.16 审查该主题是否隐含外部网络、凭据或用户数据需求；验收：在材料中逐项记录离线替代和剩余风险。
+- [ ] 18.17 新增一个覆盖至少两个 Spike 的 failure-recovery trace；验收：docs/research/spike-10-integration-evidence/scenarios/topic-18-recovery.md 含可重复步骤和责任边界。
+- [ ] 18.18 在 docs/research/spike-10-integration-evidence/findings/topic-18-closure.md 更新证据矩阵与决策顺序；验收：来源完整、未决问题仍明确且无架构批准暗示。
 ## 19. ADR 候选项和后续决策顺序
 
 - [ ] 19.1 在 docs/research/spike-10-integration-evidence/topics/adr-候选项和后续决策顺序.md 建立“ADR 候选项和后续决策顺序”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -247,6 +391,14 @@
 - [ ] 19.9 在 spikes/spike-10-integration-evidence/benchmarks/bench_adr_候选项和后续决策顺序.py 建立可重复规模阶梯并记录“ADR 候选项和后续决策顺序”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 19.10 在 docs/research/spike-10-integration-evidence/findings/adr-候选项和后续决策顺序.md 总结“ADR 候选项和后续决策顺序”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-10-integration-evidence/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 19.11 为该主题建立有来源路径的 evidence ledger 增量并记录冲突项；验收：docs/research/spike-10-integration-evidence/topics/topic-19-ledger.md 区分事实、推断和未知。
+- [ ] 19.12 组合该主题与另一已合并 Spike 的契约，新增一条 cross-spike 纵向路径；验收：docs/research/spike-10-integration-evidence/scenarios/topic-19-handoff.md 列出输入、输出和失败边界。
+- [ ] 19.13 建立对该主题的反例/证据缺口清单；验收：每个缺口都标记为已知、假设或待验证且引用仓库路径。
+- [ ] 19.14 在 docs/research/spike-10-integration-evidence/comparisons/topic-19-options.md 比较至少两种交接方案；验收：用同一组真实仓库证据和合成案例评分，不宣称已批准决策。
+- [ ] 19.15 为该主题增加本地引用完整性检查脚本；运行脚本，验收：所有仓库相对路径存在，外部链接不作为事实依据。
+- [ ] 19.16 审查该主题是否隐含外部网络、凭据或用户数据需求；验收：在材料中逐项记录离线替代和剩余风险。
+- [ ] 19.17 新增一个覆盖至少两个 Spike 的 failure-recovery trace；验收：docs/research/spike-10-integration-evidence/scenarios/topic-19-recovery.md 含可重复步骤和责任边界。
+- [ ] 19.18 在 docs/research/spike-10-integration-evidence/findings/topic-19-closure.md 更新证据矩阵与决策顺序；验收：来源完整、未决问题仍明确且无架构批准暗示。
 ## Workflow follow-up
 
 - Review the research and prototype outputs before archiving the change.

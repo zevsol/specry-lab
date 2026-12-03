@@ -13,6 +13,14 @@
 - [ ] 1.9 在 spikes/spike-14-ux-validation-kit/benchmarks/bench_首次创建项目流程.py 建立可重复规模阶梯并记录“首次创建项目流程”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 1.10 在 docs/research/spike-14-ux-validation-kit/findings/首次创建项目流程.md 总结“首次创建项目流程”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-14-ux-validation-kit/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 1.11 为该 UX 主题补充可执行任务卡和观察字段，不填写虚构用户结果；验收：docs/research/spike-14-ux-validation-kit/evaluation/topic-01-script.md 明确目标、步骤、观察点。
+- [ ] 1.12 组合该主题与相邻关键流程，写出恢复/返回路径原型；验收：spikes/spike-14-ux-validation-kit/prototypes/topic-01.html 每个状态都有可见入口。
+- [ ] 1.13 新增空状态、失败状态和取消流程检查；验收：原型每个状态都能回到可继续的主流程。
+- [ ] 1.14 为该主题定义键盘路径和焦点顺序清单；验收：docs/research/spike-14-ux-validation-kit/accessibility/topic-01-keyboard.md 列出逐步按键和预期焦点。
+- [ ] 1.15 建立两种交互方案的同任务比较表；验收：docs/research/spike-14-ux-validation-kit/comparisons/topic-01-variants.md 用相同任务和观察指标，不写未进行的用户研究结论。
+- [ ] 1.16 检查语义标签、表单说明、状态播报和对比度；验收：逐项列出已检查项与尚未实测项。
+- [ ] 1.17 把该主题接入本地 prototype index 和 smoke check；运行 python -m unittest discover -s spikes/spike-14-ux-validation-kit/tests -v，验收：页面链接可达、文案状态可识别。
+- [ ] 1.18 在 docs/research/spike-14-ux-validation-kit/findings/topic-01-closure.md 汇总可观察证据与待用户验证问题；验收：测试材料完整且明确未执行真实用户研究。
 ## 2. 查看既有 YAML 的入口
 
 - [ ] 2.1 在 docs/research/spike-14-ux-validation-kit/topics/查看既有-yaml-的入口.md 建立“查看既有 YAML 的入口”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -26,6 +34,14 @@
 - [ ] 2.9 在 spikes/spike-14-ux-validation-kit/benchmarks/bench_查看既有_yaml_的入口.py 建立可重复规模阶梯并记录“查看既有 YAML 的入口”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 2.10 在 docs/research/spike-14-ux-validation-kit/findings/查看既有-yaml-的入口.md 总结“查看既有 YAML 的入口”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-14-ux-validation-kit/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 2.11 为该 UX 主题补充可执行任务卡和观察字段，不填写虚构用户结果；验收：docs/research/spike-14-ux-validation-kit/evaluation/topic-02-script.md 明确目标、步骤、观察点。
+- [ ] 2.12 组合该主题与相邻关键流程，写出恢复/返回路径原型；验收：spikes/spike-14-ux-validation-kit/prototypes/topic-02.html 每个状态都有可见入口。
+- [ ] 2.13 新增空状态、失败状态和取消流程检查；验收：原型每个状态都能回到可继续的主流程。
+- [ ] 2.14 为该主题定义键盘路径和焦点顺序清单；验收：docs/research/spike-14-ux-validation-kit/accessibility/topic-02-keyboard.md 列出逐步按键和预期焦点。
+- [ ] 2.15 建立两种交互方案的同任务比较表；验收：docs/research/spike-14-ux-validation-kit/comparisons/topic-02-variants.md 用相同任务和观察指标，不写未进行的用户研究结论。
+- [ ] 2.16 检查语义标签、表单说明、状态播报和对比度；验收：逐项列出已检查项与尚未实测项。
+- [ ] 2.17 把该主题接入本地 prototype index 和 smoke check；运行 python -m unittest discover -s spikes/spike-14-ux-validation-kit/tests -v，验收：页面链接可达、文案状态可识别。
+- [ ] 2.18 在 docs/research/spike-14-ux-validation-kit/findings/topic-02-closure.md 汇总可观察证据与待用户验证问题；验收：测试材料完整且明确未执行真实用户研究。
 ## 3. 大型项目导航
 
 - [ ] 3.1 在 docs/research/spike-14-ux-validation-kit/topics/大型项目导航.md 建立“大型项目导航”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -39,6 +55,14 @@
 - [ ] 3.9 在 spikes/spike-14-ux-validation-kit/benchmarks/bench_大型项目导航.py 建立可重复规模阶梯并记录“大型项目导航”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 3.10 在 docs/research/spike-14-ux-validation-kit/findings/大型项目导航.md 总结“大型项目导航”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-14-ux-validation-kit/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 3.11 为该 UX 主题补充可执行任务卡和观察字段，不填写虚构用户结果；验收：docs/research/spike-14-ux-validation-kit/evaluation/topic-03-script.md 明确目标、步骤、观察点。
+- [ ] 3.12 组合该主题与相邻关键流程，写出恢复/返回路径原型；验收：spikes/spike-14-ux-validation-kit/prototypes/topic-03.html 每个状态都有可见入口。
+- [ ] 3.13 新增空状态、失败状态和取消流程检查；验收：原型每个状态都能回到可继续的主流程。
+- [ ] 3.14 为该主题定义键盘路径和焦点顺序清单；验收：docs/research/spike-14-ux-validation-kit/accessibility/topic-03-keyboard.md 列出逐步按键和预期焦点。
+- [ ] 3.15 建立两种交互方案的同任务比较表；验收：docs/research/spike-14-ux-validation-kit/comparisons/topic-03-variants.md 用相同任务和观察指标，不写未进行的用户研究结论。
+- [ ] 3.16 检查语义标签、表单说明、状态播报和对比度；验收：逐项列出已检查项与尚未实测项。
+- [ ] 3.17 把该主题接入本地 prototype index 和 smoke check；运行 python -m unittest discover -s spikes/spike-14-ux-validation-kit/tests -v，验收：页面链接可达、文案状态可识别。
+- [ ] 3.18 在 docs/research/spike-14-ux-validation-kit/findings/topic-03-closure.md 汇总可观察证据与待用户验证问题；验收：测试材料完整且明确未执行真实用户研究。
 ## 4. 从概念追踪到代码
 
 - [ ] 4.1 在 docs/research/spike-14-ux-validation-kit/topics/从概念追踪到代码.md 建立“从概念追踪到代码”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -52,6 +76,14 @@
 - [ ] 4.9 在 spikes/spike-14-ux-validation-kit/benchmarks/bench_从概念追踪到代码.py 建立可重复规模阶梯并记录“从概念追踪到代码”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 4.10 在 docs/research/spike-14-ux-validation-kit/findings/从概念追踪到代码.md 总结“从概念追踪到代码”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-14-ux-validation-kit/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 4.11 为该 UX 主题补充可执行任务卡和观察字段，不填写虚构用户结果；验收：docs/research/spike-14-ux-validation-kit/evaluation/topic-04-script.md 明确目标、步骤、观察点。
+- [ ] 4.12 组合该主题与相邻关键流程，写出恢复/返回路径原型；验收：spikes/spike-14-ux-validation-kit/prototypes/topic-04.html 每个状态都有可见入口。
+- [ ] 4.13 新增空状态、失败状态和取消流程检查；验收：原型每个状态都能回到可继续的主流程。
+- [ ] 4.14 为该主题定义键盘路径和焦点顺序清单；验收：docs/research/spike-14-ux-validation-kit/accessibility/topic-04-keyboard.md 列出逐步按键和预期焦点。
+- [ ] 4.15 建立两种交互方案的同任务比较表；验收：docs/research/spike-14-ux-validation-kit/comparisons/topic-04-variants.md 用相同任务和观察指标，不写未进行的用户研究结论。
+- [ ] 4.16 检查语义标签、表单说明、状态播报和对比度；验收：逐项列出已检查项与尚未实测项。
+- [ ] 4.17 把该主题接入本地 prototype index 和 smoke check；运行 python -m unittest discover -s spikes/spike-14-ux-validation-kit/tests -v，验收：页面链接可达、文案状态可识别。
+- [ ] 4.18 在 docs/research/spike-14-ux-validation-kit/findings/topic-04-closure.md 汇总可观察证据与待用户验证问题；验收：测试材料完整且明确未执行真实用户研究。
 ## 5. 错误诊断和修复引导
 
 - [ ] 5.1 在 docs/research/spike-14-ux-validation-kit/topics/错误诊断和修复引导.md 建立“错误诊断和修复引导”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -65,6 +97,14 @@
 - [ ] 5.9 在 spikes/spike-14-ux-validation-kit/benchmarks/bench_错误诊断和修复引导.py 建立可重复规模阶梯并记录“错误诊断和修复引导”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 5.10 在 docs/research/spike-14-ux-validation-kit/findings/错误诊断和修复引导.md 总结“错误诊断和修复引导”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-14-ux-validation-kit/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 5.11 为该 UX 主题补充可执行任务卡和观察字段，不填写虚构用户结果；验收：docs/research/spike-14-ux-validation-kit/evaluation/topic-05-script.md 明确目标、步骤、观察点。
+- [ ] 5.12 组合该主题与相邻关键流程，写出恢复/返回路径原型；验收：spikes/spike-14-ux-validation-kit/prototypes/topic-05.html 每个状态都有可见入口。
+- [ ] 5.13 新增空状态、失败状态和取消流程检查；验收：原型每个状态都能回到可继续的主流程。
+- [ ] 5.14 为该主题定义键盘路径和焦点顺序清单；验收：docs/research/spike-14-ux-validation-kit/accessibility/topic-05-keyboard.md 列出逐步按键和预期焦点。
+- [ ] 5.15 建立两种交互方案的同任务比较表；验收：docs/research/spike-14-ux-validation-kit/comparisons/topic-05-variants.md 用相同任务和观察指标，不写未进行的用户研究结论。
+- [ ] 5.16 检查语义标签、表单说明、状态播报和对比度；验收：逐项列出已检查项与尚未实测项。
+- [ ] 5.17 把该主题接入本地 prototype index 和 smoke check；运行 python -m unittest discover -s spikes/spike-14-ux-validation-kit/tests -v，验收：页面链接可达、文案状态可识别。
+- [ ] 5.18 在 docs/research/spike-14-ux-validation-kit/findings/topic-05-closure.md 汇总可观察证据与待用户验证问题；验收：测试材料完整且明确未执行真实用户研究。
 ## 6. 分支差异审阅
 
 - [ ] 6.1 在 docs/research/spike-14-ux-validation-kit/topics/分支差异审阅.md 建立“分支差异审阅”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -78,6 +118,14 @@
 - [ ] 6.9 在 spikes/spike-14-ux-validation-kit/benchmarks/bench_分支差异审阅.py 建立可重复规模阶梯并记录“分支差异审阅”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 6.10 在 docs/research/spike-14-ux-validation-kit/findings/分支差异审阅.md 总结“分支差异审阅”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-14-ux-validation-kit/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 6.11 为该 UX 主题补充可执行任务卡和观察字段，不填写虚构用户结果；验收：docs/research/spike-14-ux-validation-kit/evaluation/topic-06-script.md 明确目标、步骤、观察点。
+- [ ] 6.12 组合该主题与相邻关键流程，写出恢复/返回路径原型；验收：spikes/spike-14-ux-validation-kit/prototypes/topic-06.html 每个状态都有可见入口。
+- [ ] 6.13 新增空状态、失败状态和取消流程检查；验收：原型每个状态都能回到可继续的主流程。
+- [ ] 6.14 为该主题定义键盘路径和焦点顺序清单；验收：docs/research/spike-14-ux-validation-kit/accessibility/topic-06-keyboard.md 列出逐步按键和预期焦点。
+- [ ] 6.15 建立两种交互方案的同任务比较表；验收：docs/research/spike-14-ux-validation-kit/comparisons/topic-06-variants.md 用相同任务和观察指标，不写未进行的用户研究结论。
+- [ ] 6.16 检查语义标签、表单说明、状态播报和对比度；验收：逐项列出已检查项与尚未实测项。
+- [ ] 6.17 把该主题接入本地 prototype index 和 smoke check；运行 python -m unittest discover -s spikes/spike-14-ux-validation-kit/tests -v，验收：页面链接可达、文案状态可识别。
+- [ ] 6.18 在 docs/research/spike-14-ux-validation-kit/findings/topic-06-closure.md 汇总可观察证据与待用户验证问题；验收：测试材料完整且明确未执行真实用户研究。
 ## 7. 协作交接状态
 
 - [ ] 7.1 在 docs/research/spike-14-ux-validation-kit/topics/协作交接状态.md 建立“协作交接状态”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -91,6 +139,14 @@
 - [ ] 7.9 在 spikes/spike-14-ux-validation-kit/benchmarks/bench_协作交接状态.py 建立可重复规模阶梯并记录“协作交接状态”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 7.10 在 docs/research/spike-14-ux-validation-kit/findings/协作交接状态.md 总结“协作交接状态”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-14-ux-validation-kit/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 7.11 为该 UX 主题补充可执行任务卡和观察字段，不填写虚构用户结果；验收：docs/research/spike-14-ux-validation-kit/evaluation/topic-07-script.md 明确目标、步骤、观察点。
+- [ ] 7.12 组合该主题与相邻关键流程，写出恢复/返回路径原型；验收：spikes/spike-14-ux-validation-kit/prototypes/topic-07.html 每个状态都有可见入口。
+- [ ] 7.13 新增空状态、失败状态和取消流程检查；验收：原型每个状态都能回到可继续的主流程。
+- [ ] 7.14 为该主题定义键盘路径和焦点顺序清单；验收：docs/research/spike-14-ux-validation-kit/accessibility/topic-07-keyboard.md 列出逐步按键和预期焦点。
+- [ ] 7.15 建立两种交互方案的同任务比较表；验收：docs/research/spike-14-ux-validation-kit/comparisons/topic-07-variants.md 用相同任务和观察指标，不写未进行的用户研究结论。
+- [ ] 7.16 检查语义标签、表单说明、状态播报和对比度；验收：逐项列出已检查项与尚未实测项。
+- [ ] 7.17 把该主题接入本地 prototype index 和 smoke check；运行 python -m unittest discover -s spikes/spike-14-ux-validation-kit/tests -v，验收：页面链接可达、文案状态可识别。
+- [ ] 7.18 在 docs/research/spike-14-ux-validation-kit/findings/topic-07-closure.md 汇总可观察证据与待用户验证问题；验收：测试材料完整且明确未执行真实用户研究。
 ## 8. 纯键盘操作路径
 
 - [ ] 8.1 在 docs/research/spike-14-ux-validation-kit/topics/纯键盘操作路径.md 建立“纯键盘操作路径”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -104,6 +160,14 @@
 - [ ] 8.9 在 spikes/spike-14-ux-validation-kit/benchmarks/bench_纯键盘操作路径.py 建立可重复规模阶梯并记录“纯键盘操作路径”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 8.10 在 docs/research/spike-14-ux-validation-kit/findings/纯键盘操作路径.md 总结“纯键盘操作路径”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-14-ux-validation-kit/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 8.11 为该 UX 主题补充可执行任务卡和观察字段，不填写虚构用户结果；验收：docs/research/spike-14-ux-validation-kit/evaluation/topic-08-script.md 明确目标、步骤、观察点。
+- [ ] 8.12 组合该主题与相邻关键流程，写出恢复/返回路径原型；验收：spikes/spike-14-ux-validation-kit/prototypes/topic-08.html 每个状态都有可见入口。
+- [ ] 8.13 新增空状态、失败状态和取消流程检查；验收：原型每个状态都能回到可继续的主流程。
+- [ ] 8.14 为该主题定义键盘路径和焦点顺序清单；验收：docs/research/spike-14-ux-validation-kit/accessibility/topic-08-keyboard.md 列出逐步按键和预期焦点。
+- [ ] 8.15 建立两种交互方案的同任务比较表；验收：docs/research/spike-14-ux-validation-kit/comparisons/topic-08-variants.md 用相同任务和观察指标，不写未进行的用户研究结论。
+- [ ] 8.16 检查语义标签、表单说明、状态播报和对比度；验收：逐项列出已检查项与尚未实测项。
+- [ ] 8.17 把该主题接入本地 prototype index 和 smoke check；运行 python -m unittest discover -s spikes/spike-14-ux-validation-kit/tests -v，验收：页面链接可达、文案状态可识别。
+- [ ] 8.18 在 docs/research/spike-14-ux-validation-kit/findings/topic-08-closure.md 汇总可观察证据与待用户验证问题；验收：测试材料完整且明确未执行真实用户研究。
 ## 9. 屏幕阅读器语义
 
 - [ ] 9.1 在 docs/research/spike-14-ux-validation-kit/topics/屏幕阅读器语义.md 建立“屏幕阅读器语义”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -117,6 +181,14 @@
 - [ ] 9.9 在 spikes/spike-14-ux-validation-kit/benchmarks/bench_屏幕阅读器语义.py 建立可重复规模阶梯并记录“屏幕阅读器语义”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 9.10 在 docs/research/spike-14-ux-validation-kit/findings/屏幕阅读器语义.md 总结“屏幕阅读器语义”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-14-ux-validation-kit/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 9.11 为该 UX 主题补充可执行任务卡和观察字段，不填写虚构用户结果；验收：docs/research/spike-14-ux-validation-kit/evaluation/topic-09-script.md 明确目标、步骤、观察点。
+- [ ] 9.12 组合该主题与相邻关键流程，写出恢复/返回路径原型；验收：spikes/spike-14-ux-validation-kit/prototypes/topic-09.html 每个状态都有可见入口。
+- [ ] 9.13 新增空状态、失败状态和取消流程检查；验收：原型每个状态都能回到可继续的主流程。
+- [ ] 9.14 为该主题定义键盘路径和焦点顺序清单；验收：docs/research/spike-14-ux-validation-kit/accessibility/topic-09-keyboard.md 列出逐步按键和预期焦点。
+- [ ] 9.15 建立两种交互方案的同任务比较表；验收：docs/research/spike-14-ux-validation-kit/comparisons/topic-09-variants.md 用相同任务和观察指标，不写未进行的用户研究结论。
+- [ ] 9.16 检查语义标签、表单说明、状态播报和对比度；验收：逐项列出已检查项与尚未实测项。
+- [ ] 9.17 把该主题接入本地 prototype index 和 smoke check；运行 python -m unittest discover -s spikes/spike-14-ux-validation-kit/tests -v，验收：页面链接可达、文案状态可识别。
+- [ ] 9.18 在 docs/research/spike-14-ux-validation-kit/findings/topic-09-closure.md 汇总可观察证据与待用户验证问题；验收：测试材料完整且明确未执行真实用户研究。
 ## 10. 窄屏布局
 
 - [ ] 10.1 在 docs/research/spike-14-ux-validation-kit/topics/窄屏布局.md 建立“窄屏布局”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -130,6 +202,14 @@
 - [ ] 10.9 在 spikes/spike-14-ux-validation-kit/benchmarks/bench_窄屏布局.py 建立可重复规模阶梯并记录“窄屏布局”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 10.10 在 docs/research/spike-14-ux-validation-kit/findings/窄屏布局.md 总结“窄屏布局”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-14-ux-validation-kit/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 10.11 为该 UX 主题补充可执行任务卡和观察字段，不填写虚构用户结果；验收：docs/research/spike-14-ux-validation-kit/evaluation/topic-10-script.md 明确目标、步骤、观察点。
+- [ ] 10.12 组合该主题与相邻关键流程，写出恢复/返回路径原型；验收：spikes/spike-14-ux-validation-kit/prototypes/topic-10.html 每个状态都有可见入口。
+- [ ] 10.13 新增空状态、失败状态和取消流程检查；验收：原型每个状态都能回到可继续的主流程。
+- [ ] 10.14 为该主题定义键盘路径和焦点顺序清单；验收：docs/research/spike-14-ux-validation-kit/accessibility/topic-10-keyboard.md 列出逐步按键和预期焦点。
+- [ ] 10.15 建立两种交互方案的同任务比较表；验收：docs/research/spike-14-ux-validation-kit/comparisons/topic-10-variants.md 用相同任务和观察指标，不写未进行的用户研究结论。
+- [ ] 10.16 检查语义标签、表单说明、状态播报和对比度；验收：逐项列出已检查项与尚未实测项。
+- [ ] 10.17 把该主题接入本地 prototype index 和 smoke check；运行 python -m unittest discover -s spikes/spike-14-ux-validation-kit/tests -v，验收：页面链接可达、文案状态可识别。
+- [ ] 10.18 在 docs/research/spike-14-ux-validation-kit/findings/topic-10-closure.md 汇总可观察证据与待用户验证问题；验收：测试材料完整且明确未执行真实用户研究。
 ## 11. 色彩对比和主题
 
 - [ ] 11.1 在 docs/research/spike-14-ux-validation-kit/topics/色彩对比和主题.md 建立“色彩对比和主题”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -143,6 +223,14 @@
 - [ ] 11.9 在 spikes/spike-14-ux-validation-kit/benchmarks/bench_色彩对比和主题.py 建立可重复规模阶梯并记录“色彩对比和主题”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 11.10 在 docs/research/spike-14-ux-validation-kit/findings/色彩对比和主题.md 总结“色彩对比和主题”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-14-ux-validation-kit/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 11.11 为该 UX 主题补充可执行任务卡和观察字段，不填写虚构用户结果；验收：docs/research/spike-14-ux-validation-kit/evaluation/topic-11-script.md 明确目标、步骤、观察点。
+- [ ] 11.12 组合该主题与相邻关键流程，写出恢复/返回路径原型；验收：spikes/spike-14-ux-validation-kit/prototypes/topic-11.html 每个状态都有可见入口。
+- [ ] 11.13 新增空状态、失败状态和取消流程检查；验收：原型每个状态都能回到可继续的主流程。
+- [ ] 11.14 为该主题定义键盘路径和焦点顺序清单；验收：docs/research/spike-14-ux-validation-kit/accessibility/topic-11-keyboard.md 列出逐步按键和预期焦点。
+- [ ] 11.15 建立两种交互方案的同任务比较表；验收：docs/research/spike-14-ux-validation-kit/comparisons/topic-11-variants.md 用相同任务和观察指标，不写未进行的用户研究结论。
+- [ ] 11.16 检查语义标签、表单说明、状态播报和对比度；验收：逐项列出已检查项与尚未实测项。
+- [ ] 11.17 把该主题接入本地 prototype index 和 smoke check；运行 python -m unittest discover -s spikes/spike-14-ux-validation-kit/tests -v，验收：页面链接可达、文案状态可识别。
+- [ ] 11.18 在 docs/research/spike-14-ux-validation-kit/findings/topic-11-closure.md 汇总可观察证据与待用户验证问题；验收：测试材料完整且明确未执行真实用户研究。
 ## 12. reduced motion 偏好
 
 - [ ] 12.1 在 docs/research/spike-14-ux-validation-kit/topics/reduced-motion-偏好.md 建立“reduced motion 偏好”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -156,6 +244,14 @@
 - [ ] 12.9 在 spikes/spike-14-ux-validation-kit/benchmarks/bench_reduced_motion_偏好.py 建立可重复规模阶梯并记录“reduced motion 偏好”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 12.10 在 docs/research/spike-14-ux-validation-kit/findings/reduced-motion-偏好.md 总结“reduced motion 偏好”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-14-ux-validation-kit/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 12.11 为该 UX 主题补充可执行任务卡和观察字段，不填写虚构用户结果；验收：docs/research/spike-14-ux-validation-kit/evaluation/topic-12-script.md 明确目标、步骤、观察点。
+- [ ] 12.12 组合该主题与相邻关键流程，写出恢复/返回路径原型；验收：spikes/spike-14-ux-validation-kit/prototypes/topic-12.html 每个状态都有可见入口。
+- [ ] 12.13 新增空状态、失败状态和取消流程检查；验收：原型每个状态都能回到可继续的主流程。
+- [ ] 12.14 为该主题定义键盘路径和焦点顺序清单；验收：docs/research/spike-14-ux-validation-kit/accessibility/topic-12-keyboard.md 列出逐步按键和预期焦点。
+- [ ] 12.15 建立两种交互方案的同任务比较表；验收：docs/research/spike-14-ux-validation-kit/comparisons/topic-12-variants.md 用相同任务和观察指标，不写未进行的用户研究结论。
+- [ ] 12.16 检查语义标签、表单说明、状态播报和对比度；验收：逐项列出已检查项与尚未实测项。
+- [ ] 12.17 把该主题接入本地 prototype index 和 smoke check；运行 python -m unittest discover -s spikes/spike-14-ux-validation-kit/tests -v，验收：页面链接可达、文案状态可识别。
+- [ ] 12.18 在 docs/research/spike-14-ux-validation-kit/findings/topic-12-closure.md 汇总可观察证据与待用户验证问题；验收：测试材料完整且明确未执行真实用户研究。
 ## 13. 空白、加载和失败状态
 
 - [ ] 13.1 在 docs/research/spike-14-ux-validation-kit/topics/空白加载和失败状态.md 建立“空白、加载和失败状态”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -169,6 +265,14 @@
 - [ ] 13.9 在 spikes/spike-14-ux-validation-kit/benchmarks/bench_空白加载和失败状态.py 建立可重复规模阶梯并记录“空白、加载和失败状态”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 13.10 在 docs/research/spike-14-ux-validation-kit/findings/空白加载和失败状态.md 总结“空白、加载和失败状态”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-14-ux-validation-kit/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 13.11 为该 UX 主题补充可执行任务卡和观察字段，不填写虚构用户结果；验收：docs/research/spike-14-ux-validation-kit/evaluation/topic-13-script.md 明确目标、步骤、观察点。
+- [ ] 13.12 组合该主题与相邻关键流程，写出恢复/返回路径原型；验收：spikes/spike-14-ux-validation-kit/prototypes/topic-13.html 每个状态都有可见入口。
+- [ ] 13.13 新增空状态、失败状态和取消流程检查；验收：原型每个状态都能回到可继续的主流程。
+- [ ] 13.14 为该主题定义键盘路径和焦点顺序清单；验收：docs/research/spike-14-ux-validation-kit/accessibility/topic-13-keyboard.md 列出逐步按键和预期焦点。
+- [ ] 13.15 建立两种交互方案的同任务比较表；验收：docs/research/spike-14-ux-validation-kit/comparisons/topic-13-variants.md 用相同任务和观察指标，不写未进行的用户研究结论。
+- [ ] 13.16 检查语义标签、表单说明、状态播报和对比度；验收：逐项列出已检查项与尚未实测项。
+- [ ] 13.17 把该主题接入本地 prototype index 和 smoke check；运行 python -m unittest discover -s spikes/spike-14-ux-validation-kit/tests -v，验收：页面链接可达、文案状态可识别。
+- [ ] 13.18 在 docs/research/spike-14-ux-validation-kit/findings/topic-13-closure.md 汇总可观察证据与待用户验证问题；验收：测试材料完整且明确未执行真实用户研究。
 ## 14. 数据流图缩放与总览
 
 - [ ] 14.1 在 docs/research/spike-14-ux-validation-kit/topics/数据流图缩放与总览.md 建立“数据流图缩放与总览”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -182,6 +286,14 @@
 - [ ] 14.9 在 spikes/spike-14-ux-validation-kit/benchmarks/bench_数据流图缩放与总览.py 建立可重复规模阶梯并记录“数据流图缩放与总览”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 14.10 在 docs/research/spike-14-ux-validation-kit/findings/数据流图缩放与总览.md 总结“数据流图缩放与总览”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-14-ux-validation-kit/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 14.11 为该 UX 主题补充可执行任务卡和观察字段，不填写虚构用户结果；验收：docs/research/spike-14-ux-validation-kit/evaluation/topic-14-script.md 明确目标、步骤、观察点。
+- [ ] 14.12 组合该主题与相邻关键流程，写出恢复/返回路径原型；验收：spikes/spike-14-ux-validation-kit/prototypes/topic-14.html 每个状态都有可见入口。
+- [ ] 14.13 新增空状态、失败状态和取消流程检查；验收：原型每个状态都能回到可继续的主流程。
+- [ ] 14.14 为该主题定义键盘路径和焦点顺序清单；验收：docs/research/spike-14-ux-validation-kit/accessibility/topic-14-keyboard.md 列出逐步按键和预期焦点。
+- [ ] 14.15 建立两种交互方案的同任务比较表；验收：docs/research/spike-14-ux-validation-kit/comparisons/topic-14-variants.md 用相同任务和观察指标，不写未进行的用户研究结论。
+- [ ] 14.16 检查语义标签、表单说明、状态播报和对比度；验收：逐项列出已检查项与尚未实测项。
+- [ ] 14.17 把该主题接入本地 prototype index 和 smoke check；运行 python -m unittest discover -s spikes/spike-14-ux-validation-kit/tests -v，验收：页面链接可达、文案状态可识别。
+- [ ] 14.18 在 docs/research/spike-14-ux-validation-kit/findings/topic-14-closure.md 汇总可观察证据与待用户验证问题；验收：测试材料完整且明确未执行真实用户研究。
 ## 15. 方案对比表交互
 
 - [ ] 15.1 在 docs/research/spike-14-ux-validation-kit/topics/方案对比表交互.md 建立“方案对比表交互”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -195,6 +307,14 @@
 - [ ] 15.9 在 spikes/spike-14-ux-validation-kit/benchmarks/bench_方案对比表交互.py 建立可重复规模阶梯并记录“方案对比表交互”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 15.10 在 docs/research/spike-14-ux-validation-kit/findings/方案对比表交互.md 总结“方案对比表交互”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-14-ux-validation-kit/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 15.11 为该 UX 主题补充可执行任务卡和观察字段，不填写虚构用户结果；验收：docs/research/spike-14-ux-validation-kit/evaluation/topic-15-script.md 明确目标、步骤、观察点。
+- [ ] 15.12 组合该主题与相邻关键流程，写出恢复/返回路径原型；验收：spikes/spike-14-ux-validation-kit/prototypes/topic-15.html 每个状态都有可见入口。
+- [ ] 15.13 新增空状态、失败状态和取消流程检查；验收：原型每个状态都能回到可继续的主流程。
+- [ ] 15.14 为该主题定义键盘路径和焦点顺序清单；验收：docs/research/spike-14-ux-validation-kit/accessibility/topic-15-keyboard.md 列出逐步按键和预期焦点。
+- [ ] 15.15 建立两种交互方案的同任务比较表；验收：docs/research/spike-14-ux-validation-kit/comparisons/topic-15-variants.md 用相同任务和观察指标，不写未进行的用户研究结论。
+- [ ] 15.16 检查语义标签、表单说明、状态播报和对比度；验收：逐项列出已检查项与尚未实测项。
+- [ ] 15.17 把该主题接入本地 prototype index 和 smoke check；运行 python -m unittest discover -s spikes/spike-14-ux-validation-kit/tests -v，验收：页面链接可达、文案状态可识别。
+- [ ] 15.18 在 docs/research/spike-14-ux-validation-kit/findings/topic-15-closure.md 汇总可观察证据与待用户验证问题；验收：测试材料完整且明确未执行真实用户研究。
 ## 16. 用户研究任务和脚本
 
 - [ ] 16.1 在 docs/research/spike-14-ux-validation-kit/topics/用户研究任务和脚本.md 建立“用户研究任务和脚本”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -208,6 +328,14 @@
 - [ ] 16.9 在 spikes/spike-14-ux-validation-kit/benchmarks/bench_用户研究任务和脚本.py 建立可重复规模阶梯并记录“用户研究任务和脚本”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 16.10 在 docs/research/spike-14-ux-validation-kit/findings/用户研究任务和脚本.md 总结“用户研究任务和脚本”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-14-ux-validation-kit/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 16.11 为该 UX 主题补充可执行任务卡和观察字段，不填写虚构用户结果；验收：docs/research/spike-14-ux-validation-kit/evaluation/topic-16-script.md 明确目标、步骤、观察点。
+- [ ] 16.12 组合该主题与相邻关键流程，写出恢复/返回路径原型；验收：spikes/spike-14-ux-validation-kit/prototypes/topic-16.html 每个状态都有可见入口。
+- [ ] 16.13 新增空状态、失败状态和取消流程检查；验收：原型每个状态都能回到可继续的主流程。
+- [ ] 16.14 为该主题定义键盘路径和焦点顺序清单；验收：docs/research/spike-14-ux-validation-kit/accessibility/topic-16-keyboard.md 列出逐步按键和预期焦点。
+- [ ] 16.15 建立两种交互方案的同任务比较表；验收：docs/research/spike-14-ux-validation-kit/comparisons/topic-16-variants.md 用相同任务和观察指标，不写未进行的用户研究结论。
+- [ ] 16.16 检查语义标签、表单说明、状态播报和对比度；验收：逐项列出已检查项与尚未实测项。
+- [ ] 16.17 把该主题接入本地 prototype index 和 smoke check；运行 python -m unittest discover -s spikes/spike-14-ux-validation-kit/tests -v，验收：页面链接可达、文案状态可识别。
+- [ ] 16.18 在 docs/research/spike-14-ux-validation-kit/findings/topic-16-closure.md 汇总可观察证据与待用户验证问题；验收：测试材料完整且明确未执行真实用户研究。
 ## 17. 本地 HTML 交互原型
 
 - [ ] 17.1 在 docs/research/spike-14-ux-validation-kit/topics/本地-html-交互原型.md 建立“本地 HTML 交互原型”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -221,6 +349,14 @@
 - [ ] 17.9 在 spikes/spike-14-ux-validation-kit/benchmarks/bench_本地_html_交互原型.py 建立可重复规模阶梯并记录“本地 HTML 交互原型”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 17.10 在 docs/research/spike-14-ux-validation-kit/findings/本地-html-交互原型.md 总结“本地 HTML 交互原型”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-14-ux-validation-kit/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 17.11 为该 UX 主题补充可执行任务卡和观察字段，不填写虚构用户结果；验收：docs/research/spike-14-ux-validation-kit/evaluation/topic-17-script.md 明确目标、步骤、观察点。
+- [ ] 17.12 组合该主题与相邻关键流程，写出恢复/返回路径原型；验收：spikes/spike-14-ux-validation-kit/prototypes/topic-17.html 每个状态都有可见入口。
+- [ ] 17.13 新增空状态、失败状态和取消流程检查；验收：原型每个状态都能回到可继续的主流程。
+- [ ] 17.14 为该主题定义键盘路径和焦点顺序清单；验收：docs/research/spike-14-ux-validation-kit/accessibility/topic-17-keyboard.md 列出逐步按键和预期焦点。
+- [ ] 17.15 建立两种交互方案的同任务比较表；验收：docs/research/spike-14-ux-validation-kit/comparisons/topic-17-variants.md 用相同任务和观察指标，不写未进行的用户研究结论。
+- [ ] 17.16 检查语义标签、表单说明、状态播报和对比度；验收：逐项列出已检查项与尚未实测项。
+- [ ] 17.17 把该主题接入本地 prototype index 和 smoke check；运行 python -m unittest discover -s spikes/spike-14-ux-validation-kit/tests -v，验收：页面链接可达、文案状态可识别。
+- [ ] 17.18 在 docs/research/spike-14-ux-validation-kit/findings/topic-17-closure.md 汇总可观察证据与待用户验证问题；验收：测试材料完整且明确未执行真实用户研究。
 ## 18. 任务成功指标与观察记录模板
 
 - [ ] 18.1 在 docs/research/spike-14-ux-validation-kit/topics/任务成功指标与观察记录模板.md 建立“任务成功指标与观察记录模板”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -234,6 +370,14 @@
 - [ ] 18.9 在 spikes/spike-14-ux-validation-kit/benchmarks/bench_任务成功指标与观察记录模板.py 建立可重复规模阶梯并记录“任务成功指标与观察记录模板”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 18.10 在 docs/research/spike-14-ux-validation-kit/findings/任务成功指标与观察记录模板.md 总结“任务成功指标与观察记录模板”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-14-ux-validation-kit/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 18.11 为该 UX 主题补充可执行任务卡和观察字段，不填写虚构用户结果；验收：docs/research/spike-14-ux-validation-kit/evaluation/topic-18-script.md 明确目标、步骤、观察点。
+- [ ] 18.12 组合该主题与相邻关键流程，写出恢复/返回路径原型；验收：spikes/spike-14-ux-validation-kit/prototypes/topic-18.html 每个状态都有可见入口。
+- [ ] 18.13 新增空状态、失败状态和取消流程检查；验收：原型每个状态都能回到可继续的主流程。
+- [ ] 18.14 为该主题定义键盘路径和焦点顺序清单；验收：docs/research/spike-14-ux-validation-kit/accessibility/topic-18-keyboard.md 列出逐步按键和预期焦点。
+- [ ] 18.15 建立两种交互方案的同任务比较表；验收：docs/research/spike-14-ux-validation-kit/comparisons/topic-18-variants.md 用相同任务和观察指标，不写未进行的用户研究结论。
+- [ ] 18.16 检查语义标签、表单说明、状态播报和对比度；验收：逐项列出已检查项与尚未实测项。
+- [ ] 18.17 把该主题接入本地 prototype index 和 smoke check；运行 python -m unittest discover -s spikes/spike-14-ux-validation-kit/tests -v，验收：页面链接可达、文案状态可识别。
+- [ ] 18.18 在 docs/research/spike-14-ux-validation-kit/findings/topic-18-closure.md 汇总可观察证据与待用户验证问题；验收：测试材料完整且明确未执行真实用户研究。
 ## 19. 证据结论和后续优先级
 
 - [ ] 19.1 在 docs/research/spike-14-ux-validation-kit/topics/证据结论和后续优先级.md 建立“证据结论和后续优先级”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
@@ -247,6 +391,14 @@
 - [ ] 19.9 在 spikes/spike-14-ux-validation-kit/benchmarks/bench_证据结论和后续优先级.py 建立可重复规模阶梯并记录“证据结论和后续优先级”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 19.10 在 docs/research/spike-14-ux-validation-kit/findings/证据结论和后续优先级.md 总结“证据结论和后续优先级”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-14-ux-validation-kit/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
+- [ ] 19.11 为该 UX 主题补充可执行任务卡和观察字段，不填写虚构用户结果；验收：docs/research/spike-14-ux-validation-kit/evaluation/topic-19-script.md 明确目标、步骤、观察点。
+- [ ] 19.12 组合该主题与相邻关键流程，写出恢复/返回路径原型；验收：spikes/spike-14-ux-validation-kit/prototypes/topic-19.html 每个状态都有可见入口。
+- [ ] 19.13 新增空状态、失败状态和取消流程检查；验收：原型每个状态都能回到可继续的主流程。
+- [ ] 19.14 为该主题定义键盘路径和焦点顺序清单；验收：docs/research/spike-14-ux-validation-kit/accessibility/topic-19-keyboard.md 列出逐步按键和预期焦点。
+- [ ] 19.15 建立两种交互方案的同任务比较表；验收：docs/research/spike-14-ux-validation-kit/comparisons/topic-19-variants.md 用相同任务和观察指标，不写未进行的用户研究结论。
+- [ ] 19.16 检查语义标签、表单说明、状态播报和对比度；验收：逐项列出已检查项与尚未实测项。
+- [ ] 19.17 把该主题接入本地 prototype index 和 smoke check；运行 python -m unittest discover -s spikes/spike-14-ux-validation-kit/tests -v，验收：页面链接可达、文案状态可识别。
+- [ ] 19.18 在 docs/research/spike-14-ux-validation-kit/findings/topic-19-closure.md 汇总可观察证据与待用户验证问题；验收：测试材料完整且明确未执行真实用户研究。
 ## Workflow follow-up
 
 - Review the research and prototype outputs before archiving the change.
