@@ -520,3 +520,117 @@ def detect_stale_evidence(state):
             "不要仅改写版本标签；旧证据在语义上是否仍有效需由人工确认。",
         ],
     }
+
+
+def detect_false_green(state):
+    tests = state.get("tests") if isinstance(state, dict) else None
+    acceptance = state.get("acceptance") if isinstance(state, dict) else None
+    completion = state.get("completion") if isinstance(state, dict) else None
+    invalid_evidence = []
+
+    if not isinstance(tests, list) or not tests:
+        invalid_evidence.append("input.tests")
+    else:
+        for index, test in enumerate(tests):
+            base_path = f"input.tests[{index}]"
+            if not isinstance(test, dict):
+                invalid_evidence.append(base_path)
+                continue
+            for field in ("id", "status"):
+                value = test.get(field)
+                if not isinstance(value, str) or not value:
+                    invalid_evidence.append(f"{base_path}.{field}")
+
+    if not isinstance(acceptance, list) or not acceptance:
+        invalid_evidence.append("input.acceptance")
+    else:
+        for index, criterion in enumerate(acceptance):
+            base_path = f"input.acceptance[{index}]"
+            if not isinstance(criterion, dict):
+                invalid_evidence.append(base_path)
+                continue
+            if not isinstance(criterion.get("id"), str) or not criterion["id"]:
+                invalid_evidence.append(f"{base_path}.id")
+            if type(criterion.get("covered")) is not bool:
+                invalid_evidence.append(f"{base_path}.covered")
+            evidence = criterion.get("evidence")
+            if not isinstance(evidence, list) or any(
+                not isinstance(item, str) or not item for item in evidence
+            ):
+                invalid_evidence.append(f"{base_path}.evidence")
+
+    if not isinstance(completion, dict):
+        invalid_evidence.append("input.completion")
+    else:
+        if type(completion.get("claimed")) is not bool:
+            invalid_evidence.append("input.completion.claimed")
+        evidence = completion.get("evidence")
+        if not isinstance(evidence, list) or any(
+            not isinstance(item, str) or not item for item in evidence
+        ):
+            invalid_evidence.append("input.completion.evidence")
+
+    if invalid_evidence:
+        return {
+            "category": "验证假绿/虚假完成",
+            "status": "insufficient_information",
+            "evidence": invalid_evidence,
+            "reason": (
+                "信息不足：tests 与 acceptance 必须是非空列表；测试项必须包含非空 "
+                "id、status，验收项必须包含非空 id、布尔 covered 和字符串证据列表；"
+                "completion 必须包含布尔 claimed 和字符串证据列表。"
+            ),
+            "confidence": "insufficient",
+            "human_review_options": [
+                "补齐测试、验收和完成声明的原始记录后再评估，不用测试状态替代其他证据。"
+            ],
+        }
+
+    if any(test["status"] != "passed" for test in tests):
+        return None
+
+    evidence = [f"input.tests[{index}].status" for index in range(len(tests))]
+    acceptance_gaps = []
+    gap_descriptions = []
+    for index, criterion in enumerate(acceptance):
+        missing = []
+        if criterion["covered"] is False:
+            missing.append("coverage")
+            evidence.append(f"input.acceptance[{index}].covered")
+        if not criterion["evidence"]:
+            missing.append("evidence")
+            evidence.append(f"input.acceptance[{index}].evidence")
+        if not missing:
+            continue
+        acceptance_gaps.append({"id": criterion["id"], "missing": missing})
+        labels = {"coverage": "未覆盖", "evidence": "缺少验收证据"}
+        gap_descriptions.append(
+            f"{criterion['id']}（{'、'.join(labels[item] for item in missing)}）"
+        )
+
+    completion_evidence_missing = completion["claimed"] and not completion["evidence"]
+    if completion_evidence_missing:
+        evidence.extend(["input.completion.claimed", "input.completion.evidence"])
+
+    if not acceptance_gaps and not completion_evidence_missing:
+        return None
+
+    descriptions = gap_descriptions
+    if completion_evidence_missing:
+        descriptions.append("完成声明 claimed=true 但 evidence 为空")
+    return {
+        "category": "验证假绿/虚假完成",
+        "status": "detected",
+        "evidence": evidence,
+        "reason": (
+            f"{len(tests)} 项测试均通过，但测试通过不等于验收覆盖或完成证据："
+            f"{'；'.join(descriptions)}。"
+        ),
+        "confidence": "high",
+        "acceptance_gaps": acceptance_gaps,
+        "completion_evidence_missing": completion_evidence_missing,
+        "human_review_options": [
+            "逐项核验验收标准的覆盖状态和原始证据，不以测试全绿替代验收。",
+            "核验完成声明引用的原始产物；非空证据字段不代表证据真实或充分。",
+        ],
+    }
