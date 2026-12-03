@@ -159,3 +159,19 @@ python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v
 - **观察结果：** 与有效夹具相比，唯一输入差异是 `edges[3].source` 的值；`nodes` 仍只声明 `root`、`left`、`right` 和 `join`，所以缺陷可定位到该字段。`src/fan_out_与_fan_in.py` 和 `tests/test_fan_out_与_fan_in.py` 分别实现并断言上述诊断契约。
 - **限制：** 当前只诊断边端点引用未声明节点，不覆盖其他结构错误、环路、运行时异常、性能或真实工作负载；稳定排序规则也仅属于这个 fan-out/fan-in 合成原型。
 - **未验证假设：** 将未声明边端点视为无效、在执行前收集全部此类诊断，只是本合成案例的实验契约，不代表已批准的 Specry 架构；真实系统采用拒绝、阻塞、跳过或其他恢复语义仍未决定。
+
+## fan-out 与 fan-in 边界夹具
+
+- `fixtures/fan-out-与-fan-in-boundary-empty.json` 将 `nodes` 和 `edges` 都设为空数组。本原型把它视为零节点 DAG，预期 `completion_sequence`、`trajectory` 均为空数组，`final_values` 为空对象；这不等同于 JSON `null` 或缺失字段。
+- `fixtures/fan-out-与-fan-in-boundary-unicode.json` 使用 `根🙂 → {左→枝, 右→枝} → 汇合∑` 菱形图，根值为 `2`。节点名和 `inputs` 键必须精确保留 Unicode，两个分支各输出 `2`，汇合输出 `4`，FIFO 完成序列保持声明及边遍历顺序。
+- 两个夹具均以完整 `expected` 固定结果；`tests/test_fan_out_与_fan_in.py` 额外断言空数组/空对象、Unicode 完成序列与汇合输入，以及重复运行一致性。现有通用 FIFO 和求和实现已经满足这些预期，无需增加边界专用分支。
+
+### 本地验收
+
+```bash
+python -m json.tool spikes/spike-11-topology-benchmarks/fixtures/fan-out-与-fan-in-boundary-empty.json
+python -m json.tool spikes/spike-11-topology-benchmarks/fixtures/fan-out-与-fan-in-boundary-unicode.json
+python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v
+```
+
+观察结果、限制和未验证假设见 `docs/research/spike-11-topology-benchmarks/topics/fan-out-与-fan-in.md` 的“边界值实验（任务 2.7）”。

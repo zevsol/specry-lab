@@ -133,3 +133,33 @@ graph = {
 ```
 
 **通过条件：** 实际结果与上述结构完全相等，且以相同输入再次运行得到完全相等的结果；对象键序不参与比较。任一节点缺失或重复、分支未接收 `root` 的值、`join` 在任一前驱之前完成、汇合值不等于 2、轨迹索引不连续或数组顺序不符，均判定失败。该例只判定成功路径的 fan-out、fan-in、FIFO 顺序和确定性，不决定上面的 Unknown。
+
+## 边界值实验（任务 2.7）
+
+### 合成案例与预期处理
+
+| 命名夹具 | 边界输入 | 本原型的预期处理 |
+| --- | --- | --- |
+| `spikes/spike-11-topology-benchmarks/fixtures/fan-out-与-fan-in-boundary-empty.json` | `nodes = []` 且 `edges = []` | 将其作为零节点、零边的退化 DAG 接受；`completion_sequence = []`、`trajectory = []`、`final_values = {}`，不虚构节点或诊断。空数组不等于 JSON `null`、缺键或非空图。 |
+| `spikes/spike-11-topology-benchmarks/fixtures/fan-out-与-fan-in-boundary-unicode.json` | `根🙂 → {左→枝, 右→枝} → 汇合∑`，根值为 `2` | 节点名和轨迹 `inputs` 键精确保留原 Unicode 字符；FIFO 完成序列依次为 `根🙂`、`左→枝`、`右→枝`、`汇合∑`，两个分支输出 `2`，汇合输出 `4`。 |
+
+两个夹具都保存完整 `expected`。`spikes/spike-11-topology-benchmarks/tests/test_fan_out_与_fan_in.py` 比较完整结果并重复运行，另外显式断言空图的三个空结果、Unicode 完成序列、汇合的 Unicode 输入键及最终值 `4`。现有 `run_fan_out_fan_in()` 的通用邻接表、FIFO 和整数求和已经覆盖这些输入，因此没有增加边界专用分支或新的诊断码。
+
+### 观察结果
+
+- 两个新增 JSON 均通过 `python -m json.tool` 本地解析。
+- 本地执行 `python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v`，共运行 43 项测试，全部通过，结果为 `OK`；其中 fan-out/fan-in 测试由 3 项增至 5 项。
+- 空图实际返回三个空结果；Unicode 案例实际保留 `根🙂`、`左→枝`、`右→枝`、`汇合∑`，汇合输入为 `{"左→枝": 2, "右→枝": 2}`，最终值为 `4`，与夹具一致。
+- 实验只使用本地合成 JSON 和 Python 标准库，没有调用外部模型、付费 API 或公网服务。
+
+### 限制
+
+- 空图只证明当前实现对零节点、零边输入有确定输出，不覆盖空节点名、空边端点、JSON `null`、缺失 `nodes`/`edges` 或非数组字段。
+- Unicode 案例只覆盖夹具中的字符序列和一个小型菱形图，不证明 Unicode 规范化、等价字符去重、非法 Unicode、超长名称或不同编码环境下的行为。
+- 本任务没有定义节点数、边数、扇出度、扇入度或整数大小的上限，也不提供大规模、并发、资源控制或性能结论。
+
+### 未验证假设
+
+- 接受零节点图并返回空结果是本合成原型的实验选择，不是已批准的 Specry 图校验规则；真实系统是否要求至少一个节点仍未决定。
+- 精确保留 Unicode 名称且不做规范化是本例的可复现预期，不代表未来的节点标识、持久化或跨系统编码契约。
+- 把静态整数求和用于 Unicode 名称案例只验证名称不影响现有 toy 数据流，不验证真实 capability 的输出类型或聚合策略。

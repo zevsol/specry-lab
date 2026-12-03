@@ -1,0 +1,10 @@
+{
+  "fixture": "fan-out-与-fan-in-boundary-empty",
+  "nodes": [],
+  "edges": [],
+  "expected": {
+    "completion_sequence": [],
+    "trajectory": [],
+    "final_values": {}
+  }
+}

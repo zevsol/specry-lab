@@ -1,0 +1,83 @@
+{
+  "fixture": "fan-out-与-fan-in-boundary-unicode",
+  "nodes": [
+    {
+      "name": "根🙂",
+      "value": 2
+    },
+    {
+      "name": "左→枝"
+    },
+    {
+      "name": "右→枝"
+    },
+    {
+      "name": "汇合∑"
+    }
+  ],
+  "edges": [
+    {
+      "source": "根🙂",
+      "target": "左→枝"
+    },
+    {
+      "source": "根🙂",
+      "target": "右→枝"
+    },
+    {
+      "source": "左→枝",
+      "target": "汇合∑"
+    },
+    {
+      "source": "右→枝",
+      "target": "汇合∑"
+    }
+  ],
+  "expected": {
+    "completion_sequence": [
+      "根🙂",
+      "左→枝",
+      "右→枝",
+      "汇合∑"
+    ],
+    "trajectory": [
+      {
+        "index": 0,
+        "name": "根🙂",
+        "inputs": {},
+        "output": 2
+      },
+      {
+        "index": 1,
+        "name": "左→枝",
+        "inputs": {
+          "根🙂": 2
+        },
+        "output": 2
+      },
+      {
+        "index": 2,
+        "name": "右→枝",
+        "inputs": {
+          "根🙂": 2
+        },
+        "output": 2
+      },
+      {
+        "index": 3,
+        "name": "汇合∑",
+        "inputs": {
+          "左→枝": 2,
+          "右→枝": 2
+        },
+        "output": 4
+      }
+    ],
+    "final_values": {
+      "根🙂": 2,
+      "左→枝": 2,
+      "右→枝": 2,
+      "汇合∑": 4
+    }
+  }
+}
