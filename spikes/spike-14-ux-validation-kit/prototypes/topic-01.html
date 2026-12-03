@@ -80,7 +80,7 @@
   <header>
     <p class="eyebrow">SPECRY / SPIKE 14 / TOPIC 01</p>
     <h1>首个 Idea 草稿：恢复与返回路径</h1>
-    <p>组合“首次创建项目流程”与相邻的“查看 YAML 入口”探针，覆盖入口、编辑、校验失败、校验通过和只读 YAML 预览。</p>
+    <p>组合“首次创建项目流程”与相邻的“查看 YAML 入口”探针，覆盖空状态、入口、编辑、校验失败、校验通过、只读 YAML 预览和取消暂停。</p>
     <p class="boundary"><strong>Phase-0 可替换研究原型：</strong>只使用本地合成数据和内存状态，不创建、确认或保存项目，不读取或写入 YAML 文件，不代表已批准的 Specry 架构或产品流程。</p>
   </header>
 
@@ -90,15 +90,17 @@
       <p>供本地审阅直接进入每个状态；直接入口会载入对应的固定合成场景。使用面板内的返回按钮则保留当前内存草稿。</p>
       <ul>
         <li><button type="button" class="secondary" data-enter-state="entry">进入：流程入口</button></li>
+        <li><button type="button" class="secondary" data-enter-state="empty">进入：空状态</button></li>
         <li><button type="button" class="secondary" data-enter-state="editing">进入：编辑草稿</button></li>
         <li><button type="button" class="secondary" data-enter-state="invalid">进入：校验失败</button></li>
         <li><button type="button" class="secondary" data-enter-state="valid">进入：校验通过</button></li>
         <li><button type="button" class="secondary" data-enter-state="yaml">进入：YAML 预览</button></li>
+        <li><button type="button" class="secondary" data-enter-state="cancelled">进入：取消暂停</button></li>
       </ul>
     </nav>
 
     <section id="prototype" data-state="entry" aria-labelledby="state-title">
-      <p id="state-position">状态 1 / 5</p>
+      <p id="state-position">状态 1 / 7</p>
       <h2 id="state-title">流程入口</h2>
       <p id="state-description">从首个 Idea 草稿开始，或先查看只读合成 YAML。此原型不读取或写入文件。</p>
 
@@ -123,13 +125,15 @@
       <pre id="yaml-output" aria-label="当前内存草稿的合成 YAML 文本预览" hidden></pre>
 
       <div class="actions" aria-label="当前状态可用操作">
-        <button type="button" data-action="start" data-states="entry">开始编辑首个 Idea</button>
+        <button type="button" data-action="start" data-states="entry empty">开始编辑首个 Idea</button>
         <button type="button" class="secondary" data-action="open-yaml" data-states="entry valid">查看合成 YAML（只读）</button>
         <button type="button" data-action="validate" data-states="editing invalid">校验草稿</button>
         <button type="button" data-action="repair" data-states="invalid">返回编辑并保留输入</button>
         <button type="button" data-action="edit" data-states="valid yaml">返回修改草稿</button>
+        <button type="button" data-action="resume" data-states="cancelled">继续编辑保留的草稿</button>
         <button type="button" class="secondary" data-action="back-yaml" data-states="yaml">返回上一状态</button>
-        <button type="button" class="secondary" data-action="home" data-states="editing invalid valid yaml">返回流程入口（保留草稿）</button>
+        <button type="button" class="secondary" data-action="cancel" data-states="editing invalid valid yaml">取消并暂停（保留草稿）</button>
+        <button type="button" class="secondary" data-action="home" data-states="editing invalid valid yaml cancelled">返回流程入口（保留草稿）</button>
       </div>
     </section>
 
@@ -139,25 +143,29 @@
   <footer>
     <section class="evidence-note" aria-labelledby="observed-title">
       <h2 id="observed-title">观察结果</h2>
-      <p>页面代码为五个状态提供常驻直接入口，并为每个状态提供可见的继续、修复或返回操作。正常返回路径保留内存草稿；这些是可由本地测试核查的页面行为，不是用户观察。</p>
+      <p>页面代码为七个状态提供常驻直接入口，并为每个状态提供可见的继续、修复或返回操作。空状态可以开始新草稿，校验失败可以修复，取消暂停可以继续编辑；正常返回与取消恢复路径保留内存草稿。这些是可由本地测试核查的页面行为，不是用户观察。</p>
     </section>
     <section class="evidence-note" aria-labelledby="limits-title">
       <h2 id="limits-title">限制</h2>
-      <p>YAML 仅由当前合成草稿序列化为只读文本，未接入既有 YAML 文件或解析器。空诊断只表示当前草稿结构有效，不表示项目已创建、确认、生成后续阶段或落盘。</p>
+      <p>YAML 仅由当前合成草稿序列化为只读文本，未接入既有 YAML 文件或解析器。空诊断只表示当前草稿结构有效，不表示项目已创建、确认、生成后续阶段或落盘。取消只暂停当前内存流程，不执行项目删除、持久化或跨会话恢复。</p>
     </section>
     <section class="evidence-note" aria-labelledby="assumptions-title">
       <h2 id="assumptions-title">未验证假设</h2>
-      <p>常驻状态入口是否有助于审阅者、返回控件是否能被首次使用者发现和理解、保留草稿是否足以支持真实错误恢复，均未通过真实用户研究验证。</p>
+      <p>常驻状态入口是否有助于审阅者、返回与取消控件是否能被首次使用者发现和理解、保留草稿是否足以支持真实错误恢复，均未通过真实用户研究验证。</p>
     </section>
   </footer>
 
   <script id="state-model">
     (function (root) {
-      const STATE_ORDER = ["entry", "editing", "invalid", "valid", "yaml"];
+      const STATE_ORDER = ["entry", "empty", "editing", "invalid", "valid", "yaml", "cancelled"];
       const STATES = {
         entry: {
           title: "流程入口",
           description: "从首个 Idea 草稿开始，或先查看只读合成 YAML。此原型不读取或写入文件。"
+        },
+        empty: {
+          title: "空状态：尚无 Idea 草稿",
+          description: "当前合成场景没有任何 Idea。可开始编辑首个 Idea，进入可继续的主流程；不会读取或写入文件。"
         },
         editing: {
           title: "编辑草稿",
@@ -174,12 +182,25 @@
         yaml: {
           title: "合成 YAML 预览",
           description: "这是当前内存草稿的只读 YAML 文本，不是既有项目文件，也没有执行写入。可返回上一状态或修改草稿。"
+        },
+        cancelled: {
+          title: "已取消并暂停",
+          description: "本次内存操作已暂停，草稿仍保留；没有创建、删除或保存项目。可继续编辑，或返回流程入口后再开始。"
         }
       };
 
       function makeDraft(id, statement) {
         return {
           ideas: [{ id, statement }],
+          architecture: [],
+          flows: [],
+          tasks: []
+        };
+      }
+
+      function emptyDraft() {
+        return {
+          ideas: [],
           architecture: [],
           flows: [],
           tasks: []
@@ -242,7 +263,9 @@
         }
         return {
           state,
-          draft: state === "invalid" ? invalidDraft() : validDraft(),
+          draft: state === "empty"
+            ? emptyDraft()
+            : state === "invalid" ? invalidDraft() : validDraft(),
           returnState: state === "yaml" ? "valid" : "entry"
         };
       }
@@ -250,9 +273,19 @@
       function reduce(model, action) {
         switch (action) {
           case "start":
+            return {
+              ...model,
+              state: "editing",
+              draft: model.draft.ideas.length === 0
+                ? makeDraft("idea.synthetic.first-project", "")
+                : model.draft
+            };
           case "edit":
           case "repair":
+          case "resume":
             return { ...model, state: "editing" };
+          case "cancel":
+            return { ...model, state: "cancelled" };
           case "home":
             return { ...model, state: "entry" };
           case "validate":
@@ -282,6 +315,7 @@
         STATE_ORDER,
         STATES,
         makeDraft,
+        emptyDraft,
         validDraft,
         invalidDraft,
         createModel,
@@ -316,8 +350,9 @@
       }
 
       function writeDraft(draft) {
-        idInput.value = draft.ideas[0].id;
-        statementInput.value = draft.ideas[0].statement;
+        const idea = draft.ideas[0];
+        idInput.value = idea ? idea.id : "";
+        statementInput.value = idea ? idea.statement : "";
       }
 
       function render() {

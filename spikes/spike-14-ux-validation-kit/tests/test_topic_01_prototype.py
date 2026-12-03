@@ -7,7 +7,7 @@ import unittest
 
 SPIKE_DIR = Path(__file__).resolve().parents[1]
 PROTOTYPE_PATH = SPIKE_DIR / "prototypes" / "topic-01.html"
-EXPECTED_STATES = {"entry", "editing", "invalid", "valid", "yaml"}
+EXPECTED_STATES = {"entry", "empty", "editing", "invalid", "valid", "yaml", "cancelled"}
 
 
 class PrototypeHTMLParser(HTMLParser):
@@ -97,6 +97,133 @@ class Topic01PrototypeTests(unittest.TestCase):
                 self.assertTrue(actions)
                 self.assertTrue(
                     all("".join(button["text"]).strip() for button in actions)
+                )
+
+    def test_every_state_can_rejoin_continuable_main_flow(self):
+        output = self.run_model(
+            """
+            const api = globalThis.Topic01Model;
+            const recoveryActions = {
+              entry: "start",
+              empty: "start",
+              editing: "validate",
+              invalid: "repair",
+              valid: "edit",
+              yaml: "back-yaml",
+              cancelled: "resume"
+            };
+            const results = {};
+            for (const [state, action] of Object.entries(recoveryActions)) {
+              let model = api.enterState(api.createModel(), state);
+              model = api.reduce(model, action);
+              const recoveryState = model.state;
+              if (model.state === "editing" && model.draft.ideas[0].statement === "") {
+                model.draft = api.makeDraft(
+                  model.draft.ideas[0].id,
+                  "恢复后的合成想法"
+                );
+              }
+              if (model.state === "editing") {
+                model = api.reduce(model, "validate");
+              }
+              results[state] = { action, recoveryState, finalState: model.state };
+            }
+            console.log(JSON.stringify(results));
+            """
+        )
+        results = json.loads(output)
+        expected_recovery_states = {
+            "entry": "editing",
+            "empty": "editing",
+            "editing": "valid",
+            "invalid": "editing",
+            "valid": "editing",
+            "yaml": "valid",
+            "cancelled": "editing",
+        }
+        self.assertEqual(EXPECTED_STATES, set(results))
+        for state, expected_recovery in expected_recovery_states.items():
+            with self.subTest(state=state):
+                self.assertEqual(expected_recovery, results[state]["recoveryState"])
+                self.assertEqual("valid", results[state]["finalState"])
+
+    def test_empty_state_can_start_and_validate_a_new_draft(self):
+        output = self.run_model(
+            """
+            const api = globalThis.Topic01Model;
+            const empty = api.enterState(api.createModel(), "empty");
+            const editing = api.reduce(empty, "start");
+            editing.draft = api.makeDraft(
+              editing.draft.ideas[0].id,
+              "从空状态录入的合成想法"
+            );
+            const valid = api.reduce(editing, "validate");
+            console.log(JSON.stringify({ empty, editing, valid }));
+            """
+        )
+        result = json.loads(output)
+        self.assertEqual("empty", result["empty"]["state"])
+        self.assertEqual([], result["empty"]["draft"]["ideas"])
+        self.assertEqual("editing", result["editing"]["state"])
+        self.assertEqual("idea.synthetic.first-project", result["valid"]["draft"]["ideas"][0]["id"])
+        self.assertEqual("从空状态录入的合成想法", result["valid"]["draft"]["ideas"][0]["statement"])
+        self.assertEqual("valid", result["valid"]["state"])
+
+    def test_cancel_and_resume_preserve_draft_from_every_cancellable_state(self):
+        cancel_states = {
+            state
+            for button in self.parser.buttons
+            if button["attrs"].get("data-action") == "cancel"
+            for state in button["attrs"].get("data-states", "").split()
+        }
+        self.assertEqual({"editing", "invalid", "valid", "yaml"}, cancel_states)
+
+        output = self.run_model(
+            """
+            const api = globalThis.Topic01Model;
+            const results = {};
+            for (const state of ["editing", "invalid", "valid", "yaml"]) {
+              let model = api.enterState(api.createModel(), state);
+              model.draft = api.makeDraft(
+                "idea.synthetic.cancel-" + state,
+                state === "invalid" ? "" : "取消后保留 " + state
+              );
+              const cancelled = api.reduce(model, "cancel");
+              const resumed = api.reduce(cancelled, "resume");
+              const resumedDraft = resumed.draft;
+              if (resumed.state === "editing" && resumed.draft.ideas[0].statement === "") {
+                resumed.draft = api.makeDraft(
+                  resumed.draft.ideas[0].id,
+                  "取消后修复的合成想法"
+                );
+              }
+              const continued = resumed.state === "editing"
+                ? api.reduce(resumed, "validate")
+                : resumed;
+              results[state] = {
+                cancelledState: cancelled.state,
+                resumedState: resumed.state,
+                continuedState: continued.state,
+                resumedDraft
+              };
+            }
+            console.log(JSON.stringify(results));
+            """
+        )
+        results = json.loads(output)
+        for state, result in results.items():
+            with self.subTest(state=state):
+                self.assertEqual("cancelled", result["cancelledState"])
+                self.assertEqual("editing", result["resumedState"])
+                self.assertEqual("valid", result["continuedState"])
+                self.assertEqual(
+                    "idea.synthetic.cancel-" + state,
+                    result["resumedDraft"]["ideas"][0]["id"],
+                )
+                expected_statement = "" if state == "invalid" else "取消后保留 " + state
+                self.assertEqual(
+                    expected_statement,
+                    result["resumedDraft"]["ideas"][0]["statement"],
                 )
 
     def test_page_is_self_contained_and_blocks_network_connections(self):
