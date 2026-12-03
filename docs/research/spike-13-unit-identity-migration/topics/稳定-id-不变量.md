@@ -1,6 +1,6 @@
 # 稳定 ID 不变量：证据基线
 
-> 范围：Specry Phase-0、可替换的 Spike-13 研究材料，不是已批准的 Specry 架构、统一身份规范或生产 API。本文件只完成任务 1.1 的证据整理与验收例定义，不宣称合并、导入或自动引用迁移已经得到验证。
+> 范围：Specry Phase-0、可替换的 Spike-13 研究材料，不是已批准的 Specry 架构、统一身份规范或生产 API。本文件保留任务 1.1 的证据基线，并在末尾追加任务 1.6 的诊断观察；不宣称合并、导入或自动引用迁移已经得到验证。
 
 ## Evidence
 
@@ -79,3 +79,38 @@ python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v
 ```
 
 任务 1.1 不创建该测试目录或原型，因此此处没有虚构测试运行结果。
+
+## 任务 1.6：稳定诊断合成观察
+
+### Spike 局部诊断契约
+
+`spikes/spike-13-unit-identity-migration/src/稳定_id_不变量.py` 定义 `StableIdDiagnostic(code, location, message)` 和 `StableIdInvariantError`。`run_stable_id_invariant` 在派生标识前拒绝已知无效 ID 输入，异常的 `diagnostics` 元组及逐行异常消息均按 `(location, code, message)` 字典序排序。
+
+| 错误码 | 可定位字段 | 确定性消息 |
+| --- | --- | --- |
+| `STABLE_ID_EMPTY` | `snapshots.before.id` 或 `snapshots.after.id` | `unit id must be a non-empty string` |
+| `STABLE_ID_MISMATCH` | `snapshots.after.id` | `expected snapshots.after.id to equal snapshots.before.id (<before>), got <after>`，其中合成字符串值使用 Python `repr` |
+
+无效夹具的精确消息为 `expected snapshots.after.id to equal snapshots.before.id ('search'), got 'lookup'`。这些名称、字段路径和消息格式只用于本 Spike，可整体替换，不是 Specry 全局诊断规范。
+
+### 观察结果
+
+- `spikes/spike-13-unit-identity-migration/tests/test_稳定_id_不变量.py` 对无效夹具精确断言 `STABLE_ID_MISMATCH`、`snapshots.after.id`、完整消息和异常字符串。
+- 同一测试文件以 `before.id=""`、`after.id="lookup"` 构造包含两个缺陷的本地合成输入，精确断言排序后的序列：先为 `snapshots.after.id` 的 `STABLE_ID_MISMATCH`，后为 `snapshots.before.id` 的 `STABLE_ID_EMPTY`。实现先遍历 `before`，因此该预期也排除了直接暴露检测顺序。
+- 2026-12-03 在仓库根目录运行下列命令，实际结果为 `Ran 3 tests`、`OK`，有效例原有行为保持通过；未调用外部模型、付费 API 或公网服务。
+
+```bash
+python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v
+```
+
+### 限制
+
+- 稳定诊断仅覆盖空字符串 ID 和两快照 ID 不一致；字段缺失、错误类型、schema 版本、重复派生 ID 和其他异常未被统一分类。
+- 排序确定性只在这组小型合成输入上验证，不代表真实项目的诊断量、展示顺序或性能特征。
+- 单个无效夹具仍只证明“本实验要求两快照 ID 相同”这一前置条件可诊断，不定义真实 ID 改变时的迁移或恢复策略。
+
+### 未验证假设
+
+- 点分路径、英文消息及 `(location, code, message)` 排序是否适合真实调用方尚未验证。
+- 真实重命名、移动、合并和导入流程是否持续提供同一个非空原始 ID 尚未验证。
+- 本任务没有请求或获得 Specry 生产错误码、诊断格式或身份模型决策；后续产品化必须独立评审。

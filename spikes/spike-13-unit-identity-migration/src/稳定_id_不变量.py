@@ -1,6 +1,6 @@
 """稳定 ID 不变量的可替换实验接口。"""
 
-from dataclasses import asdict
+from dataclasses import asdict, dataclass
 from pathlib import Path
 import sys
 
@@ -9,6 +9,58 @@ sys.path.insert(0, str(_UNIT_INDEXING_DIR))
 
 from fixture import MockUnit  # noqa: E402
 from opaque_alias import OpaqueAliasIndex, assign_opaque_ids  # noqa: E402
+
+
+@dataclass(frozen=True)
+class StableIdDiagnostic:
+    code: str
+    location: str
+    message: str
+
+
+class StableIdInvariantError(ValueError):
+    def __init__(self, diagnostics):
+        self.diagnostics = diagnostics
+        super().__init__("\n".join(
+            f"{diagnostic.code} at {diagnostic.location}: {diagnostic.message}"
+            for diagnostic in diagnostics
+        ))
+
+
+def _diagnose_stable_ids(fixture):
+    diagnostics = []
+    snapshot_ids = {}
+    for snapshot_name in ("before", "after"):
+        location = f"snapshots.{snapshot_name}.id"
+        unit_id = fixture["snapshots"][snapshot_name]["id"]
+        snapshot_ids[snapshot_name] = unit_id
+        if unit_id == "":
+            diagnostics.append(StableIdDiagnostic(
+                code="STABLE_ID_EMPTY",
+                location=location,
+                message="unit id must be a non-empty string",
+            ))
+
+    before_id = snapshot_ids["before"]
+    after_id = snapshot_ids["after"]
+    if before_id != after_id:
+        diagnostics.append(StableIdDiagnostic(
+            code="STABLE_ID_MISMATCH",
+            location="snapshots.after.id",
+            message=(
+                "expected snapshots.after.id to equal snapshots.before.id "
+                f"({before_id!r}), got {after_id!r}"
+            ),
+        ))
+
+    return tuple(sorted(
+        diagnostics,
+        key=lambda diagnostic: (
+            diagnostic.location,
+            diagnostic.code,
+            diagnostic.message,
+        ),
+    ))
 
 
 def _make_unit(snapshot):
@@ -24,6 +76,10 @@ def _make_unit(snapshot):
 
 
 def run_stable_id_invariant(fixture):
+    diagnostics = _diagnose_stable_ids(fixture)
+    if diagnostics:
+        raise StableIdInvariantError(diagnostics)
+
     id_length = fixture["id_length"]
     before = _make_unit(fixture["snapshots"]["before"])
     after = _make_unit(fixture["snapshots"]["after"])

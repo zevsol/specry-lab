@@ -68,6 +68,17 @@ python -m json.tool spikes/spike-13-unit-identity-migration/fixtures/稳定-id-�
 
 **无效字段是 `snapshots.after.id`。** 本主题的最小不变量以原始 `unit.id` 保持不变为实验前置条件，因此预期拒绝原因是：两快照的原始 ID 分别为 `search` 和 `lookup`，无法作为“仅改变显示名、范围和别名”的有效输入。`expected_rejection.field` 记录该字段位置，`expected_rejection.reason` 记录上述原因。此限制只用于本合成例的输入控制，不表示真实系统不得改变 ID，也不定义 ID 变化时的迁移规则。
 
+### Spike 局部稳定诊断
+
+`run_stable_id_invariant` 在派生标识前检查原始 ID，并以 `StableIdInvariantError` 拒绝无效输入。异常的 `diagnostics` 是按 `(location, code, message)` 字典序排列的元组；每项包含稳定的 `code`、点分字段位置 `location` 和确定性 `message`。异常字符串按同样顺序逐行输出 `<code> at <location>: <message>`。
+
+| 错误码 | 位置 | 消息 |
+| --- | --- | --- |
+| `STABLE_ID_EMPTY` | 对应的 `snapshots.before.id` 或 `snapshots.after.id` | `unit id must be a non-empty string` |
+| `STABLE_ID_MISMATCH` | `snapshots.after.id` | 当前无效夹具精确为 `expected snapshots.after.id to equal snapshots.before.id ('search'), got 'lookup'` |
+
+这些错误码和排序规则仅属于本可替换 Spike，不是 Specry 全局诊断规范。
+
 在仓库根目录运行语法验收：
 
 ```bash
@@ -80,17 +91,19 @@ python -m json.tool spikes/spike-13-unit-identity-migration/fixtures/稳定-id-�
 
 - 既有 `spikes/unit-indexing/opaque_alias.py` 仅根据原始 `unit.id` 和 `id_length` 派生标识，并根据展示名称及显式别名建立可修改索引。
 - 有效夹具中的标识值和查询结果来自上述源码及任务 1.1 的验收定义；它们在任务 1.2 中是待执行预期，不是当时新增原型的测试观察。
-- 任务 1.5 仅新增无效输入及预期拒绝元数据；现有 `run_stable_id_invariant` 尚未实现针对 `snapshots.after.id` 的显式校验或稳定诊断。
+- 任务 1.5 仅新增无效输入及预期拒绝元数据，当时尚未实现显式校验；任务 1.6 已加入上述 Spike 局部诊断。
+- 本地运行 `python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v`，3 项测试全部通过：有效行为保持不变；无效夹具精确断言错误码、位置和消息；包含两项缺陷的合成输入精确断言排序后的诊断序列。
 
 ## 限制
 
 - 本例只有一个 unit、两个快照，不覆盖真实项目分布、ID 生成与持久化、跨项目导入、合并、拆分或引用自动迁移。
 - 12 个十六进制字符只是既有实验参数，不构成全局唯一性或无碰撞保证。
 - JSON 语法验收不能证明任何 `expected` 或 `expected_rejection` 行为；行为验证由对应测试与实现任务负责。
-- 无效例只覆盖两快照原始 ID 不一致，不覆盖空 ID、重复派生 ID、schema 错误或其他无效字段。
+- 当前稳定诊断只覆盖空字符串 ID 和两快照 ID 不一致；缺失字段、错误类型、重复派生 ID 及其他 schema 错误尚无本主题稳定错误码。
+- 排序测试使用两个本地合成缺陷验证确定性，不证明该顺序适合所有真实工具或用户界面。
 
 ## 未验证假设
 
 - 真实重命名或移动流程能否持续提供同一个原始 `unit.id` 尚未验证；本例固定该字段只是实验控制条件。
-- 后续原型能否按本文件约定读取快照并满足全部 `expected` 尚未验证，不能据此认定 Specry 已采用该身份模型。
-- `expected_rejection` 尚未由无效夹具单元测试验证；字段定位与拒绝原因不代表任务 1.6 所需的稳定诊断码和消息已经实现。
+- 本原型满足有效夹具不代表 Specry 已采用该身份模型，也不证明真实系统会保留原始 ID。
+- 错误码、点分位置、英文消息和排序规则能否直接服务真实调用方尚未验证；它们只是便于本 Spike 复核的实验接口。
