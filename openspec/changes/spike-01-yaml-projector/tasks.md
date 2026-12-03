@@ -2,7 +2,7 @@
 
 ## 1. 输入契约与夹具
 
-- [ ] 1.1 说明最小 YAML 记录结构，并创建两个共享同一操作的合成切片及一个悬空引用的无效夹具。验收：在 `spikes/spike-01-yaml-projector/README.md` 解释夹具中的 ID 与关系。
+- [x] 1.1 说明最小 YAML 记录结构，并创建两个共享同一操作的合成切片及一个悬空引用的无效夹具。验收：在 `spikes/spike-01-yaml-projector/README.md` 解释夹具中的 ID 与关系。
 
 ## 2. 校验与投影
 

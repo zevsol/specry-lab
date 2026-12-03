@@ -1,0 +1,20 @@
+operations:
+  - id: op.submit-order
+    name: Submit order
+    parent_id: null
+    input_ids:
+      - data.cart
+    output_ids:
+      - data.order
+
+data_nodes:
+  - id: data.cart
+    name: Cart
+  - id: data.order
+    name: Order
+
+slices:
+  - id: slice.invalid-checkout
+    name: Invalid checkout
+    operation_ids:
+      - op.missing-operation
