@@ -1,0 +1,144 @@
+{
+  "fixture": "嵌套-subflow-valid",
+  "nodes": [
+    {
+      "name": "root",
+      "value": 1
+    },
+    {
+      "name": "child",
+      "subflow": {
+        "entry": "inner_root",
+        "output": "join",
+        "nodes": [
+          {
+            "name": "inner_root"
+          },
+          {
+            "name": "left"
+          },
+          {
+            "name": "right"
+          },
+          {
+            "name": "join"
+          }
+        ],
+        "edges": [
+          {
+            "source": "inner_root",
+            "target": "left"
+          },
+          {
+            "source": "inner_root",
+            "target": "right"
+          },
+          {
+            "source": "left",
+            "target": "join"
+          },
+          {
+            "source": "right",
+            "target": "join"
+          }
+        ]
+      }
+    },
+    {
+      "name": "after"
+    }
+  ],
+  "edges": [
+    {
+      "source": "root",
+      "target": "child"
+    },
+    {
+      "source": "child",
+      "target": "after"
+    }
+  ],
+  "expected": {
+    "completion_sequence": [
+      "root",
+      "child",
+      "after"
+    ],
+    "trajectory": [
+      {
+        "index": 0,
+        "name": "root",
+        "inputs": {},
+        "output": 1
+      },
+      {
+        "index": 1,
+        "name": "child",
+        "inputs": {
+          "root": 1
+        },
+        "output": 2,
+        "subflow": {
+          "completion_sequence": [
+            "inner_root",
+            "left",
+            "right",
+            "join"
+          ],
+          "trajectory": [
+            {
+              "index": 0,
+              "name": "inner_root",
+              "inputs": {},
+              "output": 1
+            },
+            {
+              "index": 1,
+              "name": "left",
+              "inputs": {
+                "inner_root": 1
+              },
+              "output": 1
+            },
+            {
+              "index": 2,
+              "name": "right",
+              "inputs": {
+                "inner_root": 1
+              },
+              "output": 1
+            },
+            {
+              "index": 3,
+              "name": "join",
+              "inputs": {
+                "left": 1,
+                "right": 1
+              },
+              "output": 2
+            }
+          ],
+          "final_values": {
+            "inner_root": 1,
+            "left": 1,
+            "right": 1,
+            "join": 2
+          }
+        }
+      },
+      {
+        "index": 2,
+        "name": "after",
+        "inputs": {
+          "child": 2
+        },
+        "output": 2
+      }
+    ],
+    "final_values": {
+      "root": 1,
+      "child": 2,
+      "after": 2
+    }
+  }
+}
