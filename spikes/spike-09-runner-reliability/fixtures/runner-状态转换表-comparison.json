@@ -1,0 +1,53 @@
+{
+  "fixture_id": "runner-state-transition-comparison-001",
+  "cases": [
+    {
+      "case_id": "valid-success",
+      "input": {
+        "run_id": "SYNTH-CMP-001",
+        "from_state": "running",
+        "event": "succeed"
+      }
+    },
+    {
+      "case_id": "unknown-event",
+      "input": {
+        "run_id": "SYNTH-CMP-002",
+        "from_state": "running",
+        "event": "restart"
+      }
+    },
+    {
+      "case_id": "terminal-conflict",
+      "input": {
+        "run_id": "SYNTH-CMP-003",
+        "from_state": "succeeded",
+        "event": "cancel"
+      }
+    },
+    {
+      "case_id": "empty-run-id",
+      "input": {
+        "run_id": "",
+        "from_state": "queued",
+        "event": "dispatch"
+      }
+    },
+    {
+      "case_id": "unicode-run-id",
+      "input": {
+        "run_id": "合成运行-α",
+        "from_state": "queued",
+        "event": "dispatch"
+      }
+    },
+    {
+      "case_id": "multiple-invalid-fields",
+      "input": {
+        "run_id": "",
+        "from_state": "paused",
+        "event": "restart"
+      }
+    }
+  ]
+}
