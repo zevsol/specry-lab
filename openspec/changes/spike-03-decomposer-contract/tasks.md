@@ -12,4 +12,4 @@
 
 ## 3. 研究发现
 
-- [ ] 3.1 在 `docs/research/spike-03-decomposer-contract/findings.md` 记录可追踪示例、当前未表达的信息和必填字段的成本。验收：区分校验器实际表现与产品建议；运行 `python -m unittest discover -s spikes/spike-03-decomposer-contract/tests -v` 并通过。
+- [x] 3.1 在 `docs/research/spike-03-decomposer-contract/findings.md` 记录可追踪示例、当前未表达的信息和必填字段的成本。验收：区分校验器实际表现与产品建议；运行 `python -m unittest discover -s spikes/spike-03-decomposer-contract/tests -v` 并通过。
