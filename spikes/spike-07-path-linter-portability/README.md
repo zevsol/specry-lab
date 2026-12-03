@@ -34,25 +34,35 @@
 | `cases[].invalid_field` | 相对当前案例对象的无效字段路径；本例为 `path`，对应 `cases[0].path`。 |
 | `cases[].expected_rejection_reason` | 预期拒绝原因；本例明确指出 `path` 以 `/` 开头，因而不是相对 POSIX 输入。 |
 
+### 诊断契约（任务 1.6）
+
+`src/posix_dot_segment_归一化.py` 中的 `diagnose_posix_path(path)` 返回字典列表。每项包含稳定错误码 `code`、字段名 `path`、从零开始的 Python 字符串偏移 `offset`，以及以 `path[offset]` 开头的 `message`。结果按 `(offset, code, message)` 升序排列。
+
+| 错误码 | 触发条件 | 位置 |
+| --- | --- | --- |
+| `absolute_path` | `path` 以 `/` 开头。 | `path[0]` |
+| `backslash_not_allowed` | `path` 包含反斜杠。 | 每个反斜杠各自的 `path[offset]` |
+
 ## 当前观察
 
-- 有效夹具使用本地合成数据，六条输入与预期均来自上述证据基线的 Acceptance 表。
-- 这些 `expected_normalized` 值是候选预期，不是既有实现或新增原型的运行观察。
-- 无效夹具包含一条绝对路径案例，并显式记录 `invalid_field` 与 `expected_rejection_reason`；这是文件结构观察，不是拒绝行为的运行结果。
+- 从仓库根目录运行下方 `unittest` 命令，实际结果为 `Ran 4 tests`、`OK`。
+- 六条有效合成案例的精确归一化结果、幂等性和空诊断列表均通过测试。
+- 无效夹具的绝对路径输入产生一条 `absolute_path` 诊断；测试精确断言错误码、`path`、`offset = 0` 和完整消息。
+- 合成输入 `/a\b\c` 产生位于 `0`、`2`、`4` 的三条诊断；测试断言完整列表顺序及两次调用的结果完全相同。
 
 ## 限制
 
-- 本任务没有扩展 `N`、诊断或单元测试；无效夹具的 JSON 可解析不代表拒绝行为已验证。
-- 归一化仅限纯词法字符串处理，不访问文件系统，不解析符号链接，不处理绝对路径、Windows drive、UNC、混合斜杠、percent-encoding、Unicode normalization、重复 `/` 或末尾 `/`。
+- 诊断函数与 `N` 分离，不改变 `N` 的字符串返回契约，也不表示 `N` 已自动拒绝无效输入。
+- 当前诊断只覆盖绝对路径和反斜杠；空字符串、空段及其他边界仍待后续任务验证，不能把这些测试描述为完整输入域验证。
+- 归一化仅限纯词法字符串处理，不访问文件系统，不解析符号链接，不处理 Windows drive、UNC、percent-encoding、Unicode normalization 或仓库边界。
 - 保留未匹配前导 `..` 的案例只验证候选词法结果，不构成仓库边界或安全裁决。
-- 无效夹具只描述候选输入拒绝，不断言当前 `N` 已实现输入校验，也不涉及仓库边界或安全裁决。
 
 ## 未验证假设
 
-- 候选处理规则及六条精确输出仍待任务 1.3 和 1.4 的预期行为测试与实现验证。
+- 两个诊断码、字段结构和排序键仅在本 Spike 的合成测试中稳定，是否适合真实调用方或长期生产 API 尚未验证。
+- Python 字符串偏移可精确定位本实验输入，但它不是字节偏移或显示列号；其他调用方是否需要这些坐标仍未确定。
 - 未匹配前导 `..` 应由归一化器还是后续 linter 拒绝仍是证据基线中的 U01 未决项。
 - 普通段逐字保留是否适合真实调用方尚未验证；本夹具不推断真实项目路径分布。
-- 无效案例的 `expected_rejection_reason` 是候选契约，不是当前实现已产生的诊断；精确错误码、位置和稳定排序仍待任务 1.6 验证。
 
 ## 本地验证
 
@@ -61,6 +71,7 @@
 ```sh
 python -m json.tool spikes/spike-07-path-linter-portability/fixtures/posix-dot-segment-归一化-valid.json
 python -m json.tool spikes/spike-07-path-linter-portability/fixtures/posix-dot-segment-归一化-invalid.json
+python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v
 ```
 
-这些命令只验证 JSON 语法，不执行候选归一化或输入拒绝逻辑，也不需要外部服务或凭据。
+JSON 命令只验证夹具语法；`unittest` 命令验证候选归一化、精确诊断和稳定排序。全部输入均为本地合成数据，不需要外部服务或凭据。
