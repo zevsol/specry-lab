@@ -1,0 +1,11 @@
+{
+  "ideas": [
+    {
+      "id": "idea.synthetic.first-project",
+      "statement": "为一个纯本地合成项目记录首个想法，不访问外部服务。"
+    }
+  ],
+  "architecture": [],
+  "flows": [],
+  "tasks": []
+}
