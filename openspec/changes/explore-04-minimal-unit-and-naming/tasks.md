@@ -17,7 +17,7 @@
 
 ## 4. 不透明 ID 与别名策略
 
-- [ ] 4.1 创建 `spikes/unit-indexing/opaque_alias.py` 与 `spikes/unit-indexing/tests/test_opaque_alias.py`，生成稳定不透明 ID 并提供可变别名查询入口。验收：`python -m unittest discover -s spikes/unit-indexing/tests -p "test_opaque_alias.py" -v`
+- [x] 4.1 创建 `spikes/unit-indexing/opaque_alias.py` 与 `spikes/unit-indexing/tests/test_opaque_alias.py`，生成稳定不透明 ID 并提供可变别名查询入口。验收：`python -m unittest discover -s spikes/unit-indexing/tests -p "test_opaque_alias.py" -v`
 - [ ] 4.2 扩展 `spikes/unit-indexing/opaque_alias.py` 与 `spikes/unit-indexing/tests/test_alias_edges.py`，覆盖别名冲突、重命名后旧名解析和未知 ID，并与语义路径改名行为对照。验收：`python -m unittest discover -s spikes/unit-indexing/tests -p "test_alias_edges.py" -v`
 
 ## 5. 检索指标与情境运行
