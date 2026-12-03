@@ -302,3 +302,19 @@ python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v
 ```
 
 本任务执行时，JSON 校验退出码为 `0`，完整套件实际为 `Ran 20 tests in 0.287s`、`OK`。详细观察、限制和未验证假设见 `docs/research/spike-07-path-linter-portability/findings/topic-01-safety-suggestions.md`；本实验不是已批准的 Specry 自动修复协议或安全架构。
+
+## Windows drive/root 固定种子 mutation corpus（任务 2.11）
+
+`src/topic_02_mutations.py` 使用固定种子 `70211` 和局部 `random.Random`，读取 `fixtures/windows-drive-与根目录语义-valid.json` 的七个合成案例，按平台族及来源顺序生成 21 条变体到 `fixtures/mutations/topic-02.json`。输出字段与任务 1.11 的 corpus 相同；`topic` 固定为 `windows-drive-与根目录语义`，`source_fixture` 指向上述 Windows 有效夹具。
+
+Windows 变体保留来源路径的 drive/root anchor，只在 remainder 中插入一个 `.` 或 `..`；空 remainder 的 `C:\`、`C:` 和 `\` 也各有一条变体。POSIX 模板只按来源是否有 root 决定 `/` 前缀，并以来源案例 ID 和 remainder 构造路径；UNC 模板使用 `\\server\share\repo\` 前缀及相同的可溯源尾部。后两者是为本实验构造的词法投影，不表示跨平台语义等价或真实路径转换。
+
+从仓库根目录运行：
+
+```sh
+python spikes/spike-07-path-linter-portability/src/topic_02_mutations.py
+python -m json.tool spikes/spike-07-path-linter-portability/fixtures/mutations/topic-02.json > /dev/null
+python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v
+```
+
+本任务实际生成 POSIX、Windows、UNC 各 7 条案例，JSON 校验退出码为 `0`，完整套件报告 `Ran 35 tests` 和 `OK`。连续三次默认生成的 SHA-256 均为 `4249e0f69278a0f5cf5832b8d52a27faa6f6fd2580cbc2b8403d078d8055b7cc`；新增测试还精确比较两个独立 CLI 进程及落盘夹具的字节。详细观察、限制和未验证假设见 `docs/research/spike-07-path-linter-portability/findings/topic-02-mutations.md`。这些材料仍是可替换的 Phase-0 实验，不是已批准的 Specry 架构。
