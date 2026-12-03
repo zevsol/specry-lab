@@ -134,16 +134,28 @@ python -m json.tool spikes/spike-11-topology-benchmarks/fixtures/fan-out-与-fan
 | --- | --- | --- |
 | `edges[3].source` | `"missing"` | `nodes` 中没有名为 `missing` 的节点；每条边的 `source` 和 `target` 都必须引用已声明节点，因此该边无效，图应在执行前被拒绝。 |
 
-夹具的 `expected.ok` 为 `false`，`expected.error` 记录上述预期拒绝原因并定位无效字段；它不代表当前执行器已经返回该结果。
+夹具的 `expected.ok` 为 `false`，`expected.error` 是首条诊断消息，`expected.diagnostics` 记录完整诊断列表。本例的失败结果只包含 `ok`、`error` 和 `diagnostics`，不定义部分图执行或恢复策略。
 
-### 本地解析验收
+### 稳定诊断契约
+
+| 字段 | 本例的精确值或规则 |
+| --- | --- |
+| `diagnostics[].code` | 边端点引用未声明节点时固定为 `FAN_OUT_FAN_IN_MISSING_NODE`。 |
+| `diagnostics[].path` | 指向无效边端点的数组位置；本例为 `edges[3].source`。 |
+| `diagnostics[].message` | 以相同字段路径开头，并包含未声明的节点名及原因。 |
+| `error` | 等于 `diagnostics[0].message`，不另造摘要文本。 |
+
+诊断在任何节点执行前收集，按 `edges` 下标、端点顺序（`source` 后 `target`）、`code` 依次升序排列。测试使用两个节点名字典序与位置顺序相反的缺陷，断言完整诊断列表及重复运行结果完全一致；成功结果的既有结构不变。
+
+### 本地验收
 
 ```bash
 python -m json.tool spikes/spike-11-topology-benchmarks/fixtures/fan-out-与-fan-in-invalid.json
+python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v
 ```
 
 ### 观察结果、限制与未验证假设
 
-- **观察结果：** 与有效夹具相比，唯一输入差异是 `edges[3].source` 的值；`nodes` 仍只声明 `root`、`left`、`right` 和 `join`，所以缺陷可定位到该字段。
-- **限制：** 本任务只新增 JSON 夹具和说明；JSON 解析成功不证明执行器会按预期拒绝输入。当前 `run_fan_out_fan_in` 尚未实现该校验或稳定诊断，本任务也未新增拒绝行为测试。
-- **未验证假设：** 将未声明边端点视为整图执行前拒绝，只是这个合成原型的实验契约，不代表已批准的 Specry 架构；稳定诊断码、诊断结构和真实系统的恢复语义仍未决定。
+- **观察结果：** 与有效夹具相比，唯一输入差异是 `edges[3].source` 的值；`nodes` 仍只声明 `root`、`left`、`right` 和 `join`，所以缺陷可定位到该字段。`src/fan_out_与_fan_in.py` 和 `tests/test_fan_out_与_fan_in.py` 分别实现并断言上述诊断契约。
+- **限制：** 当前只诊断边端点引用未声明节点，不覆盖其他结构错误、环路、运行时异常、性能或真实工作负载；稳定排序规则也仅属于这个 fan-out/fan-in 合成原型。
+- **未验证假设：** 将未声明边端点视为无效、在执行前收集全部此类诊断，只是本合成案例的实验契约，不代表已批准的 Specry 架构；真实系统采用拒绝、阻塞、跳过或其他恢复语义仍未决定。

@@ -35,6 +35,13 @@
   ],
   "expected": {
     "ok": false,
-    "error": "edges[3].source 引用了未声明节点 missing；边的 source 和 target 必须引用 nodes 中已声明的节点"
+    "error": "edges[3].source 引用了未声明节点 missing；边的 source 和 target 必须引用 nodes 中已声明的节点",
+    "diagnostics": [
+      {
+        "code": "FAN_OUT_FAN_IN_MISSING_NODE",
+        "path": "edges[3].source",
+        "message": "edges[3].source 引用了未声明节点 missing；边的 source 和 target 必须引用 nodes 中已声明的节点"
+      }
+    ]
   }
 }
