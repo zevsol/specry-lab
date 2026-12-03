@@ -1,10 +1,12 @@
 def recognize_unc_path(path: str) -> dict[str, str | bool]:
-    """Explicitly unimplemented Phase-0 stub returning a deterministic placeholder."""
+    parts = path[2:].split("\\", 2)
+    server, share = parts[:2]
+    remainder = parts[2] if len(parts) == 3 else ""
     return {
-        "server": "",
-        "share": "",
-        "anchor": "",
-        "remainder": "",
-        "kind": "unimplemented",
-        "is_absolute": False,
+        "server": server,
+        "share": share,
+        "anchor": "\\\\" + server + "\\" + share,
+        "remainder": remainder,
+        "kind": "unc-path" if remainder else "unc-share-root",
+        "is_absolute": True,
     }
