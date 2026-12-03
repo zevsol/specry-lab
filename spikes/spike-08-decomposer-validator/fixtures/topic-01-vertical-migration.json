@@ -1,0 +1,636 @@
+{
+  "format": "spike-08-topic-01-vertical-migration-v1",
+  "description": "可替换 Phase-0 合成案例：v1 引用字段经四步重命名迁移到 v2，实体 ID 和规范化边必须保持不变。",
+  "schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "Synthetic vertical migration documents",
+    "$defs": {
+      "id": {
+        "type": "string",
+        "minLength": 1
+      },
+      "text": {
+        "type": "string",
+        "minLength": 1
+      },
+      "references": {
+        "type": "array",
+        "minItems": 1,
+        "uniqueItems": true,
+        "items": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "optionalReferences": {
+        "type": "array",
+        "uniqueItems": true,
+        "items": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "assertion": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "description",
+          "expected"
+        ],
+        "properties": {
+          "description": {
+            "$ref": "#/$defs/text"
+          },
+          "expected": {
+            "$ref": "#/$defs/text"
+          }
+        }
+      },
+      "idea": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "statement"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "statement": {
+            "$ref": "#/$defs/text"
+          }
+        }
+      },
+      "beforeArchitecture": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "sourceIdeaIds",
+          "kind",
+          "status",
+          "statement"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "sourceIdeaIds": {
+            "$ref": "#/$defs/references"
+          },
+          "kind": {
+            "enum": [
+              "decision",
+              "assumption",
+              "question"
+            ]
+          },
+          "status": {
+            "enum": [
+              "confirmed",
+              "pending"
+            ]
+          },
+          "statement": {
+            "$ref": "#/$defs/text"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "decision"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "properties": {
+                "status": {
+                  "const": "confirmed"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "assumption",
+                    "question"
+                  ]
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "properties": {
+                "status": {
+                  "const": "pending"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "afterArchitecture": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "ideaRefs",
+          "kind",
+          "status",
+          "statement"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "ideaRefs": {
+            "$ref": "#/$defs/references"
+          },
+          "kind": {
+            "enum": [
+              "decision",
+              "assumption",
+              "question"
+            ]
+          },
+          "status": {
+            "enum": [
+              "confirmed",
+              "pending"
+            ]
+          },
+          "statement": {
+            "$ref": "#/$defs/text"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "decision"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "properties": {
+                "status": {
+                  "const": "confirmed"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "assumption",
+                    "question"
+                  ]
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "properties": {
+                "status": {
+                  "const": "pending"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "beforeFlow": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "architectureIds",
+          "description"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "architectureIds": {
+            "$ref": "#/$defs/references"
+          },
+          "description": {
+            "$ref": "#/$defs/text"
+          }
+        }
+      },
+      "afterFlow": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "architectureRefs",
+          "description"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "architectureRefs": {
+            "$ref": "#/$defs/references"
+          },
+          "description": {
+            "$ref": "#/$defs/text"
+          }
+        }
+      },
+      "beforeTask": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "flowIds",
+          "dependencyIds",
+          "description",
+          "assertions"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "flowIds": {
+            "$ref": "#/$defs/references"
+          },
+          "dependencyIds": {
+            "$ref": "#/$defs/optionalReferences"
+          },
+          "description": {
+            "$ref": "#/$defs/text"
+          },
+          "assertions": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/$defs/assertion"
+            }
+          }
+        }
+      },
+      "afterTask": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "flowRefs",
+          "description",
+          "assertions"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "flowRefs": {
+            "$ref": "#/$defs/references"
+          },
+          "dependsOn": {
+            "$ref": "#/$defs/optionalReferences"
+          },
+          "description": {
+            "$ref": "#/$defs/text"
+          },
+          "assertions": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/$defs/assertion"
+            }
+          }
+        }
+      },
+      "beforeDocument": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ideas",
+          "architecture",
+          "flows",
+          "tasks"
+        ],
+        "properties": {
+          "ideas": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/$defs/idea"
+            }
+          },
+          "architecture": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/beforeArchitecture"
+            }
+          },
+          "flows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/beforeFlow"
+            }
+          },
+          "tasks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/beforeTask"
+            }
+          }
+        }
+      },
+      "afterDocument": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ideas",
+          "architecture",
+          "flows",
+          "tasks"
+        ],
+        "properties": {
+          "ideas": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/$defs/idea"
+            }
+          },
+          "architecture": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/afterArchitecture"
+            }
+          },
+          "flows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/afterFlow"
+            }
+          },
+          "tasks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/afterTask"
+            }
+          }
+        }
+      }
+    },
+    "oneOf": [
+      {
+        "$ref": "#/$defs/beforeDocument"
+      },
+      {
+        "$ref": "#/$defs/afterDocument"
+      }
+    ]
+  },
+  "graphChecks": [
+    {
+      "id": "architecture-idea",
+      "collection": "architecture",
+      "referenceFields": {
+        "before": "sourceIdeaIds",
+        "after": "ideaRefs"
+      },
+      "targetCollection": "ideas"
+    },
+    {
+      "id": "flow-architecture",
+      "collection": "flows",
+      "referenceFields": {
+        "before": "architectureIds",
+        "after": "architectureRefs"
+      },
+      "targetCollection": "architecture"
+    },
+    {
+      "id": "task-flow",
+      "collection": "tasks",
+      "referenceFields": {
+        "before": "flowIds",
+        "after": "flowRefs"
+      },
+      "targetCollection": "flows"
+    },
+    {
+      "id": "task-dependency",
+      "collection": "tasks",
+      "referenceFields": {
+        "before": "dependencyIds",
+        "after": "dependsOn"
+      },
+      "targetCollection": "tasks"
+    }
+  ],
+  "migration": {
+    "from": "synthetic-v1",
+    "to": "synthetic-v2",
+    "steps": [
+      {
+        "op": "rename_field",
+        "collection": "architecture",
+        "from": "sourceIdeaIds",
+        "to": "ideaRefs"
+      },
+      {
+        "op": "rename_field",
+        "collection": "flows",
+        "from": "architectureIds",
+        "to": "architectureRefs"
+      },
+      {
+        "op": "rename_field",
+        "collection": "tasks",
+        "from": "flowIds",
+        "to": "flowRefs"
+      },
+      {
+        "op": "rename_field",
+        "collection": "tasks",
+        "from": "dependencyIds",
+        "to": "dependsOn"
+      }
+    ]
+  },
+  "before": {
+    "ideas": [
+      {
+        "id": "idea.synthetic.vertical",
+        "statement": "为虚构项目验证一次不调用外部服务的纵向迁移。"
+      }
+    ],
+    "architecture": [
+      {
+        "id": "decision.synthetic.keep-identifiers",
+        "sourceIdeaIds": [
+          "idea.synthetic.vertical"
+        ],
+        "kind": "decision",
+        "status": "confirmed",
+        "statement": "迁移只重命名合成引用字段，不重写任何实体 ID。"
+      }
+    ],
+    "flows": [
+      {
+        "id": "flow.synthetic.vertical",
+        "architectureIds": [
+          "decision.synthetic.keep-identifiers"
+        ],
+        "description": "校验迁移前文档，执行四步重命名，再校验迁移后文档和图。"
+      }
+    ],
+    "tasks": [
+      {
+        "id": "task.synthetic.collect",
+        "flowIds": [
+          "flow.synthetic.vertical"
+        ],
+        "dependencyIds": [],
+        "description": "收集迁移前的合成实体 ID 和引用边。",
+        "assertions": [
+          {
+            "description": "读取迁移前文档中的关键 ID 和引用字段。",
+            "expected": "得到一个 Idea、一个架构决策、一个 Flow、两个 Task 以及对应引用边。"
+          }
+        ]
+      },
+      {
+        "id": "task.synthetic.render",
+        "flowIds": [
+          "flow.synthetic.vertical"
+        ],
+        "dependencyIds": [
+          "task.synthetic.collect"
+        ],
+        "description": "迁移后重新收集关键 ID 和引用边并比较。",
+        "assertions": [
+          {
+            "description": "比较迁移前后的规范化图快照。",
+            "expected": "关键 ID 列表和五条规范化边逐项一致。"
+          }
+        ]
+      }
+    ]
+  },
+  "expectedAfter": {
+    "ideas": [
+      {
+        "id": "idea.synthetic.vertical",
+        "statement": "为虚构项目验证一次不调用外部服务的纵向迁移。"
+      }
+    ],
+    "architecture": [
+      {
+        "id": "decision.synthetic.keep-identifiers",
+        "ideaRefs": [
+          "idea.synthetic.vertical"
+        ],
+        "kind": "decision",
+        "status": "confirmed",
+        "statement": "迁移只重命名合成引用字段，不重写任何实体 ID。"
+      }
+    ],
+    "flows": [
+      {
+        "id": "flow.synthetic.vertical",
+        "architectureRefs": [
+          "decision.synthetic.keep-identifiers"
+        ],
+        "description": "校验迁移前文档，执行四步重命名，再校验迁移后文档和图。"
+      }
+    ],
+    "tasks": [
+      {
+        "id": "task.synthetic.collect",
+        "flowRefs": [
+          "flow.synthetic.vertical"
+        ],
+        "dependsOn": [],
+        "description": "收集迁移前的合成实体 ID 和引用边。",
+        "assertions": [
+          {
+            "description": "读取迁移前文档中的关键 ID 和引用字段。",
+            "expected": "得到一个 Idea、一个架构决策、一个 Flow、两个 Task 以及对应引用边。"
+          }
+        ]
+      },
+      {
+        "id": "task.synthetic.render",
+        "flowRefs": [
+          "flow.synthetic.vertical"
+        ],
+        "dependsOn": [
+          "task.synthetic.collect"
+        ],
+        "description": "迁移后重新收集关键 ID 和引用边并比较。",
+        "assertions": [
+          {
+            "description": "比较迁移前后的规范化图快照。",
+            "expected": "关键 ID 列表和五条规范化边逐项一致。"
+          }
+        ]
+      }
+    ]
+  },
+  "expectedCriticalIds": {
+    "ideas": [
+      "idea.synthetic.vertical"
+    ],
+    "architecture": [
+      "decision.synthetic.keep-identifiers"
+    ],
+    "flows": [
+      "flow.synthetic.vertical"
+    ],
+    "tasks": [
+      "task.synthetic.collect",
+      "task.synthetic.render"
+    ]
+  },
+  "expectedEdges": [
+    {
+      "relation": "architecture-idea",
+      "from": "decision.synthetic.keep-identifiers",
+      "to": "idea.synthetic.vertical"
+    },
+    {
+      "relation": "flow-architecture",
+      "from": "flow.synthetic.vertical",
+      "to": "decision.synthetic.keep-identifiers"
+    },
+    {
+      "relation": "task-flow",
+      "from": "task.synthetic.collect",
+      "to": "flow.synthetic.vertical"
+    },
+    {
+      "relation": "task-flow",
+      "from": "task.synthetic.render",
+      "to": "flow.synthetic.vertical"
+    },
+    {
+      "relation": "task-dependency",
+      "from": "task.synthetic.render",
+      "to": "task.synthetic.collect"
+    }
+  ]
+}
