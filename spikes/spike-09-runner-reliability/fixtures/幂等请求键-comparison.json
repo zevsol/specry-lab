@@ -1,0 +1,115 @@
+{
+  "fixture_id": "idempotency-request-key-comparison-001",
+  "cases": [
+    {
+      "case_id": "exact-replay",
+      "input": {
+        "fixture_id": "SYNTH-IDEMPOTENCY-COMPARE-EXACT-V1",
+        "requests": [
+          {
+            "request_id": "SYNTH-COMPARE-REQUEST-EXACT",
+            "run_id": "SYNTH-COMPARE-RUN-EXACT-01",
+            "idempotency_key": "synth-compare-exact",
+            "attempt": 1,
+            "planned_outcome": "succeeded"
+          },
+          {
+            "request_id": "SYNTH-COMPARE-REQUEST-EXACT",
+            "run_id": "SYNTH-COMPARE-RUN-EXACT-01",
+            "idempotency_key": "synth-compare-exact",
+            "attempt": 1,
+            "planned_outcome": "succeeded"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "retry-envelope-only",
+      "input": {
+        "fixture_id": "SYNTH-IDEMPOTENCY-COMPARE-ENVELOPE-V1",
+        "requests": [
+          {
+            "request_id": "SYNTH-COMPARE-REQUEST-RETRY",
+            "run_id": "SYNTH-COMPARE-RUN-RETRY-01",
+            "idempotency_key": "synth-compare-retry",
+            "attempt": 1,
+            "planned_outcome": "succeeded"
+          },
+          {
+            "request_id": "SYNTH-COMPARE-REQUEST-RETRY",
+            "run_id": "SYNTH-COMPARE-RUN-RETRY-02",
+            "idempotency_key": "synth-compare-retry",
+            "attempt": 2,
+            "planned_outcome": "succeeded"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "retry-with-payload-change",
+      "input": {
+        "fixture_id": "SYNTH-IDEMPOTENCY-COMPARE-PAYLOAD-V1",
+        "requests": [
+          {
+            "request_id": "SYNTH-COMPARE-REQUEST-PAYLOAD",
+            "run_id": "SYNTH-COMPARE-RUN-PAYLOAD-01",
+            "idempotency_key": "synth-compare-payload",
+            "attempt": 1,
+            "planned_outcome": "succeeded"
+          },
+          {
+            "request_id": "SYNTH-COMPARE-REQUEST-PAYLOAD",
+            "run_id": "SYNTH-COMPARE-RUN-PAYLOAD-02",
+            "idempotency_key": "synth-compare-payload",
+            "attempt": 2,
+            "planned_outcome": "timed_out"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "request-identity-change",
+      "input": {
+        "fixture_id": "SYNTH-IDEMPOTENCY-COMPARE-IDENTITY-V1",
+        "requests": [
+          {
+            "request_id": "SYNTH-COMPARE-REQUEST-IDENTITY-01",
+            "run_id": "SYNTH-COMPARE-RUN-IDENTITY",
+            "idempotency_key": "synth-compare-identity",
+            "attempt": 1,
+            "planned_outcome": "succeeded"
+          },
+          {
+            "request_id": "SYNTH-COMPARE-REQUEST-IDENTITY-02",
+            "run_id": "SYNTH-COMPARE-RUN-IDENTITY",
+            "idempotency_key": "synth-compare-identity",
+            "attempt": 1,
+            "planned_outcome": "succeeded"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "independent-keys",
+      "input": {
+        "fixture_id": "SYNTH-IDEMPOTENCY-COMPARE-INDEPENDENT-V1",
+        "requests": [
+          {
+            "request_id": "SYNTH-COMPARE-REQUEST-INDEPENDENT-01",
+            "run_id": "SYNTH-COMPARE-RUN-INDEPENDENT-01",
+            "idempotency_key": "synth-compare-independent-a",
+            "attempt": 1,
+            "planned_outcome": "succeeded"
+          },
+          {
+            "request_id": "SYNTH-COMPARE-REQUEST-INDEPENDENT-02",
+            "run_id": "SYNTH-COMPARE-RUN-INDEPENDENT-02",
+            "idempotency_key": "synth-compare-independent-b",
+            "attempt": 1,
+            "planned_outcome": "succeeded"
+          }
+        ]
+      }
+    }
+  ]
+}
