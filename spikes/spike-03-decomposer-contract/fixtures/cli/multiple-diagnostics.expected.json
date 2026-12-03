@@ -1,0 +1,19 @@
+{
+  "diagnostics": [
+    {
+      "code": "invalid_text",
+      "path": "/architecture/0/statement",
+      "message": "架构记录 'decision.synthetic.local-only' 的 'statement' 必须是非空字符串。"
+    },
+    {
+      "code": "dangling_reference",
+      "path": "/tasks/0/dependsOn/0",
+      "message": "任务 'task.synthetic.collect-records' 的依赖 'task.synthetic.missing-predecessor' 不存在。"
+    },
+    {
+      "code": "missing_acceptance_assertions",
+      "path": "/tasks/1/assertions",
+      "message": "任务 'task.synthetic.render-digest' 至少需要一项验收断言。"
+    }
+  ]
+}

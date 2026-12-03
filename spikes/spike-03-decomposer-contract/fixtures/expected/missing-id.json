@@ -1,0 +1,9 @@
+{
+  "diagnostics": [
+    {
+      "code": "missing_id",
+      "path": "/tasks/1/id",
+      "message": "任务 /tasks/1 缺少必填字段 'id'。"
+    }
+  ]
+}
