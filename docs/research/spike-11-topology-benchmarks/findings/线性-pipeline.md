@@ -88,3 +88,36 @@ python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v
 - 比较输出的 `cases` 依次对应有效、无效、空字符串和 Unicode 四个夹具；无效案例中两种策略的诊断码与路径相同，但只有逐阶段策略列出已执行阶段 A。
 - 规模输出包含 1、10、100 三个阶段数，`metric_kind` 为 `deterministic_counts`，计数与上表一致。
 - 完整单测应无失败或错误。**本次实际结果为 `Ran 11 tests in 0.002s`，随后报告 `OK`，即 11 项全部通过。** 该耗时仅是测试运行器输出，不作为性能结论。
+
+## 固定种子随机图实验（任务 1.11）
+
+### 合成契约
+
+- `spikes/spike-11-topology-benchmarks/src/线性_pipeline.py` 新增 `generate_random_linear_graph(seed, node_count)`。它使用函数私有的 `random.Random(seed)` 打乱唯一节点名，为各节点生成确定性的本地 `append` 后缀，并生成 `raw` 字符串；不使用全局随机状态或外部服务。
+- 返回图的 `nodes` 数组顺序就是链式执行顺序，每项沿用 `run_pipeline()` 的阶段结构。`edges` 按相同顺序描述相邻节点，每条边的 `key` 同时是源节点输出键和目标节点输入键。`node_count` 必须至少为 1；单节点图的边列表为空。
+- `spikes/spike-11-topology-benchmarks/tests/test_线性_pipeline.py` 的不变量辅助断言检查节点名和输出键唯一、边数等于节点数减一、每条边连接相邻节点、首节点读取 `raw`、轨迹索引和名称与节点顺序一致，以及每个输出等于初始值与截至该节点的全部后缀拼接。
+
+### 观察结果
+
+- 本地从仓库根目录运行 `python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v`，实际执行 14 项测试，全部通过并报告 `OK`。
+- 固定 `seed=20261203`、`node_count=12` 独立生成两次，测试分别比较完整 `nodes` 和 `edges` 列表，因此节点顺序与边顺序均参与相等性判断；随后两次调用 `run_pipeline()` 的完整结果也完全相等。
+- 另对 `(seed, node_count) = (0, 1)、(1, 2)、(42, 8)、(2**32, 12)` 检查上述不变量；单节点案例明确断言无边，`node_count` 为 0 和 -1 时明确断言抛出包含 `node_count` 的 `ValueError`。
+- 实验仅使用 Python 标准库和本地合成字符串，没有调用外部模型、付费 API 或公网服务。
+
+### 限制
+
+- 生成器只产生随机命名和随机后缀的**线性链**，不产生分支、汇合、环路或一般 DAG；本实验没有实现或验证 FIFO、critical-path、资源控制、失败传播及并行调度。
+- 固定种子测试证明同一本地测试运行中的重复生成与执行一致，不构成跨 Python 版本、跨实现或跨平台随机序列兼容承诺。
+- 测试规模最大为 12 个节点，只验证结构、顺序和值传递，不提供性能、规模代表性或真实项目分布证据。
+
+### 未验证假设
+
+- 将“节点数组顺序即连接顺序”和“相邻边共用输出/输入键”作为线性图不变量，是本 Spike 的合成建模选择，不是已批准的 Specry 图 schema。
+- 使用 `random.Random` 的打乱和 32 位随机值生成可复现工作负载，是否足以支持未来调度比较、故障注入或规模实验仍未验证。
+- 拒绝零节点和负节点数是当前生成器的局部边界选择；真实系统是否允许空图仍未决定。
+
+### 复现命令
+
+```bash
+python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v
+```

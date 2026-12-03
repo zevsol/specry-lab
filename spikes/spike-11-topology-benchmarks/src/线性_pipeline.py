@@ -1,4 +1,50 @@
+import random
+
+
 MISSING_INPUT_CODE = "LINEAR_PIPELINE_MISSING_INPUT"
+
+
+def generate_random_linear_graph(seed: int, node_count: int) -> dict:
+    if node_count < 1:
+        raise ValueError("node_count 必须大于等于 1")
+
+    rng = random.Random(seed)
+    node_names = [f"node_{index:03d}" for index in range(node_count)]
+    rng.shuffle(node_names)
+
+    nodes = []
+    edges = []
+    previous_output = None
+
+    for position, name in enumerate(node_names):
+        input_key = "raw" if previous_output is None else previous_output
+        output_key = f"value_{position:03d}"
+        node = {
+            "name": name,
+            "inputs": [input_key],
+            "outputs": [output_key],
+            "operation": {
+                "type": "append",
+                "suffix": f"::{rng.getrandbits(32):08x}",
+            },
+        }
+        if nodes:
+            edges.append(
+                {
+                    "source": nodes[-1]["name"],
+                    "target": name,
+                    "key": previous_output,
+                }
+            )
+        nodes.append(node)
+        previous_output = output_key
+
+    return {
+        "seed": seed,
+        "raw": f"raw-{rng.getrandbits(32):08x}",
+        "nodes": nodes,
+        "edges": edges,
+    }
 
 
 def _diagnose_missing_inputs(stages: list[dict]) -> list[dict]:
