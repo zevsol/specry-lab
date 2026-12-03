@@ -11,6 +11,38 @@ from yaml.events import (
     SequenceEndEvent,
     SequenceStartEvent,
 )
+from yaml.scanner import ScannerError
+
+
+class _UnicodeAnchorSafeLoader(yaml.SafeLoader):
+    def scan_anchor(self, token_class):
+        start_mark = self.get_mark()
+        name = "alias" if self.peek() == "*" else "anchor"
+        self.forward()
+        length = 0
+        char = self.peek(length)
+        while char.isalnum() or char in "-_":
+            length += 1
+            char = self.peek(length)
+        if not length:
+            raise ScannerError(
+                f"while scanning an {name}",
+                start_mark,
+                "expected alphabetic or numeric character, but found %r" % char,
+                self.get_mark(),
+            )
+        value = self.prefix(length)
+        self.forward(length)
+        char = self.peek()
+        if char not in "\0 \t\r\n\x85\u2028\u2029?:,]}%@`":
+            raise ScannerError(
+                f"while scanning an {name}",
+                start_mark,
+                "expected alphabetic or numeric character, but found %r" % char,
+                self.get_mark(),
+            )
+        end_mark = self.get_mark()
+        return token_class(value, start_mark, end_mark)
 
 
 @dataclass(frozen=True)
@@ -60,7 +92,7 @@ def load_document(
     max_alias_expansions: int,
 ) -> LoadResult:
     traversal = _Traversal(source, max_alias_depth, max_alias_expansions)
-    loader = yaml.SafeLoader(yaml_text)
+    loader = _UnicodeAnchorSafeLoader(yaml_text)
     try:
         loader.get_event()
         loader.get_event()
@@ -84,12 +116,15 @@ def load_document(
         )
         return LoadResult(valid=False, diagnostics=traversal.diagnostics)
 
+    loader = _UnicodeAnchorSafeLoader(yaml_text)
     try:
-        document = yaml.safe_load(yaml_text)
+        document = loader.get_single_data()
     except yaml.YAMLError as error:
         return LoadResult(
             valid=False, diagnostics=[_invalid_yaml_diagnostic(error, source)]
         )
+    finally:
+        loader.dispose()
     return LoadResult(valid=True, document=document)
 
 

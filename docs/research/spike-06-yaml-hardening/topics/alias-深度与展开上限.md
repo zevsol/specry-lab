@@ -127,3 +127,28 @@ root:
 - `alias-depth-exceeded`、`alias-expansion-exceeded`、英文消息措辞及排序键只是任务 2.6 的可替换实验契约，尚未验证真实用户可理解性、本地化、兼容性或编辑器跳转体验，不是已批准的 Specry 稳定 API。
 - “收集全部检测到的 alias 上限诊断”是否优于生产环境中的 fail-fast、是否需要诊断数量上限，以及超限后继续遍历时各预算应如何累计，仍需独立实验与产品决策。
 - 以 `(line, column)` 为主排序依据是否适用于未来多文档、无位置诊断或其他错误类别仍未决定；本次结果不批准长期诊断 Schema 或 Specry 架构。
+
+## 任务 2.7 实验记录（2026-12-03）
+
+### 观察结果
+
+- 新增 `spikes/spike-06-yaml-hardening/fixtures/alias-深度与展开上限-boundaries.json`，包含两个独立命名的本地合成案例；`spikes/spike-06-yaml-hardening/tests/test_alias_深度与展开上限.py` 分别设置测试方法，不依赖后续比较、benchmark 或 findings 任务。
+- **空值与上限**：`null-target-at-limits` 使用 `empty: &empty` 和 `root: *empty`，显式设置 `max_alias_depth = 1`、`max_alias_expansions = 1`。测试明确断言 `valid is True`、`document["empty"] is None`、`document["root"] is None`、完整文档等于期望且 `diagnostics == []`；同一输入两次执行的 `LoadResult` 完全相等。
+- **Unicode 与上限**：`unicode-anchor-at-limits` 使用中文 mapping key `模板`/`引用`、anchor/alias 名称 `锚点` 和值 `雪`，两项上限均为 `1`。测试明确断言接受、空诊断、完整文档及 `模板.值 == "雪"`、`引用 == {"值": "雪"}`，并断言重复执行一致。
+- 测试先运行于旧实现时，空值案例通过，Unicode 案例实际返回 `valid == False` 和 `<synthetic-unicode-alias>:1:6` 的 `invalid-yaml`，完整套件为 32 项中 1 项失败。本地扫描器源码 `/usr/lib/python3/dist-packages/yaml/scanner.py:899-933` 显示当前 PyYAML 将 anchor/alias 名称限制为 ASCII 字母数字及 `-_`；这解释了失败位置，但不构成其他运行时的结论。
+- `src/alias_深度与展开上限.py` 新增局部 `_UnicodeAnchorSafeLoader(yaml.SafeLoader)`，仅以 `str.isalnum()` 扩展字母数字识别，保留 `-_`、原结束分隔符和 `SafeLoader` 构造器。事件遍历调用其实例，文档构造也直接调用该子类实例的 `get_single_data()` 并在 `finally` 中 `dispose()`，未使用不安全 Loader。
+- 实现后在仓库根目录实际运行 `python -m unittest discover -s spikes/spike-06-yaml-hardening/tests -v`，结果为 `Ran 32 tests`、`OK`。没有调用外部模型、付费 API 或公网服务，也没有修改 OpenSpec 任务勾选状态。
+
+### 限制
+
+- 空值案例只证明一个空 scalar 被 anchor 定义并经一次 alias 引用时可在双上限 `1` 下接受；没有验证空文档、空 mapping/sequence、多个空值引用、空值上的深度或展开超限诊断。
+- Unicode 案例只覆盖中文 key、anchor/alias 和值的一条有效路径，没有验证 NFC/NFD 等价或区别、Unicode 标点与非字母数字字符、非 BMP 字符、非法 anchor、Unicode 超限诊断路径或不同 PyYAML 版本。
+- 两个新案例都在上限处接受；上限之后的拒绝仍只由此前三级深度链和第三次展开案例覆盖。本任务没有增加分叉 DAG、循环、未定义或重复 anchor 的实测。
+- 自定义扫描方法只针对当前本地 PyYAML 原型，未证明完整 YAML anchor 语法、跨解析器兼容性、错误恢复或生产安全性。`Ran 32 tests / OK` 不是性能、真实项目分布或生产阈值证据。
+
+### 未验证假设
+
+- 将空值 alias 构造为 `None` 且把该次跟随计入深度与展开上限，是本次固定案例采用的可替换实验预期；是否适合未来投影、错误恢复和编辑器场景未验证。
+- 采用 `str.isalnum()` 接受 Unicode anchor/alias 是本任务为解决观察到的扫描失败而作出的局部实验选择，不是已批准的 Specry 语法、解析器选型或长期兼容契约。
+- 当前测试没有决定 anchor 名称是否应做 Unicode 规范化，也没有证明保留原始码点匹配适合所有真实项目；这些规则需要独立证据与产品决策。
+- 保持 `SafeLoader` 构造器只限制本原型的对象构造能力，不等于完成恶意输入、安全边界、CPU、内存或诊断数量上限验证。本节所有结论均不批准 Specry 架构。

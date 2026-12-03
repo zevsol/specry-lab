@@ -178,6 +178,42 @@ class AliasDepthAndExpansionLimitTests(unittest.TestCase):
             [str(item) for item in second.diagnostics],
         )
 
+    def test_null_alias_target_at_both_limits_is_accepted_and_preserved(self):
+        fixture_path = (
+            SPIKE_DIR / "fixtures" / "alias-深度与展开上限-boundaries.json"
+        )
+        with fixture_path.open(encoding="utf-8") as fixture_file:
+            fixture = json.load(fixture_file)
+        case = fixture["cases"]["null-target-at-limits"]
+
+        first = load_document(case["yaml"], case["source"], **case["limits"])
+        second = load_document(case["yaml"], case["source"], **case["limits"])
+
+        self.assertIs(first.valid, True)
+        self.assertEqual(case["expected"]["document"], first.document)
+        self.assertIsNone(first.document["empty"])
+        self.assertIsNone(first.document["root"])
+        self.assertEqual(case["expected"]["diagnostics"], first.diagnostics)
+        self.assertEqual(first, second)
+
+    def test_unicode_anchor_and_paths_at_both_limits_are_accepted(self):
+        fixture_path = (
+            SPIKE_DIR / "fixtures" / "alias-深度与展开上限-boundaries.json"
+        )
+        with fixture_path.open(encoding="utf-8") as fixture_file:
+            fixture = json.load(fixture_file)
+        case = fixture["cases"]["unicode-anchor-at-limits"]
+
+        first = load_document(case["yaml"], case["source"], **case["limits"])
+        second = load_document(case["yaml"], case["source"], **case["limits"])
+
+        self.assertIs(first.valid, True)
+        self.assertEqual(case["expected"]["document"], first.document)
+        self.assertEqual("雪", first.document["模板"]["值"])
+        self.assertEqual({"值": "雪"}, first.document["引用"])
+        self.assertEqual(case["expected"]["diagnostics"], first.diagnostics)
+        self.assertEqual(first, second)
+
 
 if __name__ == "__main__":
     unittest.main()

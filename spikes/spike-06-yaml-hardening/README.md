@@ -271,3 +271,34 @@ python -m json.tool spikes/spike-06-yaml-hardening/fixtures/alias-深度与展�
 
 - `expected.rejection_reason`、诊断字段形状及最外层 alias 定位策略是本 Spike 的实验性夹具契约，不是已批准的长期 Schema 或 Specry 架构。
 - `expected.valid == false`、空 `document`、单项诊断及 `message_contains` 均为候选期望，不是本任务的实测原型行为；精确稳定诊断码与完整消息仍待任务 2.6 决策和验证。
+
+## alias 深度与展开上限：边界案例（任务 2.7）
+
+`fixtures/alias-深度与展开上限-boundaries.json` 固定两个本地合成案例，测试逐项读取并断言结果：
+
+- `null-target-at-limits`：`empty: &empty` 定义空值 anchor，`root: *empty` 跟随一次；`max_alias_depth = 1` 与 `max_alias_expansions = 1` 均恰好达到上限。预期接受，两个构造值都为 `None`，诊断集合为空。
+- `unicode-anchor-at-limits`：`模板: &锚点 {值: "雪"}` 与 `引用: *锚点` 使用 Unicode mapping key、anchor、alias 和值；两项上限同样均为 `1`。预期接受并保留 `模板.值 == "雪"`、`引用 == {"值": "雪"}`，诊断集合为空。
+
+两个案例都重复执行并比较完整 `LoadResult`。原型以局部 `_UnicodeAnchorSafeLoader` 保留 `SafeLoader` 构造能力，只把 anchor/alias 名称的字母数字字符识别从 ASCII 扩展到 `str.isalnum()`，原有 `-_` 与结束分隔符规则保留；事件遍历与文档构造都使用该子类。
+
+### 本地验证与观察结果
+
+在仓库根目录运行：
+
+```sh
+python -m unittest discover -s spikes/spike-06-yaml-hardening/tests -v
+```
+
+新增测试先在旧实现上运行：空值案例通过，Unicode 案例在 `<synthetic-unicode-alias>:1:6` 得到 `invalid-yaml`，完整结果为 32 项中 1 项失败。实现上述局部扫描器后，于 2026-12-03 重跑同一命令，实际结果为 `Ran 32 tests`、`OK`。所有输入均为本地合成数据，没有访问外部服务。
+
+### 限制
+
+- 空值实测只覆盖一个锚定空 scalar 和一次 alias，不覆盖空文档、空集合、多个空值引用或空值参与的超限诊断。
+- Unicode 实测只覆盖一组中文 key、anchor/alias 与值，以及恰好达到上限的一次引用；不覆盖 Unicode 规范化、标点、全部字符类别、跨解析器兼容性或超限诊断中的 Unicode 路径。
+- 本任务没有新增生产默认阈值、性能门槛、真实项目语料或资源消耗结论；32 项测试通过只代表当前本地运行时和固定合成输入。
+
+### 未验证假设
+
+- 接受空值 alias、保留两个 `None`，以及接受 Unicode 字母数字 anchor/alias，均是本 Spike 的候选边界行为，不是已批准的 Specry 产品语义。
+- `str.isalnum()` 是否是长期 anchor 字符规则、是否应进行 Unicode 规范化，以及局部扫描器是否满足完整 YAML 语法和兼容性要求，均未验证。
+- 保持 `SafeLoader` 构造器不代表已经完成生产安全审查；恶意输入、诊断上限和资源预算仍属于独立任务。

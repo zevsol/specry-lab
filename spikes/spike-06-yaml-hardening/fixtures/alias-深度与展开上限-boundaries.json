@@ -1,0 +1,40 @@
+{
+  "cases": {
+    "null-target-at-limits": {
+      "source": "<synthetic-null-alias>",
+      "yaml": "empty: &empty\nroot: *empty\n",
+      "limits": {
+        "max_alias_depth": 1,
+        "max_alias_expansions": 1
+      },
+      "expected": {
+        "valid": true,
+        "document": {
+          "empty": null,
+          "root": null
+        },
+        "diagnostics": []
+      }
+    },
+    "unicode-anchor-at-limits": {
+      "source": "<synthetic-unicode-alias>",
+      "yaml": "模板: &锚点 {值: \"雪\"}\n引用: *锚点\n",
+      "limits": {
+        "max_alias_depth": 1,
+        "max_alias_expansions": 1
+      },
+      "expected": {
+        "valid": true,
+        "document": {
+          "模板": {
+            "值": "雪"
+          },
+          "引用": {
+            "值": "雪"
+          }
+        },
+        "diagnostics": []
+      }
+    }
+  }
+}
