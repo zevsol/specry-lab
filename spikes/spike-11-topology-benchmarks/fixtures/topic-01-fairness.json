@@ -1,0 +1,138 @@
+{
+  "fixture": "topic-01-fairness",
+  "seed": 20261203,
+  "node_cost": 1,
+  "class_specs": [
+    {
+      "task_class": "short",
+      "chain_length": 2,
+      "chain_count": 2
+    },
+    {
+      "task_class": "medium",
+      "chain_length": 4,
+      "chain_count": 2
+    },
+    {
+      "task_class": "long",
+      "chain_length": 6,
+      "chain_count": 2
+    }
+  ],
+  "expected": {
+    "chain_order": [
+      "long_00",
+      "medium_00",
+      "medium_01",
+      "long_01",
+      "short_00",
+      "short_01"
+    ],
+    "policies": {
+      "fifo": {
+        "completion_sequence": [
+          "long_00_00",
+          "medium_00_00",
+          "medium_01_00",
+          "long_01_00",
+          "short_00_00",
+          "short_01_00",
+          "long_00_01",
+          "medium_00_01",
+          "medium_01_01",
+          "long_01_01",
+          "short_00_01",
+          "short_01_01",
+          "long_00_02",
+          "medium_00_02",
+          "medium_01_02",
+          "long_01_02",
+          "long_00_03",
+          "medium_00_03",
+          "medium_01_03",
+          "long_01_03",
+          "long_00_04",
+          "long_01_04",
+          "long_00_05",
+          "long_01_05"
+        ],
+        "metrics": {
+          "by_class": {
+            "short": {
+              "node_count": 4,
+              "mean_completion_index": 7.5,
+              "mean_wait_steps": 4.75,
+              "max_wait_steps": 5
+            },
+            "medium": {
+              "node_count": 8,
+              "mean_completion_index": 10.0,
+              "mean_wait_steps": 3.625,
+              "max_wait_steps": 5
+            },
+            "long": {
+              "node_count": 12,
+              "mean_completion_index": 13.833333333333334,
+              "mean_wait_steps": 2.9166666666666665,
+              "max_wait_steps": 5
+            }
+          },
+          "jain_mean_slowdown": 0.9755064136049684,
+          "mean_wait_range_steps": 1.8333333333333335
+        }
+      },
+      "critical_path": {
+        "completion_sequence": [
+          "long_00_00",
+          "long_01_00",
+          "long_00_01",
+          "long_01_01",
+          "medium_00_00",
+          "medium_01_00",
+          "long_00_02",
+          "long_01_02",
+          "medium_00_01",
+          "medium_01_01",
+          "long_00_03",
+          "long_01_03",
+          "short_00_00",
+          "short_01_00",
+          "medium_00_02",
+          "medium_01_02",
+          "long_00_04",
+          "long_01_04",
+          "short_00_01",
+          "short_01_01",
+          "medium_00_03",
+          "medium_01_03",
+          "long_00_05",
+          "long_01_05"
+        ],
+        "metrics": {
+          "by_class": {
+            "short": {
+              "node_count": 4,
+              "mean_completion_index": 15.5,
+              "mean_wait_steps": 8.75,
+              "max_wait_steps": 13
+            },
+            "medium": {
+              "node_count": 8,
+              "mean_completion_index": 12.0,
+              "mean_wait_steps": 4.375,
+              "max_wait_steps": 5
+            },
+            "long": {
+              "node_count": 12,
+              "mean_completion_index": 9.833333333333334,
+              "mean_wait_steps": 2.9166666666666665,
+              "max_wait_steps": 5
+            }
+          },
+          "jain_mean_slowdown": 0.8676770572374628,
+          "mean_wait_range_steps": 5.833333333333334
+        }
+      }
+    }
+  }
+}
