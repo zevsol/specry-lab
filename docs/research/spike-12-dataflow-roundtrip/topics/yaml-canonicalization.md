@@ -120,3 +120,28 @@ expected = "a: 雪\nz: 2\n"
 - 假设这 6 个格式变体足以作为后续 YAML round-trip 实验的固定输入起点；它们是否覆盖真实 authoring 工具产生的常见差异仍未验证。
 - 假设解析后数据等价与 canonical 文本收敛是本阶段足够的观察指标；原始格式是否必须保留、哪些损失可接受仍待独立产品决策。
 - 假设当前种子摘要路径方案适合后续重放；跨 PyYAML 版本的逐字节稳定性尚未验证。本实验不批准 Specry 架构、生产 API 或 YAML 作为最终格式。
+
+## 任务 1.12：注释、未知字段与多行字符串组合 round-trip
+
+本节只记录当前 `canonicalize()` 在一个本地合成 YAML 文档上的往返观察。夹具是 `spikes/spike-12-dataflow-roundtrip/fixtures/yaml-canonicalization-roundtrip.json`，测试是 `spikes/spike-12-dataflow-roundtrip/tests/test_yaml_canonicalization_roundtrip.py`，实现沿用 `spikes/spike-12-dataflow-roundtrip/src/yaml_canonicalization.py`，没有新增生产 API。
+
+### 观察结果（合成实验）
+
+- 名为 `comments-unknown-fields-multiline-crlf` 的输入组合了 CRLF、非 canonical 键序、文档/行尾/末尾三处注释、相对任务 1.11 基线文档未知的 `metadata.future_extension`、字面量块 `|2-` 和折叠块 `>-`。所有内容均为合成数据。
+- `C(source)` 逐字等于夹具的 `expected_canonical`，且 `C(C(source)) == C(source)`。输入、第一次 canonical 输出和第二次 canonical 输出经同一 `yaml.safe_load()` 后都等于夹具的 `expected_data`；`nodes` 顺序保持为 `source`、`sink`。
+- 未知字段在第一次和第二次 canonical 输出中都精确保持为 `{"enabled": True, "limits": [1, 2]}`。字面量值精确保持为 `"first line\nsecond line"`（没有末尾 LF），折叠值精确保持为 `"alpha beta"`。这些是解析后数据保留，不是原始 YAML 表现层保留。
+- `document comment`、`inline comment`、`trailing comment` 三段注释文本在第一次和第二次输出中均不存在。字面量块由 `|2-` 改为精确片段 `"  literal: 'first line\n\n    second line'\n"`；折叠块由 `>-` 改为精确片段 `"  folded: alpha beta\n"`。测试还断言输出不含 CR，并通过完整 canonical 文本断言键序和其他排版规范化。
+- 2026-12-03 从仓库根目录运行 `python -m unittest discover -s spikes/spike-12-dataflow-roundtrip/tests -v`，实际执行 **22 项测试**，结果为 **`OK`**；其中 3 项是本任务新增测试。实验未调用外部模型、付费 API 或公网服务。
+
+### 限制
+
+- 证据仅覆盖一个小型合成 mapping/sequence 文档、三处注释、一个未知嵌套 mapping、两个字多行标量，以及当前本地 Python/PyYAML 环境；不代表真实项目分布、其他解析器或跨版本逐字节稳定性。
+- “未知字段”只表示它不在任务 1.11 的 `BASE_DOCUMENT` 中。当前通用 YAML 解析—发射路径没有 schema 白名单，因此该观察不证明任何特定 Specry schema 的前向兼容、校验、迁移或未知字段语义。
+- 多行案例只覆盖 strip chomp 下的一个显式缩进字面量块和一个折叠块；没有覆盖 `|`、`|+`、空行、更复杂缩进、非字符串标量或注释与节点的关联。精确的单引号多行输出是当前发射行为，不是通用 YAML 规范结论。
+- 本任务没有测试损坏输入、重复 key、锚点/别名、跨格式转换或恢复，也没有判断注释和样式损失是否可接受。
+
+### 未验证假设
+
+- 假设解析后数据等价加未知字段原样通过足以作为本轮 YAML round-trip 的观察标准；它是否满足真实 authoring 和前向兼容需求尚未验证。
+- 假设把注释丢失、多行块样式改变与字符串值丢失分开断言有助于后续损失分类；哪些表现层信息必须进入长期契约仍待独立决策。
+- 本实验不批准 Specry 架构、生产 API、schema 演进策略或 YAML 作为最终格式。
