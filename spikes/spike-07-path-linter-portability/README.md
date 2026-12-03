@@ -1,6 +1,55 @@
 # Spike-07：路径检查器可移植性
 
-本目录包含可替换的 Phase-0 合成实验材料，不代表已批准的 Specry 架构、生产 API 或仓库安全策略。当前包含“POSIX dot segment 归一化”的有效/无效输入夹具与候选归一化实现。
+本目录包含可替换的 Phase-0 合成实验材料，不代表已批准的 Specry 架构、生产 API 或仓库安全策略。当前包含“POSIX dot segment 归一化”的有效/无效输入夹具与候选归一化实现，以及“Windows drive 与根目录语义”的有效输入夹具。
+
+## Windows drive 与根目录语义有效夹具（任务 2.2）
+
+`fixtures/windows-drive-与根目录语义-valid.json` 收录证据基线 `docs/research/spike-07-path-linter-portability/topics/windows-drive-与根目录语义.md` 中 Acceptance 的七个候选验收例。这里的 `W` 仅指该基线定义的纯词法分类候选函数；本任务不实现 `W`。
+
+### 字段
+
+| 字段 | 含义 |
+| --- | --- |
+| `schema_version` | 本夹具结构的版本，目前固定为 `1`。 |
+| `path_syntax` | 输入语法标识，目前固定为 `windows-drive-lexical`；输入约束以证据基线为准。 |
+| `cases` | 合成案例数组；每个案例独立描述一次候选词法分类。 |
+| `cases[].id` | 案例的唯一稳定标识，用于定位后续断言或诊断。 |
+| `cases[].path` | 符合候选输入语法的原始字符串，只使用反斜杠作为分隔符。 |
+| `cases[].expected` | 候选函数 `W(path)` 的完整预期输出字典。 |
+| `cases[].expected.drive` | 输入开头保留原字母的 ASCII drive 与冒号；无 drive 时为 `""`。 |
+| `cases[].expected.root` | 紧随 drive 的根分隔符，或无 drive 时开头的根分隔符；无 root 时为 `""`。 |
+| `cases[].expected.anchor` | `drive + root` 的拼接结果。 |
+| `cases[].expected.kind` | `drive-absolute`、`drive-relative`、`rooted-without-drive` 或 `relative`。 |
+| `cases[].expected.remainder` | 去掉 `anchor` 后逐字保留的输入部分，可以为 `""`。 |
+| `cases[].expected.is_absolute` | 仅在本候选模型中，`kind == "drive-absolute"` 时为 `true`，否则为 `false`。 |
+
+### 字段关系
+
+对每个案例，后续实现应逐字段验证 `W(path) == expected`，并验证重复调用结果相同。每例必须满足 `anchor == drive + root` 和 `anchor + remainder == path`。`kind` 由 drive/root 的组合唯一确定：两者都有为 `drive-absolute`，只有 drive 为 `drive-relative`，只有 root 为 `rooted-without-drive`，两者皆无为 `relative`；`is_absolute` 只对 `drive-absolute` 为 `true`。
+
+七条案例覆盖四种 `kind`、有无 remainder，以及 drive/root 各自为空的组合。JSON 中的 `\\` 表示一个反斜杠字符；`""` 表示空字符串。
+
+### 观察结果
+
+本任务只新增本地合成 JSON 和本说明，没有创建或运行 `W` 原型及分类行为测试。七条 `expected` 值来自上述证据基线的候选预期，不是已观察到的实现输出。从仓库根目录实际运行下方本地验证命令，退出码为 `0` 并输出格式化 JSON；这只是语法解析观察。
+
+### 限制
+
+文件名中的“有效”只表示 `path` 符合当前候选输入语法，不表示路径存在、可访问、位于仓库根目录内或通过 linter。夹具不访问文件系统，不读取当前目录或当前 drive，也不解析 drive-relative 和 rooted-without-drive 输入所缺少的上下文。UNC/device 前缀、混合斜杠、dot segment、Unicode normalization、大小写等价和符号链接均不在本夹具范围内。
+
+### 未验证假设
+
+六字段输出及 `is_absolute = (drive 与 root 同时存在)` 只是本 Spike 的最小候选规则，是否适合长期 API 或真实调用方尚未验证。缺少完整自有 anchor 的输入应直接拒绝还是结合显式上下文裁决，仍是证据基线中的 U01 未决项；本夹具不作选择，也不构成已批准的 Specry 可移植性政策。
+
+### 本地验证
+
+从仓库根目录运行：
+
+```sh
+python -m json.tool spikes/spike-07-path-linter-portability/fixtures/windows-drive-与根目录语义-valid.json
+```
+
+该命令只验证 JSON 语法，不验证候选分类行为。
 
 ## POSIX dot segment 归一化有效夹具
 
