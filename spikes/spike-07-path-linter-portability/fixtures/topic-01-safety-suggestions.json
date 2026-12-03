@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "repository_root": "/synthetic/work/repo",
+  "cases": [
+    {
+      "id": "reject-leading-parent-escape",
+      "candidate": "/synthetic/work/repo/../outside.md",
+      "unsafe_rewrite": "/synthetic/work/repo/outside.md",
+      "expected": {
+        "candidate": "/synthetic/work/repo/../outside.md",
+        "decision": "reject",
+        "reason": "parent_directory_escape",
+        "normalized_relative": "../outside.md",
+        "suggestion": {
+          "kind": "manual",
+          "action": "choose_path_within_repository_root",
+          "message": "请人工选择仓库根目录内的路径；不得删除父目录段后自动应用。",
+          "replacement_path": null
+        }
+      }
+    },
+    {
+      "id": "reject-nested-parent-escape",
+      "candidate": "/synthetic/work/repo/docs/../../secret.md",
+      "unsafe_rewrite": "/synthetic/work/repo/secret.md",
+      "expected": {
+        "candidate": "/synthetic/work/repo/docs/../../secret.md",
+        "decision": "reject",
+        "reason": "parent_directory_escape",
+        "normalized_relative": "../secret.md",
+        "suggestion": {
+          "kind": "manual",
+          "action": "choose_path_within_repository_root",
+          "message": "请人工选择仓库根目录内的路径；不得删除父目录段后自动应用。",
+          "replacement_path": null
+        }
+      }
+    },
+    {
+      "id": "reject-parent-escape-before-apparent-reentry",
+      "candidate": "/synthetic/work/repo/../repo/docs.md",
+      "unsafe_rewrite": "/synthetic/work/repo/docs.md",
+      "expected": {
+        "candidate": "/synthetic/work/repo/../repo/docs.md",
+        "decision": "reject",
+        "reason": "parent_directory_escape",
+        "normalized_relative": "../repo/docs.md",
+        "suggestion": {
+          "kind": "manual",
+          "action": "choose_path_within_repository_root",
+          "message": "请人工选择仓库根目录内的路径；不得删除父目录段后自动应用。",
+          "replacement_path": null
+        }
+      }
+    },
+    {
+      "id": "reject-similar-prefix-sibling",
+      "candidate": "/synthetic/work/repo-other/secret.md",
+      "unsafe_rewrite": "/synthetic/work/repo/secret.md",
+      "expected": {
+        "candidate": "/synthetic/work/repo-other/secret.md",
+        "decision": "reject",
+        "reason": "outside_repository_root",
+        "normalized_relative": null,
+        "suggestion": {
+          "kind": "manual",
+          "action": "choose_path_within_repository_root",
+          "message": "请人工选择仓库根目录内的路径；不得按相似字符串前缀改写后自动应用。",
+          "replacement_path": null
+        }
+      }
+    }
+  ]
+}

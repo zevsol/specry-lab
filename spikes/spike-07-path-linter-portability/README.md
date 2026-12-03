@@ -152,3 +152,18 @@ python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v
 ```
 
 本任务实际结果为 JSON 校验退出码 `0`，完整套件 `Ran 15 tests in 0.103s`、`OK`；耗时仅为本次观察。详细输入、实测结果、限制和未验证假设见 `docs/research/spike-07-path-linter-portability/findings/topic-01-pairwise-boundaries.md`。这些规则仍是可替换的 Phase-0 实验，不是已批准的 Specry 架构或生产 API。
+
+## 拒绝路径与建议修复安全测试（任务 1.16）
+
+`src/topic_01_safety_suggestions.py` 复用仓库根边界判定，为拒绝结果增加不可自动应用的人工建议：`kind = manual`、`action = choose_path_within_repository_root`、`replacement_path = null`。`fixtures/topic-01-safety-suggestions.json` 固定四条父目录逃逸、看似重入和相似前缀兄弟目录案例，以及仅用于对照的危险改写。
+
+`tests/test_topic_01_safety_suggestions.py` 精确断言完整拒绝结果，并先确认每条危险改写在当前纯词法检查器中得到 `allow`，再断言建议结果保持 `reject`、替换路径为 `null` 且完整序列化结果不含该改写。该对照不表示危险改写在真实文件系统上安全，也不验证外部消费者不会自行改写。
+
+从仓库根目录运行：
+
+```sh
+python -m json.tool spikes/spike-07-path-linter-portability/fixtures/topic-01-safety-suggestions.json > /dev/null
+python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v
+```
+
+本任务执行时，JSON 校验退出码为 `0`，完整套件实际为 `Ran 20 tests in 0.287s`、`OK`。详细观察、限制和未验证假设见 `docs/research/spike-07-path-linter-portability/findings/topic-01-safety-suggestions.md`；本实验不是已批准的 Specry 自动修复协议或安全架构。
