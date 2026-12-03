@@ -1,6 +1,49 @@
 # Spike-07：路径检查器可移植性
 
-本目录包含可替换的 Phase-0 合成实验材料，不代表已批准的 Specry 架构、生产 API 或仓库安全策略。当前包含“POSIX dot segment 归一化”的有效/无效输入夹具与候选归一化实现、“Windows drive 与根目录语义”的有效/无效输入夹具、“UNC 网络路径识别”的有效/无效输入夹具，以及“混合斜杠规范化”的有效/无效输入夹具。
+本目录包含可替换的 Phase-0 合成实验材料，不代表已批准的 Specry 架构、生产 API 或仓库安全策略。当前包含“POSIX dot segment 归一化”的有效/无效输入夹具与候选归一化实现、“Windows drive 与根目录语义”的有效/无效输入夹具、“UNC 网络路径识别”的有效/无效输入夹具、“混合斜杠规范化”的有效/无效输入夹具，以及“URL percent escape 解码策略”的有效输入夹具。
+
+## URL percent escape 解码策略有效夹具（任务 5.2）
+
+`fixtures/url-percent-escape-解码策略-valid.json` 收录证据基线 `docs/research/spike-07-path-linter-portability/topics/url-percent-escape-解码策略.md` 中 Acceptance 的五个候选成功例。这里的 `D` 仅指该基线定义的纯词法单次解码候选函数；本任务不实现 `D`。
+
+### 字段
+
+| 字段 | 含义 |
+| --- | --- |
+| `schema_version` | 本夹具结构的版本，目前固定为 `1`。 |
+| `path_syntax` | 输入语法标识，目前固定为 `url-percent-escape-lexical`；`path` 是非空、可按 UTF-8 编码的字符串，每个 `%` 后必须恰好有两个 ASCII 十六进制数字。 |
+| `cases` | 本地合成案例数组；每个案例独立描述一次候选解码。 |
+| `cases[].id` | 案例的唯一稳定标识，用于定位后续断言或诊断。 |
+| `cases[].path` | 符合候选输入约束的原始字符串，可以包含原始 Unicode、路径分隔符、`+`、`.` 和 percent escape。 |
+| `cases[].expected_decoded` | 候选函数 `D(path)` 的精确预期输出；普通字符经 UTF-8 往返保留，合法 `%HH` 形成一个 octet，完整字节序列按严格 UTF-8 解码一次。 |
+
+### 字段关系
+
+对每个案例，后续实现应验证 `D(path) == expected_decoded`，并验证重复调用结果相同。原始 `+` 逐字保留，`%20` 解码为空格；连续 `%C3%A9` 共同解码为一个 `é`，而不是两个独立 Unicode 字符。`D` 不执行 URL scheme、authority、query 或 fragment 解析，也不执行 NFC、大小写折叠、dot-segment 归一化、斜杠替换或仓库边界检查。
+
+五条案例覆盖 UTF-8 多字节序列、空格与字面 `+`、无 escape 的 Unicode 原样保留、编码 dot segment 只解码不归一化，以及双编码分隔符外形只解码一次。`D` 不承诺幂等；尤其 `docs/%252Fguide.md` 的一次解码结果是 `docs/%2Fguide.md`，不得把该结果再次解码后当作本案例的预期输出。
+
+### 观察结果
+
+本任务只新增本地合成 JSON 和本说明，没有创建或运行 `D` 原型及解码行为测试。五条 `expected_decoded` 值来自上述证据基线的候选预期，不是已观察到的实现输出。从仓库根目录实际运行下方本地验证命令，退出码为 `0` 并输出格式化 JSON；这只是语法解析观察。
+
+### 限制
+
+文件名中的“有效”只表示这些输入属于五个候选成功解码例，不表示路径存在、可访问、位于仓库根目录内或通过 linter。证据基线中的四个候选拒绝例不在此有效输入集合中，本任务不断言其异常、诊断码或偏移。夹具不访问文件系统或网络，不实现完整 URL 标准，不处理表单 `+` 转空格，也不把解码所得 `..` 或残余 `%HH` 外形文本解释为仓库边界允许或拒绝结论。
+
+### 未验证假设
+
+严格 UTF-8、单次解码、编码 `/` 与 `\` 的拒绝及原始 `%` 偏移都是本 Spike 的候选规则，是否适合长期 API、真实调用方或其他字符集尚未验证。单次解码后仍呈 `%HH` 外形的文本是否需要独立双编码检测层，以及该层与后续路径处理如何组合，仍是证据基线中的 U01 未决项；本夹具不作选择，也不构成已批准的 Specry 可移植性或安全政策。
+
+### 本地验证
+
+从仓库根目录运行：
+
+```sh
+python -m json.tool spikes/spike-07-path-linter-portability/fixtures/url-percent-escape-解码策略-valid.json
+```
+
+该命令只验证 JSON 语法，不验证候选解码行为。
 
 ## 混合斜杠规范化有效夹具（任务 4.2）
 

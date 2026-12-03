@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "path_syntax": "url-percent-escape-lexical",
+  "cases": [
+    {
+      "id": "utf8-multibyte",
+      "path": "docs/caf%C3%A9.txt",
+      "expected_decoded": "docs/café.txt"
+    },
+    {
+      "id": "ascii-space-and-literal-plus",
+      "path": "docs/a+b%20c.txt",
+      "expected_decoded": "docs/a+b c.txt"
+    },
+    {
+      "id": "plain-unicode-unchanged",
+      "path": "共享/café.txt",
+      "expected_decoded": "共享/café.txt"
+    },
+    {
+      "id": "encoded-dot-segment-decoded-only",
+      "path": "docs/%2E%2E/guide.md",
+      "expected_decoded": "docs/../guide.md"
+    },
+    {
+      "id": "double-encoded-separator-one-pass",
+      "path": "docs/%252Fguide.md",
+      "expected_decoded": "docs/%2Fguide.md"
+    }
+  ]
+}
