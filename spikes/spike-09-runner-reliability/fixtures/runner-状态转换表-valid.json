@@ -1,0 +1,16 @@
+{
+  "fixture_id": "runner-state-transition-valid-001",
+  "input": {
+    "run_id": "SYNTH-RUN-001",
+    "from_state": "running",
+    "event": "succeed"
+  },
+  "expected": {
+    "accepted": true,
+    "run_id": "SYNTH-RUN-001",
+    "from_state": "running",
+    "event": "succeed",
+    "to_state": "succeeded",
+    "is_terminal": true
+  }
+}
