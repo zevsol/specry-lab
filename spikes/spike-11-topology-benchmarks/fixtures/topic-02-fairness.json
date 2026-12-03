@@ -1,0 +1,130 @@
+{
+  "fixture": "topic-02-fairness",
+  "seed": 20261203,
+  "node_cost": 1,
+  "class_specs": [
+    {
+      "task_class": "compact",
+      "branch_count": 2,
+      "branch_depth": 1
+    },
+    {
+      "task_class": "broad",
+      "branch_count": 4,
+      "branch_depth": 1
+    },
+    {
+      "task_class": "deep",
+      "branch_count": 2,
+      "branch_depth": 3
+    }
+  ],
+  "expected": {
+    "component_order": [
+      "broad_00",
+      "deep_00",
+      "compact_00"
+    ],
+    "branch_order": {
+      "broad_00": [0, 2, 3, 1],
+      "deep_00": [0, 1],
+      "compact_00": [1, 0]
+    },
+    "node_count": 18,
+    "edge_count": 20,
+    "policies": {
+      "fifo": {
+        "completion_sequence": [
+          "broad_00_root",
+          "deep_00_root",
+          "compact_00_root",
+          "broad_00_branch_00_00",
+          "broad_00_branch_02_00",
+          "broad_00_branch_03_00",
+          "broad_00_branch_01_00",
+          "deep_00_branch_00_00",
+          "deep_00_branch_01_00",
+          "compact_00_branch_01_00",
+          "compact_00_branch_00_00",
+          "broad_00_join",
+          "deep_00_branch_00_01",
+          "deep_00_branch_01_01",
+          "compact_00_join",
+          "deep_00_branch_00_02",
+          "deep_00_branch_01_02",
+          "deep_00_join"
+        ],
+        "metrics": {
+          "by_class": {
+            "compact": {
+              "node_count": 4,
+              "mean_completion_index": 8.75,
+              "mean_wait_steps": 4.5,
+              "max_wait_steps": 7
+            },
+            "broad": {
+              "node_count": 6,
+              "mean_completion_index": 4.833333333333333,
+              "mean_wait_steps": 3.0,
+              "max_wait_steps": 5
+            },
+            "deep": {
+              "node_count": 8,
+              "mean_completion_index": 11.125,
+              "mean_wait_steps": 3.0,
+              "max_wait_steps": 6
+            }
+          },
+          "jain_mean_slowdown": 0.9759036144578314,
+          "mean_wait_range_steps": 1.5
+        }
+      },
+      "critical_path": {
+        "completion_sequence": [
+          "deep_00_root",
+          "deep_00_branch_00_00",
+          "deep_00_branch_01_00",
+          "broad_00_root",
+          "compact_00_root",
+          "deep_00_branch_00_01",
+          "deep_00_branch_01_01",
+          "broad_00_branch_00_00",
+          "broad_00_branch_02_00",
+          "broad_00_branch_03_00",
+          "broad_00_branch_01_00",
+          "compact_00_branch_01_00",
+          "compact_00_branch_00_00",
+          "deep_00_branch_00_02",
+          "deep_00_branch_01_02",
+          "broad_00_join",
+          "compact_00_join",
+          "deep_00_join"
+        ],
+        "metrics": {
+          "by_class": {
+            "compact": {
+              "node_count": 4,
+              "mean_completion_index": 10.75,
+              "mean_wait_steps": 5.0,
+              "max_wait_steps": 7
+            },
+            "broad": {
+              "node_count": 6,
+              "mean_completion_index": 8.666666666666666,
+              "mean_wait_steps": 4.166666666666667,
+              "max_wait_steps": 6
+            },
+            "deep": {
+              "node_count": 8,
+              "mean_completion_index": 7.25,
+              "mean_wait_steps": 2.875,
+              "max_wait_steps": 7
+            }
+          },
+          "jain_mean_slowdown": 0.9704951483061894,
+          "mean_wait_range_steps": 2.125
+        }
+      }
+    }
+  }
+}
