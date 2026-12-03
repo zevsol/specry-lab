@@ -1,0 +1,393 @@
+{
+  "schema_version": 1,
+  "topic": {
+    "id": "01",
+    "title": "视觉 token 和品牌基线",
+    "spike_id": "spike-15-project-site",
+    "phase": "Phase-0",
+    "status": "replaceable-exploratory-spike",
+    "source": [
+      {
+        "path": "openspec/changes/spike-15-project-site/proposal.md",
+        "lines": "24-26"
+      }
+    ]
+  },
+  "facts": [
+    {
+      "id": "F-01",
+      "kind": "repository_fact",
+      "statement": "项目名称为 Specry；本 Spike 的目标物是项目与研究展示站。",
+      "source": [
+        {
+          "path": "openspec/changes/spike-15-project-site/proposal.md",
+          "lines": "5"
+        }
+      ]
+    },
+    {
+      "id": "F-02",
+      "kind": "repository_goal",
+      "statement": "站点目标是精致、响应式、可访问，并可静态托管到 GitHub Pages；这些是体验与部署目标，不是视觉验收结果。",
+      "source": [
+        {
+          "path": "openspec/changes/spike-15-project-site/proposal.md",
+          "lines": "5"
+        },
+        {
+          "path": "openspec/changes/spike-15-project-site/specs/project-site/spec.md",
+          "lines": "3-5"
+        }
+      ]
+    },
+    {
+      "id": "F-03",
+      "kind": "contract_requirement",
+      "statement": "页面必须区分仓库事实、探索结果、假设和未决产品选择；研究页面需要来源链接和证据边界。",
+      "source": [
+        {
+          "path": "openspec/changes/spike-15-project-site/specs/project-site/spec.md",
+          "lines": "9-16"
+        }
+      ]
+    },
+    {
+      "id": "F-04",
+      "kind": "contract_requirement",
+      "statement": "核心导航须支持键盘，交互需要可见焦点和可访问名称，窄屏与宽屏都应可读。",
+      "source": [
+        {
+          "path": "openspec/changes/spike-15-project-site/specs/project-site/spec.md",
+          "lines": "27-34"
+        }
+      ]
+    },
+    {
+      "id": "F-05",
+      "kind": "contract_requirement",
+      "statement": "静态产物须适配 repository project-page 路径，不依赖构建服务器或外部运行时服务。",
+      "source": [
+        {
+          "path": "openspec/changes/spike-15-project-site/specs/project-site/spec.md",
+          "lines": "36-43"
+        }
+      ]
+    },
+    {
+      "id": "F-06",
+      "kind": "design_constraint",
+      "statement": "本 Spike 使用仓库内容、标准库和确定性合成数据，不自行增加服务依赖；各主题须记录来源、观察、假设和限制。",
+      "source": [
+        {
+          "path": "openspec/changes/spike-15-project-site/design.md",
+          "lines": "19-24"
+        }
+      ]
+    },
+    {
+      "id": "F-07",
+      "kind": "scope_fact",
+      "statement": "该工作是可替换的 Phase-0 研究，不批准产品架构或生产 API。",
+      "source": [
+        {
+          "path": "openspec/changes/spike-15-project-site/proposal.md",
+          "lines": "24-26"
+        }
+      ]
+    }
+  ],
+  "observations": [
+    {
+      "id": "O-01",
+      "kind": "local_static_observation",
+      "statement": "当前 change 的提案、设计和 spec delta 给出了体验与证据契约，但没有指定色值、字体、字号、间距、圆角、阴影、图标或标志资产。",
+      "scope": "仅覆盖下列已读文件，不是对整个仓库品牌资产的穷尽审计，也不是浏览器渲染观察。",
+      "source": [
+        {
+          "path": "openspec/changes/spike-15-project-site/proposal.md",
+          "lines": "1-26"
+        },
+        {
+          "path": "openspec/changes/spike-15-project-site/design.md",
+          "lines": "1-38"
+        },
+        {
+          "path": "openspec/changes/spike-15-project-site/specs/project-site/spec.md",
+          "lines": "1-53"
+        }
+      ]
+    },
+    {
+      "id": "O-02",
+      "kind": "local_static_observation",
+      "statement": "任务 1.1 开始时，本主题研究目录没有既有文件，因此没有可继承的 Spike-15 主题级视觉 token 清单。",
+      "scope": "这是任务 1.1 开始时的目录观察，不排除其他目录存在独立原型样式。",
+      "source": [
+        {
+          "path": "docs/research/spike-15-project-site/topics/01-视觉-token-和品牌基线.md",
+          "lines": "26-31"
+        }
+      ]
+    }
+  ],
+  "visual_tokens": {
+    "status": "synthetic-exploratory-unapproved",
+    "value_status": "synthetic-unverified",
+    "description": "以下数值仅用于可替换的本地原型，不是 Specry 官方品牌规范；角色来自研究简报，具体数值由本任务合成。",
+    "source": [
+      {
+        "path": "docs/research/spike-15-project-site/topics/01-视觉-token-和品牌基线.md",
+        "lines": "33-42"
+      }
+    ],
+    "color": [
+      {
+        "name": "surface-page",
+        "value": "#F5F7FB",
+        "role": "页面背景"
+      },
+      {
+        "name": "surface-raised",
+        "value": "#FFFFFF",
+        "role": "卡片与内容表面"
+      },
+      {
+        "name": "text-primary",
+        "value": "#172033",
+        "role": "主要文字"
+      },
+      {
+        "name": "text-secondary",
+        "value": "#445069",
+        "role": "次要文字"
+      },
+      {
+        "name": "border-default",
+        "value": "#C4CEDC",
+        "role": "默认边界"
+      },
+      {
+        "name": "accent-primary",
+        "value": "#1D4ED8",
+        "role": "链接与强调"
+      },
+      {
+        "name": "focus-visible",
+        "value": "#9A3412",
+        "role": "可见键盘焦点"
+      }
+    ],
+    "typography": [
+      {
+        "name": "font-family-body",
+        "value": "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+        "role": "本地系统正文字体栈"
+      },
+      {
+        "name": "font-family-code",
+        "value": "ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace",
+        "role": "本地等宽代码字体栈"
+      },
+      {
+        "name": "font-size-body",
+        "value": "1rem",
+        "role": "正文字号"
+      },
+      {
+        "name": "font-size-heading",
+        "value": "clamp(1.75rem, 4vw, 3rem)",
+        "role": "响应式标题字号"
+      },
+      {
+        "name": "line-height-body",
+        "value": "1.6",
+        "role": "正文行高"
+      },
+      {
+        "name": "line-height-heading",
+        "value": "1.2",
+        "role": "标题行高"
+      }
+    ],
+    "space_and_shape": [
+      {
+        "name": "content-max-width",
+        "value": "72rem",
+        "role": "内容最大宽度"
+      },
+      {
+        "name": "space-unit",
+        "value": "0.25rem",
+        "role": "间距阶梯基元"
+      },
+      {
+        "name": "border-width-default",
+        "value": "1px",
+        "role": "默认边框宽度"
+      },
+      {
+        "name": "radius-default",
+        "value": "0.75rem",
+        "role": "卡片与控件圆角"
+      },
+      {
+        "name": "shadow-raised",
+        "value": "0 0.5rem 1.5rem rgb(23 32 51 / 0.08)",
+        "role": "内容表面阴影"
+      }
+    ],
+    "motion": [
+      {
+        "name": "duration-normal",
+        "value": "160ms",
+        "role": "非必要短过渡的候选时长"
+      },
+      {
+        "name": "duration-reduced",
+        "value": "0ms",
+        "role": "prefers-reduced-motion 下的候选时长"
+      }
+    ]
+  },
+  "brand_baseline": {
+    "status": "exploratory-not-approved",
+    "name": "Specry",
+    "principles": [
+      "名称写作 Specry，不自行扩展全称、口号或标志含义。",
+      "视觉与文案优先呈现研究可追溯、探索边界可见，不把合成演示包装成生产发现。",
+      "候选配色、字体和图形在未知项关闭前只能标注为原型选择，不能称为官方品牌规范。"
+    ],
+    "source": [
+      {
+        "path": "docs/research/spike-15-project-site/topics/01-视觉-token-和品牌基线.md",
+        "lines": "44-48"
+      },
+      {
+        "path": "openspec/changes/spike-15-project-site/proposal.md",
+        "lines": "5"
+      }
+    ]
+  },
+  "unknowns": [
+    {
+      "id": "U-01",
+      "question": "是否已有获批准的 Specry 标志、图形资产、标准制图和留白规则。",
+      "resolution_needed": "可审查的品牌资产与明确批准记录。",
+      "source": [
+        {
+          "path": "docs/research/spike-15-project-site/topics/01-视觉-token-和品牌基线.md",
+          "lines": "54"
+        }
+      ]
+    },
+    {
+      "id": "U-02",
+      "question": "是否存在正式品牌色、语义色及浅色或深色主题要求。",
+      "resolution_needed": "品牌决定，以及实际页面对比度和状态可辨识性检查。",
+      "source": [
+        {
+          "path": "docs/research/spike-15-project-site/topics/01-视觉-token-和品牌基线.md",
+          "lines": "55"
+        }
+      ]
+    },
+    {
+      "id": "U-03",
+      "question": "中英文字体、代码字体、字重、字号阶梯与授权要求尚未确定。",
+      "resolution_needed": "字体选择、许可证检查和窄屏及宽屏实渲染观察。",
+      "source": [
+        {
+          "path": "docs/research/spike-15-project-site/topics/01-视觉-token-和品牌基线.md",
+          "lines": "56"
+        }
+      ]
+    },
+    {
+      "id": "U-04",
+      "question": "既有仓库原型的样式是否应复用，还是仅为各自实验的局部选择。",
+      "resolution_needed": "对具体来源逐项审查；重复出现的数值本身不构成品牌批准。",
+      "source": [
+        {
+          "path": "docs/research/spike-15-project-site/topics/01-视觉-token-和品牌基线.md",
+          "lines": "57"
+        }
+      ]
+    },
+    {
+      "id": "U-05",
+      "question": "目标受众对精致、品牌感知与内容密度的偏好未知。",
+      "resolution_needed": "后续真人评估；当前仓库证据不足以代替用户判断。",
+      "source": [
+        {
+          "path": "docs/research/spike-15-project-site/topics/01-视觉-token-和品牌基线.md",
+          "lines": "58"
+        }
+      ]
+    },
+    {
+      "id": "U-06",
+      "question": "候选 token 在真实页面上的对比度、缩放、焦点可见性、减少动态效果和屏幕阅读器体验尚未验证。",
+      "resolution_needed": "后续实现后的本地浏览器与辅助技术检查。",
+      "source": [
+        {
+          "path": "docs/research/spike-15-project-site/topics/01-视觉-token-和品牌基线.md",
+          "lines": "59"
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    {
+      "id": "L-01",
+      "statement": "本文件只提供静态内容数据和合成视觉候选值，没有创建页面、运行浏览器、测量对比度或进行屏幕阅读器实测。",
+      "source": [
+        {
+          "path": "docs/research/spike-15-project-site/topics/01-视觉-token-和品牌基线.md",
+          "lines": "79-85"
+        }
+      ]
+    },
+    {
+      "id": "L-02",
+      "statement": "其他 Spike 的局部样式未在本任务中审计或继承，不能自动视为本站点共享 token。",
+      "source": [
+        {
+          "path": "docs/research/spike-15-project-site/topics/01-视觉-token-和品牌基线.md",
+          "lines": "83-85"
+        }
+      ]
+    }
+  ],
+  "unverified_assumptions": [
+    {
+      "id": "A-01",
+      "statement": "假设按语义角色组织少量 token 足以支撑首个可替换原型；是否足够需由后续页面和状态覆盖情况验证。",
+      "source": [
+        {
+          "path": "docs/research/spike-15-project-site/topics/01-视觉-token-和品牌基线.md",
+          "lines": "87-89"
+        }
+      ]
+    },
+    {
+      "id": "A-02",
+      "statement": "假设系统字体栈能满足中英研究内容与代码标识的可读性；尚未经过字体回退和实际渲染验证。",
+      "source": [
+        {
+          "path": "docs/research/spike-15-project-site/topics/01-视觉-token-和品牌基线.md",
+          "lines": "90"
+        }
+      ]
+    },
+    {
+      "id": "A-03",
+      "statement": "假设研究可追溯、边界可见适合作为本 Spike 的视觉表达重点；这只是由来源契约推导的探索方向，不是用户研究结论或品牌定位批准。",
+      "source": [
+        {
+          "path": "docs/research/spike-15-project-site/topics/01-视觉-token-和品牌基线.md",
+          "lines": "91"
+        }
+      ]
+    }
+  ]
+}

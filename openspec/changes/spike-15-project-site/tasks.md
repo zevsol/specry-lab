@@ -3,7 +3,7 @@
 ## 1. 视觉 token 和品牌基线
 
 - [x] 1.1 在 docs/research/spike-15-project-site/topics/01-视觉-token-和品牌基线.md 建立“视觉 token 和品牌基线”事实和验收简报，引用本仓库来源并标明未知；验收：文件含 Source、Unknown、Acceptance。
-- [ ] 1.2 在 spikes/spike-15-project-site/site/assets/data/01-视觉-token-和品牌基线.json 建立“视觉 token 和品牌基线”的本地内容数据，并链接仓库材料；验收：python -m json.tool spikes/spike-15-project-site/site/assets/data/01-视觉-token-和品牌基线.json 可解析且每条事实有 source 字段。
+- [x] 1.2 在 spikes/spike-15-project-site/site/assets/data/01-视觉-token-和品牌基线.json 建立“视觉 token 和品牌基线”的本地内容数据，并链接仓库材料；验收：python -m json.tool spikes/spike-15-project-site/site/assets/data/01-视觉-token-和品牌基线.json 可解析且每条事实有 source 字段。
 - [ ] 1.3 在 spikes/spike-15-project-site/site/ 中为“视觉 token 和品牌基线”实现语义化页面区块或模板，复用共享导航和设计 token；验收：页面有唯一标题、主 landmark 和可见来源链接。
 - [ ] 1.4 为“视觉 token 和品牌基线”添加渐进增强交互，优先使用原生链接/表单和无依赖 JavaScript；验收：脚本关闭时核心内容仍可读，交互状态可见。
 - [ ] 1.5 为“视觉 token 和品牌基线”补充窄屏与宽屏样式，并遵守 prefers-reduced-motion；验收：CSS 无横向溢出且检查清单列出两个 viewport。
