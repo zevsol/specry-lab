@@ -131,3 +131,24 @@ python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v
 ```
 
 本任务新增 2 项回归测试后，实际结果为 JSON 校验退出码 `0`，完整套件 `Ran 13 tests`、`OK`。详细案例、观察结果、限制和未验证假设见 `docs/research/spike-07-path-linter-portability/findings/topic-01-repository-boundary.md`。
+
+## 成对编码与分隔符边界（任务 1.13）
+
+`src/topic_01_pairwise_boundaries.py` 提供独立的 `compare_path_pair(left, right)` 候选实验。`fixtures/topic-01-pairwise-boundaries.json` 固定八对合成路径，`tests/test_topic_01_pairwise_boundaries.py` 对每对的完整结果字典作精确断言：等价结果必须给出相同的左右 canonical 字符串；拒绝结果必须给出 `canonical_mismatch` 或带成员、Python 字符串偏移和完整消息的稳定转换诊断。
+
+| 边界 | 等价对 | 拒绝对 |
+| --- | --- | --- |
+| percent-encoding | UTF-8 `%C3%A9` 与原始 `é` | 畸形 `%`、无效 UTF-8、编码路径分隔符 |
+| Unicode normalization | NFC `é` 与 NFD `e` + 组合 acute accent | NFC 下仍不同的兼容字符 `①` 与 `1` |
+| mixed separator | 统一 `\` 与统一 `/` | 单一路径内混用 `\` 和 `/` |
+
+本实验严格按 UTF-8 解码 percent-encoding，拒绝用编码引入 `/` 或 `\`，使用 NFC，并把只含反斜杠的路径转换为 `/` 分段。`reject / canonical_mismatch` 只表示该对路径不等价，不是单路径无效或仓库越界裁决；`equivalent` 也不表示真实文件系统身份或安全允许。
+
+从仓库根目录运行：
+
+```sh
+python -m json.tool spikes/spike-07-path-linter-portability/fixtures/topic-01-pairwise-boundaries.json > /dev/null
+python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v
+```
+
+本任务实际结果为 JSON 校验退出码 `0`，完整套件 `Ran 15 tests in 0.103s`、`OK`；耗时仅为本次观察。详细输入、实测结果、限制和未验证假设见 `docs/research/spike-07-path-linter-portability/findings/topic-01-pairwise-boundaries.md`。这些规则仍是可替换的 Phase-0 实验，不是已批准的 Specry 架构或生产 API。
