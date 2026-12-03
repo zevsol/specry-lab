@@ -11,7 +11,7 @@
 - [x] 1.7 增加“首次创建项目流程”至少两个边界值的合成案例并实现预期处理；运行 python -m unittest discover -s spikes/spike-14-ux-validation-kit/tests -v，验收：空值、上限或 Unicode 等边界由测试明确断言。
 - [x] 1.8 在 docs/research/spike-14-ux-validation-kit/comparisons/首次创建项目流程.md 用同一组固定合成输入比较两种处理策略；验收：表格列出输入、观察、取舍和结论限制，且本地命令可重放。
 - [x] 1.9 在 spikes/spike-14-ux-validation-kit/benchmarks/bench_首次创建项目流程.py 建立可重复规模阶梯并记录“首次创建项目流程”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
-- [ ] 1.10 在 docs/research/spike-14-ux-validation-kit/findings/首次创建项目流程.md 总结“首次创建项目流程”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-14-ux-validation-kit/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
+- [x] 1.10 在 docs/research/spike-14-ux-validation-kit/findings/首次创建项目流程.md 总结“首次创建项目流程”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-14-ux-validation-kit/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
 - [ ] 1.11 为该 UX 主题补充可执行任务卡和观察字段，不填写虚构用户结果；验收：docs/research/spike-14-ux-validation-kit/evaluation/topic-01-script.md 明确目标、步骤、观察点。
 - [ ] 1.12 组合该主题与相邻关键流程，写出恢复/返回路径原型；验收：spikes/spike-14-ux-validation-kit/prototypes/topic-01.html 每个状态都有可见入口。
