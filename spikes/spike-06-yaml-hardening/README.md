@@ -505,3 +505,43 @@ python -m unittest discover -s spikes/spike-06-yaml-hardening/tests -v
 ### 未验证假设
 
 - 收集全部额外文档诊断、精确英文措辞及排序键是否适合长期使用尚未验证；诊断数量上限和编辑器跳转体验仍需独立决策。
+
+## 多文档分隔符语义：mutation corpus（任务 3.11）
+
+`fixtures/mutations/topic-03.json` 是由 `src/mutation_topic_03.py` 生成的本地合成 corpus。生成器每次创建局部 `random.Random(60311)`，从 `多文档分隔符语义-valid.json` 派生 12 个定序变体，以下四种算子各出现三次：
+
+- `additional-document`：追加一个非空 mapping 文档，期望在第二个 `---` 的 `7:1` 返回一项 `multiple-documents`，路径为 `documents[1]`。
+- `multiple-additional-documents`：追加两个非空 mapping 文档，期望按源码顺序在 `7:1`、`10:1` 返回 `documents[1]`、`documents[2]` 两项诊断。
+- `block-scalar-marker-control`：在原字面块标量中增加一行缩进的 `---` 或 `...`；期望接受、保留更新后的完整块标量文本且无诊断。
+- `implicit-start-control`：移除基线开头唯一的显式 `---`；期望接受同一个 mapping，块标量内容不变。
+
+每项包含稳定 `id`、`mutation`、`source`、内嵌 `yaml` 和 `expected`；`expected` 固定完整文档或 `null`，以及精确诊断码、路径、消息、逻辑来源和 1 基行列。corpus 顶层记录实验性 `schema`、主题、种子和基线路径。JSON 使用 UTF-8、排序后的对象 key、两空格缩进和末尾换行，不写时间戳或耗时。
+
+### 本地生成与验证
+
+在仓库根目录运行：
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python spikes/spike-06-yaml-hardening/src/mutation_topic_03.py
+python -m json.tool spikes/spike-06-yaml-hardening/fixtures/mutations/topic-03.json
+PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s spikes/spike-06-yaml-hardening/tests -v
+```
+
+第一条命令可连续执行以重建同一文件。`tests/test_mutation_topic_03.py` 比较两次独立构建与已写入 corpus，检查各算子恰好出现三次，并把 12 项分别交给多文档原型重放两次，断言完整结果及格式化诊断一致。
+
+### 观察结果
+
+- 任务 3.11 于 2026-12-03 实际连续执行两次生成命令，两次均为 7634 字节，逐字节比较相等，SHA-256 均为 `133ef3fcca681f7c79ccd47fa5b780fa58d1e183cc61d6f0fdc0d6b9ef15a1f3`。
+- 实际运行 `python -m json.tool`，生成文件解析成功；完整单元测试 discovery 结果为 `Ran 63 tests in 2.069s`、`OK`，新增两项测试通过，12 个变体的期望结果均与当前原型一致。
+- 所有输入均由本地有效夹具派生，没有调用外部模型、付费 API 或公网服务。
+
+### 限制
+
+- 本 corpus 只从一个小型单文档基线追加非空 mapping、修改字面块标量或移除首个显式起始标记；不覆盖空文档、连续分隔符、显式 `...`、YAML 指令、CRLF、非法 YAML 或真实项目分布。
+- 固定种子和两次逐字节比较只证明当前生成器、基线夹具及本地命令的可重复性，不构成跨 Python 版本或未来修改后的兼容性保证。
+- 63 项测试通过只覆盖当前 Spike 的固定合成输入，不代表生产多文档策略、诊断上限、性能或资源安全结论。
+
+### 未验证假设
+
+- 四种算子、种子 `60311`、corpus 字段和期望值形状只是可替换实验选择，尚未验证为长期 fuzzing 契约或稳定 Schema。
+- 当前变体对真实项目缺陷的覆盖率及长期诊断语义仍未验证；本任务不批准 Specry 生产 API、多文档产品策略或架构。
