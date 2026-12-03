@@ -123,3 +123,24 @@ python -m json.tool spikes/spike-13-unit-identity-migration/fixtures/稳定-id-�
 - 本原型满足有效夹具不代表 Specry 已采用该身份模型，也不证明真实系统会保留原始 ID。
 - 错误码、点分位置、英文消息和排序规则能否直接服务真实调用方尚未验证；它们只是便于本 Spike 复核的实验接口。
 - 64 是否应成为真实系统上限，以及 Unicode 原始 ID 在派生前是否应归一化，均是未决产品问题，本任务不作选择。
+
+## 任务 1.11：固定种子操作序列
+
+`fixtures/mutations/topic-01.json` 是由 `src/topic_01_mutations.py` 生成的本地合成夹具，固定种子为 `130111`，共 12 步，`rename`、`move`、`import` 各 4 步。它只描述操作及其合成字段，不执行迁移，也不定义 Specry 生产 API。
+
+所有操作都以 `unit_id="search"` 为实验控制条件；`unit.identifier` 复用该原始 ID 的 12 位派生结果 `241932906782`。`rename` 记录 `from_display_name` 与 `to_display_name`，`move` 记录 `from_scope` 与 `to_scope`，且前后状态相连、目标不与来源相同。`import` 记录合成的 `source_project`、源和目标 unit ID，以及导入时的目标显示名和范围；本任务没有实现或验证真实导入行为。
+
+生成器用 SHA-256 对 `topic-01-v1|seed|sequence|stream` 计数器输入派生候选索引，不依赖随机模块、时间戳或进程哈希随机化。JSON 使用 UTF-8、两个空格缩进、排序键及单个末尾 LF。操作类型按固定周期排列，种子只选择操作数；这只是便于复核的 Spike 局部规则。
+
+在仓库根目录可用 Bash 逐字节比较两个独立生成结果，并比较第三次生成结果与已保存夹具：
+
+```bash
+cmp \
+  <(PYTHONDONTWRITEBYTECODE=1 python spikes/spike-13-unit-identity-migration/src/topic_01_mutations.py) \
+  <(PYTHONDONTWRITEBYTECODE=1 python spikes/spike-13-unit-identity-migration/src/topic_01_mutations.py) &&
+cmp \
+  <(PYTHONDONTWRITEBYTECODE=1 python spikes/spike-13-unit-identity-migration/src/topic_01_mutations.py) \
+  spikes/spike-13-unit-identity-migration/fixtures/mutations/topic-01.json
+```
+
+两条 `cmp` 均无输出且退出码为 0 时表示完全一致。`tests/test_topic_01_mutations.py` 还在不同 `PYTHONHASHSEED` 下运行两个独立进程，并断言操作覆盖、受控 ID、连续状态及非空操作边界。详细结果和结论边界见 `docs/research/spike-13-unit-identity-migration/findings/topic-01-mutations.md`。

@@ -13,7 +13,7 @@
 - [x] 1.9 在 spikes/spike-13-unit-identity-migration/benchmarks/bench_稳定_id_不变量.py 建立可重复规模阶梯并记录“稳定 ID 不变量”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [x] 1.10 在 docs/research/spike-13-unit-identity-migration/findings/稳定-id-不变量.md 总结“稳定 ID 不变量”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
-- [ ] 1.11 为该身份场景生成固定种子的 rename/move/import 操作序列；验收：spikes/spike-13-unit-identity-migration/fixtures/mutations/topic-01.json 重复生成完全一致。
+- [x] 1.11 为该身份场景生成固定种子的 rename/move/import 操作序列；验收：spikes/spike-13-unit-identity-migration/fixtures/mutations/topic-01.json 重复生成完全一致。
 - [ ] 1.12 组合该主题与 alias/reference 更新，新增身份连续性测试；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：重命名后引用目标仍唯一。
 - [ ] 1.13 加入 merge collision、tombstone restore 和历史 alias 冲突边界；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：冲突结果与设计表一致。
 - [ ] 1.14 在 docs/research/spike-13-unit-identity-migration/comparisons/topic-01-identity-matrix.md 比较 ID、路径和 alias 策略；验收：每项取舍有合成用例支持。

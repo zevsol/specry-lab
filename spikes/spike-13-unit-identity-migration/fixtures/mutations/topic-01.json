@@ -1,0 +1,118 @@
+{
+  "description": "固定种子的本地合成 rename/move/import 操作序列；只描述操作，不执行迁移。",
+  "fixture_id": "topic-01",
+  "generator": {
+    "algorithm": "sha256(topic-01-v1|seed|sequence|stream)",
+    "operation_count": 12,
+    "seed": 130111
+  },
+  "operations": [
+    {
+      "from_display_name": "Search",
+      "kind": "rename",
+      "sequence": 1,
+      "to_display_name": "Locate",
+      "unit_id": "search"
+    },
+    {
+      "from_scope": "inbox",
+      "kind": "move",
+      "sequence": 2,
+      "to_scope": "archive",
+      "unit_id": "search"
+    },
+    {
+      "kind": "import",
+      "sequence": 3,
+      "source_project": "synthetic-import-gamma",
+      "source_unit_id": "search",
+      "target_display_name": "Locate",
+      "target_project": "spike-13-local",
+      "target_scope": "archive",
+      "target_unit_id": "search",
+      "unit_id": "search"
+    },
+    {
+      "from_display_name": "Locate",
+      "kind": "rename",
+      "sequence": 4,
+      "to_display_name": "Finder",
+      "unit_id": "search"
+    },
+    {
+      "from_scope": "archive",
+      "kind": "move",
+      "sequence": 5,
+      "to_scope": "inbox",
+      "unit_id": "search"
+    },
+    {
+      "kind": "import",
+      "sequence": 6,
+      "source_project": "synthetic-import-alpha",
+      "source_unit_id": "search",
+      "target_display_name": "Finder",
+      "target_project": "spike-13-local",
+      "target_scope": "inbox",
+      "target_unit_id": "search",
+      "unit_id": "search"
+    },
+    {
+      "from_display_name": "Finder",
+      "kind": "rename",
+      "sequence": 7,
+      "to_display_name": "Lookup",
+      "unit_id": "search"
+    },
+    {
+      "from_scope": "inbox",
+      "kind": "move",
+      "sequence": 8,
+      "to_scope": "projects/beta",
+      "unit_id": "search"
+    },
+    {
+      "kind": "import",
+      "sequence": 9,
+      "source_project": "synthetic-import-delta",
+      "source_unit_id": "search",
+      "target_display_name": "Lookup",
+      "target_project": "spike-13-local",
+      "target_scope": "projects/beta",
+      "target_unit_id": "search",
+      "unit_id": "search"
+    },
+    {
+      "from_display_name": "Lookup",
+      "kind": "rename",
+      "sequence": 10,
+      "to_display_name": "Search",
+      "unit_id": "search"
+    },
+    {
+      "from_scope": "projects/beta",
+      "kind": "move",
+      "sequence": 11,
+      "to_scope": "projects/alpha",
+      "unit_id": "search"
+    },
+    {
+      "kind": "import",
+      "sequence": 12,
+      "source_project": "synthetic-import-beta",
+      "source_unit_id": "search",
+      "target_display_name": "Search",
+      "target_project": "spike-13-local",
+      "target_scope": "projects/alpha",
+      "target_unit_id": "search",
+      "unit_id": "search"
+    }
+  ],
+  "schema_version": 1,
+  "unit": {
+    "id": "search",
+    "identifier": "241932906782",
+    "initial_display_name": "Search",
+    "initial_scope": "inbox"
+  }
+}
