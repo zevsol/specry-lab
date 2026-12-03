@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "path_syntax": "mixed-separator-lexical",
+  "cases": [
+    {
+      "id": "nul-character-rejected",
+      "path": "docs\\draft/\u0000guide.md",
+      "invalid_field": "path",
+      "expected_rejection_reason": "path 包含 NUL（U+0000），违反 mixed-separator-lexical 输入必须是非空且不含 NUL 的字符串的约束。"
+    }
+  ]
+}

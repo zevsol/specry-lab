@@ -1,6 +1,6 @@
 # Spike-07：路径检查器可移植性
 
-本目录包含可替换的 Phase-0 合成实验材料，不代表已批准的 Specry 架构、生产 API 或仓库安全策略。当前包含“POSIX dot segment 归一化”的有效/无效输入夹具与候选归一化实现、“Windows drive 与根目录语义”的有效/无效输入夹具、“UNC 网络路径识别”的有效/无效输入夹具，以及“混合斜杠规范化”的有效输入夹具。
+本目录包含可替换的 Phase-0 合成实验材料，不代表已批准的 Specry 架构、生产 API 或仓库安全策略。当前包含“POSIX dot segment 归一化”的有效/无效输入夹具与候选归一化实现、“Windows drive 与根目录语义”的有效/无效输入夹具、“UNC 网络路径识别”的有效/无效输入夹具，以及“混合斜杠规范化”的有效/无效输入夹具。
 
 ## 混合斜杠规范化有效夹具（任务 4.2）
 
@@ -44,6 +44,35 @@ python -m json.tool spikes/spike-07-path-linter-portability/fixtures/混合斜�
 ```
 
 该命令只验证 JSON 语法，不验证候选规范化行为。
+
+## 混合斜杠规范化无效夹具（任务 4.5）
+
+`fixtures/混合斜杠规范化-invalid.json` 收录一个本地合成的明确无效输入。唯一无效字段是 `cases[0].path`，并由 `cases[0].invalid_field = "path"` 明确指出。该非空字符串同时包含正斜杠、反斜杠和一个 NUL（`U+0000`）；其中 NUL 违反 `mixed-separator-lexical` 候选输入必须是非空且不含 NUL 的字符串这一约束。
+
+本夹具复用有效夹具的 `schema_version`、`path_syntax`、`cases[].id` 和 `cases[].path`，并增加以下字段：
+
+| 字段 | 含义 |
+| --- | --- |
+| `cases[].invalid_field` | 相对当前案例对象的无效字段路径；本例为 `path`，对应 `cases[0].path`。 |
+| `cases[].expected_rejection_reason` | 预期拒绝原因；本例明确指出 `path` 含 NUL（`U+0000`），因而不符合候选输入约束。 |
+
+### 观察结果
+
+从仓库根目录实际运行下方 JSON 校验命令，退出码为 `0` 并输出格式化 JSON。该结果只证明夹具语法可解析，不是当前规范化实现对无效输入的拒绝观察。
+
+### 限制
+
+`expected_rejection_reason` 是依据候选输入契约记录的预期，不是稳定诊断码、错误位置或当前 `normalize_mixed_separators` 的实测输出。本任务不修改规范化实现或行为测试；JSON 语法解析不验证该预期拒绝原因，也不访问文件系统或网络。
+
+### 未验证假设
+
+把 NUL 排除在输入域之外来自本 Spike 的候选契约。真实调用方是否需要该限制、应由哪一层执行拒绝，以及相应诊断形式均未验证；本夹具不构成已批准的 Specry 架构、生产 API 或安全政策。
+
+### 本地验证
+
+```sh
+python -m json.tool spikes/spike-07-path-linter-portability/fixtures/混合斜杠规范化-invalid.json
+```
 
 ## UNC 网络路径识别有效夹具（任务 3.2）
 
