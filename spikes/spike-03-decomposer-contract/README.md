@@ -14,10 +14,22 @@ All records and external reference IDs are synthetic. The expected diagnostics a
 
 `validator.py` exposes `validate_document(document)`, which returns a list of `code`/`path`/`message` diagnostics without modifying the input. It checks the documented structural subset, stage references, task dependencies, acceptance assertions, and the distinction between confirmed decisions and pending assumptions/questions. It is not a general JSON Schema implementation or an approved Specry API.
 
+## Experimental CLI
+
+Run the CLI from the repository root with one JSON file path:
+
+```sh
+python spikes/spike-03-decomposer-contract/cli.py spikes/spike-03-decomposer-contract/fixtures/valid/multi-phase.json
+```
+
+The CLI writes a two-space-indented `{"diagnostics": [...]}` JSON object to stdout, preserves the validator's diagnostic order, and uses exit code `0` for no diagnostics, `1` for contract diagnostics, and `2` for argument, read, or JSON parse errors. Input failures use the same JSON envelope. These conventions are local to this replaceable Spike.
+
+`fixtures/cli/` contains a synthetic multi-diagnostic fixture with its exact output oracle and a malformed JSON input. They are separate from the four single-fault fixtures above.
+
 Run the tests from the repository root:
 
 ```sh
-python -I -m unittest discover -s spikes/spike-03-decomposer-contract/tests -v
+python -m unittest discover -s spikes/spike-03-decomposer-contract/tests -v
 ```
 
-The tests compare every invalid fixture with its complete diagnostic oracle, verify that a pending assumption remains pending and unchanged, and cover an absent assertions field plus a valid forward task dependency. No CLI or external service is involved.
+The tests compare every single-fault invalid fixture with its complete diagnostic oracle, verify that a pending assumption remains pending and unchanged, and cover an absent assertions field plus a valid forward task dependency. CLI subprocess tests cover valid/invalid exit codes, exact JSON output, repeated multi-diagnostic output order, malformed JSON, missing files, and wrong argument counts. No external service is involved.
