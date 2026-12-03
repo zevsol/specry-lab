@@ -41,3 +41,33 @@ python -m json.tool spikes/spike-09-runner-reliability/fixtures/runner-状态转
 ### 未验证假设
 
 单一纯数据转换器能否同时满足 CLI 与 HTTP adapter，以及五个候选事件是否足以表达后续失败和重试路径，均尚未验证。
+
+## runner 状态转换表：无效夹具
+
+夹具：`fixtures/runner-状态转换表-invalid.json`。它使用本地合成数据固定一个未知事件反例，处理时不需要时钟、随机数、网络或外部模型。
+
+### 无效字段与预期拒绝原因
+
+| 无效字段 | 无效值 | 预期拒绝原因 |
+| --- | --- | --- |
+| `input.event` | `restart` | 该值不在候选事件集合 `dispatch`、`succeed`、`fail`、`cancel`、`timeout` 中；处理器必须拒绝该输入，且不得将其视为合法状态转换。 |
+
+夹具的 `expected_rejection.field`、`expected_rejection.invalid_value` 和 `expected_rejection.reason` 分别记录上述字段、值和原因。这些字段是夹具元数据，不是转换器输入。
+
+### 本地验收
+
+```sh
+python -m json.tool spikes/spike-09-runner-reliability/fixtures/runner-状态转换表-invalid.json
+```
+
+### 观察范围
+
+该反例来自候选事件集合的静态对照，不是对既有或生产 runner 拒绝行为的观察。
+
+### 限制
+
+本任务仅新增无效夹具与说明，不改变处理器行为，也不预定后续任务的稳定诊断码、错误位置格式或诊断排序。JSON 可解析不代表处理器已经实现预期拒绝行为。
+
+### 未验证假设
+
+后续处理器能否以结构化诊断拒绝未知事件，以及该拒绝如何映射到 CLI 与 HTTP adapter，均尚未验证。
