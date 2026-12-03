@@ -1,0 +1,55 @@
+name: Qoder Worker 02 - Path Linter
+
+on:
+  workflow_dispatch:
+    inputs:
+      max_tasks:
+        description: "Maximum tasks in this run; 0 drains this worker queue"
+        required: false
+        type: number
+        default: 0
+      start_pool_slot:
+        description: "First credential slot in this worker's pool (1-5)"
+        required: false
+        type: number
+        default: 1
+
+concurrency:
+  group: qoder-${{ github.workflow }}
+  cancel-in-progress: false
+  queue: max
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+jobs:
+  run-worker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - name: Checkout main work queue
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Run assigned Qoder worker
+        uses: ./.github/actions/qoder-worker
+        with:
+          worker-id: "02"
+          change-name: spike-02-path-linter
+          work-branch: feat/qoder-worker-02-path-linter
+          workflow-file: qoder-spike-02-path-linter.yml
+          research-path: docs/research/spike-02-path-linter
+          spike-path: spikes/spike-02-path-linter
+          pr-title: "[Specry SPIKE-02] semantic path linter"
+          max-tasks: ${{ inputs.max_tasks }}
+          start-pool-slot: ${{ inputs.start_pool_slot }}
+          gh-token: ${{ secrets.GITHUB_TOKEN }}
+          qoder-token-1: ${{ secrets.QODER_TOKEN_6 }}
+          qoder-token-2: ${{ secrets.QODER_TOKEN_7 }}
+          qoder-token-3: ${{ secrets.QODER_TOKEN_8 }}
+          qoder-token-4: ${{ secrets.QODER_TOKEN_9 }}
+          qoder-token-5: ${{ secrets.QODER_TOKEN_10 }}
