@@ -1,0 +1,54 @@
+{
+  "cases": [
+    {
+      "name": "flat-crlf-z-a",
+      "equivalence_group": "flat-equivalent",
+      "source": "z: 2\r\na: 雪\r\n",
+      "expected": {
+        "preserve_order": "z: 2\na: 雪\n",
+        "sorted_keys": "a: 雪\nz: 2\n"
+      }
+    },
+    {
+      "name": "flat-lf-a-z",
+      "equivalence_group": "flat-equivalent",
+      "source": "a: 雪\nz: 2\n",
+      "expected": {
+        "preserve_order": "a: 雪\nz: 2\n",
+        "sorted_keys": "a: 雪\nz: 2\n"
+      }
+    },
+    {
+      "name": "nested-sequence",
+      "source": "root:\n  - z: 1\n    a: 2\n  - z: 3\n    a: 4\nlast: true\n",
+      "expected": {
+        "preserve_order": "root:\n- z: 1\n  a: 2\n- z: 3\n  a: 4\nlast: true\n",
+        "sorted_keys": "last: true\nroot:\n- a: 2\n  z: 1\n- a: 4\n  z: 3\n"
+      }
+    },
+    {
+      "name": "comment-and-scalar-styles",
+      "source": "# 作者注释\nz: '2'\na: \"雪\"\n",
+      "expected": {
+        "preserve_order": "z: '2'\na: 雪\n",
+        "sorted_keys": "a: 雪\nz: '2'\n"
+      }
+    },
+    {
+      "name": "empty-value",
+      "source": "empty:\n",
+      "expected": {
+        "preserve_order": "empty: null\n",
+        "sorted_keys": "empty: null\n"
+      }
+    },
+    {
+      "name": "unicode-codepoints",
+      "source": "z: \"😀\"\na: \"é\"\n",
+      "expected": {
+        "preserve_order": "z: 😀\na: é\n",
+        "sorted_keys": "a: é\nz: 😀\n"
+      }
+    }
+  ]
+}
