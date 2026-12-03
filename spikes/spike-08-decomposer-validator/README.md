@@ -282,3 +282,17 @@ python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v
 ```
 
 2026-12-03 实际运行结果为 **`Ran 60 tests in 1.043s`**、**`OK`**，无失败或跳过；新增 4 项和既有 56 项均通过。观察、限制和未验证假设见 `docs/research/spike-08-decomposer-validator/topics/嵌套必填字段.md` 的任务 2.12 一节。本任务仍是可替换 Phase-0 实验，不构成 Specry 生产契约或架构批准。
+
+## 任务 2.13：深度、数组长度与多错误聚合边界组合
+
+`tests/test_topic_02_boundary_combinations.py` 为任务 2.12 的组合入口增加两项回归：一项覆盖断言数组长度 0、1、257 及根字段反转插入顺序；另一项把高于 Python 递归上限 25 层的嵌套 `expected` 值、257 个无效断言、缺失字段和多个悬空引用放在同一输入中。后者逐项断言 261 条完整诊断，并要求重复调用及根字段反转后的结果完全一致。深链由迭代构造，测试不调用 JSON 编解码或递归深拷贝。
+
+从仓库根目录运行：
+
+```bash
+python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v
+```
+
+2026-12-03 实际运行结果为 **`Ran 62 tests in 1.249s`**、**`OK`**，无失败或跳过；新增 2 项和既有 60 项均通过。本组合未观察到递归崩溃，聚合诊断顺序稳定，现有组合实现无需修改。
+
+这些观察只适用于已解析的本地合成值和当前隔离原型。长度 0 返回零诊断不代表满足 Schema 的 `assertions.minItems: 1`；深度结果不覆盖 JSON 解析、深层已知字段遍历或循环引用；257 不是声明的长度上限，当前顺序也不是跨主题全局排序协议。详细方法、观察结果、限制和未验证假设见 `docs/research/spike-08-decomposer-validator/topics/嵌套必填字段.md` 的任务 2.13 一节。本任务不构成 Specry 生产契约或架构批准。

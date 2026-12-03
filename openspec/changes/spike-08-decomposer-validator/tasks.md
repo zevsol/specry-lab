@@ -36,7 +36,7 @@
 
 - [x] 2.11 为该主题生成固定种子的 JSON mutation corpus，覆盖字段缺失/额外字段/类型改变；验收：spikes/spike-08-decomposer-validator/fixtures/mutations/topic-02.json 可重复生成。
 - [x] 2.12 组合该主题与引用/依赖图约束，新增 cross-field 回归测试；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：错误路径能指向触发字段。
-- [ ] 2.13 加入深度、数组长度和多错误聚合的边界组合；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：无递归崩溃且诊断顺序稳定。
+- [x] 2.13 加入深度、数组长度和多错误聚合的边界组合；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：无递归崩溃且诊断顺序稳定。
 - [ ] 2.14 在 docs/research/spike-08-decomposer-validator/comparisons/topic-02-schema-parity.md 比较 JSON Schema 与手写 validator；验收：有效和无效样例逐项对应。
 - [ ] 2.15 在 spikes/spike-08-decomposer-validator/benchmarks/topic-02-scale.py 对 10、100、1000 个 unit 执行校验；验收：记录耗时和诊断数量，不虚构 SLA。
 - [ ] 2.16 加入错误码、行列定位及 CLI exit code 的联合回归；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：相同错误在 JSON 与文本输出保持同一分类。
