@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "repository_root": "/synthetic/work/repo",
+  "cases": [
+    {
+      "id": "allow-repository-root",
+      "candidate": "/synthetic/work/repo/%2E",
+      "expected": {
+        "decision": "allow",
+        "reason": "within_repository_root",
+        "normalized_relative": "."
+      }
+    },
+    {
+      "id": "allow-dot-segments-staying-inside",
+      "candidate": "/synthetic/work/repo/docs/%2E/draft/%2E%2E/guide.md",
+      "expected": {
+        "decision": "allow",
+        "reason": "within_repository_root",
+        "normalized_relative": "docs/guide.md"
+      }
+    },
+    {
+      "id": "allow-similar-prefix-directory-inside-root",
+      "candidate": "/synthetic/work/repo/%72epo-other/%2E/guide.md",
+      "expected": {
+        "decision": "allow",
+        "reason": "within_repository_root",
+        "normalized_relative": "repo-other/guide.md"
+      }
+    },
+    {
+      "id": "reject-leading-parent-escape",
+      "candidate": "/synthetic/work/repo/%2E%2E/outside.md",
+      "expected": {
+        "decision": "reject",
+        "reason": "parent_directory_escape",
+        "normalized_relative": "../outside.md"
+      }
+    },
+    {
+      "id": "reject-parent-escape-after-normal-segments",
+      "candidate": "/synthetic/work/repo/docs/%2E%2E/%2E%2E/outside.md",
+      "expected": {
+        "decision": "reject",
+        "reason": "parent_directory_escape",
+        "normalized_relative": "../outside.md"
+      }
+    },
+    {
+      "id": "reject-similar-prefix-sibling",
+      "candidate": "/synthetic/work/repo%2Dother/secret.md",
+      "expected": {
+        "decision": "reject",
+        "reason": "outside_repository_root",
+        "normalized_relative": null
+      }
+    },
+    {
+      "id": "reject-parent-escape-before-apparent-reentry",
+      "candidate": "/synthetic/work/repo/%2E%2E/repo/docs.md",
+      "expected": {
+        "decision": "reject",
+        "reason": "parent_directory_escape",
+        "normalized_relative": "../repo/docs.md"
+      }
+    }
+  ]
+}
