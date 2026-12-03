@@ -17,7 +17,7 @@
 - [x] 1.12 组合该主题与另一已合并 Spike 的契约，新增一条 cross-spike 纵向路径；验收：docs/research/spike-10-integration-evidence/scenarios/topic-01-handoff.md 列出输入、输出和失败边界。
 - [x] 1.13 建立对该主题的反例/证据缺口清单；验收：每个缺口都标记为已知、假设或待验证且引用仓库路径。
 - [x] 1.14 在 docs/research/spike-10-integration-evidence/comparisons/topic-01-options.md 比较至少两种交接方案；验收：用同一组真实仓库证据和合成案例评分，不宣称已批准决策。
-- [ ] 1.15 为该主题增加本地引用完整性检查脚本；运行脚本，验收：所有仓库相对路径存在，外部链接不作为事实依据。
+- [x] 1.15 为该主题增加本地引用完整性检查脚本；运行脚本，验收：所有仓库相对路径存在，外部链接不作为事实依据。
 - [ ] 1.16 审查该主题是否隐含外部网络、凭据或用户数据需求；验收：在材料中逐项记录离线替代和剩余风险。
 - [ ] 1.17 新增一个覆盖至少两个 Spike 的 failure-recovery trace；验收：docs/research/spike-10-integration-evidence/scenarios/topic-01-recovery.md 含可重复步骤和责任边界。
 - [ ] 1.18 在 docs/research/spike-10-integration-evidence/findings/topic-01-closure.md 更新证据矩阵与决策顺序；验收：来源完整、未决问题仍明确且无架构批准暗示。
