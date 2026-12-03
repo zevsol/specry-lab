@@ -28,4 +28,4 @@
 
 ## 6. 研究报告
 
-- [ ] 6.1 创建 `docs/research/minimal-unit-study.md`，公开生成参数、三套规则、分情境冲突/检索数据、失败样例与指标局限，避免输出单一全局工作单元或编号结论。验收：`python -m unittest discover -s spikes/unit-indexing/tests -v`；`python -c "from pathlib import Path; s=Path('docs/research/minimal-unit-study.md').read_text(encoding='utf-8'); assert all(h in s for h in ('样本与参数','候选最小单元','层级顺序号','语义路径','不透明 ID','冲突率','候选扫描','分情境结果','局限','暂定结论'))"`
+- [x] 6.1 创建 `docs/research/minimal-unit-study.md`，公开生成参数、三套规则、分情境冲突/检索数据、失败样例与指标局限，避免输出单一全局工作单元或编号结论。验收：`python -m unittest discover -s spikes/unit-indexing/tests -v`；`python -c "from pathlib import Path; s=Path('docs/research/minimal-unit-study.md').read_text(encoding='utf-8'); assert all(h in s for h in ('样本与参数','候选最小单元','层级顺序号','语义路径','不透明 ID','冲突率','候选扫描','分情境结果','局限','暂定结论'))"`
