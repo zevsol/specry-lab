@@ -171,3 +171,32 @@ expected = "a: 雪\nz: 2\n"
 - 假设“显式结构差异列表 + 键碰撞拒绝”足以防止本组合成案例中的语义差异被静默丢弃；它是否满足真实工具链的错误恢复和呈现需求尚未验证。
 - 假设 JSON object key 字符串化应作为差异报告而不是静默规范化；长期契约应选择允许转换、保留扩展类型还是拒绝所有非字符串 key，仍待独立决策。
 - 假设 fenced JSON 是后续比较有用的 Markdown 对照基线；其必要性和可接受的信息损失均未裁决。本实验不批准 Specry 架构、生产 API、格式转换协议或诊断 schema。
+
+## 任务 1.16：损坏输入与错误链接恢复前置校验
+
+本节只记录任务 1.16 的本地合成实验。命名夹具为 `spikes/spike-12-dataflow-roundtrip/fixtures/yaml-roundtrip-recovery.json`，候选前置校验为 `spikes/spike-12-dataflow-roundtrip/src/yaml_roundtrip_recovery.py`，测试为 `spikes/spike-12-dataflow-roundtrip/tests/test_yaml_roundtrip_recovery.py`。`recover_round_trip()` 接收内存字节，先执行 UTF-8 解码和 YAML 节点校验，再交给现有多格式往返原型；没有文件上传、远程解析或外部模型步骤。
+
+### 观察结果（合成实验）
+
+| 案例 | 合成缺陷 | 精确稳定分类与位置 | 拒绝行为 |
+| --- | --- | --- | --- |
+| `corrupted-encoding` | 有效 YAML 字节前加入 `0xff`。 | `invalid-utf8`，路径 `$`，消息报告零起始字节偏移 `0`。 | 不解码为替换字符，不进入往返转换。 |
+| `duplicate-key` | `nodes[0]` 中重复声明 `id`，后值 `alias` 会覆盖 `source`。 | `duplicate-key`，路径 `$["nodes"][0]`，位置 `3:3`。 | 不采用 PyYAML 默认的后值覆盖结果。 |
+| `wrong-link` | `links[0].target` 指向不存在的节点 ID `missing`。 | `missing-link-target`，路径 `$["links"][0]["target"]`，位置 `6:11`。 | 不返回含悬空引用的部分往返结果。 |
+
+- 每个无效案例都精确断言 `code`、`path`、`message`、`line` 和 `column`；同一内存输入连续调用两次，诊断元组和异常字符串完全相等。诊断排序沿用本地 `Diagnostic`/`CanonicalizationError` 的确定性排序。
+- 三个无效案例及有效对照都在调用期间禁止 `socket.socket.connect` 和 `connect_ex`；输入字节的快照在调用前后相同。有效 `valid-local-control` 仍完成本地 YAML→JSON→Markdown→YAML 往返，解析后数据等于夹具预言，`differences` 为空，重复结果相等。
+- 2026-12-03 从仓库根目录运行 `python -m unittest discover -s spikes/spike-12-dataflow-roundtrip/tests -v`，实际执行 **34 项测试**，结果为 **`OK`**；其中 4 项属于本任务。测试和夹具均为本地合成数据，未调用外部模型、付费 API 或公网服务。
+
+### 限制
+
+- 当前候选行为是**拒绝整个无效输入并提供诊断**，不是自动修复、容错解码、重复 key 合并或部分图恢复；测试没有证明这些其他恢复策略可行。
+- 样本只覆盖起始位置的非法 UTF-8 字节、一个嵌套字符串 key 重复和一个缺失 target；没有覆盖所有编码损坏位置、非标量或复杂 key、缺失 source、多个错误同时出现、跨文件引用或真实项目分布。
+- 错误链接检查仅针对本夹具的 `nodes[].id` 与 `links[].source/target` 结构。它不构成任务 1.17 所需的跨格式 unit ID、node ID 与 source link 一致性证据。
+- socket 拦截和字节快照只约束被测调用的网络入口与内存输入不变性，不是通用安全沙箱，也不证明其他代码或解析器没有副作用。精确行列对应当前本地 Python/PyYAML 环境。
+
+### 未验证假设
+
+- 假设这三个诊断码和字段足以支持本轮可重复比较；真实恢复界面是否需要其他严重级别、修复建议或多诊断聚合尚未验证。
+- 假设在往返前拒绝重复 key 和悬空链接比静默覆盖或输出部分结果更适合本实验；长期交互与恢复契约仍待独立决策。
+- 尚未验证不同 Python/PyYAML 版本、其他 YAML 解析器或真实 authoring 数据上的诊断位置和分类一致性。本实验不批准 Specry 架构、生产 API、诊断 schema 或恢复策略。
