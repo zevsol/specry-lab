@@ -1,4 +1,19 @@
+MAX_PATH_CODE_POINTS = 4096
+
+
+def _validate_path_bounds(path: str) -> None:
+    path_length = len(path)
+    if path_length == 0:
+        raise ValueError("path 必须是非空 unc-lexical 字符串。")
+    if path_length > MAX_PATH_CODE_POINTS:
+        raise ValueError(
+            f"path 长度 {path_length} 超过本 Spike 的 "
+            f"{MAX_PATH_CODE_POINTS} 个 Unicode code point 上限。"
+        )
+
+
 def recognize_unc_path(path: str) -> dict[str, str | bool]:
+    _validate_path_bounds(path)
     parts = path[2:].split("\\", 2)
     server, share = parts[:2]
     remainder = parts[2] if len(parts) == 3 else ""
@@ -22,6 +37,25 @@ def _diagnostic(code: str, offset: int, detail: str) -> dict[str, str | int]:
 
 
 def diagnose_unc_path(path: str) -> list[dict[str, str | int]]:
+    path_length = len(path)
+    if path_length == 0:
+        return [
+            _diagnostic(
+                "empty_path",
+                0,
+                "path 为空，违反 unc-lexical 输入必须是非空路径的约束。",
+            )
+        ]
+    if path_length > MAX_PATH_CODE_POINTS:
+        return [
+            _diagnostic(
+                "path_too_long",
+                MAX_PATH_CODE_POINTS,
+                f"path 包含 {path_length} 个 Unicode code point，"
+                f"超过本 Spike 的 {MAX_PATH_CODE_POINTS} 上限。",
+            )
+        ]
+
     parts = path[2:].split("\\", 2)
     server, share = parts[:2]
     if not share:

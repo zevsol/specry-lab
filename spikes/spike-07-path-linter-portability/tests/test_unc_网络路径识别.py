@@ -81,6 +81,78 @@ class UncNetworkPathRecognitionTests(unittest.TestCase):
         self.assertEqual(expected, first)
         self.assertEqual(first, second)
 
+    def test_empty_path_is_rejected(self):
+        expected_diagnostic = {
+            "code": "empty_path",
+            "path": "path",
+            "offset": 0,
+            "message": (
+                "path[0]: path 为空，违反 unc-lexical "
+                "输入必须是非空路径的约束。"
+            ),
+        }
+
+        self.assertEqual([expected_diagnostic], diagnose_unc_path(""))
+        with self.assertRaises(ValueError) as raised:
+            recognize_unc_path("")
+        self.assertEqual(
+            "path 必须是非空 unc-lexical 字符串。",
+            str(raised.exception),
+        )
+
+    def test_code_point_length_upper_boundary(self):
+        at_limit = "\\\\server\\share\\" + "界" * 4081
+        above_limit = at_limit + "界"
+        expected_recognition = {
+            "server": "server",
+            "share": "share",
+            "anchor": "\\\\server\\share",
+            "remainder": "界" * 4081,
+            "kind": "unc-path",
+            "is_absolute": True,
+        }
+        expected_diagnostic = {
+            "code": "path_too_long",
+            "path": "path",
+            "offset": 4096,
+            "message": (
+                "path[4096]: path 包含 4097 个 Unicode code point，"
+                "超过本 Spike 的 4096 上限。"
+            ),
+        }
+
+        self.assertEqual(4096, len(at_limit))
+        self.assertEqual(expected_recognition, recognize_unc_path(at_limit))
+        self.assertEqual([], diagnose_unc_path(at_limit))
+        self.assertEqual(4097, len(above_limit))
+        self.assertEqual(
+            [expected_diagnostic],
+            diagnose_unc_path(above_limit),
+        )
+        with self.assertRaises(ValueError) as raised:
+            recognize_unc_path(above_limit)
+        self.assertEqual(
+            "path 长度 4097 超过本 Spike 的 4096 个 Unicode code point 上限。",
+            str(raised.exception),
+        )
+
+    def test_unicode_segments_are_preserved_without_unicode_normalization(self):
+        path = "\\\\Server\\e\u0301\\\U0001f4c1\\認証\\\U0001f680"
+        expected = {
+            "server": "Server",
+            "share": "e\u0301",
+            "anchor": "\\\\Server\\e\u0301",
+            "remainder": "\U0001f4c1\\認証\\\U0001f680",
+            "kind": "unc-path",
+            "is_absolute": True,
+        }
+
+        actual = recognize_unc_path(path)
+
+        self.assertEqual(2, len(actual["share"]))
+        self.assertEqual(expected, actual)
+        self.assertEqual([], diagnose_unc_path(path))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -93,6 +93,33 @@ python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v
 
 无效夹具测试精确断言 `empty_share`、`path`、偏移 `9` 和完整消息；合成输入 `\\server\share\docs\\guide\` 的测试精确断言偏移 `20` 的 `empty_segment` 先于偏移 `26` 的 `trailing_separator`，并断言两次调用结果相同。四个有效夹具案例均返回空诊断列表。实测观察、限制、未验证假设及复现命令见 `docs/research/spike-07-path-linter-portability/findings/unc-网络路径识别-diagnostics.md`。
 
+## UNC 网络路径识别边界实验（任务 3.7）
+
+`tests/test_unc_网络路径识别.py` 使用本地合成输入验证空串、长度上限两侧和 Unicode 原样保留。`src/unc_网络路径识别.py` 中的 `MAX_PATH_CODE_POINTS = 4096` 是本实验自行声明的完整 `path` 上限，单位是 Python `len(path)` 计数的 Unicode code point，不是操作系统路径上限或已批准的 Specry 限制。
+
+| 合成输入 | 预期处理 |
+| --- | --- |
+| 空字符串 | 识别函数抛出精确消息的 `ValueError`；诊断返回 `empty_path`，`offset = 0`。 |
+| `"\\\\server\\share\\" + "界" * 4081`，总长 4096 | 恰好达到实验上限；识别为 `unc-path`，remainder 为 4081 个 `界`，诊断列表为空。 |
+| 上一输入再追加一个 `界`，总长 4097 | 识别函数抛出精确消息的 `ValueError`；诊断返回 `path_too_long`，`offset = 4096`。 |
+| `\\Server\e\u0301\📁\認証\🚀`（`e\u0301` 为 Python 转义） | 六字段结果逐字保留组合 acute accent、非 BMP 字符和汉字，不执行 Unicode normalization。 |
+
+### 观察结果
+
+从仓库根目录运行下方 `unittest` 命令，实际结果为 `Ran 52 tests in 0.716s`、`OK`，退出码为 `0`。三个新增测试分别精确断言空串、4096/4097 code point 上限两侧和 Unicode 输入的预期处理；既有 49 项测试仍通过。耗时只是本次环境观察，不是固定断言。
+
+### 限制与未验证假设
+
+这些结果只覆盖本地合成字符串，不是 Windows 实机、文件系统、SMB 或真实项目分布验证。4096/4097 边界只验证本实验常量；Unicode 案例只验证逐字保留，不验证 NFC/NFD 等价或大小写等价。识别函数仍不给出仓库边界 allow/reject 结论。
+
+该实验上限及其按完整输入计长的方式是否适合真实调用方尚未验证。`ValueError` 与结构化诊断并行、边界诊断短路及普通 Unicode 段逐字保留是否适合长期 API 也未决定。完整观察、限制、未验证假设和复现说明见 `docs/research/spike-07-path-linter-portability/findings/unc-网络路径识别-boundaries.md`。
+
+### 本地验证
+
+```sh
+python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v
+```
+
 ## Windows drive 与根目录语义有效夹具（任务 2.2）
 
 `fixtures/windows-drive-与根目录语义-valid.json` 收录证据基线 `docs/research/spike-07-path-linter-portability/topics/windows-drive-与根目录语义.md` 中 Acceptance 的七个候选验收例。这里的 `W` 仅指该基线定义的纯词法分类候选函数；本任务不实现 `W`。
