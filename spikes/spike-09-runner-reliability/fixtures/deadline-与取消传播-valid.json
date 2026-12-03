@@ -1,0 +1,22 @@
+{
+  "fixture_id": "deadline-cancellation-propagation-valid-001",
+  "input": {
+    "run_id": "SYNTH-DEADLINE-CANCEL-001",
+    "deadline": 5,
+    "cancel_at": 4,
+    "cleanup": "terminated"
+  },
+  "expected": {
+    "run_id": "SYNTH-DEADLINE-CANCEL-001",
+    "outcome": "cancelled",
+    "terminal_history": [
+      "cancelled"
+    ],
+    "cancellation": {
+      "requested_at": 4,
+      "target": "child",
+      "action": "terminate",
+      "cleanup": "terminated"
+    }
+  }
+}

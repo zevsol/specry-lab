@@ -320,3 +320,49 @@ python -m json.tool spikes/spike-09-runner-reliability/fixtures/幂等请求键-
 ### 未验证假设
 
 后续处理器能否以结构化诊断定位该同键冲突、该拒绝如何映射到 CLI 与 HTTP adapter，以及完整请求相等是否适合作为长期幂等指纹，均尚未验证或批准为 Specry 架构。
+
+## deadline 与取消传播：有效夹具
+
+夹具：`fixtures/deadline-与取消传播-valid.json`。它以本地纯数据固定任务 4.1 证据基线中的截止前显式取消案例，不需要真实时钟、随机数、进程、网络或外部模型。
+
+### 字段
+
+| 字段 | 含义 |
+| --- | --- |
+| `fixture_id` | 本地合成夹具的稳定标识；属于夹具元数据，不是处理器输入。 |
+| `input.run_id` | 关联一次合成运行的非空字符串；本例为 `SYNTH-DEADLINE-CANCEL-001`。 |
+| `input.deadline` | JSON 整数形式的逻辑截止时刻；本例为 `5`，不是毫秒或真实时间。 |
+| `input.cancel_at` | JSON 整数形式的显式取消逻辑时刻；本例为 `4`，首轮有效域为 `0 <= cancel_at < deadline`。 |
+| `input.cleanup` | 注入的合成清理结果；本例固定为 `terminated`，不是真实进程状态。 |
+| `expected.run_id` | 与 `input.run_id` 相同的运行标识。 |
+| `expected.outcome` | 候选逻辑终态；本例为 `cancelled`。 |
+| `expected.terminal_history` | 按提交顺序排列的候选终态历史；本例恰好为 `["cancelled"]`。 |
+| `expected.cancellation.requested_at` | 与 `input.cancel_at` 相同的取消请求时刻。 |
+| `expected.cancellation.target` | 候选传播目标；本例固定为合成 `child`。 |
+| `expected.cancellation.action` | 候选传播动作；本例固定为 `terminate`，不表示已发送操作系统信号。 |
+| `expected.cancellation.cleanup` | 与 `input.cleanup` 相同的合成清理结果。 |
+
+### 字段关系
+
+- 本例满足 `0 <= cancel_at = 4 < deadline = 5`，表示截止前的一次显式取消，因此候选输出只有 `cancelled`，不得附加 `timed_out` 终态。
+- `expected.run_id`、`expected.cancellation.requested_at` 和 `expected.cancellation.cleanup` 分别原样对应 `input.run_id`、`input.cancel_at` 和 `input.cleanup`。
+- 候选处理顺序是先记录向合成 `child` 传播 `terminate`，再记录 `terminated` 清理结果，最后提交唯一 `cancelled` 终态；`terminal_history` 的数组顺序属于预期输出语义。
+- 后续处理器的完整逻辑输出应与 `expected` 对象精确相等；`fixture_id` 只用于定位夹具，不参与该比较。对象键的书写顺序不影响相等性。
+
+### 本地验收
+
+```sh
+python -m json.tool spikes/spike-09-runner-reliability/fixtures/deadline-与取消传播-valid.json
+```
+
+### 观察范围
+
+这些字段和值是对 `docs/research/spike-09-runner-reliability/topics/deadline-与取消传播.md` 中 `Acceptance` 候选验收例的静态转写，不是对既有或生产 runner 取消行为的动态观察。JSON 可解析不代表后续处理器已经实现或通过上述行为。
+
+### 限制
+
+本任务仅新增有效夹具与说明，不新增处理器或单元测试。本例只覆盖一个处于 `running`、合成 `child` 尚未退出的请求在截止前被取消的顺序路径，不覆盖到期自动传播、截止时刻竞态、到期后取消、重复或迟到事件、传播失败、清理超时、真实进程回收、跨进程传播、持久化、崩溃恢复或 CLI/HTTP 端到端行为。合成 `target`、`action` 和 `cleanup` 不证明操作系统信号、退出码或资源回收结果。
+
+### 未验证假设
+
+整数逻辑时刻与显式输入是否足以表达后续取消实验，以及“先传播、再清理、最后提交唯一 `cancelled`”能否适用于到期传播、重试、幂等重放和跨 adapter 契约，均尚未验证。`child`、`terminate` 与 `terminated` 只是候选建模值，不是已批准的 Specry 架构或生产 API。
