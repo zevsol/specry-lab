@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "path_syntax": "mixed-separator-lexical",
+  "cases": [
+    {
+      "id": "mixed-relative",
+      "path": "docs\\draft/guide.md",
+      "expected_normalized": "docs/draft/guide.md"
+    },
+    {
+      "id": "uniform-posix-unchanged",
+      "path": "docs/guide.md",
+      "expected_normalized": "docs/guide.md"
+    },
+    {
+      "id": "uniform-backslash",
+      "path": "docs\\guide.md",
+      "expected_normalized": "docs/guide.md"
+    },
+    {
+      "id": "windows-drive-mixed",
+      "path": "C:\\repo/docs\\guide.md",
+      "expected_normalized": "C:/repo/docs/guide.md"
+    },
+    {
+      "id": "unc-mixed",
+      "path": "\\\\server\\share/repo\\guide.md",
+      "expected_normalized": "//server/share/repo/guide.md"
+    },
+    {
+      "id": "unicode-and-repeated-separator-preserved",
+      "path": "共享\\草稿//café.md",
+      "expected_normalized": "共享/草稿//café.md"
+    }
+  ]
+}

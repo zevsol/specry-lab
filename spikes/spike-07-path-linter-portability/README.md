@@ -1,6 +1,49 @@
 # Spike-07：路径检查器可移植性
 
-本目录包含可替换的 Phase-0 合成实验材料，不代表已批准的 Specry 架构、生产 API 或仓库安全策略。当前包含“POSIX dot segment 归一化”的有效/无效输入夹具与候选归一化实现、“Windows drive 与根目录语义”的有效/无效输入夹具，以及“UNC 网络路径识别”的有效/无效输入夹具。
+本目录包含可替换的 Phase-0 合成实验材料，不代表已批准的 Specry 架构、生产 API 或仓库安全策略。当前包含“POSIX dot segment 归一化”的有效/无效输入夹具与候选归一化实现、“Windows drive 与根目录语义”的有效/无效输入夹具、“UNC 网络路径识别”的有效/无效输入夹具，以及“混合斜杠规范化”的有效输入夹具。
+
+## 混合斜杠规范化有效夹具（任务 4.2）
+
+`fixtures/混合斜杠规范化-valid.json` 收录证据基线 `docs/research/spike-07-path-linter-portability/topics/混合斜杠规范化.md` 中 Acceptance 的六个候选验收例。这里的 `M` 仅指该基线定义的纯词法规范化候选函数；本任务不实现 `M`。
+
+### 字段
+
+| 字段 | 含义 |
+| --- | --- |
+| `schema_version` | 本夹具结构的版本，目前固定为 `1`。 |
+| `path_syntax` | 输入语法标识，目前固定为 `mixed-separator-lexical`；`path` 是非空且不含 NUL 的字符串，仅在本候选模型内把 `/` 和 `\` 都视为分隔符。 |
+| `cases` | 合成案例数组；每个案例独立描述一次候选规范化。 |
+| `cases[].id` | 案例的唯一稳定标识，用于定位后续断言或诊断。 |
+| `cases[].path` | 符合候选输入约束的原始字符串，可以使用正斜杠、反斜杠或二者混用。 |
+| `cases[].expected_normalized` | 候选函数 `M(path)` 的精确预期输出；把每个反斜杠替换为正斜杠，其余字符保持原值和顺序。 |
+
+### 字段关系
+
+对每个案例，后续实现应逐字段验证 `M(path) == expected_normalized`，并验证重复调用结果相同、幂等性 `M(expected_normalized) == expected_normalized`，以及输入输出的 Unicode code point 数相同。除 `\` 到 `/` 的一对一替换外，`expected_normalized` 不得增加、删除或重排字符。
+
+六条案例覆盖混合分隔符、统一正斜杠不变、统一反斜杠转换、Windows drive 与 UNC 形态的词法转换，以及 Unicode 和已有重复正斜杠的原样保留。JSON 中的 `\\` 表示一个反斜杠字符；夹具不执行这些候选行为断言。
+
+### 观察结果
+
+本任务只新增本地合成 JSON 和本说明，没有创建或运行 `M` 原型及规范化行为测试。六条 `expected_normalized` 值来自上述证据基线的候选预期，不是已观察到的实现输出。从仓库根目录实际运行下方本地验证命令，退出码为 `0` 并输出格式化 JSON；这只是语法解析观察。
+
+### 限制
+
+文件名中的“有效”只表示 `path` 符合当前候选输入约束，不表示它符合 POSIX、Windows drive 或 UNC 的完整语法，也不表示路径存在、可访问、位于仓库根目录内或通过 linter。夹具不访问文件系统或网络，不执行 percent decoding、Unicode normalization、大小写折叠、dot segment 消解、重复分隔符合并、末尾分隔符删除、anchor 分类或符号链接解析。真实 POSIX 文件名中的反斜杠可以是普通字符，本候选模型不据此推断真实文件身份。
+
+### 未验证假设
+
+以 `/` 作为统一输出、逐字符等长替换及其确定性和幂等性，只是本 Spike 的最小候选规则，是否适合长期 API 或真实调用方尚未验证。独立规范化与既有成对比较器的 `mixed_separator` 拒绝如何组合、由哪一层负责最终裁决，仍是证据基线中的 U01 未决项；本夹具不作选择，也不构成已批准的 Specry 可移植性或安全政策。
+
+### 本地验证
+
+从仓库根目录运行：
+
+```sh
+python -m json.tool spikes/spike-07-path-linter-portability/fixtures/混合斜杠规范化-valid.json
+```
+
+该命令只验证 JSON 语法，不验证候选规范化行为。
 
 ## UNC 网络路径识别有效夹具（任务 3.2）
 
