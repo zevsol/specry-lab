@@ -4,7 +4,7 @@
 
 ## 当前范围
 
-已说明最小输入记录、提供合成 YAML 夹具，并实现确定性的加载与 ID/引用校验。操作树、数据流、影响查询和切片大小检查不属于当前实现。
+已说明最小输入记录、提供合成 YAML 夹具，并实现确定性的加载、ID/引用校验、操作树与数据流投影。影响查询和切片大小检查不属于当前实现。
 
 ## 最小实验记录结构
 
@@ -61,7 +61,7 @@ slices:
 - `op.submit-order.input_ids` 引用 `data.cart`，`output_ids` 引用 `data.order`。
 - `data.cart` 和 `data.order` 都在 `data_nodes` 中定义；本夹具没有缺失的数据节点引用。
 
-这些引用是夹具中显式声明的关系。`data.cart -> op.submit-order -> data.order` 是后续投影任务可以采用的推导方式，本任务尚未生成或验证该投影。
+这些引用是夹具中显式声明的关系。投影器据此生成 `data.cart -> op.submit-order -> data.order` 两条有向数据流边；边的方向来自 `input_ids` 与 `output_ids` 的字段语义。
 
 ### 无效夹具中的悬空引用
 
@@ -92,6 +92,36 @@ fixtures/dangling-reference.yaml:20:9: slices[0].operation_ids[0]: missing-refer
 
 校验按固定集合与字段顺序执行，不使用无序集合生成诊断。所有实体 ID 必须是非空字符串并在夹具内全局唯一；重复项定位到第二次定义，并在消息中给出首次定义路径。操作父节点、操作输入/输出和切片操作引用均按目标类型检查；未解析引用报告 `missing-reference`，缺失的记录 ID 报告 `missing-id`。
 
+## 操作树与数据流投影
+
+`projector.py` 的 `project(document)` 先调用现有校验器；有诊断时抛出 `ValueError`，不投影无效记录。有效记录返回仅含字典和列表的可序列化结果：
+
+```python
+from loader import load_project
+from projector import project
+
+loaded = load_project("fixtures/shared-operation.yaml")
+projection = project(loaded.document)
+```
+
+- `operation_tree` 是根操作列表，每个节点包含 `id`、`name`、直接关联且去重排序的 `slice_ids`，以及递归的 `children`。一个操作定义只投影一次；多个切片引用同一 ID 时共享该节点，不按切片复制操作。
+- `data_flow.nodes` 同时包含 `kind: data` 和 `kind: operation` 的节点。`data_flow.edges` 将输入声明投影为 `data -> operation`，将输出声明投影为 `operation -> data`，并用 `kind` 区分 `input` 与 `output`。
+- 根、子操作、切片 ID 和数据流节点均按 ID 字典序排列；数据流边按 `(source, target, kind)` 排序。该规则是本 Spike 为可重复输出采用的实验约定，不是 Specry 的展示顺序决策。
+- 投影不会静默遗漏无法从根到达的操作；循环 `parent_id` 关系会抛出 `ValueError`。当前校验器尚未把循环作为结构化诊断，这属于本 Spike 的限制。
+
+对有效夹具的操作树断言为：
+
+```python
+[
+    {
+        "id": "op.submit-order",
+        "name": "Submit order",
+        "slice_ids": ["slice.mobile-checkout", "slice.web-checkout"],
+        "children": [],
+    }
+]
+```
+
 从仓库根目录运行测试：
 
 ```bash
@@ -105,16 +135,20 @@ python -m unittest discover -s spikes/spike-01-yaml-projector/tests -v
 - 有效夹具加载后没有诊断；连续两次加载得到相等的 `LoadResult`。
 - 重复 ID 夹具在 `operations[1].id`（第 7 行第 9 列）报告 `duplicate-id`，消息包含首次定义路径 `operations[0].id`。
 - 缺失记录 ID 和悬空操作引用分别产生 `missing-id` 与 `missing-reference`，测试检查了具体 ID、YAML 路径和源位置。
-- 上述观察仅来自本地合成夹具及单元测试，不代表投影器或 Specry 产品架构已经实现。
+- 有效夹具投影出一个 `op.submit-order` 根节点，其 `slice_ids` 同时包含移动端与 Web 切片；重复投影的结果及 JSON 序列化文本相等。
+- 嵌套合成记录测试断言根、子操作、切片 ID、数据流节点和边的排序；数据流方向与有效夹具的输入/输出声明一致。
+- 上述观察仅来自本地合成夹具及单元测试，不代表投影规则已成为 Specry 产品架构。
 
 ### 限制
 
-- 当前没有实现操作树、数据流、影响范围查询或切片大小检查。
-- 校验只覆盖本 Spike 的最小集合、记录 ID 和声明的引用字段，不是生产级 Schema 或迁移机制。
-- 这些小型单文件样例不覆盖多人编辑、局部覆盖、跨文件组合或大型项目性能。
+- 当前没有实现影响范围查询或切片大小检查；投影输出也不包含图形渲染、持久化或生产级 Schema 演进。
+- 操作树只表达 `parent_id` 层级和切片直接关联，不推导父子操作之间的切片继承；循环父级仅由投影器以异常拒绝，没有可定位的结构化诊断。
+- 数据流只来自单个操作显式声明的输入/输出，不推导跨操作连接、转换语义、条件流或隐式依赖。
+- 这些小型单文件样例不覆盖多人编辑、局部覆盖、跨文件组合、深层树或大型项目性能。
 
 ### 未验证假设
 
 - 三类扁平记录加 ID 引用是否足以表达真实 Specry 项目，尚未验证。
 - 操作的粒度、切片与操作的多对多关系，以及输入/输出引用能否充分表达数据流，均未验证。
-- 全局唯一 ID 和当前字段命名只是本 Spike 的实验约定，可能随后续证据被替换。
+- 全局唯一 ID、当前字段命名和按 ID 字典序排列都只是本 Spike 的实验约定，可能随后续证据被替换。
+- 循环父级应当拒绝、支持其他图结构，还是在加载阶段提供专门诊断，尚未形成产品决策。
