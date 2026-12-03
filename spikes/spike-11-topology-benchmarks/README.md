@@ -254,3 +254,19 @@ python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v
 - **观察结果：** 与有效夹具相比，唯一输入差异是 `nodes[1].subflow.output` 的值由 `join` 改为 `missing`；内部节点声明和边均保持不变，因此缺陷可定位到该出口引用字段。`src/嵌套_subflow.py` 和 `tests/test_嵌套_subflow.py` 分别实现并断言上述诊断码、完整路径、消息和位置排序。
 - **限制：** 当前只诊断 subflow 入口/出口引用未声明内部节点，不覆盖同层边端点、重复节点名、入口前驱、环路、其他 schema 错误、运行时异常或内部失败传播；稳定排序规则仅属于这个嵌套 subflow 合成原型。
 - **未验证假设：** 将未声明的 subflow 入口/出口视为执行前拒绝条件，并递归收集全部此类诊断，仅是本合成案例的实验契约，不代表已批准的 Specry 架构；真实系统采用拒绝、阻塞、部分输出或其他恢复语义仍未决定。
+
+## 嵌套 subflow 边界夹具
+
+- `fixtures/嵌套-subflow-boundary-empty.json` 将 `child.subflow.nodes` 和 `child.subflow.edges` 都设为空数组，同时保留入口 `entry` 与出口 `output` 引用。本原型在任何节点执行前拒绝该图，依次返回 `nodes[0].subflow.entry` 和 `nodes[0].subflow.output` 两条 `NESTED_SUBFLOW_MISSING_NODE` 诊断，不返回部分执行轨迹。空数组不等于 JSON `null`、缺键或空节点名。
+- `fixtures/嵌套-subflow-boundary-unicode.json` 使用 `根🙂 → 子流程🧩[入口→一 → 内层∑[入口→二 → 出口→二] → 出口→一]` 的两层嵌套图，根值为 `2`。各层节点名、完成序列和 `inputs` 键必须精确保留 Unicode；两层入口注入与出口映射后的全部节点值均为 `2`，内外层轨迹分别保存在各自的 `subflow` 结果中。
+- 两个夹具均以完整 `expected` 固定结果；`tests/test_嵌套_subflow.py` 额外断言空内部图的两个空数组、精确诊断码与路径、无部分轨迹，以及 Unicode 各层完成序列、深层输入键、最终值和重复运行一致性。现有 `_diagnose_missing_subflow_nodes()` 与 `_run_flow()` 的通用递归已经覆盖这些预期，无需增加边界专用分支或诊断码。
+
+### 本地验收
+
+```bash
+python -m json.tool spikes/spike-11-topology-benchmarks/fixtures/嵌套-subflow-boundary-empty.json
+python -m json.tool spikes/spike-11-topology-benchmarks/fixtures/嵌套-subflow-boundary-unicode.json
+python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v
+```
+
+观察结果、限制和未验证假设见 `docs/research/spike-11-topology-benchmarks/topics/嵌套-subflow.md` 的“边界值实验（任务 3.7）”。

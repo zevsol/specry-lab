@@ -1,0 +1,31 @@
+{
+  "fixture": "嵌套-subflow-boundary-empty",
+  "nodes": [
+    {
+      "name": "child",
+      "subflow": {
+        "entry": "entry",
+        "output": "output",
+        "nodes": [],
+        "edges": []
+      }
+    }
+  ],
+  "edges": [],
+  "expected": {
+    "ok": false,
+    "error": "nodes[0].subflow.entry 引用了未声明的内部节点 entry；subflow.entry 必须引用 subflow.nodes 中已声明的节点",
+    "diagnostics": [
+      {
+        "code": "NESTED_SUBFLOW_MISSING_NODE",
+        "path": "nodes[0].subflow.entry",
+        "message": "nodes[0].subflow.entry 引用了未声明的内部节点 entry；subflow.entry 必须引用 subflow.nodes 中已声明的节点"
+      },
+      {
+        "code": "NESTED_SUBFLOW_MISSING_NODE",
+        "path": "nodes[0].subflow.output",
+        "message": "nodes[0].subflow.output 引用了未声明的内部节点 output；subflow.output 必须引用 subflow.nodes 中已声明的节点"
+      }
+    ]
+  }
+}
