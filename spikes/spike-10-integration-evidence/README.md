@@ -221,12 +221,12 @@ python -m json.tool spikes/spike-10-integration-evidence/fixtures/身份和引�
 
 ### 无效夹具的观察结果
 
-无效夹具仅在 `handoffs[0].target_id` 处与有效夹具不同；上述预期拒绝原因来自候选输入契约，不是对当前处理器拒绝行为的观察。当前处理器只排序并保留字段，尚未实现该字段校验。
+任务 3.6 已将空 `target_id` 映射为 `empty_required_field`，位置为 `handoffs[0].target_id`，精确消息为 `handoffs[0].target_id: required field must not be empty.`。重复非空 `handoff_id` 映射为 `duplicate_handoff_id`，其位置指向后出现的字段，消息同时给出首次声明位置。诊断按 `(location, code, message)` 字典序排序；存在诊断时返回 `handoffs: []`。`tests/test_身份和引用键交接.py` 断言上述精确结果，并以重复 ID 与空 `source_path` 的混合合成输入验证稳定排序和重复调用一致性。
 
 ### 无效夹具的限制
 
-本任务不实现字段校验、稳定诊断码、错误位置或诊断排序，也不新增实际拒绝行为的单元测试；后续任务需要单独验证这些行为。本夹具不验证目标存在性、跨 Spike 身份等价或引用解析。
+当前只覆盖空字符串和重复非空 `handoff_id`，未验证缺失字段、错误类型、纯空白字符串、来源路径不存在、目标存在性、跨 Spike 身份等价或引用解析。位置按字符串参与排序，不承诺两位数以上数组索引的数值自然顺序。
 
 ### 无效夹具的未验证假设
 
-空 `target_id` 的拒绝应映射到何种稳定诊断码与消息仍未验证；本夹具不预先批准任何生产诊断格式、完整校验规则或全局身份模型。
+这些诊断码和消息仅是本 Spike 由测试固定的候选契约；是否适合长期产品、本地化、机器消费者或全局身份模型仍未验证，不构成 Specry 生产诊断标准或架构批准。完整契约与证据边界见 `docs/research/spike-10-integration-evidence/topics/身份和引用键交接.md`。

@@ -46,6 +46,68 @@ class IdentityReferenceHandoffTests(unittest.TestCase):
 
         self.assertEqual(actual, expected)
 
+    def test_invalid_fixture_returns_precise_locatable_diagnostic(self):
+        fixture_path = SPIKE_DIR / "fixtures" / "身份和引用键交接-invalid.json"
+        with fixture_path.open(encoding="utf-8") as fixture_file:
+            document = json.load(fixture_file)
+
+        expected = {
+            "handoffs": [],
+            "diagnostics": [
+                {
+                    "code": "empty_required_field",
+                    "location": "handoffs[0].target_id",
+                    "message": (
+                        "handoffs[0].target_id: "
+                        "required field must not be empty."
+                    ),
+                }
+            ],
+        }
+
+        self.assertEqual(handoff.build_handoff_table(document), expected)
+
+    def test_diagnostics_have_stable_location_order(self):
+        fixture_path = SPIKE_DIR / "fixtures" / "身份和引用键交接-valid.json"
+        with fixture_path.open(encoding="utf-8") as fixture_file:
+            document = json.load(fixture_file)
+
+        duplicate_id = document["handoffs"][0]["handoff_id"]
+        document["handoffs"][1]["handoff_id"] = duplicate_id
+        empty_source_entry = dict(document["handoffs"][0])
+        empty_source_entry["handoff_id"] = "spike-05.empty-source"
+        empty_source_entry["source_path"] = ""
+        document["handoffs"].append(empty_source_entry)
+
+        expected = {
+            "handoffs": [],
+            "diagnostics": [
+                {
+                    "code": "duplicate_handoff_id",
+                    "location": "handoffs[1].handoff_id",
+                    "message": (
+                        "handoffs[1].handoff_id: duplicate handoff_id "
+                        "'spike-03.task-to-flow'; first declared at "
+                        "handoffs[0].handoff_id."
+                    ),
+                },
+                {
+                    "code": "empty_required_field",
+                    "location": "handoffs[2].source_path",
+                    "message": (
+                        "handoffs[2].source_path: "
+                        "required field must not be empty."
+                    ),
+                },
+            ],
+        }
+
+        first_result = handoff.build_handoff_table(document)
+        second_result = handoff.build_handoff_table(document)
+
+        self.assertEqual(first_result, expected)
+        self.assertEqual(second_result, expected)
+
 
 if __name__ == "__main__":
     unittest.main()
