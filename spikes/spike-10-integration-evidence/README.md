@@ -300,12 +300,12 @@ python -m json.tool spikes/spike-10-integration-evidence/fixtures/校验与路�
 
 ### 无效夹具的观察结果
 
-无效夹具仅在 `entries[0].path` 处与有效夹具不同；上述预期拒绝原因来自候选输入契约，不是对当前组合处理器拒绝行为的观察。
+无效夹具仅在 `entries[0].path` 处与有效夹具不同。任务 4.6 已将空 `path` 映射为 `request_diagnostics` 中的 `empty_required_field`，位置为 `entries[0].path`，精确消息为 `entries[0].path: required field must not be empty.`；存在结构诊断时，文档和路径诊断数组均为空。`tests/test_校验与路径检查流水线.py` 断言上述完整结果，并以两个空 `path` 验证诊断按 `(location, code, message)` 排序及重复调用结果一致。
 
 ### 无效夹具的限制
 
-本任务不实现字段校验、稳定诊断码、错误位置、诊断排序或实际拒绝行为的单元测试；后续任务需要单独验证这些行为。本夹具也不验证绝对路径、路径穿越、真实文件系统或跨 Spike 兼容行为。
+当前只覆盖空字符串 `path`，未验证缺失字段、`null`、非字符串、纯空白字符串或其他请求结构错误。结构诊断触发时不调用文档校验器和路径检查器；本夹具也不验证绝对路径、路径穿越、真实文件系统或跨 Spike 兼容行为。
 
 ### 无效夹具的未验证假设
 
-在路径适配前拒绝空 `path` 的候选策略、诊断归属和长期接口语义均未验证；本夹具不预先批准任何 Specry 生产诊断格式、路径安全政策或架构。
+新增 `request_diagnostics` 分组、在路径适配前拒绝空 `path` 以及当前排序方式都是本 Spike 的候选契约；其长期接口语义、调用方兼容性和本地化需求仍未验证，不预先批准任何 Specry 生产诊断格式、路径安全政策或架构。

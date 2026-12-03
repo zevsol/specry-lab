@@ -19,6 +19,7 @@ class ValidationPathPipelineTests(unittest.TestCase):
 
         original_request = copy.deepcopy(request)
         expected = {
+            "request_diagnostics": [],
             "document_diagnostics": [
                 {
                     "code": "invalid_id",
@@ -51,6 +52,57 @@ class ValidationPathPipelineTests(unittest.TestCase):
 
         self.assertEqual(actual, expected)
         self.assertEqual(request, original_request)
+
+    def test_invalid_fixture_returns_precise_locatable_request_diagnostic(self):
+        fixture_path = SPIKE_DIR / "fixtures" / "校验与路径检查流水线-invalid.json"
+        with fixture_path.open(encoding="utf-8") as fixture_file:
+            request = json.load(fixture_file)
+
+        expected = {
+            "request_diagnostics": [
+                {
+                    "code": "empty_required_field",
+                    "location": "entries[0].path",
+                    "message": (
+                        "entries[0].path: required field must not be empty."
+                    ),
+                }
+            ],
+            "document_diagnostics": [],
+            "path_diagnostics": [],
+        }
+
+        self.assertEqual(pipeline.run_pipeline(request), expected)
+
+    def test_request_diagnostics_have_stable_location_order(self):
+        fixture_path = SPIKE_DIR / "fixtures" / "校验与路径检查流水线-valid.json"
+        with fixture_path.open(encoding="utf-8") as fixture_file:
+            request = json.load(fixture_file)
+
+        request["entries"] = [
+            {"path": "", "identifier": "SK-02"},
+            {"path": "", "identifier": "SK-01"},
+        ]
+        expected = [
+            {
+                "code": "empty_required_field",
+                "location": "entries[0].path",
+                "message": "entries[0].path: required field must not be empty.",
+            },
+            {
+                "code": "empty_required_field",
+                "location": "entries[1].path",
+                "message": "entries[1].path: required field must not be empty.",
+            },
+        ]
+
+        first_result = pipeline.run_pipeline(request)
+        second_result = pipeline.run_pipeline(request)
+
+        self.assertEqual(first_result["request_diagnostics"], expected)
+        self.assertEqual(first_result["document_diagnostics"], [])
+        self.assertEqual(first_result["path_diagnostics"], [])
+        self.assertEqual(second_result, first_result)
 
 
 if __name__ == "__main__":

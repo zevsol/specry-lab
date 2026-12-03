@@ -25,6 +25,31 @@ _path_linter = _load_module(
 
 
 def run_pipeline(request):
+    request_diagnostics = []
+    for index, entry in enumerate(request["entries"]):
+        if entry.get("path") == "":
+            location = f"entries[{index}].path"
+            request_diagnostics.append(
+                {
+                    "code": "empty_required_field",
+                    "location": location,
+                    "message": f"{location}: required field must not be empty.",
+                }
+            )
+    request_diagnostics.sort(
+        key=lambda diagnostic: (
+            diagnostic["location"],
+            diagnostic["code"],
+            diagnostic["message"],
+        )
+    )
+    if request_diagnostics:
+        return {
+            "request_diagnostics": request_diagnostics,
+            "document_diagnostics": [],
+            "path_diagnostics": [],
+        }
+
     document_diagnostics = _validator.validate_document(request["document"])
     entries = [
         _path_linter.LintEntry(
@@ -40,6 +65,7 @@ def run_pipeline(request):
     )
 
     return {
+        "request_diagnostics": [],
         "document_diagnostics": document_diagnostics,
         "path_diagnostics": [
             {
