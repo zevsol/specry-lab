@@ -109,5 +109,58 @@ class IdentityReferenceHandoffTests(unittest.TestCase):
         self.assertEqual(second_result, expected)
 
 
+    def test_empty_handoffs_boundary_returns_empty_result(self):
+        fixture_path = SPIKE_DIR / "fixtures" / "身份和引用键交接-boundary-empty.json"
+        with fixture_path.open(encoding="utf-8") as fixture_file:
+            document = json.load(fixture_file)
+
+        expected = {"handoffs": [], "diagnostics": []}
+
+        self.assertEqual(handoff.build_handoff_table(document), expected)
+
+    def test_unicode_boundary_uses_code_point_order_without_normalization(self):
+        fixture_path = SPIKE_DIR / "fixtures" / "身份和引用键交接-boundary-unicode.json"
+        with fixture_path.open(encoding="utf-8") as fixture_file:
+            document = json.load(fixture_file)
+
+        expected = {
+            "handoffs": [
+                {
+                    "handoff_id": "handoff.é",
+                    "source_path": (
+                        "docs/research/spike-10-integration-evidence/topics/"
+                        "身份和引用键交接.md"
+                    ),
+                    "source_id": "task.é",
+                    "reference_key": "/tasks/é/flowRefs/0",
+                    "target_id": "flow.é",
+                },
+                {
+                    "handoff_id": "handoff.é",
+                    "source_path": (
+                        "docs/research/spike-10-integration-evidence/topics/"
+                        "身份和引用键交接.md"
+                    ),
+                    "source_id": "task.é",
+                    "reference_key": "/tasks/é/flowRefs/0",
+                    "target_id": "flow.é",
+                },
+                {
+                    "handoff_id": "handoff.😀",
+                    "source_path": (
+                        "docs/research/spike-10-integration-evidence/topics/"
+                        "身份和引用键交接.md"
+                    ),
+                    "source_id": "task.😀",
+                    "reference_key": "/tasks/😀/flowRefs/0",
+                    "target_id": "flow.😀",
+                },
+            ],
+            "diagnostics": [],
+        }
+
+        self.assertEqual(handoff.build_handoff_table(document), expected)
+
+
 if __name__ == "__main__":
     unittest.main()

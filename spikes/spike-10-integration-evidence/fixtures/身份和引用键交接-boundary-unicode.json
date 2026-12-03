@@ -1,0 +1,25 @@
+{
+  "handoffs": [
+    {
+      "handoff_id": "handoff.é",
+      "source_path": "docs/research/spike-10-integration-evidence/topics/身份和引用键交接.md",
+      "source_id": "task.é",
+      "reference_key": "/tasks/é/flowRefs/0",
+      "target_id": "flow.é"
+    },
+    {
+      "handoff_id": "handoff.😀",
+      "source_path": "docs/research/spike-10-integration-evidence/topics/身份和引用键交接.md",
+      "source_id": "task.😀",
+      "reference_key": "/tasks/😀/flowRefs/0",
+      "target_id": "flow.😀"
+    },
+    {
+      "handoff_id": "handoff.é",
+      "source_path": "docs/research/spike-10-integration-evidence/topics/身份和引用键交接.md",
+      "source_id": "task.é",
+      "reference_key": "/tasks/é/flowRefs/0",
+      "target_id": "flow.é"
+    }
+  ]
+}
