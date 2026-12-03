@@ -76,7 +76,7 @@
 - [x] 4.9 在 spikes/spike-08-decomposer-validator/benchmarks/bench_引用目标存在性.py 建立可重复规模阶梯并记录“引用目标存在性”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [x] 4.10 在 docs/research/spike-08-decomposer-validator/findings/引用目标存在性.md 总结“引用目标存在性”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
-- [ ] 4.11 为该主题生成固定种子的 JSON mutation corpus，覆盖字段缺失/额外字段/类型改变；验收：spikes/spike-08-decomposer-validator/fixtures/mutations/topic-04.json 可重复生成。
+- [x] 4.11 为该主题生成固定种子的 JSON mutation corpus，覆盖字段缺失/额外字段/类型改变；验收：spikes/spike-08-decomposer-validator/fixtures/mutations/topic-04.json 可重复生成。
 - [ ] 4.12 组合该主题与引用/依赖图约束，新增 cross-field 回归测试；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：错误路径能指向触发字段。
 - [ ] 4.13 加入深度、数组长度和多错误聚合的边界组合；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：无递归崩溃且诊断顺序稳定。
 - [ ] 4.14 在 docs/research/spike-08-decomposer-validator/comparisons/topic-04-schema-parity.md 比较 JSON Schema 与手写 validator；验收：有效和无效样例逐项对应。
