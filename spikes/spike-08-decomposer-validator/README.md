@@ -110,3 +110,17 @@ python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v
 ```
 
 2026-12-03 实际运行结果为 `Ran 21 tests`、`OK`。该组合仍是可替换 Phase-0 实验，不覆盖全局 ID 唯一性、自依赖或 DAG 环路，不构成 Specry 生产契约或架构批准；详细证据边界、限制和未验证假设见 `docs/research/spike-08-decomposer-validator/topics/root-object-与-additional-properties.md` 的任务 1.12 一节。
+
+## 任务 1.13：深度、数组长度与多错误聚合边界组合
+
+`tests/test_topic_01_boundary_combinations.py` 为任务 1.12 的组合入口增加两项回归：一项覆盖 `ideas` 长度 0、1、257 及根字段反转插入顺序；另一项把高于 Python 递归上限 25 层的未知属性值、257 个无效数组项和多个不同类别错误放在同一输入中。后者逐项断言 262 项诊断，并要求重复调用及根字段反转后的结果完全一致。深链由迭代构造，测试不调用 JSON 编解码或递归深拷贝。
+
+从仓库根目录运行：
+
+```bash
+python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v
+```
+
+2026-12-03 实际运行结果为 **`Ran 23 tests in 0.141s`**、**`OK`**，无失败或跳过；新增 2 项和既有 21 项均通过。未观察到递归崩溃，聚合诊断顺序稳定。现有组合实现无需修改。
+
+这些观察只适用于已解析的本地合成值和当前隔离原型。长度 0 返回零诊断不代表满足 Schema 的 `ideas.minItems: 1`；深度结果不覆盖 JSON 解析、深层已知字段或循环引用；当前顺序也不是跨主题全局排序协议。详细方法、观察结果、限制和未验证假设见 `docs/research/spike-08-decomposer-validator/topics/root-object-与-additional-properties.md` 的任务 1.13 一节。本任务不构成 Specry 生产契约或架构批准。
