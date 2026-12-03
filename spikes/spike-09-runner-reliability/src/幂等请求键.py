@@ -1,3 +1,6 @@
+_MAX_IDEMPOTENCY_KEY_LENGTH = 128
+
+
 def process_requests(request):
     saved = {}
     results = []
@@ -6,6 +9,28 @@ def process_requests(request):
 
     for index, item in enumerate(request["requests"]):
         key = item["idempotency_key"]
+        path = f"input.requests[{index}].idempotency_key"
+        if not isinstance(key, str) or not key:
+            diagnostics.append(
+                {
+                    "code": "IDEMPOTENCY_KEY_INVALID",
+                    "path": path,
+                    "message": "idempotency_key must be a non-empty string",
+                }
+            )
+            continue
+        if len(key) > _MAX_IDEMPOTENCY_KEY_LENGTH:
+            diagnostics.append(
+                {
+                    "code": "IDEMPOTENCY_KEY_TOO_LONG",
+                    "path": path,
+                    "message": (
+                        "idempotency_key must contain at most "
+                        f"{_MAX_IDEMPOTENCY_KEY_LENGTH} characters"
+                    ),
+                }
+            )
+            continue
         if key in saved:
             original_index, original_request, response = saved[key]
             if item != original_request:
