@@ -3,7 +3,7 @@
 ## 1. 稳定 ID 不变量
 
 - [x] 1.1 在 docs/research/spike-13-unit-identity-migration/topics/稳定-id-不变量.md 建立“稳定 ID 不变量”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
-- [ ] 1.2 为“稳定 ID 不变量”新增本地有效合成夹具 spikes/spike-13-unit-identity-migration/fixtures/稳定-id-不变量-valid.json，并在 spikes/spike-13-unit-identity-migration/README.md 说明字段和关系；验收：python -m json.tool spikes/spike-13-unit-identity-migration/fixtures/稳定-id-不变量-valid.json 可解析。
+- [x] 1.2 为“稳定 ID 不变量”新增本地有效合成夹具 spikes/spike-13-unit-identity-migration/fixtures/稳定-id-不变量-valid.json，并在 spikes/spike-13-unit-identity-migration/README.md 说明字段和关系；验收：python -m json.tool spikes/spike-13-unit-identity-migration/fixtures/稳定-id-不变量-valid.json 可解析。
 - [ ] 1.3 在 spikes/spike-13-unit-identity-migration/tests/test_稳定_id_不变量.py 写预期行为测试，并在 spikes/spike-13-unit-identity-migration/src/稳定_id_不变量.py 放置显式未实现 stub；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：失败点是预期行为断言而不是导入或语法错误。
 - [ ] 1.4 实现 spikes/spike-13-unit-identity-migration/src/稳定_id_不变量.py 中处理“稳定 ID 不变量”的确定性逻辑；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：前一项有效案例测试通过且结果与契约一致。
 - [ ] 1.5 新增 spikes/spike-13-unit-identity-migration/fixtures/稳定-id-不变量-invalid.json 表示“稳定 ID 不变量”的一个明确无效输入，并记录预期拒绝原因；验收：python -m json.tool spikes/spike-13-unit-identity-migration/fixtures/稳定-id-不变量-invalid.json 可解析且 README 指出无效字段。
