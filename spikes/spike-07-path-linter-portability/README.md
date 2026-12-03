@@ -116,3 +116,18 @@ python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v
 ```
 
 本任务实际复验中，完整套件报告 `Ran 11 tests` 和 `OK`，其中新增 4 项 corpus 测试。两次默认生成的 SHA-256 均为 `8bc86c69396fdf34cfaa86d454c8c1b251430eba864cd7920f335acb778c044c`；独立 CLI 进程的字节比较也由测试通过。实测观察、限制和未验证假设分别记录在 `docs/research/spike-07-path-linter-portability/findings/topic-01-mutations.md`。
+
+## 仓库根边界组合回归（任务 1.12）
+
+`src/topic_01_repository_boundary.py` 将既有 POSIX dot-segment 归一化与一个可替换的严格根边界策略组合。`fixtures/topic-01-repository-boundary.json` 固定合成根 `/synthetic/work/repo` 及七条候选路径；`tests/test_topic_01_repository_boundary.py` 精确断言每条的 `decision`、`reason` 和 `normalized_relative`。
+
+根内 `.` 与可抵消的 `..` 可以得到 `allow`；未匹配前导 `..` 得到 `reject / parent_directory_escape`。`/synthetic/work/repo-other/secret.md` 虽然以根字符串开头，但按完整路径段属于兄弟目录，得到 `reject / outside_repository_root`。先越界再看似重入根的路径同样被本实验策略拒绝。该行为仅是本地纯词法实验，不处理真实文件系统或符号链接，也不是已批准的 Specry 安全架构。
+
+从仓库根目录运行：
+
+```sh
+python -m json.tool spikes/spike-07-path-linter-portability/fixtures/topic-01-repository-boundary.json > /dev/null
+python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v
+```
+
+本任务新增 2 项回归测试后，实际结果为 JSON 校验退出码 `0`，完整套件 `Ran 13 tests`、`OK`。详细案例、观察结果、限制和未验证假设见 `docs/research/spike-07-path-linter-portability/findings/topic-01-repository-boundary.md`。
