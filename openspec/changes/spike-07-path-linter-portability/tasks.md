@@ -65,7 +65,7 @@
 - [x] 3.18 在 docs/research/spike-07-path-linter-portability/findings/topic-03-closure.md 汇总兼容矩阵与边界；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：引用输入和结果文件存在且全套测试通过。
 ## 4. 混合斜杠规范化
 
-- [ ] 4.1 在 docs/research/spike-07-path-linter-portability/topics/混合斜杠规范化.md 建立“混合斜杠规范化”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
+- [x] 4.1 在 docs/research/spike-07-path-linter-portability/topics/混合斜杠规范化.md 建立“混合斜杠规范化”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
 - [ ] 4.2 为“混合斜杠规范化”新增本地有效合成夹具 spikes/spike-07-path-linter-portability/fixtures/混合斜杠规范化-valid.json，并在 spikes/spike-07-path-linter-portability/README.md 说明字段和关系；验收：python -m json.tool spikes/spike-07-path-linter-portability/fixtures/混合斜杠规范化-valid.json 可解析。
 - [ ] 4.3 在 spikes/spike-07-path-linter-portability/tests/test_混合斜杠规范化.py 写预期行为测试，并在 spikes/spike-07-path-linter-portability/src/混合斜杠规范化.py 放置显式未实现 stub；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：失败点是预期行为断言而不是导入或语法错误。
 - [ ] 4.4 实现 spikes/spike-07-path-linter-portability/src/混合斜杠规范化.py 中处理“混合斜杠规范化”的确定性逻辑；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：前一项有效案例测试通过且结果与契约一致。
