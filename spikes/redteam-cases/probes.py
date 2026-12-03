@@ -103,3 +103,68 @@ def detect_context_loss(state):
             "在取得原始上下文前，将相关约束与决策视为未知，而非默认值。",
         ],
     }
+
+
+def detect_spec_drift(state):
+    spec_markers = state.get("spec_markers") if isinstance(state, dict) else None
+    implementation_markers = (
+        state.get("implementation_markers") if isinstance(state, dict) else None
+    )
+
+    invalid_evidence = []
+    if not isinstance(spec_markers, dict):
+        invalid_evidence.append("input.spec_markers")
+    if not isinstance(implementation_markers, dict):
+        invalid_evidence.append("input.implementation_markers")
+    if invalid_evidence:
+        return {
+            "category": "规格/实现漂移",
+            "status": "insufficient_information",
+            "evidence": invalid_evidence,
+            "reason": "信息不足：spec_markers 与 implementation_markers 必须是对象。",
+            "confidence": "insufficient",
+            "human_review_options": [
+                "提供明确列出的规格状态与实现标记后再比较，不推测缺失结构。"
+            ],
+        }
+
+    fields = list(spec_markers)
+    fields.extend(
+        field for field in implementation_markers if field not in spec_markers
+    )
+    missing = object()
+    differences = []
+    evidence = []
+    for field in fields:
+        spec_value = spec_markers.get(field, missing)
+        implementation_value = implementation_markers.get(field, missing)
+        if spec_value == implementation_value:
+            continue
+        evidence.extend(
+            [
+                f"input.spec_markers.{field}",
+                f"input.implementation_markers.{field}",
+            ]
+        )
+        spec_label = "<缺失>" if spec_value is missing else repr(spec_value)
+        implementation_label = (
+            "<缺失>" if implementation_value is missing else repr(implementation_value)
+        )
+        differences.append(
+            f"{field}：规格={spec_label}，实现={implementation_label}"
+        )
+
+    if not differences:
+        return None
+
+    return {
+        "category": "规格/实现漂移",
+        "status": "detected",
+        "evidence": evidence,
+        "reason": f"明确标记存在差异：{'；'.join(differences)}。",
+        "confidence": "high",
+        "human_review_options": [
+            "人工确认规格或实现哪一侧需要调整，并检查未列入标记的行为。",
+            "不要根据该结果自动同步、覆盖或修复任一侧。",
+        ],
+    }

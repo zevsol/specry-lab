@@ -12,7 +12,7 @@
 
 ## 3. 一致性与依赖失控探针
 
-- [ ] 3.1 扩展 `spikes/redteam-cases/probes.py` 与 `spikes/redteam-cases/tests/test_spec_drift.py`，比较 Mock 规格状态与实现标记并报告差异字段。验收：`python -m unittest discover -s spikes/redteam-cases/tests -p "test_spec_drift.py" -v`
+- [x] 3.1 扩展 `spikes/redteam-cases/probes.py` 与 `spikes/redteam-cases/tests/test_spec_drift.py`，比较 Mock 规格状态与实现标记并报告差异字段。验收：`python -m unittest discover -s spikes/redteam-cases/tests -p "test_spec_drift.py" -v`
 - [ ] 3.2 扩展 `spikes/redteam-cases/probes.py` 与 `spikes/redteam-cases/tests/test_dependency_cycle.py`，定位 Mock 有向依赖环及阻塞节点，同时测试无环对照输入。验收：`python -m unittest discover -s spikes/redteam-cases/tests -p "test_dependency_cycle.py" -v`
 - [ ] 3.3 扩展 `spikes/redteam-cases/probes.py` 与 `spikes/redteam-cases/tests/test_silent_assumption.py`，识别未确认解释被标作既定决定的情形并列出受影响产物。验收：`python -m unittest discover -s spikes/redteam-cases/tests -p "test_silent_assumption.py" -v`
 
