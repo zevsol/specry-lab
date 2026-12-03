@@ -26,6 +26,14 @@ class OpaqueAliasAssignment:
     identifier: str
 
 
+@dataclass(frozen=True)
+class OpaqueAliasCollision:
+    normalized_alias: str
+    unit_ids: Tuple[str, ...]
+    identifiers: Tuple[str, ...]
+    raw_aliases: Tuple[str, ...]
+
+
 def assign_opaque_ids(
     units: Iterable[MockUnit],
     *,
@@ -92,6 +100,32 @@ class OpaqueAliasIndex:
     def aliases_for(self, identifier: str) -> Tuple[str, ...]:
         self._require_identifier(identifier)
         return tuple(self._aliases[identifier])
+
+    def find_collisions(self) -> Tuple[OpaqueAliasCollision, ...]:
+        collisions = []
+        for normalized_alias, identifiers in self._alias_to_ids.items():
+            if len(identifiers) < 2:
+                continue
+            raw_aliases = tuple(
+                next(
+                    alias
+                    for alias in self._aliases[identifier]
+                    if normalize_alias(alias) == normalized_alias
+                )
+                for identifier in identifiers
+            )
+            collisions.append(
+                OpaqueAliasCollision(
+                    normalized_alias=normalized_alias,
+                    unit_ids=tuple(
+                        self._assignments[identifier].unit.id
+                        for identifier in identifiers
+                    ),
+                    identifiers=tuple(identifiers),
+                    raw_aliases=raw_aliases,
+                )
+            )
+        return tuple(collisions)
 
     def query(self, alias: str) -> Tuple[str, ...]:
         return tuple(self._alias_to_ids.get(normalize_alias(alias), ()))
