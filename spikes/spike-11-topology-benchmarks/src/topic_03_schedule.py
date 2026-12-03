@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 
-from topic_01_schedule import POLICIES, schedule
+from topic_01_schedule import POLICIES, build_boundary_graph, schedule
 from 嵌套_subflow import generate_random_nested_subflow_graph
 
 
@@ -9,8 +9,29 @@ SPIKE_ROOT = Path(__file__).resolve().parents[1]
 FIXTURE_PATH = SPIKE_ROOT / "fixtures" / "topic-03-schedule.json"
 
 
-def schedule_nested(graph, policy, node_cost=1):
-    observation = schedule(graph, policy, node_cost)
+def build_nested_boundary_graph(case):
+    return {
+        "nodes": [
+            {"name": "root"},
+            {"name": "child", "subflow": build_boundary_graph(case)},
+            {"name": "after"},
+        ],
+        "edges": [
+            {"source": "root", "target": "child"},
+            {"source": "child", "target": "after"},
+        ],
+    }
+
+
+def _validate_nested_acyclic(graph, policy, node_cost):
+    schedule(graph, policy, node_cost, max_steps=0)
+    for node in graph["nodes"]:
+        if "subflow" in node:
+            _validate_nested_acyclic(node["subflow"], policy, node_cost)
+
+
+def _schedule_nested(graph, policy, node_cost, max_steps):
+    observation = schedule(graph, policy, node_cost, max_steps=max_steps)
     nodes_by_name = {node["name"]: node for node in graph["nodes"]}
     subflows = {}
 
@@ -18,10 +39,17 @@ def schedule_nested(graph, policy, node_cost=1):
         name = step["completed"]
         node = nodes_by_name[name]
         if "subflow" in node:
-            subflows[name] = schedule_nested(node["subflow"], policy, node_cost)
+            subflows[name] = _schedule_nested(
+                node["subflow"], policy, node_cost, max_steps
+            )
 
     observation["subflows"] = subflows
     return observation
+
+
+def schedule_nested(graph, policy, node_cost=1, max_steps=None):
+    _validate_nested_acyclic(graph, policy, node_cost)
+    return _schedule_nested(graph, policy, node_cost, max_steps)
 
 
 def _completion_tree(observation):
