@@ -1,3 +1,3 @@
 def build_handoff_table(document):
-    """Return a placeholder while the deterministic behavior is unimplemented."""
-    return {"handoffs": [], "diagnostics": []}
+    handoffs = sorted(document["handoffs"], key=lambda item: item["handoff_id"])
+    return {"handoffs": handoffs, "diagnostics": []}
