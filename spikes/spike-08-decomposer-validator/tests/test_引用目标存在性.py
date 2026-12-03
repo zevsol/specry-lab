@@ -17,23 +17,20 @@ class ReferenceTargetExistenceTests(unittest.TestCase):
             self.valid_document = json.load(fixture_file)
 
     def assert_single_dangling_reference(
-        self, collection, field, missing_id, expected_path
+        self, collection, field, missing_id, expected_path, expected_message
     ):
         document = copy.deepcopy(self.valid_document)
         document[collection][0][field] = [missing_id]
         original = copy.deepcopy(document)
+        expected = [
+            {
+                "code": "dangling_reference",
+                "path": expected_path,
+                "message": expected_message,
+            }
+        ]
 
-        diagnostics = validate_document(document)
-
-        self.assertIsInstance(diagnostics, list)
-        self.assertEqual(1, len(diagnostics))
-        diagnostic = diagnostics[0]
-        self.assertIsInstance(diagnostic, dict)
-        self.assertIsInstance(diagnostic.get("code"), str)
-        self.assertTrue(diagnostic["code"])
-        self.assertEqual(expected_path, diagnostic.get("path"))
-        self.assertIsInstance(diagnostic.get("message"), str)
-        self.assertIn(missing_id, diagnostic["message"])
+        self.assertEqual(expected, validate_document(document))
         self.assertEqual(original, document)
 
     def test_valid_document_returns_no_diagnostics_without_mutation(self):
@@ -43,29 +40,107 @@ class ReferenceTargetExistenceTests(unittest.TestCase):
         self.assertEqual([], validate_document(document))
         self.assertEqual(original, document)
 
-    def test_missing_idea_target_is_located_without_mutation(self):
+    def test_missing_idea_target_has_exact_stable_diagnostic(self):
         self.assert_single_dangling_reference(
             "architecture",
             "ideaRefs",
             "idea.synthetic.missing",
             "/architecture/0/ideaRefs/0",
+            "架构记录 'architecture.synthetic.refs' 的来源想法 "
+            "'idea.synthetic.missing' 不存在。",
         )
 
-    def test_missing_architecture_target_is_located_without_mutation(self):
+    def test_missing_architecture_target_has_exact_stable_diagnostic(self):
         self.assert_single_dangling_reference(
             "flows",
             "architectureRefs",
             "architecture.synthetic.missing",
             "/flows/0/architectureRefs/0",
+            "流程 'flow.synthetic.refs' 的架构引用 "
+            "'architecture.synthetic.missing' 不存在。",
         )
 
-    def test_missing_flow_target_is_located_without_mutation(self):
+    def test_missing_flow_target_has_exact_stable_diagnostic(self):
         self.assert_single_dangling_reference(
             "tasks",
             "flowRefs",
             "flow.synthetic.missing",
             "/tasks/0/flowRefs/0",
+            "任务 'task.synthetic.refs' 的流程引用 "
+            "'flow.synthetic.missing' 不存在。",
         )
+
+    def test_invalid_fixture_returns_exact_stable_diagnostic(self):
+        fixture_path = SPIKE_DIR / "fixtures" / "引用目标存在性-invalid.json"
+        with fixture_path.open(encoding="utf-8") as fixture_file:
+            document = json.load(fixture_file)
+        original = copy.deepcopy(document)
+        expected = [
+            {
+                "code": "dangling_reference",
+                "path": "/architecture/0/ideaRefs/0",
+                "message": (
+                    "架构记录 'architecture.synthetic.refs' 的来源想法 "
+                    "'idea.synthetic.missing' 不存在。"
+                ),
+            }
+        ]
+
+        self.assertEqual(expected, validate_document(document))
+        self.assertEqual(original, document)
+
+    def test_multiple_diagnostics_are_sorted_by_path_with_exact_messages(self):
+        document = copy.deepcopy(self.valid_document)
+        document["architecture"][0]["ideaRefs"] = [
+            "idea.synthetic.missing.b",
+            "idea.synthetic.missing.a",
+        ]
+        document["flows"][0]["architectureRefs"] = [
+            "architecture.synthetic.missing"
+        ]
+        document["tasks"][0]["flowRefs"] = ["flow.synthetic.missing"]
+        reverse_document = dict(reversed(list(copy.deepcopy(document).items())))
+        original = copy.deepcopy(document)
+        reverse_original = copy.deepcopy(reverse_document)
+        expected = [
+            {
+                "code": "dangling_reference",
+                "path": "/architecture/0/ideaRefs/0",
+                "message": (
+                    "架构记录 'architecture.synthetic.refs' 的来源想法 "
+                    "'idea.synthetic.missing.b' 不存在。"
+                ),
+            },
+            {
+                "code": "dangling_reference",
+                "path": "/architecture/0/ideaRefs/1",
+                "message": (
+                    "架构记录 'architecture.synthetic.refs' 的来源想法 "
+                    "'idea.synthetic.missing.a' 不存在。"
+                ),
+            },
+            {
+                "code": "dangling_reference",
+                "path": "/flows/0/architectureRefs/0",
+                "message": (
+                    "流程 'flow.synthetic.refs' 的架构引用 "
+                    "'architecture.synthetic.missing' 不存在。"
+                ),
+            },
+            {
+                "code": "dangling_reference",
+                "path": "/tasks/0/flowRefs/0",
+                "message": (
+                    "任务 'task.synthetic.refs' 的流程引用 "
+                    "'flow.synthetic.missing' 不存在。"
+                ),
+            },
+        ]
+
+        self.assertEqual(expected, validate_document(document))
+        self.assertEqual(expected, validate_document(reverse_document))
+        self.assertEqual(original, document)
+        self.assertEqual(reverse_original, reverse_document)
 
 
 if __name__ == "__main__":

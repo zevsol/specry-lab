@@ -452,7 +452,8 @@ python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v
 
 - **无效字段**：`architecture[0].ideaRefs[0]`，JSON Pointer 为 `/architecture/0/ideaRefs/0`。
 - **预期拒绝原因**：`ideas` 中唯一的 `id` 是 `idea.synthetic.refs`，不存在 ID 为 `idea.synthetic.missing` 的 Idea；该 Architecture 因此包含悬空来源引用，文档应被拒绝。
-- **可判定预期**：返回且仅返回一个目标不存在诊断，`path` 定位到 `/architecture/0/ideaRefs/0`，`message` 包含缺失 ID `idea.synthetic.missing`，且校验不修改输入。精确诊断码、完整消息和稳定排序留待任务 4.6 固定。
+- **稳定诊断（任务 4.6）**：返回且仅返回一个诊断，`code` 为 `dangling_reference`，`path` 为 `/architecture/0/ideaRefs/0`，完整 `message` 为 `架构记录 'architecture.synthetic.refs' 的来源想法 'idea.synthetic.missing' 不存在。`，且校验不修改输入。诊断字典只包含这三个字段。
+- **稳定排序**：多个目标不存在诊断按 `path` 字符串升序返回；测试用完整诊断列表断言顺序，并验证反转根字段插入顺序不改变结果。该约定仅限本 Spike，不构成长期诊断协议。
 
 ### 本地解析
 
@@ -471,7 +472,7 @@ python -m json.tool spikes/spike-08-decomposer-validator/fixtures/引用目标�
 ### 限制
 
 - `python -m json.tool` 只证明两个夹具的 JSON 文本可解析，不证明有效夹具的引用目标存在，也不会发现无效夹具的悬空引用；该命令不执行 JSON Schema、Spike 03 或 Spike 08 校验器。
-- 当前有效与无效夹具各只覆盖一个合成案例，未覆盖多个引用同时缺失、重复 ID、跨阶段同 ID 或外部注册表。本任务未新增单元测试，精确诊断码和稳定排序尚未固定。
+- 当前有效与无效夹具各只覆盖一个合成案例；单元测试另从有效文档构造四个同时缺失的内部引用，用于验证精确消息和路径排序。尚未覆盖重复 ID、跨阶段同 ID、外部注册表或真实项目数据。
 
 ### 未验证假设
 
