@@ -220,3 +220,47 @@ python -m json.tool spikes/spike-06-yaml-hardening/fixtures/alias-深度与展�
 
 - `limits.max_alias_depth`、`limits.max_alias_expansions`、深度恢复与全文档按引用计数的规则均为待后续原型和测试验证的实验契约，不是已批准的 Specry 架构或生产默认值。
 - `expected.document` 的完整嵌套形状、达到上限即接受以及空诊断集合均为候选期望，不是当前实现行为的实测结论；共享子图的长期对象身份与资源预算语义仍未决定。
+
+## alias 深度与展开上限：无效夹具
+
+`fixtures/alias-深度与展开上限-invalid.json` 是本地单文档合成无效输入，对应证据基线 `docs/research/spike-06-yaml-hardening/topics/alias-深度与展开上限.md` 的 Acceptance 例 2。**无效字段是 `yaml` 与 `limits.max_alias_depth` 的组合**：内嵌 YAML 与有效夹具相同，但本次 `max_alias_depth` 从 `3` 降为 `2`，使 `root: *c` 触发的三级 alias 引用链超过上限。上限值 `2` 本身不是非法参数，内嵌 YAML 也不是在所有预算下都无效。
+
+### 字段与预期拒绝原因
+
+| 字段 | 含义 |
+| --- | --- |
+| `source` | 逻辑输入名称 `<synthetic-depth>`，应与预期诊断的 `source` 一致。 |
+| `yaml` | 含三个唯一且已定义 anchor、三处显式 alias 的本地 UTF-8 YAML 字符串；`root` 的引用链深度为 `3`。 |
+| `limits.max_alias_depth` | 本例允许的最大 alias 引用链深度为 `2`，与上述 `yaml` 组合后明确超限。 |
+| `limits.max_alias_expansions` | 全文档展开预算仍为 `6`，用于隔离深度超限，不得把本例误分类为展开次数超限。 |
+| `expected.valid` | 期望为 `false`。 |
+| `expected.document` | 期望为 `null`，不向后续投影提供部分展开文档。 |
+| `expected.rejection_reason` | 明确记录拒绝原因：`root` 的最外层 alias `*c` 触发深度为 `3` 的引用链，超过上限 `2`。 |
+| `expected.diagnostics` | 期望恰好一项诊断；`source` 为 `<synthetic-depth>`，`path` 为 `root`，1 基 `line` 和 `column` 分别为 `6`、`7`，定位 `root: *c` 中最外层 alias 的 `*`。 |
+| `expected.diagnostics[0].message_contains` | 夹具要求消息同时包含 `depth`、观察值 `3` 和上限 `2`；精确诊断码与完整稳定消息留给任务 2.6。 |
+
+### 本地验证
+
+在仓库根目录运行：
+
+```sh
+python -m json.tool spikes/spike-06-yaml-hardening/fixtures/alias-深度与展开上限-invalid.json
+```
+
+该命令只验证外层 JSON 可解析，不执行 YAML 解析器、alias 展开、预算检查或诊断断言。
+
+### 观察结果
+
+- 任务 2.5 于 2026-12-03 实际运行上述 `json.tool` 命令，外层 JSON 解析成功。
+- 本任务只新增无效夹具及本文档，没有新增或修改原型与测试，也没有把上述 `expected` 字段作为已执行行为的结果。
+
+### 限制
+
+- 本例只覆盖同一 YAML 在较低深度预算下的一个孤立缺陷，不覆盖展开次数超限、循环、悬空或重复 anchor、分叉 DAG、展开宽度炸弹或跨文档 alias。
+- JSON 解析成功不代表内嵌 YAML 已被原型拒绝，也不代表诊断码、位置、消息或重复执行一致性已经由测试验证。
+- 单个合成案例不能代表真实项目分布、生产默认阈值、错误恢复能力或 CPU、耗时与峰值内存上限。
+
+### 未验证假设
+
+- `expected.rejection_reason`、诊断字段形状及最外层 alias 定位策略是本 Spike 的实验性夹具契约，不是已批准的长期 Schema 或 Specry 架构。
+- `expected.valid == false`、空 `document`、单项诊断及 `message_contains` 均为候选期望，不是本任务的实测原型行为；精确稳定诊断码与完整消息仍待任务 2.6 决策和验证。

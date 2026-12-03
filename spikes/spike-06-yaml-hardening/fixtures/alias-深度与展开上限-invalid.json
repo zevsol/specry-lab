@@ -1,0 +1,26 @@
+{
+  "source": "<synthetic-depth>",
+  "yaml": "a: &a {value: ok}\nb: &b\n  inner: *a\nc: &c\n  inner: *b\nroot: *c\n",
+  "limits": {
+    "max_alias_depth": 2,
+    "max_alias_expansions": 6
+  },
+  "expected": {
+    "valid": false,
+    "document": null,
+    "rejection_reason": "root 的最外层 alias *c 触发深度为 3 的引用链，超过 max_alias_depth = 2；必须拒绝，不得误分类为展开次数超限。",
+    "diagnostics": [
+      {
+        "source": "<synthetic-depth>",
+        "path": "root",
+        "line": 6,
+        "column": 7,
+        "message_contains": [
+          "depth",
+          "3",
+          "2"
+        ]
+      }
+    ]
+  }
+}
