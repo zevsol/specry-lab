@@ -319,6 +319,7 @@ test("Chromium keyboard, accessible names, and semantics", { timeout: 45000 }, a
     assert.ok(interactive.length >= 20);
     assert.deepEqual(interactive.filter((node) => !name(node)).map((node) => node.role.value), []);
     assert.equal(name(byRole("searchbox")[0]), "筛选 token");
+    assert.equal(name(byRole("combobox")[0]), "Token 分组");
     for (const label of ["全部展开", "全部收起", "清除筛选"]) {
       assert.ok(byRole("button").some((node) => name(node) === label));
     }
@@ -341,19 +342,25 @@ test("Chromium keyboard, accessible names, and semantics", { timeout: 45000 }, a
     await navigate();
     await press("Tab");
     await assertActive(".skip-link");
+    await assertVisibleFocus();
     await press("Tab");
     await assertActive(".brand");
     await assertVisibleFocus();
     await press("Tab");
     await assertActive('nav a[aria-current="page"]');
+    await assertVisibleFocus();
     await press("Tab");
     await assertActive('nav a[href="#sources"]');
+    await assertVisibleFocus();
     await press("Tab");
     await assertActive('nav a[href$=".json"]');
+    await assertVisibleFocus();
     await press("Tab", true);
     await assertActive('nav a[href="#sources"]');
+    await assertVisibleFocus();
     await press("Tab", true);
     await assertActive('nav a[aria-current="page"]');
+    await assertVisibleFocus();
   });
 
   await t.test("token controls retain focus through keyboard activation and recovery", async () => {
@@ -361,19 +368,24 @@ test("Chromium keyboard, accessible names, and semantics", { timeout: 45000 }, a
     await evaluate('document.querySelector(\'a[href="#tokens-color"]\').focus()');
     await press("Tab");
     await assertActive('a[href="#tokens-typography"]');
+    await assertVisibleFocus();
     await press("Tab");
     await assertActive('a[href="#tokens-space_and_shape"]');
+    await assertVisibleFocus();
     await press("Tab");
     await assertActive('a[href="#tokens-motion"]');
+    await assertVisibleFocus();
     await press("Tab");
     await assertActive("[data-collapse-all]");
     await assertVisibleFocus();
 
     await press("Enter");
     await assertActive("[data-expand-all]");
+    await assertVisibleFocus();
     assert.equal(await evaluate('[...document.querySelectorAll("[data-token-group]")].every((group) => !group.open)'), true);
     await press("Enter");
     await assertActive("[data-collapse-all]");
+    await assertVisibleFocus();
     assert.equal(await evaluate('[...document.querySelectorAll("[data-token-group]")].every((group) => group.open)'), true);
 
     await press("Tab");
@@ -385,6 +397,9 @@ test("Chromium keyboard, accessible names, and semantics", { timeout: 45000 }, a
       input.dispatchEvent(new Event("input", { bubbles: true }));
     })()`);
     await press("Tab");
+    await assertActive("[data-token-group-filter]");
+    await assertVisibleFocus();
+    await press("Tab");
     await assertActive("[data-clear-filter]");
     await assertVisibleFocus();
     await press("Enter");
@@ -392,6 +407,9 @@ test("Chromium keyboard, accessible names, and semantics", { timeout: 45000 }, a
     assert.equal(await evaluate('document.querySelector("[data-token-state]").hidden'), true);
     assert.equal(await evaluate('[...document.querySelectorAll("[data-token-row]")].every((row) => !row.hidden)'), true);
 
+    await press("Tab");
+    await assertActive("[data-token-group-filter]");
+    await assertVisibleFocus();
     await press("Tab");
     await assertActive(".token-group summary");
     await assertVisibleFocus();
@@ -402,6 +420,10 @@ test("Chromium keyboard, accessible names, and semantics", { timeout: 45000 }, a
     await assertActive(".token-group summary");
     assert.equal(await evaluate('document.querySelector("[data-token-group]").open'), true);
     await press("Tab", true);
+    await assertActive("[data-token-group-filter]");
+    await assertVisibleFocus();
+    await press("Tab", true);
     await assertActive("[data-token-filter]");
+    await assertVisibleFocus();
   });
 });
