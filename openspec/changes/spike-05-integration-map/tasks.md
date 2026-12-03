@@ -11,4 +11,4 @@
 
 ## 3. 研究发现
 
-- [ ] 3.1 在 `docs/research/spike-05-integration-map/findings.md` 编写证据清单、集成图、决策问题，以及其他 Spike 分支合并后的复核清单。验收：明确说明这不是集成测试证据，并为项目负责人列出至少五个待决定问题。
+- [x] 3.1 在 `docs/research/spike-05-integration-map/findings.md` 编写证据清单、集成图、决策问题，以及其他 Spike 分支合并后的复核清单。验收：明确说明这不是集成测试证据，并为项目负责人列出至少五个待决定问题。
