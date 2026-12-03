@@ -13,6 +13,8 @@ from yaml.events import (
 )
 from yaml.scanner import ScannerError
 
+from 重复_mapping_key_的拒绝与定位 import INPUT_BYTE_LIMIT, diagnostic_value
+
 
 class _UnicodeAnchorSafeLoader(yaml.SafeLoader):
     def scan_anchor(self, token_class):
@@ -91,6 +93,21 @@ def load_document(
     max_alias_depth: int,
     max_alias_expansions: int,
 ) -> LoadResult:
+    if len(yaml_text.encode("utf-8")) > INPUT_BYTE_LIMIT:
+        return LoadResult(
+            valid=False,
+            diagnostics=[
+                Diagnostic(
+                    code="input-too-large",
+                    path="",
+                    message=f"input exceeds {INPUT_BYTE_LIMIT}-byte limit",
+                    source=source,
+                    line=1,
+                    column=1,
+                )
+            ],
+        )
+
     traversal = _Traversal(source, max_alias_depth, max_alias_expansions)
     loader = _UnicodeAnchorSafeLoader(yaml_text)
     try:
@@ -155,7 +172,8 @@ def _walk_node(
             key_path = path
             if isinstance(key_event, ScalarEvent) and key_event.anchor is None:
                 loader.get_event()
-                key_path = f"{path}.{key_event.value}" if path else key_event.value
+                display_key = diagnostic_value(key_event.value)
+                key_path = f"{path}.{display_key}" if path else display_key
             else:
                 children.append(_walk_node(loader, path, traversal))
             children.append(_walk_node(loader, key_path, traversal))
