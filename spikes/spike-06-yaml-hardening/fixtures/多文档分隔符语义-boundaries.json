@@ -1,0 +1,31 @@
+{
+  "cases": {
+    "empty-stream": {
+      "source": "<synthetic-empty-stream>",
+      "yaml": "",
+      "expected": {
+        "valid": true,
+        "document": null,
+        "diagnostics": []
+      }
+    },
+    "unicode-second-document": {
+      "source": "<合成-多文档>",
+      "yaml": "元数据:\n  所有者: \"雪\"\n---\n元数据:\n  所有者: \"雨\"\n",
+      "expected": {
+        "valid": false,
+        "document": null,
+        "diagnostics": [
+          {
+            "code": "multiple-documents",
+            "path": "documents[1]",
+            "message": "additional document is not allowed; expected a single document",
+            "source": "<合成-多文档>",
+            "line": 3,
+            "column": 1
+          }
+        ]
+      }
+    }
+  }
+}
