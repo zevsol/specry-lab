@@ -123,3 +123,27 @@ python -m json.tool spikes/spike-11-topology-benchmarks/fixtures/fan-out-与-fan
 - **观察结果：** 夹具的 `nodes`、`edges` 和完整 `expected` 来自 `docs/research/spike-11-topology-benchmarks/topics/fan-out-与-fan-in.md` 中记录的未执行验收预言，显式固定了 fan-out 值传递、fan-in 求和及 FIFO 顺序。
 - **限制：** 本任务只新增 JSON 夹具和说明，没有实现执行器或行为单元测试；JSON 解析成功不证明 DAG 校验、依赖等待、求和、确定性或失败处理正确，也不提供并发或性能结论。
 - **未验证假设：** 菱形图、静态整数、直接前驱求和和 FIFO 均是供后续 Spike 验证的合成约定，不是已批准的 Specry 架构；fan-in 是否必须等待全部直接前驱成功，以及 partial、quorum 或 best-effort 汇合语义仍未决定。
+
+## fan-out 与 fan-in 无效夹具
+
+`fixtures/fan-out-与-fan-in-invalid.json` 保留有效夹具的菱形图结构，仅把第四条边的 `source` 从 `right` 改为未声明的 `missing`。所有数据均为本地合成数据，不调用外部模型、付费 API 或公网服务。
+
+### 无效字段与预期拒绝原因
+
+| 字段 | 无效值 | 预期拒绝原因 |
+| --- | --- | --- |
+| `edges[3].source` | `"missing"` | `nodes` 中没有名为 `missing` 的节点；每条边的 `source` 和 `target` 都必须引用已声明节点，因此该边无效，图应在执行前被拒绝。 |
+
+夹具的 `expected.ok` 为 `false`，`expected.error` 记录上述预期拒绝原因并定位无效字段；它不代表当前执行器已经返回该结果。
+
+### 本地解析验收
+
+```bash
+python -m json.tool spikes/spike-11-topology-benchmarks/fixtures/fan-out-与-fan-in-invalid.json
+```
+
+### 观察结果、限制与未验证假设
+
+- **观察结果：** 与有效夹具相比，唯一输入差异是 `edges[3].source` 的值；`nodes` 仍只声明 `root`、`left`、`right` 和 `join`，所以缺陷可定位到该字段。
+- **限制：** 本任务只新增 JSON 夹具和说明；JSON 解析成功不证明执行器会按预期拒绝输入。当前 `run_fan_out_fan_in` 尚未实现该校验或稳定诊断，本任务也未新增拒绝行为测试。
+- **未验证假设：** 将未声明边端点视为整图执行前拒绝，只是这个合成原型的实验契约，不代表已批准的 Specry 架构；稳定诊断码、诊断结构和真实系统的恢复语义仍未决定。

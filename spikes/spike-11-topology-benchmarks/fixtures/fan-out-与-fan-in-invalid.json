@@ -1,0 +1,40 @@
+{
+  "fixture": "fan-out-与-fan-in-invalid",
+  "nodes": [
+    {
+      "name": "root",
+      "value": 1
+    },
+    {
+      "name": "left"
+    },
+    {
+      "name": "right"
+    },
+    {
+      "name": "join"
+    }
+  ],
+  "edges": [
+    {
+      "source": "root",
+      "target": "left"
+    },
+    {
+      "source": "root",
+      "target": "right"
+    },
+    {
+      "source": "left",
+      "target": "join"
+    },
+    {
+      "source": "missing",
+      "target": "join"
+    }
+  ],
+  "expected": {
+    "ok": false,
+    "error": "edges[3].source 引用了未声明节点 missing；边的 source 和 target 必须引用 nodes 中已声明的节点"
+  }
+}
