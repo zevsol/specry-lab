@@ -44,7 +44,7 @@
 - [x] 2.18 在 docs/research/spike-11-topology-benchmarks/findings/topic-02-closure.md 汇总图形、seed、命令和限制；验收：独立重跑结果一致且完整 suite 通过。
 ## 3. 嵌套 subflow
 
-- [ ] 3.1 在 docs/research/spike-11-topology-benchmarks/topics/嵌套-subflow.md 建立“嵌套 subflow”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
+- [x] 3.1 在 docs/research/spike-11-topology-benchmarks/topics/嵌套-subflow.md 建立“嵌套 subflow”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
 - [ ] 3.2 为“嵌套 subflow”新增本地有效合成夹具 spikes/spike-11-topology-benchmarks/fixtures/嵌套-subflow-valid.json，并在 spikes/spike-11-topology-benchmarks/README.md 说明字段和关系；验收：python -m json.tool spikes/spike-11-topology-benchmarks/fixtures/嵌套-subflow-valid.json 可解析。
 - [ ] 3.3 在 spikes/spike-11-topology-benchmarks/tests/test_嵌套_subflow.py 写预期行为测试，并在 spikes/spike-11-topology-benchmarks/src/嵌套_subflow.py 放置显式未实现 stub；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：失败点是预期行为断言而不是导入或语法错误。
 - [ ] 3.4 实现 spikes/spike-11-topology-benchmarks/src/嵌套_subflow.py 中处理“嵌套 subflow”的确定性逻辑；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：前一项有效案例测试通过且结果与契约一致。
