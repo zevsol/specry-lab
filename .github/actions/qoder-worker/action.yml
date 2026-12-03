@@ -1,0 +1,101 @@
+name: Qoder research worker
+description: Run one isolated Specry OpenSpec queue with a five-seat credential failover pool.
+inputs:
+  worker-id:
+    description: Stable worker number used in logs and temporary config paths.
+    required: true
+  change-name:
+    description: Exact OpenSpec change folder assigned to this worker.
+    required: true
+  work-branch:
+    description: Dedicated output branch for this worker.
+    required: true
+  workflow-file:
+    description: This worker workflow filename, used for a clean timeout relay.
+    required: true
+  research-path:
+    description: Worker-owned research output path.
+    required: true
+  spike-path:
+    description: Worker-owned prototype output path, or empty for research-only work.
+    required: false
+    default: ""
+  pr-title:
+    description: Pull request title for this worker's deliverables.
+    required: true
+  max-tasks:
+    description: Maximum tasks in this run; zero drains the queue until completion or relay.
+    required: false
+    default: "0"
+  start-pool-slot:
+    description: First credential slot in this worker's five-token pool.
+    required: false
+    default: "1"
+  gh-token:
+    description: Repository token used to push, open a PR, and relay this workflow.
+    required: true
+  qoder-token-1:
+    required: false
+  qoder-token-2:
+    required: false
+  qoder-token-3:
+    required: false
+  qoder-token-4:
+    required: false
+  qoder-token-5:
+    required: false
+runs:
+  using: composite
+  steps:
+    - name: Install latest Qoder CN CLI
+      shell: bash
+      run: |
+        set -euo pipefail
+        VERSION=$(curl -fsSL "https://static.qoder.com.cn/qoder-cli-cn/channels/manifest.json" | jq -r '.latest')
+        echo "Installing Qoder CN CLI ${VERSION}"
+
+        MANIFEST_JSON=$(curl -fsSL "https://static.qoder.com.cn/qoder-cli-cn/channels/${VERSION}/manifest.json")
+        LINUX_URL=$(echo "$MANIFEST_JSON" | jq -r '.files[].url | select(test("linux.*(x64|amd64|x86_64)"; "i")) | select(test("musl"; "i") | not) | select(test("\\.(sha256|sig|asc)$"; "i") | not)' | head -n 1)
+        if [ -z "$LINUX_URL" ]; then
+          LINUX_URL=$(echo "$MANIFEST_JSON" | jq -r '.files[].url | select(test("linux.*(x64|amd64|x86_64)"; "i")) | select(test("\\.(sha256|sig|asc)$"; "i") | not)' | head -n 1)
+          if echo "$LINUX_URL" | grep -qi "musl"; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq musl
+          fi
+        fi
+
+        mkdir -p /tmp/qoder-install "$HOME/.local/bin"
+        curl -fsSL "$LINUX_URL" -o /tmp/qoder-pkg
+        if [[ "$LINUX_URL" == *.tar.gz ]] || [[ "$LINUX_URL" == *.tgz ]]; then
+          tar -xzf /tmp/qoder-pkg -C /tmp/qoder-install
+        elif [[ "$LINUX_URL" == *.zip ]]; then
+          unzip -q /tmp/qoder-pkg -d /tmp/qoder-install
+        else
+          mv /tmp/qoder-pkg /tmp/qoder-install/qoderclicn
+        fi
+
+        BIN_PATH=$(find /tmp/qoder-install -type f \( -name "qoderclicn" -o -name "qodercn" -o -name "qodercli" \) | head -n 1)
+        test -n "$BIN_PATH"
+        chmod +x "$BIN_PATH"
+        cp "$BIN_PATH" "$HOME/.local/bin/qoderclicn"
+        echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+        "$HOME/.local/bin/qoderclicn" -v
+
+    - name: Run worker queue
+      shell: bash
+      env:
+        WORKER_ID: ${{ inputs.worker-id }}
+        CHANGE_NAME: ${{ inputs.change-name }}
+        WORK_BRANCH: ${{ inputs.work-branch }}
+        WORKFLOW_FILE: ${{ inputs.workflow-file }}
+        RESEARCH_PATH: ${{ inputs.research-path }}
+        SPIKE_PATH: ${{ inputs.spike-path }}
+        PR_TITLE: ${{ inputs.pr-title }}
+        MAX_TASKS: ${{ inputs.max-tasks }}
+        START_POOL_SLOT: ${{ inputs.start-pool-slot }}
+        GH_TOKEN: ${{ inputs.gh-token }}
+        QODER_TOKEN_1: ${{ inputs.qoder-token-1 }}
+        QODER_TOKEN_2: ${{ inputs.qoder-token-2 }}
+        QODER_TOKEN_3: ${{ inputs.qoder-token-3 }}
+        QODER_TOKEN_4: ${{ inputs.qoder-token-4 }}
+        QODER_TOKEN_5: ${{ inputs.qoder-token-5 }}
+      run: python3 "$GITHUB_WORKSPACE/.github/actions/qoder-worker/runner.py"
