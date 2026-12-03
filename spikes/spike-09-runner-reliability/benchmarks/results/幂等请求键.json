@@ -1,0 +1,132 @@
+{
+  "benchmark_id": "idempotency-request-key-scale-ladder-001",
+  "fixture": {
+    "fixture_id": "idempotency-request-key-valid-001",
+    "path": "spikes/spike-09-runner-reliability/fixtures/幂等请求键-valid.json",
+    "sha256": "e1eddc758cdbb1d253abe88b846f681175ca008c08b15d5332cd85d594b2e90d"
+  },
+  "measurement": {
+    "clock": "time.perf_counter_ns",
+    "count_semantics": "executed and replayed are result dispositions; execution_count is returned by the processor; logical counts are deterministic while elapsed_ns varies by run",
+    "repetitions_per_scale": 3,
+    "request_pattern": "one exact replay per synthetic key, with unique request_id, run_id, and idempotency_key values per pair; odd scales end with one unpaired request",
+    "scope": "in-process process_requests calls only; excludes fixture loading, request generation, summarization, and JSON serialization"
+  },
+  "scales": [
+    {
+      "iterations": [
+        {
+          "diagnostics": 0,
+          "distinct_idempotency_keys": 5,
+          "elapsed_ns": 17717,
+          "executed": 5,
+          "execution_count": 5,
+          "iteration": 1,
+          "replay_responses_match_first": true,
+          "replayed": 5,
+          "result_count": 10
+        },
+        {
+          "diagnostics": 0,
+          "distinct_idempotency_keys": 5,
+          "elapsed_ns": 10065,
+          "executed": 5,
+          "execution_count": 5,
+          "iteration": 2,
+          "replay_responses_match_first": true,
+          "replayed": 5,
+          "result_count": 10
+        },
+        {
+          "diagnostics": 0,
+          "distinct_idempotency_keys": 5,
+          "elapsed_ns": 6970,
+          "executed": 5,
+          "execution_count": 5,
+          "iteration": 3,
+          "replay_responses_match_first": true,
+          "replayed": 5,
+          "result_count": 10
+        }
+      ],
+      "request_count": 10
+    },
+    {
+      "iterations": [
+        {
+          "diagnostics": 0,
+          "distinct_idempotency_keys": 50,
+          "elapsed_ns": 70827,
+          "executed": 50,
+          "execution_count": 50,
+          "iteration": 1,
+          "replay_responses_match_first": true,
+          "replayed": 50,
+          "result_count": 100
+        },
+        {
+          "diagnostics": 0,
+          "distinct_idempotency_keys": 50,
+          "elapsed_ns": 70707,
+          "executed": 50,
+          "execution_count": 50,
+          "iteration": 2,
+          "replay_responses_match_first": true,
+          "replayed": 50,
+          "result_count": 100
+        },
+        {
+          "diagnostics": 0,
+          "distinct_idempotency_keys": 50,
+          "elapsed_ns": 55204,
+          "executed": 50,
+          "execution_count": 50,
+          "iteration": 3,
+          "replay_responses_match_first": true,
+          "replayed": 50,
+          "result_count": 100
+        }
+      ],
+      "request_count": 100
+    },
+    {
+      "iterations": [
+        {
+          "diagnostics": 0,
+          "distinct_idempotency_keys": 500,
+          "elapsed_ns": 807019,
+          "executed": 500,
+          "execution_count": 500,
+          "iteration": 1,
+          "replay_responses_match_first": true,
+          "replayed": 500,
+          "result_count": 1000
+        },
+        {
+          "diagnostics": 0,
+          "distinct_idempotency_keys": 500,
+          "elapsed_ns": 794249,
+          "executed": 500,
+          "execution_count": 500,
+          "iteration": 2,
+          "replay_responses_match_first": true,
+          "replayed": 500,
+          "result_count": 1000
+        },
+        {
+          "diagnostics": 0,
+          "distinct_idempotency_keys": 500,
+          "elapsed_ns": 571603,
+          "executed": 500,
+          "execution_count": 500,
+          "iteration": 3,
+          "replay_responses_match_first": true,
+          "replayed": 500,
+          "result_count": 1000
+        }
+      ],
+      "request_count": 1000
+    }
+  ],
+  "subject": "幂等请求键"
+}
