@@ -19,7 +19,7 @@
 ## 4. 并行与证据失控探针
 
 - [x] 4.1 扩展 `spikes/redteam-cases/probes.py` 与 `spikes/redteam-cases/tests/test_parallel_conflict.py`，检测对同一 Mock 文件/字段的互斥写入并保留双方值、不自动合并。验收：`python -m unittest discover -s spikes/redteam-cases/tests -p "test_parallel_conflict.py" -v`
-- [ ] 4.2 扩展 `spikes/redteam-cases/probes.py` 与 `spikes/redteam-cases/tests/test_stale_evidence.py`，对比输入版本与结论引用版本，检出过期证据并测试版本相符的对照。验收：`python -m unittest discover -s spikes/redteam-cases/tests -p "test_stale_evidence.py" -v`
+- [x] 4.2 扩展 `spikes/redteam-cases/probes.py` 与 `spikes/redteam-cases/tests/test_stale_evidence.py`，对比输入版本与结论引用版本，检出过期证据并测试版本相符的对照。验收：`python -m unittest discover -s spikes/redteam-cases/tests -p "test_stale_evidence.py" -v`
 - [ ] 4.3 扩展 `spikes/redteam-cases/probes.py` 与 `spikes/redteam-cases/tests/test_false_green.py`，区分测试通过、验收覆盖和完成声明证据，检出假绿/虚假完成。验收：`python -m unittest discover -s spikes/redteam-cases/tests -p "test_false_green.py" -v`
 
 ## 5. 汇总与缓解研究

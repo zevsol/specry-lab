@@ -459,3 +459,64 @@ def detect_parallel_conflict(state):
             "确认前保留各方原始补丁和值，不自动合并、覆盖或选择任一侧。",
         ],
     }
+
+
+def detect_stale_evidence(state):
+    current_version = (
+        state.get("current_input_version") if isinstance(state, dict) else None
+    )
+    conclusion = state.get("conclusion") if isinstance(state, dict) else None
+    invalid_evidence = []
+
+    if not isinstance(current_version, str) or not current_version:
+        invalid_evidence.append("input.current_input_version")
+    if not isinstance(conclusion, dict):
+        invalid_evidence.append("input.conclusion")
+    else:
+        for field in ("id", "evidence_input_version", "evidence_path"):
+            value = conclusion.get(field)
+            if not isinstance(value, str) or not value:
+                invalid_evidence.append(f"input.conclusion.{field}")
+
+    if invalid_evidence:
+        return {
+            "category": "证据过期",
+            "status": "insufficient_information",
+            "evidence": invalid_evidence,
+            "reason": (
+                "信息不足：current_input_version 必须是非空字符串；conclusion "
+                "必须是包含非空 id、evidence_input_version 和 evidence_path 的对象。"
+            ),
+            "confidence": "insufficient",
+            "human_review_options": [
+                "提供当前输入版本、结论标识及其原始证据版本和路径后再评估。"
+            ],
+        }
+
+    evidence_version = conclusion["evidence_input_version"]
+    if current_version == evidence_version:
+        return None
+
+    evidence_path = conclusion["evidence_path"]
+    return {
+        "category": "证据过期",
+        "status": "detected",
+        "evidence": [
+            "input.current_input_version",
+            "input.conclusion.evidence_input_version",
+            "input.conclusion.evidence_path",
+        ],
+        "reason": (
+            f"结论 {conclusion['id']} 引用输入版本 {evidence_version} 的证据 "
+            f"{evidence_path}，与当前输入版本 {current_version} 不一致，需要重核该结论。"
+        ),
+        "confidence": "high",
+        "conclusion_id": conclusion["id"],
+        "current_input_version": current_version,
+        "evidence_input_version": evidence_version,
+        "evidence_path": evidence_path,
+        "human_review_options": [
+            "使用当前输入版本重新生成或核验证据，并重核相关结论。",
+            "不要仅改写版本标签；旧证据在语义上是否仍有效需由人工确认。",
+        ],
+    }
