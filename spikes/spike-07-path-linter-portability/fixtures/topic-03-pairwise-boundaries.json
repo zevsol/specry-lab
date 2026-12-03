@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "unicode_normalization": "NFC",
+  "pairs": [
+    {
+      "id": "unc-percent-utf8-equivalent",
+      "boundary": "percent-encoding",
+      "left": "\\\\server\\share\\synthetic\\work\\repo\\docs\\caf%C3%A9.txt",
+      "right": "\\\\server\\share\\synthetic\\work\\repo\\docs\\café.txt",
+      "expected": {
+        "decision": "equivalent",
+        "reason": "canonical_match",
+        "left_canonical": "//server/share/synthetic/work/repo/docs/café.txt",
+        "right_canonical": "//server/share/synthetic/work/repo/docs/café.txt",
+        "diagnostic": null
+      }
+    },
+    {
+      "id": "unc-percent-malformed-rejected",
+      "boundary": "percent-encoding",
+      "left": "\\\\server\\share\\synthetic\\work\\repo\\docs\\bad%2.txt",
+      "right": "\\\\server\\share\\synthetic\\work\\repo\\docs\\bad2.txt",
+      "expected": {
+        "decision": "reject",
+        "reason": "malformed_percent_encoding",
+        "left_canonical": null,
+        "right_canonical": null,
+        "diagnostic": {
+          "member": "left",
+          "offset": 43,
+          "message": "left[43]: percent-encoding 在 '%' 后必须恰好包含两个十六进制数字。"
+        }
+      }
+    },
+    {
+      "id": "unc-percent-invalid-utf8-rejected",
+      "boundary": "percent-encoding",
+      "left": "\\\\server\\share\\synthetic\\work\\repo\\docs\\%FF.txt",
+      "right": "\\\\server\\share\\synthetic\\work\\repo\\docs\\.txt",
+      "expected": {
+        "decision": "reject",
+        "reason": "invalid_percent_utf8",
+        "left_canonical": null,
+        "right_canonical": null,
+        "diagnostic": {
+          "member": "left",
+          "offset": 40,
+          "message": "left[40]: percent-decoded 字节不是有效 UTF-8。"
+        }
+      }
+    },
+    {
+      "id": "unc-percent-encoded-separator-rejected",
+      "boundary": "percent-encoding",
+      "left": "\\\\server\\share\\synthetic\\work\\repo\\docs%2Fguide.md",
+      "right": "\\\\server\\share\\synthetic\\work\\repo\\docs\\guide.md",
+      "expected": {
+        "decision": "reject",
+        "reason": "encoded_separator",
+        "left_canonical": null,
+        "right_canonical": null,
+        "diagnostic": {
+          "member": "left",
+          "offset": 39,
+          "message": "left[39]: percent-encoding 不得引入 '/' 或 '\\' 路径分隔符。"
+        }
+      }
+    },
+    {
+      "id": "unc-unicode-nfc-nfd-equivalent",
+      "boundary": "unicode-normalization",
+      "left": "\\\\server\\share\\synthetic\\work\\repo\\docs\\café.txt",
+      "right": "\\\\server\\share\\synthetic\\work\\repo\\docs\\café.txt",
+      "expected": {
+        "decision": "equivalent",
+        "reason": "canonical_match",
+        "left_canonical": "//server/share/synthetic/work/repo/docs/café.txt",
+        "right_canonical": "//server/share/synthetic/work/repo/docs/café.txt",
+        "diagnostic": null
+      }
+    },
+    {
+      "id": "unc-unicode-compatibility-mismatch-rejected",
+      "boundary": "unicode-normalization",
+      "left": "\\\\server\\share\\synthetic\\work\\repo\\docs\\①.txt",
+      "right": "\\\\server\\share\\synthetic\\work\\repo\\docs\\1.txt",
+      "expected": {
+        "decision": "reject",
+        "reason": "canonical_mismatch",
+        "left_canonical": "//server/share/synthetic/work/repo/docs/①.txt",
+        "right_canonical": "//server/share/synthetic/work/repo/docs/1.txt",
+        "diagnostic": null
+      }
+    },
+    {
+      "id": "unc-uniform-separator-equivalent",
+      "boundary": "mixed-separator",
+      "left": "\\\\server\\share\\synthetic\\work\\repo\\docs\\guide.md",
+      "right": "//server/share/synthetic/work/repo/docs/guide.md",
+      "expected": {
+        "decision": "equivalent",
+        "reason": "canonical_match",
+        "left_canonical": "//server/share/synthetic/work/repo/docs/guide.md",
+        "right_canonical": "//server/share/synthetic/work/repo/docs/guide.md",
+        "diagnostic": null
+      }
+    },
+    {
+      "id": "unc-mixed-within-one-path-rejected",
+      "boundary": "mixed-separator",
+      "left": "\\\\server\\share\\synthetic\\work\\repo\\docs\\draft/guide.md",
+      "right": "//server/share/synthetic/work/repo/docs/draft/guide.md",
+      "expected": {
+        "decision": "reject",
+        "reason": "mixed_separator",
+        "left_canonical": null,
+        "right_canonical": null,
+        "diagnostic": {
+          "member": "left",
+          "offset": 45,
+          "message": "left[45]: 同一路径不得混用 '/' 和 '\\' 分隔符。"
+        }
+      }
+    }
+  ]
+}
