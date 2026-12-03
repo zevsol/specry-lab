@@ -95,3 +95,28 @@ expected = "a: 雪\nz: 2\n"
 - 假设空标量显式化为 `null` 是后续比较所需的候选行为；是否应保留原始空标量样式尚未裁决。
 - 假设 canonicalization 应保留 Unicode 码点而不执行 NFC/NFD；这一数据等价选择尚未经过真实 authoring 需求验证。
 - 后续仍需独立决策这些候选行为是否进入长期契约；本实验不批准 Specry 架构、生产 API 或 YAML 作为最终格式。
+
+## 任务 1.11：固定种子格式变体
+
+本节只记录任务 1.11 的本地合成实验，不扩展为后续注释、未知字段、多行字符串或跨格式往返契约。生成器是 `spikes/spike-12-dataflow-roundtrip/src/generate_topic_01_mutations.py`，夹具是 `spikes/spike-12-dataflow-roundtrip/fixtures/mutations/topic-01.json`，测试是 `spikes/spike-12-dataflow-roundtrip/tests/test_topic_01_mutations.py`。
+
+### 观察结果（合成实验）
+
+- 固定种子为 `120111`。同一个嵌套 mapping/sequence 合成文档生成 6 个命名 YAML 文本：2 空格基线、4 空格缩进、种子 mapping 键序、反向 mapping 键序、CRLF，以及 Unicode 转义。基线保留字面量 `雪😀` 与 U+0065/U+0301 组成的 `e\u0301`；转义变体只包含 ASCII YAML 文本。
+- 种子键序以 `SHA-256(seed、mapping 路径、key)` 的十六进制摘要排序；sequence 不参与重排。`order-reversed` 是独立对照，不由随机选择产生。6 个 `source` 经当前 PyYAML `safe_load()` 后都等于夹具中的 `expected_data`，节点顺序均为 `source` 后 `sink`。
+- 6 个 `source` 经当前 `canonicalize()` 后都得到夹具中的同一 `expected_canonical`。该观察只说明本原型对本组合成输入的解析后数据等价与 canonical 文本收敛，不表示保留原始缩进、键序、换行或 Unicode 书写形式。
+- 从仓库根目录连续两次运行 `python spikes/spike-12-dataflow-roundtrip/src/generate_topic_01_mutations.py`，两次 stdout 报告的夹具 SHA-256 都是 `62ff29a1c0f738f1d1b53fab1e90c51478ef3d468ad0c2ca730d3906af2ea0e7`。测试另将磁盘字节与两次内存 `render_fixture()` 结果直接比较。
+- `python -m json.tool spikes/spike-12-dataflow-roundtrip/fixtures/mutations/topic-01.json >/dev/null` 退出码为 0。完整命令 `python -m unittest discover -s spikes/spike-12-dataflow-roundtrip/tests -v` 实际运行 **19 项测试**，结果为 **`OK`**；其中 5 项是本任务新增测试。所有输入均在本地，未调用外部模型、付费 API 或公网服务。
+
+### 限制
+
+- 样本只有一个很小的合成文档、两个 sequence 项、两个 Unicode 片段和 6 个格式变体，不代表真实项目分布，也不产生性能、恢复或跨格式结论。
+- “可重复生成”由当前本地环境中的连续运行和逐字节单元测试支持。SHA-256 排序不依赖进程哈希随机化，但精确 YAML 文本仍绑定当前 Python/PyYAML 发射行为；尚未验证其他版本、解析器或操作系统。
+- 外层 JSON 将 CRLF 编码为 `\r\n` 转义，解析后 `source` 才含实际 CRLF 码点。`json.tool` 只验证外层 JSON 语法，换行与语义断言由单元测试完成。
+- 固定种子只提供可重复的 mapping 键序，不模拟真实键序分布。Unicode 转义、NFC/NFD 需求、非法 Unicode、注释、锚点、多行字符串、未知字段和损坏编码均不在本任务证据范围内。
+
+### 未验证假设
+
+- 假设这 6 个格式变体足以作为后续 YAML round-trip 实验的固定输入起点；它们是否覆盖真实 authoring 工具产生的常见差异仍未验证。
+- 假设解析后数据等价与 canonical 文本收敛是本阶段足够的观察指标；原始格式是否必须保留、哪些损失可接受仍待独立产品决策。
+- 假设当前种子摘要路径方案适合后续重放；跨 PyYAML 版本的逐字节稳定性尚未验证。本实验不批准 Specry 架构、生产 API 或 YAML 作为最终格式。

@@ -1,0 +1,82 @@
+{
+  "seed": 120111,
+  "expected_data": {
+    "metadata": {
+      "title": "雪😀",
+      "decomposed": "é"
+    },
+    "nodes": [
+      {
+        "id": "source",
+        "value": 2
+      },
+      {
+        "id": "sink",
+        "value": null
+      }
+    ]
+  },
+  "expected_canonical": "metadata:\n  decomposed: é\n  title: 雪😀\nnodes:\n- id: source\n  value: 2\n- id: sink\n  value: null\n",
+  "variants": [
+    {
+      "name": "base-indent-2",
+      "format": {
+        "indent": 2,
+        "key_order": "declared",
+        "line_ending": "LF",
+        "unicode": "literal"
+      },
+      "source": "metadata:\n  title: 雪😀\n  decomposed: é\nnodes:\n- id: source\n  value: 2\n- id: sink\n  value: null\n"
+    },
+    {
+      "name": "indent-4",
+      "format": {
+        "indent": 4,
+        "key_order": "declared",
+        "line_ending": "LF",
+        "unicode": "literal"
+      },
+      "source": "metadata:\n    title: 雪😀\n    decomposed: é\nnodes:\n-   id: source\n    value: 2\n-   id: sink\n    value: null\n"
+    },
+    {
+      "name": "order-seeded",
+      "format": {
+        "indent": 2,
+        "key_order": "seeded",
+        "line_ending": "LF",
+        "unicode": "literal"
+      },
+      "source": "nodes:\n- value: 2\n  id: source\n- id: sink\n  value: null\nmetadata:\n  decomposed: é\n  title: 雪😀\n"
+    },
+    {
+      "name": "order-reversed",
+      "format": {
+        "indent": 2,
+        "key_order": "reversed",
+        "line_ending": "LF",
+        "unicode": "literal"
+      },
+      "source": "nodes:\n- value: 2\n  id: source\n- value: null\n  id: sink\nmetadata:\n  decomposed: é\n  title: 雪😀\n"
+    },
+    {
+      "name": "crlf",
+      "format": {
+        "indent": 2,
+        "key_order": "declared",
+        "line_ending": "CRLF",
+        "unicode": "literal"
+      },
+      "source": "metadata:\r\n  title: 雪😀\r\n  decomposed: é\r\nnodes:\r\n- id: source\r\n  value: 2\r\n- id: sink\r\n  value: null\r\n"
+    },
+    {
+      "name": "unicode-escaped",
+      "format": {
+        "indent": 2,
+        "key_order": "declared",
+        "line_ending": "LF",
+        "unicode": "escaped"
+      },
+      "source": "metadata:\n  title: \"\\u96EA\\U0001F600\"\n  decomposed: \"e\\u0301\"\nnodes:\n- id: source\n  value: 2\n- id: sink\n  value: null\n"
+    }
+  ]
+}
