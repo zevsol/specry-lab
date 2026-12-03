@@ -41,7 +41,7 @@
 - [x] 2.15 为该主题增加本地引用完整性检查脚本；运行脚本，验收：所有仓库相对路径存在，外部链接不作为事实依据。
 - [x] 2.16 审查该主题是否隐含外部网络、凭据或用户数据需求；验收：在材料中逐项记录离线替代和剩余风险。
 - [x] 2.17 新增一个覆盖至少两个 Spike 的 failure-recovery trace；验收：docs/research/spike-10-integration-evidence/scenarios/topic-02-recovery.md 含可重复步骤和责任边界。
-- [ ] 2.18 在 docs/research/spike-10-integration-evidence/findings/topic-02-closure.md 更新证据矩阵与决策顺序；验收：来源完整、未决问题仍明确且无架构批准暗示。
+- [x] 2.18 在 docs/research/spike-10-integration-evidence/findings/topic-02-closure.md 更新证据矩阵与决策顺序；验收：来源完整、未决问题仍明确且无架构批准暗示。
 ## 3. 身份和引用键交接
 
 - [ ] 3.1 在 docs/research/spike-10-integration-evidence/topics/身份和引用键交接.md 建立“身份和引用键交接”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
