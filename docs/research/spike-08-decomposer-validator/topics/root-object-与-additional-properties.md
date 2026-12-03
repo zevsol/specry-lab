@@ -162,3 +162,46 @@ python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v
 - A2 暂定沿用当前 Schema 的严格未知根字段拒绝语义，仅用于隔离原型；未来版本是否需要扩展字段或兼容窗口尚未验证。
 - 以 RFC 6901 路径 `/unexpected` 定位未知根字段是后续实验假设，其长期机器消费和人工诊断价值尚未评估。
 - 验收例假定输入已经完成 JSON 解析；解析失败与根契约失败是否共用诊断协议不在本主题基线内。
+
+## 任务 1.9：可重复规模阶梯（计数基准）
+
+### 方法与本地复现
+
+本节只记录可替换 Phase-0 原型的确定性计数实验，不批准 Specry 架构、生产诊断协议或性能目标。基准每次从 `root-object-与-additional-properties-valid.json` 重新读取四个已知根属性的共同输入，再加入 `N` 个名为 `extra/{index:04d}~雪` 的合成额外属性，属性值为 `{"synthetic_index": index}`。固定阶梯为 `N = 1, 10, 100, 1000`；名称同时覆盖 `/`、`~` 和 Unicode，编号补零使路径字典序与编号顺序一致。所有输入均为本地合成数据，没有调用外部模型、付费 API 或公网服务。
+
+从仓库根目录运行：
+
+```bash
+python -B spikes/spike-08-decomposer-validator/benchmarks/bench_root_object_与_additional_properties.py
+python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v
+```
+
+第一条命令每个规模输出一行 JSONL，记录根属性数、额外属性数、诊断总数、按诊断码计数、首尾诊断路径、路径排序观察和输入不变性。它不记录耗时，因此重复执行的输出可逐字比较；新增测试实际连续运行两次 CLI，断言 stdout 相同、stderr 为空、每行均可由 `json.loads` 解析，并与直接函数调用结果一致。第二个命令中的零额外属性边界测试还断言根属性数为 4、诊断数为 0、首尾路径为 `null`。
+
+### 观察结果
+
+2026-12-03 实际运行基准，得到以下 4 行 JSONL：
+
+```jsonl
+{"additional_property_count": 1, "diagnostic_count": 1, "diagnostic_counts": {"unknown_root_property": 1}, "diagnostics_sorted_by_path": true, "first_diagnostic_path": "/extra~10000~0雪", "input_unchanged": true, "last_diagnostic_path": "/extra~10000~0雪", "root_property_count": 5}
+{"additional_property_count": 10, "diagnostic_count": 10, "diagnostic_counts": {"unknown_root_property": 10}, "diagnostics_sorted_by_path": true, "first_diagnostic_path": "/extra~10000~0雪", "input_unchanged": true, "last_diagnostic_path": "/extra~10009~0雪", "root_property_count": 14}
+{"additional_property_count": 100, "diagnostic_count": 100, "diagnostic_counts": {"unknown_root_property": 100}, "diagnostics_sorted_by_path": true, "first_diagnostic_path": "/extra~10000~0雪", "input_unchanged": true, "last_diagnostic_path": "/extra~10099~0雪", "root_property_count": 104}
+{"additional_property_count": 1000, "diagnostic_count": 1000, "diagnostic_counts": {"unknown_root_property": 1000}, "diagnostics_sorted_by_path": true, "first_diagnostic_path": "/extra~10000~0雪", "input_unchanged": true, "last_diagnostic_path": "/extra~10999~0雪", "root_property_count": 1004}
+```
+
+在这组合成输入上，四个规模的根属性数分别为 5、14、104、1004；每个额外属性都产生一个 `unknown_root_property`，诊断数分别为 1、10、100、1000。所有行均观察到路径已按字典序排列且校验前后输入相等。完整测试套件实际结果为 **`Ran 14 tests in 0.080s`**、**`OK`**，其中新增 3 项基准测试通过，既有 11 项测试仍通过。`0.080s` 只是本次测试套件运行报告，不是基准耗时或性能目标。
+
+### 任务 1.9 限制
+
+- 本实验只记录计数和确定性行为，没有测量校验耗时、吞吐量或内存，也没有设置 SLA、性能预算或通过门槛；不能从这些计数推断时间复杂度、生产容量或性能结论。
+- 阶梯只改变同一有效合成根对象的额外属性数量，属性名和值按固定规则生成；它不代表真实项目的字段分布、值大小、嵌套深度或错误组合。
+- 基准调用的是本主题隔离的根类型/额外属性校验器，不是完整 JSON Schema 引擎；四个已知根属性只作为共同输入，不在此实验中检查其缺失、类型或嵌套内容。
+- 机器输出汇总诊断数、首尾路径和排序布尔值，没有逐条输出或断言所有规模的全部消息；单项精确诊断及两项排序由既有单元测试覆盖。
+- `input_unchanged: true` 仅表示本次调用前后 Python 值相等，不证明序列化、并发共享或大型对象的内存行为。
+
+### 任务 1.9 未验证假设
+
+- 本实验暂定每个未知根属性都应聚合并产生一个诊断；超过 1000 个属性时是否仍应全量聚合、截断或设置上限尚未验证。
+- 固定补零编号让路径排序便于观察，但真实属性名是否保持相同排序特征、Unicode 规范化是否影响路径和排序尚未验证。
+- 额外属性数与诊断数在这四个点相等，不构成对任意规模或其他实现均成立的线性关系假设；更大规模、不同数据分布和资源约束均未实验。
+- 严格拒绝及全量诊断是否是长期产品语义仍未决定；本基准不构成 Specry 架构或契约批准。
