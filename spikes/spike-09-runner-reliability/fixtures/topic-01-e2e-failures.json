@@ -1,0 +1,70 @@
+{
+  "fixture_id": "SYNTH-TOPIC-01-E2E-FAILURES-V1",
+  "cases": [
+    {
+      "case_id": "cooperative-cancel",
+      "run_id": "SYNTH-T01-E2E-COOPERATIVE",
+      "mode": "cooperative",
+      "grace_period_seconds": 2.0,
+      "wait_before_cancel": false,
+      "expected": {
+        "runner_state": "cancelled",
+        "runner_history": ["running", "cancelled"],
+        "process_state": "exited",
+        "returncode": 0,
+        "cleanup": "terminated",
+        "terminal_event": "cancel",
+        "diagnostic_codes": []
+      }
+    },
+    {
+      "case_id": "ignored-term-requires-kill",
+      "run_id": "SYNTH-T01-E2E-IGNORED-TERM",
+      "mode": "ignore_term",
+      "grace_period_seconds": 0.1,
+      "wait_before_cancel": false,
+      "expected": {
+        "runner_state": "cancelled",
+        "runner_history": ["running", "cancelled"],
+        "process_state": "signaled",
+        "returncode": -9,
+        "cleanup": "killed",
+        "terminal_event": "cancel",
+        "diagnostic_codes": []
+      }
+    },
+    {
+      "case_id": "nonzero-exit-before-cancel",
+      "run_id": "SYNTH-T01-E2E-EARLY-CRASH",
+      "mode": "crash",
+      "grace_period_seconds": 1.0,
+      "wait_before_cancel": true,
+      "expected": {
+        "runner_state": "failed",
+        "runner_history": ["running", "failed"],
+        "process_state": "exited",
+        "returncode": 23,
+        "cleanup": "reaped",
+        "terminal_event": "fail",
+        "diagnostic_codes": ["SYNTH_CHILD_EXIT_NONZERO"]
+      }
+    },
+    {
+      "case_id": "dispatch-executable-missing",
+      "run_id": "SYNTH-T01-E2E-DISPATCH-FAILURE",
+      "mode": null,
+      "executable": "fixtures/__synthetic_missing_executable__",
+      "grace_period_seconds": 1.0,
+      "wait_before_cancel": false,
+      "expected": {
+        "runner_state": "failed",
+        "runner_history": ["running", "failed"],
+        "process_state": "not_started",
+        "returncode": null,
+        "cleanup": "dispatch_failed",
+        "terminal_event": "fail",
+        "diagnostic_codes": ["SYNTH_DISPATCH_FAILED"]
+      }
+    }
+  ]
+}
