@@ -211,3 +211,61 @@ python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v
 - 暂定 unit ID 使用原始字符串精确相等，不做 Unicode 规范化、大小写折叠或空白清理；长期命名与等价规则仍未决定。
 - 暂定 Unicode 诊断消息保留原始 ID，且不另设转义或规范化表示；机器消费者、本地化及日志安全需求尚未评估。
 - 这些合成案例与预期不构成已批准的 Specry 生产 API、Schema、诊断协议或架构。
+
+## 任务 3.12：unit ID 查重与引用/依赖图组合回归
+
+### 范围与组合方式
+
+本任务只把本主题的 unit ID 全局查重与 Spike 03 的引用/任务依赖目标存在性检查组合，不扩展为完整 Schema validator 或通用图引擎。新增文件均位于本 Spike 两条输出目录内：
+
+- `spikes/spike-08-decomposer-validator/src/topic_03_cross_field.py`：调用 `unit_id_全局唯一性.validate_document`，并从 Spike 03 validator 的结果中只保留 `dangling_reference`，合并后按 `path` 字符串字典序排序。非对象根值直接返回 Spike 03 的单项 `invalid_document`，避免调用只接受对象的专项查重器或重复报告根错误。
+- `spikes/spike-08-decomposer-validator/fixtures/topic-03-cross-field-valid.json`：四个集合中的五个 unit ID 两两不同，两个 Task 之间存在合法依赖。
+- `spikes/spike-08-decomposer-validator/fixtures/topic-03-cross-field-invalid.json`：在有效图的同类合成数据上同时放入一个悬空 Idea 引用、一个跨 Flow/Task 的重复 ID 和一个悬空 Task 依赖。
+- `spikes/spike-08-decomposer-validator/tests/test_topic_03_cross_field.py`：精确断言有效结果、三条完整错误诊断、路径顺序、前向依赖、非对象根值及输入不变性。
+
+### 仓库观察
+
+- `spikes/spike-08-decomposer-validator/src/unit_id_全局唯一性.py:9-29` 已按四类 unit 的固定遍历顺序查重，并把首次之后的重复定位到当前 `/id`；本任务没有修改这套规则。
+- `spikes/spike-03-decomposer-contract/validator.py:144-177` 先收集各集合 ID，随后在 `spikes/spike-03-decomposer-contract/validator.py:179-279` 检查引用与依赖目标。因此，把有效夹具中的 Task 数组反转后，指向后出现 Task 的前向依赖仍能找到目标；这只是当前实现的观察。
+- 与任务 2.12 一样，本组合只提取 Spike 03 的 `dangling_reference`，避免把该入口误描述为全量结构校验器。跨集合重复不会自动变成目标不存在：无效夹具中 Task 复用 Flow ID 后，`/tasks/0/flowRefs/0` 仍能在 Flow 集合找到目标，因此预期没有额外的悬空 `flowRefs` 诊断。
+
+### 合成案例与可判定预期
+
+| 触发字段 | 合成缺陷 | 精确预期分类与定位 |
+| --- | --- | --- |
+| `/architecture/0/ideaRefs/0` | 引用不存在的 `idea.synthetic.missing-source` | `dangling_reference`，路径指向该引用数组元素。 |
+| `/tasks/0/id` | 从 `task.synthetic.unique` 改为已有 Flow ID `flow.synthetic.unique` | `duplicate_unit_id`，路径指向后出现的 Task `/id`，消息中的首次定义路径为 `/flows/0/id`。 |
+| `/tasks/1/dependsOn/0` | 依赖不存在的 `task.synthetic.missing-prerequisite` | `dangling_reference`，路径指向该依赖数组元素。 |
+
+三条预期诊断按上述路径的字符串字典序返回。测试同时断言完整 `code/path/message` 字典列表，而不是只检查错误数量或消息子串；有效与无效案例都使用深拷贝快照检查调用未修改输入。
+
+### 本地复现与实际观察结果
+
+从仓库根目录运行：
+
+```bash
+python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -p 'test_topic_03_cross_field.py' -v
+python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v
+```
+
+2026-12-03 实际观察到：
+
+- 定向命令为 **`Ran 4 tests in 0.001s`**、**`OK`**。
+- 任务指定的完整命令为 **`Ran 98 tests in 3.002s`**、**`OK`**，无失败、错误或跳过；新增 4 项和既有 94 项均通过。
+- 多错误案例实际返回且仅返回上述三条诊断，路径依次为 `/architecture/0/ideaRefs/0`、`/tasks/0/id`、`/tasks/1/dependsOn/0`；有效图和反转 Task 顺序后的前向依赖均返回 `[]`，所测输入调用前后相等。
+- 所有输入均为固定本地合成 JSON；测试只使用 Python 标准库和仓库文件，没有调用外部模型、付费 API 或公网服务。上述耗时仅为本次 unittest 输出，不是性能目标或 SLA。
+
+### 限制
+
+1. 本组合只聚合重复 unit ID 和悬空引用/依赖目标，不执行完整 JSON Schema，也不保留 Spike 03 的缺失字段、无效字段、重复引用数组元素等其他诊断。有效夹具的 `[]` 只表示这个已实现的组合子集未报告问题。
+2. 固定多错误案例只覆盖一个跨集合重复、一个 Idea 来源引用和一个 Task 依赖；没有覆盖所有引用字段、多重复组、多个图错误、无效 ID 类型与图错误的组合、深度、长数组、畸形 JSON 或行列映射。
+3. 当前 Spike 03 只检查依赖目标是否存在；本任务没有新增自依赖、DAG 环路、重复 ID 导致的引用歧义或图可达性检查。Flow/Task 同 ID 的案例不能证明真实消费者如何解析这种冲突。
+4. `path` 是 RFC 6901 JSON Pointer，排序是字符串字典序，不是数组索引自然数排序，也不是跨主题已批准的诊断协议。输入不变性只覆盖测试中的 Python 值相等。
+5. 完整 98 项测试通过只说明当前本地合成回归结果，不证明真实项目分布、生产兼容性、性能或任务 3.13 及后续任务已完成。
+
+### 未验证假设
+
+- 暂定四类 unit 继续共享原始字符串命名空间，并只诊断首次之后的重复定义；长期唯一性作用域、ID 等价规则和报告哪些出现位置仍未决定。
+- 暂定组合入口只保留 `dangling_reference` 并按 `path` 排序适合隔离实验；长期应聚合哪些校验职责、如何去重及采用何种全局诊断顺序尚未验证。
+- 暂定把错误定位到重复记录的 `/id` 和具体引用/依赖数组元素足以满足本任务的可定位性；机器消费者是否还需要首次定义路径的结构化字段、行列号或关联诊断尚未评估。
+- 本任务不批准 Specry 生产 Schema、校验器、引用解析语义、诊断协议或架构，也不决定后续任务是否沿用该组合方式。

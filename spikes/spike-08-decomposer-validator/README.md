@@ -382,3 +382,17 @@ python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v
 - 将重复诊断定位到首次出现之后的 `/id` 属性只是当前探索性预期；长期是否报告全部出现位置或采用其他定位方式尚未验证。
 - 暂定 `null`、空字符串和其他非字符串 ID 的结构诊断由其他校验职责负责；长期是否由本入口返回 `invalid_id` 尚未验证。原始字符串精确比较及不做 Unicode 规范化、大小写折叠或空白清理同样只是本实验假设。
 - 这些夹具及字段关系不批准 Specry 生产 API、存储格式、诊断协议或架构。
+
+## 任务 3.12：cross-field 组合回归
+
+`src/topic_03_cross_field.py` 组合本主题的 unit ID 全局查重与 Spike 03 的引用/任务依赖目标存在性检查。组合入口只从后者提取 `dangling_reference` 诊断，再与 `duplicate_unit_id` 合并并按 `path` 字符串字典序排序；非对象根值只返回一项 `invalid_document`。
+
+`fixtures/topic-03-cross-field-valid.json` 包含四个集合中的五个两两不同 unit ID 和两个存在合法依赖关系的合成任务。`fixtures/topic-03-cross-field-invalid.json` 同时制造悬空 `/architecture/0/ideaRefs/0`、跨 Flow/Task 重复的 `/tasks/0/id` 和悬空 `/tasks/1/dependsOn/0`。`tests/test_topic_03_cross_field.py` 对三条完整诊断及路径顺序作精确断言，还覆盖有效输入、合法前向依赖、非对象根值不重复诊断及输入不变性。
+
+从仓库根目录运行：
+
+```bash
+python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v
+```
+
+2026-12-03 实际运行结果为 **`Ran 98 tests in 3.002s`**、**`OK`**，无失败、错误或跳过；新增 4 项和既有 94 项均通过。该组合仍是可替换 Phase-0 实验，不覆盖重复 ID 的引用歧义、自依赖、DAG 环路、完整 Schema 或全部图诊断，不构成 Specry 生产契约或架构批准；详细观察、限制和未验证假设见 `docs/research/spike-08-decomposer-validator/topics/unit-id-全局唯一性.md` 的任务 3.12 一节。
