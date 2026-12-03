@@ -205,3 +205,44 @@ python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v
 - 固定补零编号让路径排序便于观察，但真实属性名是否保持相同排序特征、Unicode 规范化是否影响路径和排序尚未验证。
 - 额外属性数与诊断数在这四个点相等，不构成对任意规模或其他实现均成立的线性关系假设；更大规模、不同数据分布和资源约束均未实验。
 - 严格拒绝及全量诊断是否是长期产品语义仍未决定；本基准不构成 Specry 架构或契约批准。
+
+## 任务 1.11：固定种子的 JSON mutation corpus
+
+### 方法与本地复现
+
+本节只记录可替换 Phase-0 原型的输入语料生成，不批准 Specry Schema、诊断协议或架构。`spikes/spike-08-decomposer-validator/src/generate_topic_01_mutations.py` 读取本主题共同有效夹具，为每个案例深拷贝基础文档，并用局部 `random.Random(80111)` 生成额外字段名和选择非数组替代值。固定种子不会修改 Python 全局随机状态。
+
+输出 `spikes/spike-08-decomposer-validator/fixtures/mutations/topic-01.json` 记录格式标识、主题、种子、基础夹具路径和 12 个案例。每个案例包含完整变异文档、稳定 ID、变异类别及 JSON Pointer：四个根字段各有一个 `missing_field` 和一个 `type_changed`，另有四个 `additional_field`。缺失案例只删除声明字段；额外字段案例只增加声明字段；类型案例只把声明根数组替换为 `null`、布尔、数值、字符串或对象中的一种。每个案例因此仍是可独立解析的 JSON，而不是 JSON Patch、畸形文本或诊断结果。
+
+从仓库根目录运行：
+
+```bash
+python -B spikes/spike-08-decomposer-validator/src/generate_topic_01_mutations.py
+sha256sum spikes/spike-08-decomposer-validator/fixtures/mutations/topic-01.json
+python -B spikes/spike-08-decomposer-validator/src/generate_topic_01_mutations.py
+sha256sum spikes/spike-08-decomposer-validator/fixtures/mutations/topic-01.json
+python -m json.tool spikes/spike-08-decomposer-validator/fixtures/mutations/topic-01.json >/dev/null
+python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v
+```
+
+生成器以排序键、两空格缩进、UTF-8、LF 和末尾换行序列化。`tests/test_generate_topic_01_mutations.py` 还检查直接构建结果与提交夹具相等、三类变异及四个根字段的覆盖、每个文档只发生声明的单项变化，并在不同 `PYTHONHASHSEED` 下通过 CLI 连续生成两次后比较字节内容。
+
+### 观察结果
+
+- 2026-12-03 实际连续执行两次默认生成命令，两个 SHA-256 均为 `10696786cc36a6b7f57aa4cc712253dc7aa2bea0e3bb6350f769f9168a012326`；随后 `python -m json.tool` 解析成功。
+- 生成结果包含 12 个案例，三类计数均为 4。四个缺失与四个类型案例的 `path` 分别覆盖 `/ideas`、`/architecture`、`/flows`、`/tasks`；本次固定种子的类型结果依次为字符串、字符串、布尔和数值。
+- 完整测试命令实际输出 **`Ran 17 tests in 0.163s`**、**`OK`**，无失败或跳过。其中新增 3 项测试通过，既有 14 项测试仍通过；耗时仅为本次运行记录。
+- 所有输入和生成过程均使用本地合成数据与 Python 标准库，没有调用外部模型、付费 API 或公网服务。
+
+### 任务 1.11 限制
+
+- 语料只从同一个最小有效根文档派生，只覆盖四个已知根数组的单字段缺失、单个额外根字段和根数组类型改变；不代表真实项目分布，也不覆盖嵌套字段、数组项、多个同时发生的缺陷、畸形 JSON 或重复键。
+- 本任务只生成并检查输入语料，没有扩展 `validate_document` 来诊断缺失字段或类型变化，也没有验证 JSON Schema 与手写 validator 对这些案例的逐项 parity；这些属于后续任务范围。
+- 字节一致性在当前本地 Python/Linux 环境及两个不同 `PYTHONHASHSEED` 进程中验证；未声称跨 Python 版本、操作系统或基础夹具变更后仍保持相同字节。
+- 固定种子保证当前生成规则可重放，不保证随机选择具有统计代表性；本次 12 个案例也不是覆盖率、性能或生产容量证据。
+
+### 任务 1.11 未验证假设
+
+- 暂定“每个案例只改变一个条件”便于后续归因，但真实消费者是否需要多错误组合、操作序列或更紧凑的 Patch 表示尚未验证。
+- 暂定 `format`、`kind`、`path`、`document`、`from_type` 和 `to_type` 足以支持后续本地实验；该语料格式及其字段命名不是稳定或已批准的 Specry 契约。
+- 暂定这四类根数组及三种变异类别足以为任务 1.14 的 Schema/validator parity 提供输入；实际诊断聚合、排序和跨字段语义仍需后续实验验证。

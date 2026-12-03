@@ -78,3 +78,23 @@ python -m json.tool spikes/spike-08-decomposer-validator/fixtures/root-object-�
 
 - 严格拒绝额外根属性仍是后续实验沿用的探索性语义；长期扩展字段和版本兼容策略尚未验证。
 - 当前诊断码、完整消息与 `path` 排序仅是本 Spike 的合成实验约定；长期兼容性、本地化需求及其他校验主题是否沿用该约定尚未验证。
+
+### 固定种子 JSON mutation corpus（任务 1.11）
+
+`fixtures/mutations/topic-01.json` 由 `src/generate_topic_01_mutations.py` 从上述有效夹具生成。生成器使用局部 `random.Random(80111)`，不依赖全局随机状态；排序键、固定两空格缩进和末尾换行使序列化结果稳定。该语料包含 12 个完整的合成 JSON 文档：
+
+- 4 个 `missing_field`：分别移除 `ideas`、`architecture`、`flows`、`tasks`。
+- 4 个 `additional_field`：分别加入一个由固定种子命名的额外根字段。
+- 4 个 `type_changed`：分别把上述四个根数组替换为非数组 JSON 值，并记录 `from_type` 与 `to_type`。
+
+每项包含 `id`、`kind`、JSON Pointer `path` 和完整的 `document`。每个案例相对共同有效夹具只引入其声明的一类缺陷；语料仅提供后续实验输入，不声明这些输入的校验诊断。
+
+从仓库根目录重新生成并检查：
+
+```bash
+python -B spikes/spike-08-decomposer-validator/src/generate_topic_01_mutations.py
+python -m json.tool spikes/spike-08-decomposer-validator/fixtures/mutations/topic-01.json
+python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v
+```
+
+第一条命令默认覆盖 `fixtures/mutations/topic-01.json`；也可用 `--output` 指定隔离输出路径。2026-12-03 连续生成两次的 SHA-256 均为 `10696786cc36a6b7f57aa4cc712253dc7aa2bea0e3bb6350f769f9168a012326`，JSON 解析成功；完整测试实际为 `Ran 17 tests in 0.163s`、`OK`，其中新增 3 项语料测试。
