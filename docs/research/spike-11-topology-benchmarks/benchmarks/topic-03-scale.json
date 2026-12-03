@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "benchmark": "topic_03_nested_subflow_schedule_scale",
+  "workload": {
+    "kind": "synthetic_random_nested_subflow_graph",
+    "seed": 20261203,
+    "policy": "fifo",
+    "scale_ladder": [
+      10,
+      100,
+      1000
+    ]
+  },
+  "metric_kind": "deterministic_counts",
+  "results": [
+    {
+      "node_count": 10,
+      "edge_count": 12,
+      "completed_count": 10,
+      "failure_count": 0,
+      "termination_reason": "completed"
+    },
+    {
+      "node_count": 100,
+      "edge_count": 192,
+      "completed_count": 100,
+      "failure_count": 0,
+      "termination_reason": "completed"
+    },
+    {
+      "node_count": 1000,
+      "edge_count": 1992,
+      "completed_count": 1000,
+      "failure_count": 0,
+      "termination_reason": "completed"
+    }
+  ]
+}
