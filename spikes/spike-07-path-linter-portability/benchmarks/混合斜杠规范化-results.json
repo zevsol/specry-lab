@@ -1,0 +1,99 @@
+{
+  "benchmark": "mixed-separator-normalization-scale",
+  "path_counts": [
+    10,
+    100,
+    1000
+  ],
+  "results": [
+    {
+      "backslash_replacement_count": 13,
+      "changed_path_count": 8,
+      "family_counts": {
+        "mixed-relative": 2,
+        "unc-mixed": 1,
+        "unicode-and-repeated-separator-preserved": 1,
+        "uniform-backslash": 2,
+        "uniform-posix-unchanged": 2,
+        "windows-drive-mixed": 2
+      },
+      "normalization_count": 10,
+      "path_count": 10,
+      "results_sha256": "242b545ae0c3ac20f59e678d97b92e4d70d8d1056f2824995a44138b642b12f0",
+      "unchanged_path_count": 2,
+      "unique_path_count": 10
+    },
+    {
+      "backslash_replacement_count": 148,
+      "changed_path_count": 83,
+      "family_counts": {
+        "mixed-relative": 17,
+        "unc-mixed": 16,
+        "unicode-and-repeated-separator-preserved": 16,
+        "uniform-backslash": 17,
+        "uniform-posix-unchanged": 17,
+        "windows-drive-mixed": 17
+      },
+      "normalization_count": 100,
+      "path_count": 100,
+      "results_sha256": "10c78e8b12d459d24fa7c66d2186383b1266661f1290294a36908ab33bc9cf31",
+      "unchanged_path_count": 17,
+      "unique_path_count": 100
+    },
+    {
+      "backslash_replacement_count": 1498,
+      "changed_path_count": 833,
+      "family_counts": {
+        "mixed-relative": 167,
+        "unc-mixed": 166,
+        "unicode-and-repeated-separator-preserved": 166,
+        "uniform-backslash": 167,
+        "uniform-posix-unchanged": 167,
+        "windows-drive-mixed": 167
+      },
+      "normalization_count": 1000,
+      "path_count": 1000,
+      "results_sha256": "eaf93aa06073bb429826cacedeca7065dd8b7b4b63ef09341f5c1cb232b33c3a",
+      "unchanged_path_count": 167,
+      "unique_path_count": 1000
+    }
+  ],
+  "scale_unit": "paths",
+  "schema_version": 1,
+  "source_function": "normalize_mixed_separators",
+  "synthetic_families": [
+    "mixed-relative",
+    "uniform-posix-unchanged",
+    "uniform-backslash",
+    "windows-drive-mixed",
+    "unc-mixed",
+    "unicode-and-repeated-separator-preserved"
+  ],
+  "synthetic_templates": {
+    "mixed-relative": {
+      "candidate": "docs\\draft/guide-{index}.md",
+      "expected_normalized": "docs/draft/guide-{index}.md"
+    },
+    "unc-mixed": {
+      "candidate": "\\\\server\\share/repo\\guide-{index}.md",
+      "expected_normalized": "//server/share/repo/guide-{index}.md"
+    },
+    "unicode-and-repeated-separator-preserved": {
+      "candidate": "共享\\草稿//café-{index}.md",
+      "expected_normalized": "共享/草稿//café-{index}.md"
+    },
+    "uniform-backslash": {
+      "candidate": "docs\\guide-{index}.md",
+      "expected_normalized": "docs/guide-{index}.md"
+    },
+    "uniform-posix-unchanged": {
+      "candidate": "docs/guide-{index}.md",
+      "expected_normalized": "docs/guide-{index}.md"
+    },
+    "windows-drive-mixed": {
+      "candidate": "C:\\repo/docs\\guide-{index}.md",
+      "expected_normalized": "C:/repo/docs/guide-{index}.md"
+    }
+  },
+  "topic": "混合斜杠规范化"
+}
