@@ -12,4 +12,4 @@
 
 ## 3. 研究发现
 
-- [ ] 3.1 在 `docs/research/spike-02-path-linter/findings.md` 比较有效信号、可能的误报以及未决的语言/平台规则。验收：研究结论区分确定性检查与人工判断；运行 `python -m unittest discover -s spikes/spike-02-path-linter/tests -v` 并通过。
+- [x] 3.1 在 `docs/research/spike-02-path-linter/findings.md` 比较有效信号、可能的误报以及未决的语言/平台规则。验收：研究结论区分确定性检查与人工判断；运行 `python -m unittest discover -s spikes/spike-02-path-linter/tests -v` 并通过。
