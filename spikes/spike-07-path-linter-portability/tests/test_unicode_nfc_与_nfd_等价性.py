@@ -100,6 +100,82 @@ class UnicodeNfcEquivalenceTests(unittest.TestCase):
         self.assertEqual(expected, first)
         self.assertEqual(first, second)
 
+    def test_empty_path_is_rejected(self):
+        expected_diagnostic = {
+            "code": "empty_path",
+            "path": "path",
+            "offset": 0,
+            "message": (
+                "path[0]: path 为空，违反 unicode-nfc-lexical 输入必须是非空、"
+                "可按 UTF-8 编码且不含 NUL 的字符串这一候选约束。"
+            ),
+        }
+
+        self.assertEqual(
+            [expected_diagnostic],
+            diagnose_unicode_nfc_path(""),
+        )
+        with self.assertRaises(ValueError) as raised:
+            normalize_unicode_nfc("")
+        self.assertEqual(
+            "path 必须是非空 unicode-nfc-lexical 字符串。",
+            str(raised.exception),
+        )
+
+    def test_code_point_length_upper_boundary(self):
+        at_limit = "docs/" + "e\u0301" * 2045 + "界"
+        above_limit = at_limit + "\U0001f680"
+        expected = "docs/" + "é" * 2045 + "界"
+        expected_diagnostic = {
+            "code": "path_too_long",
+            "path": "path",
+            "offset": 4096,
+            "message": (
+                "path[4096]: path 包含 4097 个 Unicode code point，"
+                "超过本 Spike 的 4096 上限。"
+            ),
+        }
+
+        self.assertEqual(4096, len(at_limit))
+        actual = normalize_unicode_nfc(at_limit)
+        self.assertEqual(expected, actual)
+        self.assertEqual(2051, len(actual))
+        self.assertEqual(actual, normalize_unicode_nfc(actual))
+        self.assertEqual([], diagnose_unicode_nfc_path(at_limit))
+        self.assertEqual(4097, len(above_limit))
+        self.assertEqual(
+            [expected_diagnostic],
+            diagnose_unicode_nfc_path(above_limit),
+        )
+        with self.assertRaises(ValueError) as raised:
+            normalize_unicode_nfc(above_limit)
+        self.assertEqual(
+            "path 长度 4097 超过本 Spike 的 4096 个 Unicode code point 上限。",
+            str(raised.exception),
+        )
+
+    def test_unicode_nfc_nfd_equivalence_preserves_non_bmp_characters(self):
+        nfc = "café/\U0001f4c1/認証/\U0001f680"
+        nfd = "cafe\u0301/\U0001f4c1/認証/\U0001f680"
+
+        nfc_canonical = normalize_unicode_nfc(nfc)
+        nfd_canonical = normalize_unicode_nfc(nfd)
+
+        self.assertNotEqual(nfc, nfd)
+        self.assertEqual(nfc, nfc_canonical)
+        self.assertEqual(nfc, nfd_canonical)
+        self.assertEqual(nfc_canonical, nfd_canonical)
+        self.assertEqual("cafe\u0301", nfd.split("/")[0])
+        self.assertEqual(5, len(nfd.split("/")[0]))
+        self.assertEqual("café", nfd_canonical.split("/")[0])
+        self.assertEqual(4, len(nfd_canonical.split("/")[0]))
+        self.assertEqual("\U0001f4c1", nfd_canonical.split("/")[1])
+        self.assertEqual(1, len(nfd_canonical.split("/")[1]))
+        self.assertEqual("\U0001f680", nfd_canonical.split("/")[3])
+        self.assertEqual(1, len(nfd_canonical.split("/")[3]))
+        self.assertEqual([], diagnose_unicode_nfc_path(nfc, "left"))
+        self.assertEqual([], diagnose_unicode_nfc_path(nfd, "right"))
+
 
 if __name__ == "__main__":
     unittest.main()
