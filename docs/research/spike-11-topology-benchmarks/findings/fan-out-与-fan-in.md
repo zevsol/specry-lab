@@ -1,6 +1,6 @@
 # fan-out 与 fan-in 发现总结
 
-本文仅汇总 Spike-11 任务 2.1–2.10 的可替换 Phase-0 研究证据。结论限于当前 toy 实现和本地合成输入，不构成已批准的 Specry 架构、生产 API、图调度规则、汇合策略或性能目标。
+本文仅汇总 Spike-11 任务 2.1–2.11 的可替换 Phase-0 研究证据。结论限于当前 toy 实现和本地合成输入，不构成已批准的 Specry 架构、生产 API、图调度规则、汇合策略或性能目标。
 
 ## 支持证据
 
@@ -49,7 +49,7 @@
 - 空图案例不覆盖 JSON `null`、缺键、非数组字段、空节点名或空边端点；Unicode 案例不覆盖规范化、等价字符去重、非法 Unicode、编码转换或长度上限。
 - 逐节点校验留下的部分结果不提供事务、回滚或副作用安全保证；本比较没有测量两种策略的耗时、内存或诊断收益。
 - 1、10、100 分支共享同一种 root—branches—join 形状。轨迹计数由生成器和实现共同决定，不是复杂度、并行度、吞吐或可扩展性测量。
-- 本次完整 suite 在当前工作区和 Python 环境中通过，不构成干净克隆、跨 Python 版本、跨平台或跨实现的一致性承诺。任务 2.11–2.18 的随机图、调度、公平性、失败和背压实验不在本文证据范围内。
+- 本次完整 suite 在当前工作区和 Python 环境中通过，不构成干净克隆、跨 Python 版本、跨平台或跨实现的一致性承诺。任务 2.11 的随机图实验见文末；任务 2.12–2.18 的调度、公平性、失败和背压实验不在本文证据范围内。
 
 ## 未验证假设
 
@@ -87,4 +87,37 @@ python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v
 
 - 比较输出的 `cases` 依次对应有效、无效、空图和 Unicode 四个夹具；无效案例中两种策略诊断相同，但只有逐节点策略列出已执行的 `root、left、right`。
 - 规模输出包含 1、10、100 三个分支数，`metric_kind` 为 `deterministic_counts`，计数与上表一致；`cmp` 无输出且退出码为 0 表示 stdout 与保存报告逐字节一致。
-- 完整单测应无失败或错误。**本次实际结果为 `Ran 51 tests in 0.019s`，随后报告 `OK`，即 51/51 通过。** 该耗时仅是测试运行器输出，不作为性能结论。
+- 完整单测应无失败或错误。**任务 2.10 完成时的实际结果为 `Ran 51 tests in 0.019s`，随后报告 `OK`，即 51/51 通过。** 加入任务 2.11 后的重跑结果见文末。该耗时仅是测试运行器输出，不作为性能结论。
+
+## 固定种子随机图实验（任务 2.11）
+
+### 合成契约
+
+- `spikes/spike-11-topology-benchmarks/src/fan_out_与_fan_in.py` 新增 `generate_random_fan_out_fan_in_graph(seed, branch_count)`。它使用函数私有的 `random.Random(seed)`，要求 `branch_count >= 1`，生成唯一分支名、32 位非负整数根值，并分别打乱完整节点数组和边数组；不读写全局随机状态，也不使用外部服务。
+- 图形固定为 `root → {branch_000, ...} → join`：N 个分支对应 `N+2` 个节点和 `2N` 条边。每个分支恰有一条来自 root 的入边和一条指向 join 的出边；只有 root 声明静态值。节点和边的数组位置均属于重放时比较的输入顺序。
+- `spikes/spike-11-topology-benchmarks/tests/test_fan_out_与_fan_in.py` 的不变量辅助断言检查节点名唯一、边无重复且恰好覆盖上述两类连接、每个节点恰好完成一次、轨迹索引连续、所有 source 先于 target、分支完成顺序与 root 出边的相对顺序一致，以及 root、branch、join 的输入输出和最终值关系。join 的最终值必须为 `root.value * branch_count`。
+
+### 观察结果
+
+- 从仓库根目录运行 `python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v`，实际输出 `Ran 54 tests in 0.019s`，随后为 `OK`，即 54/54 通过；其中 fan-out/fan-in 行为测试由 5 项增至 8 项。
+- 固定 `seed=20261203`、`branch_count=12` 独立生成两次，测试分别比较完整 `nodes` 和 `edges` 列表，因而节点顺序与边顺序都参与相等性判断；随后两次 `run_fan_out_fan_in()` 的 `completion_sequence`、`trajectory` 和 `final_values` 完整结果完全相等。该案例包含 14 个节点和 24 条边。
+- 另对 `(seed, branch_count) = (0, 1)、(1, 2)、(42, 8)、(2**32, 12)` 检查上述不变量；单分支案例包含 3 个节点和 2 条边。`branch_count` 为 0 和 -1 时，测试明确断言抛出包含 `branch_count` 的 `ValueError`。
+- 实验仅使用 Python 标准库和本地内存合成整数及名称，没有调用外部模型、付费 API 或公网服务。
+
+### 限制
+
+- 生成器只随机化分支名排列、节点/边声明顺序和根值，拓扑形状始终是单个 root、单层分支和单个 join；它不产生一般随机 DAG、多层的 fan-out/fan-in、环路、重复边或缺失端点。
+- 同 seed 验证来自同一本地测试进程中的独立生成与执行，不构成跨 Python 版本、跨实现或跨平台随机序列兼容承诺。测试也没有要求不同 seed 必须产生不同图，未评估随机分布或覆盖率。
+- 最大案例只有 12 个分支、14 个节点；不变量和完整 suite 通过不提供性能、规模代表性、真实项目分布、并行执行或资源控制证据。测试耗时只是运行器输出，不是性能指标。
+
+### 未验证假设
+
+- 将节点和边数组顺序作为重放契约、让分支完成顺序跟随 root 出边顺序，以及让 join 对全部分支求和，都是本 Spike 的合成建模选择，不是已批准的 Specry 图 schema、调度规则或汇合策略。
+- 要求随机生成器至少有一个分支是当前局部边界选择；它与既有空图夹具的接受行为服务于不同案例，不能据此决定真实系统是否允许零节点或零分支图。
+- 固定 seed 的单一形状是否足以支持后续 FIFO/critical-path 比较、公平性、失败注入或规模实验，仍未验证；这些后续任务需要各自明确新的输入和结论边界。
+
+### 复现命令
+
+```bash
+python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v
+```

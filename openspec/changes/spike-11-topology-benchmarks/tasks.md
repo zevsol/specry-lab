@@ -34,7 +34,7 @@
 - [x] 2.9 在 spikes/spike-11-topology-benchmarks/benchmarks/bench_fan_out_与_fan_in.py 建立可重复规模阶梯并记录“fan-out 与 fan-in”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [x] 2.10 在 docs/research/spike-11-topology-benchmarks/findings/fan-out-与-fan-in.md 总结“fan-out 与 fan-in”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
-- [ ] 2.11 为该拓扑加入固定种子随机图生成器和不变量断言；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：同 seed 的节点/边顺序与结果一致。
+- [x] 2.11 为该拓扑加入固定种子随机图生成器和不变量断言；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：同 seed 的节点/边顺序与结果一致。
 - [ ] 2.12 比较该拓扑在 FIFO 与 critical-path 两种调度下的完成序列；验收：docs/research/spike-11-topology-benchmarks/comparisons/topic-02-schedule.md 展示相同 workload 的观测。
 - [ ] 2.13 加入高扇入、宽度和深度边界图；运行 python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v，验收：调度器拒绝环路并在资源上限处有界终止。
 - [ ] 2.14 在 docs/research/spike-11-topology-benchmarks/comparisons/topic-02-fairness.md 对多个 synthetic task class 记录公平性差异；验收：指标定义和种子可复现。

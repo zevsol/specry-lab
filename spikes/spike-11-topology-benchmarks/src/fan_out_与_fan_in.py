@@ -1,4 +1,31 @@
+import random
+
+
 MISSING_NODE_CODE = "FAN_OUT_FAN_IN_MISSING_NODE"
+
+
+def generate_random_fan_out_fan_in_graph(seed: int, branch_count: int) -> dict:
+    if branch_count < 1:
+        raise ValueError("branch_count 必须大于等于 1")
+
+    rng = random.Random(seed)
+    branch_names = [f"branch_{index:03d}" for index in range(branch_count)]
+    rng.shuffle(branch_names)
+    root_value = rng.getrandbits(32)
+
+    nodes = [{"name": "root", "value": root_value}]
+    nodes.extend({"name": name} for name in branch_names)
+    nodes.append({"name": "join"})
+    edges = [
+        {"source": "root", "target": name} for name in branch_names
+    ]
+    edges.extend(
+        {"source": name, "target": "join"} for name in branch_names
+    )
+    rng.shuffle(nodes)
+    rng.shuffle(edges)
+
+    return {"seed": seed, "nodes": nodes, "edges": edges}
 
 
 def _diagnose_missing_nodes(nodes: list[dict], edges: list[dict]) -> list[dict]:
