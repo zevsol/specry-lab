@@ -1,0 +1,72 @@
+# YAML canonicalization：证据基线
+
+本文只对应 `openspec/changes/spike-12-dataflow-roundtrip/tasks.md:5` 的任务 1.1。它是可替换的 Phase-0 研究材料，不是已批准的 Specry 数据模型、生产 API 或架构决定。所有路径均相对仓库根目录；本次只阅读仓库材料，没有实现规范化器或运行行为测试。
+
+## Evidence
+
+### 仓库观察
+
+| ID | 来源路径 | 可定位观察 | 对本主题的支持边界 |
+| --- | --- | --- | --- |
+| E1 | `spikes/spike-01-yaml-projector/loader.py:40-78` | `load_project()` 读取 UTF-8 YAML，使用 PyYAML `SafeLoader` 构造单个文档，并返回 `document` 与 `diagnostics`；语法错误归入 `invalid-yaml`。 | 证明既有原型有本地 YAML 解析和诊断边界；代码没有 YAML 发射或规范化步骤。 |
+| E2 | `spikes/spike-01-yaml-projector/fixtures/shared-operation.yaml:1-26`；`spikes/spike-01-yaml-projector/README.md:32-44` | 有效合成输入是含 `operations`、`data_nodes`、`slices` 三个列表的 mapping，记录通过显式 ID 和引用字段关联。 | 提供可复用的数据流语义样例；它不是 canonical YAML 样例，也未定义排版、注释或往返契约。 |
+| E3 | `spikes/spike-01-yaml-projector/projector.py:18-26,62-85`；`spikes/spike-01-yaml-projector/tests/test_projector.py:19-66,68-152` | 投影器按 ID 排序操作、切片和数据流节点，按 `(source, target, kind)` 排序边；测试断言重复投影及 JSON 序列化文本相等。 | 支持“稳定排序可用于确定性实验”这一窄观察；输出是字典/列表及 JSON 文本，不证明 YAML 文本规范化或幂等性。 |
+| E4 | `spikes/spike-01-yaml-projector/loader.py:14-37,56-78`；`spikes/spike-01-yaml-projector/tests/test_loader.py:82-133` | 既有诊断包含 `code`、`path`、`message` 及可用的源位置；测试覆盖重复 ID、缺失 ID、悬空引用和重复运行诊断相等。 | 提供可定位、可重复诊断的既有先例；不证明重复 YAML key、编码损坏或所有解析错误均已覆盖。 |
+| E5 | `openspec/changes/spike-12-dataflow-roundtrip/specs/dataflow-format-roundtrip/spec.md:9-52`；`openspec/changes/spike-12-dataflow-roundtrip/design.md:21-24` | 当前 Spike 要求命名本地合成夹具、确定性结果、稳定可行动诊断、本地 `unittest` 验证及无外部服务副作用。 | 这是后续实验的约束，不是 YAML canonicalization 已实现或已测试的证据。 |
+
+### 候选输入/输出契约（待后续原型验证）
+
+以下定义仅用于让后续合成实验可判定，不从上述观察推导出产品契约。
+
+**输入**
+
+- 规范化操作记为 `C(source)`；`source` 是包含恰好一个 YAML 文档的 Unicode 字符串，而不是文件路径或已解析对象。命名 JSON 夹具可在后续任务中包装该字符串，以保留 CRLF、缩进和键顺序等变体。
+- 首轮有效子集限定为：根节点是 mapping，mapping key 是字符串，value 可递归包含 mapping、sequence 及 `null`、布尔、十进制整数或字符串标量。sequence 顺序属于数据语义。
+- 首轮不声称支持多文档、非字符串 key、自定义 tag、锚点/别名、非有限浮点数或任意 YAML 表现层保留；遇到无效或超出子集的输入时不得静默生成部分结果。
+
+**输出**
+
+- 有效输入产生一个 canonical YAML 字符串；无效输入产生稳定、可定位的诊断（至少含诊断码和逻辑路径，能取得时含源行列），且不返回部分 canonical 文本。具体结果信封和诊断码由后续测试固定。
+- mapping 在各层按 key 的 Unicode 码点字典序排列，sequence 保持原顺序；输出统一使用 LF，以恰好一个 LF 结尾，非 ASCII 字符保持可读而不强制转义。
+- 对首轮支持的数据模型，输入与输出解析后的数据相等；相同数据的合法键顺序、缩进和 CRLF/LF 变体得到相同输出，并满足 `C(C(source)) == C(source)`。
+- 首轮等价只针对解析后的数据，不承诺保留注释、原始键顺序、引号或块样式；这些损失是否可接受仍是下述 Unknown，不能被描述为无损 YAML 往返。
+
+## Unknown
+
+**U1 — canonicalization 的等价目标尚未裁决。** 后续实验应只保持上述数据模型等价，还是必须保留注释、锚点/别名、原始键顺序及标量样式？E1—E4 只覆盖解析、诊断和投影，没有 YAML 发射或表现层往返证据；E3 的排序实现也不能回答用户是否需要声明顺序。需要用同一语义文档的注释、键顺序、引号和多行字符串变体逐项记录“保留/丢失”，再由有权决策者确定契约；当前不作无损保留或产品采用结论。
+
+## Acceptance
+
+### A1：键顺序、CRLF 与 Unicode 的确定性正例
+
+这是供后续实现判定的**合成验收预言**，本次未运行。输入为：
+
+```python
+source = "z: 2\r\na: 雪\r\n"
+```
+
+候选契约要求 `C(source)` 的精确结果为：
+
+```python
+expected = "a: 雪\nz: 2\n"
+```
+
+同一本地单元测试必须同时断言：
+
+1. `C(source)` 等于 `expected`，不是只比较解析后的对象。
+2. 输入与输出经同一安全 YAML 加载器解析后均等于 `{"z": 2, "a": "雪"}`。
+3. 连续两次规范化结果相等，且 `C(C(source)) == C(source)`。
+4. 将输入改为 `"a: 雪\nz: 2\n"` 后仍得到 `expected`，证明 canonical 输出不依赖输入键顺序或换行风格。
+
+任一项不满足即失败；不得以“YAML 仍可解析”替代精确文本、语义相等和幂等性检查。
+
+## Limitations
+
+- 本文是文档级基线；没有新增原型、夹具或测试，也没有重放 Spike-01 的测试，因此不新增任何测试通过声明。
+- 证据来自既有的小型单文件合成实验和当前源码阅读，不覆盖真实项目分布、跨文件合并、版本迁移、多人编辑、性能或生产级恢复。
+- A1 只覆盖两个字符串 key、一个整数、一个 Unicode 字符串和 CRLF；它不能验证 sequence、多行字符串、注释、锚点、重复 key 或损坏编码行为。
+
+## Unverified assumptions
+
+- 假设“递归 key 排序 + LF + 单一末尾换行”足以减少非语义文本差异，并足以作为后续往返比较的起点；该假设尚无本 Spike 的对照实验支持，可能需要替换。
+- 假设先限定数据模型等价能让损失可判定；这是否满足真实作者对注释和排版的需要未验证，也不构成对 YAML 作为 Specry 最终格式的选择。
