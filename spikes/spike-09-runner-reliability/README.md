@@ -108,3 +108,50 @@ python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v
 ### 未验证假设
 
 “重试沿用逻辑请求标识和幂等键、但使用新 `run_id`”仅是后续合成实验的输入约定，能否满足 CLI/HTTP parity、并发终态唯一性及真实 runner 语义尚未验证。
+
+## 并发启动的串行与并行语义：有效夹具
+
+夹具：`fixtures/并发启动的串行与并行语义-valid.json`。它以本地纯数据固定任务 2.1 证据基线中的串行与并行两个候选验收例，不需要真实时钟、随机数、线程、网络或外部模型。
+
+### 字段
+
+| 字段 | 含义 |
+| --- | --- |
+| `fixture_id` | 本地合成夹具的稳定标识；属于夹具元数据，不是处理器输入。 |
+| `cases` | 固定包含 `serial` 与 `parallel` 两个案例的数组；数组顺序只用于稳定展示，不表示调度顺序。 |
+| `cases[].case_id` | 案例标识；属于夹具元数据，不是处理器输入。 |
+| `cases[].input.batch_id` | 关联一次合成批次的非空字符串。 |
+| `cases[].input.mode` | 候选启动模式：`serial` 或 `parallel`。 |
+| `cases[].input.requests` | 按输入顺序排列的非空请求数组；本夹具每例包含 `A`、`B` 两项。 |
+| `cases[].input.requests[].run_id` | 批内唯一的非空运行标识。 |
+| `cases[].input.requests[].duration_ticks` | 正整数形式的离散合成工作量，不是毫秒、真实超时或性能测量。 |
+| `cases[].expected.batch_id`、`cases[].expected.mode` | 分别与对应输入字段原样相同。 |
+| `cases[].expected.runs` | 按输入请求顺序排列的候选逻辑结果，每项包含 `run_id`、`started_at`、`finished_at` 和 `outcome`。 |
+| `cases[].expected.runs[].outcome` | 本夹具所有请求均固定为 `succeeded`。 |
+| `cases[].expected.max_in_flight` | 由逻辑区间 `[started_at, finished_at)` 计算出的最大同时运行数。 |
+
+### 字段关系
+
+- 两例的 `batch_id` 与 `requests` 完全相同，仅 `input.mode` 不同；`expected` 中的 `batch_id`、`mode` 与各 `run_id` 均来自对应输入。
+- 每项均满足 `finished_at = started_at + duration_ticks`，且 `runs` 始终按输入顺序排列，不按完成时刻排序。
+- `serial` 例中，`A` 的区间为 `[0, 2)`，`B` 的区间为 `[2, 3)`；后一项在前一项完成后启动，因此 `max_in_flight = 1`。
+- `parallel` 例中，`A`、`B` 的区间分别为 `[0, 2)`、`[0, 1)`；两项都在时刻 `0` 启动，因此 `max_in_flight = 2`。虽然 `B` 先完成，输出仍先列出 `A`。
+- 后续处理器的完整逻辑输出应与各案例的 `expected` 对象精确相等；`fixture_id` 与 `case_id` 只用于定位夹具和案例，不参与该比较。
+
+### 本地验收
+
+```sh
+python -m json.tool spikes/spike-09-runner-reliability/fixtures/并发启动的串行与并行语义-valid.json
+```
+
+### 观察范围
+
+这些字段和值是对任务 2.1 候选契约的静态转写，不是对既有或生产 runner 串行/并行行为的动态观察。JSON 可解析也不代表后续处理器已经产生预期结果。
+
+### 限制
+
+本夹具只覆盖两个均成功的请求及无容量上限的逻辑时间线，不覆盖排队、公平性、资源上限、取消、超时、重试、失败分类、真实线程或进程调度，以及 CLI/HTTP 端到端行为。离散时刻不能用于推断真实并发、吞吐、延迟或性能。
+
+### 未验证假设
+
+纯数据时间线是否足以表达后续串行/并行实验、`runs` 保持输入顺序是否适合未来调用方，以及该候选模型能否适用于真实批量请求和跨 adapter 一致性，均尚未验证。
