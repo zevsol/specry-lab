@@ -12,4 +12,4 @@
 
 ## 3. 研究发现
 
-- [ ] 3.1 在 `docs/research/spike-01-yaml-projector/findings.md` 记录输入/输出示例、投影可推导与不可推导的内容，以及至少三个未决产品问题。验收：每项结论都能追溯到本地夹具，或明确标注为假设；运行 `python -m unittest discover -s spikes/spike-01-yaml-projector/tests -v` 并通过。
+- [x] 3.1 在 `docs/research/spike-01-yaml-projector/findings.md` 记录输入/输出示例、投影可推导与不可推导的内容，以及至少三个未决产品问题。验收：每项结论都能追溯到本地夹具，或明确标注为假设；运行 `python -m unittest discover -s spikes/spike-01-yaml-projector/tests -v` 并通过。
