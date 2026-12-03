@@ -1,4 +1,51 @@
+import random
+
+
 MISSING_NODE_CODE = "NESTED_SUBFLOW_MISSING_NODE"
+
+
+def generate_random_nested_subflow_graph(seed: int, branch_count: int) -> dict:
+    if branch_count < 1:
+        raise ValueError("branch_count 必须大于等于 1")
+
+    rng = random.Random(seed)
+    branch_names = [f"branch_{index:03d}" for index in range(branch_count)]
+    rng.shuffle(branch_names)
+    root_value = rng.getrandbits(32)
+
+    inner_nodes = [{"name": "entry"}]
+    inner_nodes.extend({"name": name} for name in branch_names)
+    inner_nodes.append({"name": "join"})
+    inner_edges = [
+        {"source": "entry", "target": name} for name in branch_names
+    ]
+    inner_edges.extend(
+        {"source": name, "target": "join"} for name in branch_names
+    )
+    rng.shuffle(inner_nodes)
+    rng.shuffle(inner_edges)
+
+    nodes = [
+        {"name": "root", "value": root_value},
+        {
+            "name": "child",
+            "subflow": {
+                "entry": "entry",
+                "output": "join",
+                "nodes": inner_nodes,
+                "edges": inner_edges,
+            },
+        },
+        {"name": "after"},
+    ]
+    edges = [
+        {"source": "root", "target": "child"},
+        {"source": "child", "target": "after"},
+    ]
+    rng.shuffle(nodes)
+    rng.shuffle(edges)
+
+    return {"seed": seed, "nodes": nodes, "edges": edges}
 
 
 def _diagnose_missing_subflow_nodes(graph: dict) -> list[dict]:

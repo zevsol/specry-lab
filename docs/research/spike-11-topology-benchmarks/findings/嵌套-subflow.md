@@ -1,6 +1,6 @@
 # 嵌套 subflow 发现总结
 
-本文仅汇总 Spike-11 任务 3.1–3.10 的可替换 Phase-0 研究证据。结论限于当前 toy 实现和本地合成输入，不构成已批准的 Specry 架构、生产 API、调度规则、失败传播语义或性能目标。
+本文仅汇总 Spike-11 任务 3.1–3.11 的可替换 Phase-0 研究证据。结论限于当前 toy 实现和本地合成输入，不构成已批准的 Specry 架构、生产 API、调度规则、失败传播语义或性能目标。
 
 ## 支持证据
 
@@ -49,7 +49,7 @@
 - 空内部图案例不覆盖 JSON `null`、缺键、非数组字段或空名称；Unicode 案例不覆盖规范化、等价字符去重、非法 Unicode、编码转换、跨层同名或长度上限。
 - 进入 subflow 时校验留下的部分结果不提供事务、回滚或副作用安全保证；本比较没有测量两种策略的耗时、内存或实际诊断收益。
 - 1、10、100 层共享同一种单入口、单出口、无分支的嵌套链形状。轨迹计数由生成器和实现共同决定，不是复杂度、并行度、吞吐或可扩展性测量；100 层也不是已证明的最大支持深度。
-- 本次完整 suite 在当前工作区和 Python 环境中通过，不构成干净克隆、跨 Python 版本、跨平台或跨实现的一致性承诺。任务 3.11–3.18 的随机图、调度、公平性、失败和背压实验不在本文证据范围内。
+- 本次完整 suite 在当前工作区和 Python 环境中通过，不构成干净克隆、跨 Python 版本、跨平台或跨实现的一致性承诺。任务 3.12–3.18 的调度、公平性、失败和背压实验不在本文证据范围内。
 
 ## 未验证假设
 
@@ -88,3 +88,36 @@ python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v
 - 规模输出包含 1、10、100 三个 subflow 深度，`metric_kind` 为 `deterministic_counts`，计数与上表一致；`cmp` 无输出且退出码为 0 表示 stdout 与保存报告逐字节一致。
 - 完整单测应无失败或错误。**任务 3.10 本次实际结果为 `Ran 90 tests in 0.068s`，随后报告 `OK`，即 90/90 通过。** 该耗时仅是测试运行器输出，不作为性能结论。
 - 本次四份 JSON 解析、比较脚本及规模报告 `cmp` 均以退出码 0 完成；并以 `test -f` 核验上述四份夹具、三个实现/基准文件和三个对应测试文件均存在。
+
+## 固定种子随机图实验（任务 3.11）
+
+### 合成契约
+
+- `spikes/spike-11-topology-benchmarks/src/嵌套_subflow.py` 新增 `generate_random_nested_subflow_graph(seed, branch_count)`。它使用函数私有的 `random.Random(seed)`，要求 `branch_count >= 1`，生成唯一分支名和 32 位非负整数根值，并分别打乱外层及内部的节点数组和边数组；不读写全局随机状态，也不使用外部服务。
+- 外层固定为 `root → child[subflow] → after`，内部固定为 `entry → {branch_000, ...} → join`。N 个分支对应外层 3 个节点、2 条边和内部 `N+2` 个节点、`2N` 条边；入口接收 root 经 child 注入的值，join 对全部分支求和并映射为 child 的输出。这四个数组的位置均属于重放时比较的输入顺序。
+- `spikes/spike-11-topology-benchmarks/tests/test_嵌套_subflow.py` 的不变量辅助断言检查各层节点名唯一、边无重复且恰好覆盖上述连接、入口和出口引用有效、每个节点恰好完成一次、轨迹索引连续、所有 source 先于 target，以及外层和内层的输入输出、最终值和出口映射关系。内部分支完成顺序必须与 entry 出边的相对顺序一致，join 的最终值必须为 `root.value * branch_count`。
+
+### 观察结果
+
+- 从仓库根目录运行 `python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v`，实际输出 `Ran 93 tests in 0.066s`，随后为 `OK`，即 93/93 通过；其中嵌套 subflow 行为测试由 5 项增至 8 项。
+- 固定 `seed=20261203`、`branch_count=12` 独立生成两次，测试分别比较外层和内部完整 `nodes`、`edges` 列表，因而两层节点顺序与边顺序都参与相等性判断；随后两次 `run_nested_subflow()` 的外层及嵌套 `completion_sequence`、`trajectory` 和 `final_values` 完整结果完全相等。该案例外层包含 3 个节点和 2 条边，内部包含 14 个节点和 24 条边。
+- 另对 `(seed, branch_count) = (0, 1)、(1, 2)、(42, 8)、(2**32, 12)` 检查上述不变量；单分支案例的内部图包含 3 个节点和 2 条边。`branch_count` 为 0 和 -1 时，测试明确断言抛出包含 `branch_count` 的 `ValueError`。
+- 实验仅使用 Python 标准库和本地内存合成整数及名称，没有调用外部模型、付费 API 或公网服务。
+
+### 限制
+
+- 生成器只随机化分支名排列、根值及各层节点/边声明顺序，拓扑形状始终是单个外层 subflow 和单层内部分支；它不产生一般随机 DAG、递归多层随机 subflow、环路、重复边或缺失端点。
+- 同 seed 验证来自同一本地测试进程中的独立生成与执行，不构成跨 Python 版本、跨实现或跨平台随机序列兼容承诺。测试没有要求不同 seed 必须产生不同图，也未评估随机分布或覆盖率。
+- 最大案例只有 12 个内部分支；不变量和完整 suite 通过不提供性能、规模代表性、真实项目分布、并行执行或资源控制证据。测试耗时只是运行器输出，不是性能指标。
+
+### 未验证假设
+
+- 将各层节点和边数组顺序作为重放契约、让内部分支完成顺序跟随 entry 出边顺序，以及让 join 对全部分支求和，都是本 Spike 的合成建模选择，不是已批准的 Specry 图 schema、调度规则或汇合策略。
+- 要求随机生成器至少有一个分支是当前局部边界选择；它与既有空 subflow 夹具的拒绝行为服务于不同案例，不能据此决定真实系统是否允许零分支或其他空图。
+- 固定 seed 的单一嵌套形状是否足以支持后续 FIFO/critical-path 比较、公平性、失败注入或规模实验，仍未验证；这些后续任务需要各自明确新的输入和结论边界。
+
+### 复现命令
+
+```bash
+python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v
+```
