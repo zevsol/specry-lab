@@ -10,7 +10,7 @@
 - [x] 1.6 为“重复 mapping key 的拒绝与定位”定义稳定诊断码和可定位消息，并补充到 test_重复_mapping_key_的拒绝与定位.py；运行 python -m unittest discover -s spikes/spike-06-yaml-hardening/tests -v，验收：测试断言精确错误码、位置和稳定排序。
 - [x] 1.7 增加“重复 mapping key 的拒绝与定位”至少两个边界值的合成案例并实现预期处理；运行 python -m unittest discover -s spikes/spike-06-yaml-hardening/tests -v，验收：空值、上限或 Unicode 等边界由测试明确断言。
 - [x] 1.8 在 docs/research/spike-06-yaml-hardening/comparisons/重复-mapping-key-的拒绝与定位.md 用同一组固定合成输入比较两种处理策略；验收：表格列出输入、观察、取舍和结论限制，且本地命令可重放。
-- [ ] 1.9 在 spikes/spike-06-yaml-hardening/benchmarks/bench_重复_mapping_key_的拒绝与定位.py 建立可重复规模阶梯并记录“重复 mapping key 的拒绝与定位”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
+- [x] 1.9 在 spikes/spike-06-yaml-hardening/benchmarks/bench_重复_mapping_key_的拒绝与定位.py 建立可重复规模阶梯并记录“重复 mapping key 的拒绝与定位”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 1.10 在 docs/research/spike-06-yaml-hardening/findings/重复-mapping-key-的拒绝与定位.md 总结“重复 mapping key 的拒绝与定位”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-06-yaml-hardening/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
 - [ ] 1.11 为该主题加入可复现的 mutation corpus，固定随机种子并写入 spikes/spike-06-yaml-hardening/fixtures/mutations/topic-01.json；验收：同一命令连续两次生成内容完全相同。
