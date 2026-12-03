@@ -68,6 +68,49 @@ class RootObjectAndAdditionalPropertiesTests(unittest.TestCase):
         self.assertEqual(expected, validate_document(document))
         self.assertEqual(expected, validate_document(reverse_document))
 
+    def test_empty_additional_property_name_with_null_value_is_rejected(self):
+        fixture_path = (
+            SPIKE_DIR
+            / "fixtures"
+            / "root-object-与-additional-properties-boundary-empty.json"
+        )
+        with fixture_path.open(encoding="utf-8") as fixture_file:
+            document = json.load(fixture_file)
+        original = copy.deepcopy(document)
+        expected = [
+            {
+                "code": "unknown_root_property",
+                "path": "/",
+                "message": "根对象不允许额外属性 。",
+            }
+        ]
+
+        self.assertIn("", document)
+        self.assertIsNone(document[""])
+        self.assertEqual(expected, validate_document(document))
+        self.assertEqual(original, document)
+
+    def test_unicode_additional_property_name_is_preserved_and_escaped(self):
+        fixture_path = (
+            SPIKE_DIR
+            / "fixtures"
+            / "root-object-与-additional-properties-boundary-unicode.json"
+        )
+        with fixture_path.open(encoding="utf-8") as fixture_file:
+            document = json.load(fixture_file)
+        original = copy.deepcopy(document)
+        expected = [
+            {
+                "code": "unknown_root_property",
+                "path": "/雪~1配置~0",
+                "message": "根对象不允许额外属性 雪/配置~。",
+            }
+        ]
+
+        self.assertIn("雪/配置~", document)
+        self.assertEqual(expected, validate_document(document))
+        self.assertEqual(original, document)
+
     def test_non_object_root_returns_invalid_document_diagnostic(self):
         document = []
         original = copy.deepcopy(document)

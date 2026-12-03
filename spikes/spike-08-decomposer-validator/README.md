@@ -32,6 +32,15 @@
 - **预期拒绝原因**：探索性 Schema 草案只允许 `ideas`、`architecture`、`flows`、`tasks` 四个根属性，并设置 `additionalProperties: false`；`unexpected` 是不允许的额外根属性，因此文档应被拒绝。
 - **预期诊断**：返回且仅返回 `{"code": "unknown_root_property", "path": "/unexpected", "message": "根对象不允许额外属性 unexpected。"}`。
 
+### 边界合成案例
+
+两个边界夹具都在有效夹具的深拷贝语义上仅增加一个额外根属性，预期校验不修改输入：
+
+| 夹具 | 边界输入 | 预期处理 |
+| --- | --- | --- |
+| `fixtures/root-object-与-additional-properties-boundary-empty.json` | 额外属性名为空字符串，属性值为 `null` | 额外属性不因空名或空值而被忽略；返回 `unknown_root_property`，`path` 为指向该空名属性的 `/`，而不是指向根值的空字符串。 |
+| `fixtures/root-object-与-additional-properties-boundary-unicode.json` | 额外属性名为 `雪/配置~`，同时包含 Unicode 与 JSON Pointer 保留字符 | 返回 `unknown_root_property`；诊断消息保留原名，`path` 为 `/雪~1配置~0`，其中 `/`、`~` 分别转义为 `~1`、`~0`。 |
+
 ### 稳定诊断契约（探索性）
 
 以下稳定性仅属于这个可替换的 Phase-0 原型，不构成 Specry 生产诊断协议。
@@ -50,17 +59,20 @@ JSON Pointer 中的 `~` 转义为 `~0`，`/` 转义为 `~1`。多个额外属性
 ```bash
 python -m json.tool spikes/spike-08-decomposer-validator/fixtures/root-object-与-additional-properties-valid.json
 python -m json.tool spikes/spike-08-decomposer-validator/fixtures/root-object-与-additional-properties-invalid.json
+python -m json.tool spikes/spike-08-decomposer-validator/fixtures/root-object-与-additional-properties-boundary-empty.json
+python -m json.tool spikes/spike-08-decomposer-validator/fixtures/root-object-与-additional-properties-boundary-unicode.json
 ```
 
 ### 观察结果
 
 - 两个夹具均使用固定的本地合成数据，不依赖外部模型、付费 API、公网服务或真实项目资料。
 - 有效夹具与证据基线的共同有效输入一致；无效夹具只引入一个额外根属性，使预期拒绝可明确归因于 `unexpected`。
+- 2026-12-03 运行 `python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v`，实际执行 6 项测试并通过；其中空名/`null` 与 Unicode/保留字符两个边界案例均返回精确预期诊断且不修改输入。
 
 ### 限制
 
 - `python -m json.tool` 只证明 JSON 文本可解析，不证明符合或违反 Schema，也不执行 Spike 03 或 Spike 08 校验器。
-- 单元测试使用内联合成值覆盖非对象根值、单个未知根属性，以及两个未知根属性在相反插入顺序下的精确诊断和排序；尚未覆盖嵌套字段、跨数组引用或未知字段与其他错误的组合。
+- 单元测试覆盖非对象根值、单个未知根属性、两个未知根属性在相反插入顺序下的精确诊断和排序，以及空名/`null` 值和 Unicode/保留字符属性名边界；尚未覆盖属性名长度上限、Unicode 规范化等价、嵌套字段、跨数组引用或未知字段与其他错误的组合。
 
 ### 未验证假设
 

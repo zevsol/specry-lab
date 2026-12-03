@@ -2,7 +2,7 @@
 
 ## 范围
 
-本文对应任务 1.1，只建立“root object 与 additional properties”的可替换 Phase-0 研究基线，不批准 Specry 生产 API、存储格式或架构。路径均相对仓库根目录；证据仅来自现有仓库文件和内联合成数据，没有调用外部模型、付费 API 或公网服务。
+本文对应任务 1.1 与 1.7，建立“root object 与 additional properties”的可替换 Phase-0 研究基线和边界实验记录，不批准 Specry 生产 API、存储格式或架构。路径均相对仓库根目录；证据仅来自现有仓库文件和本地合成数据，没有调用外部模型、付费 API 或公网服务。
 
 本 change 的边界见 `openspec/changes/spike-08-decomposer-validator/proposal.md:24-26`、`openspec/changes/spike-08-decomposer-validator/design.md:19-24`；证据分类要求见 `openspec/changes/spike-08-decomposer-validator/specs/decomposer-contract-validation/spec.md:27-34`。
 
@@ -116,13 +116,48 @@ PY
 
 A2 的判据足以区分“拒绝并定位未知根字段”与当前的“静默忽略”，同时避免在任务 1.1 提前锁定任务 1.6 才定义的稳定诊断码和消息文本。
 
-## 限制
+## 任务 1.7：边界合成实验
+
+### 合成输入与探索性预期
+
+两个案例均以 `root-object-与-additional-properties-valid.json` 为共同内容，只增加一个额外根属性；它们检验属性是否存在，而不是把属性值是否为空作为存在性的替代判断。
+
+| 夹具 | 边界 | 探索性预期处理 |
+| --- | --- | --- |
+| `spikes/spike-08-decomposer-validator/fixtures/root-object-与-additional-properties-boundary-empty.json` | 空字符串属性名，值为 `null` | 返回且仅返回 `unknown_root_property`；`path == "/"` 指向空名属性，区别于根路径 `""`；消息为 `根对象不允许额外属性 。`；输入不变。 |
+| `spikes/spike-08-decomposer-validator/fixtures/root-object-与-additional-properties-boundary-unicode.json` | 属性名 `雪/配置~` 同时含 Unicode、`/` 与 `~` | 返回且仅返回 `unknown_root_property`；`path == "/雪~1配置~0"`，消息保留未转义的原属性名；输入不变。 |
+
+对应测试还直接断言空名键存在且其值为 `None`，以及 Unicode 原键存在，避免只检查诊断而漏掉夹具边界构造错误。这里没有设置或推断属性名长度上限。
+
+### 本地复现
+
+从仓库根目录运行：
+
+```bash
+python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v
+```
+
+### 观察结果
+
+2026-12-03 从仓库根目录运行上述命令，实际结果为 `Ran 6 tests in 0.001s`、 `OK`。两个新增边界测试均通过：空名/`null` 案例和 Unicode/保留字符案例分别返回表中精确诊断，且输入保持不变。现有 `validate_document` 的通用未知属性遍历和 JSON Pointer 转义已满足这两个预期，因此本任务没有为其增加特殊分支。该结果只说明本地合成测试行为，不构成 Specry 架构批准。
+
+### 任务 1.7 限制
+
+- 仅覆盖两个已解析的 JSON 合成文档；未测试属性名长度上限、Unicode 规范化等价、重复 JSON 键、畸形 JSON 文本或真实项目分布。
+- 测试中的 `0.001s` 是本次运行记录，不是性能目标或可外推的性能结论。
+
+### 任务 1.7 未验证假设
+
+- 本实验暂定空字符串和 Unicode 属性名都按普通额外属性严格拒绝；未来是否引入扩展字段、名称规范化或兼容窗口尚未验证。
+- 本实验暂定诊断消息保留原属性名、仅转义 JSON Pointer；该表示是否适合长期机器消费和本地化尚未验证。
+
+## 任务 1.1 限制
 
 - 证据只覆盖现有 Spike 03 文件和三个内联合成输入；未使用真实项目、外部 Schema 引擎、畸形 JSON 文本或 CLI。
 - 未实验多个未知字段、嵌套额外属性、未知字段与其他错误的组合，也未得出排序、性能或兼容性结论。
-- 本地命令是现状探测，不是 Spike 08 单元测试。任务 1.1 未要求创建原型或测试，因此本次未创建这些产物，也未运行 Spike 08 测试套件。
+- 本地命令是现状探测，不是 Spike 08 单元测试。任务 1.1 未要求创建原型或测试，因此该任务未创建这些产物，也未运行 Spike 08 测试套件。
 
-## 未验证假设
+## 任务 1.1 未验证假设
 
 - A2 暂定沿用当前 Schema 的严格未知根字段拒绝语义，仅用于隔离原型；未来版本是否需要扩展字段或兼容窗口尚未验证。
 - 以 RFC 6901 路径 `/unexpected` 定位未知根字段是后续实验假设，其长期机器消费和人工诊断价值尚未评估。
