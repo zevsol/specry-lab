@@ -19,7 +19,15 @@ def run_batch(request):
     for index, item in enumerate(request["requests"]):
         run_id = item["run_id"]
         path = f"input.requests[{index}].run_id"
-        if run_id in first_run_paths:
+        if not isinstance(run_id, str) or not run_id:
+            diagnostics.append(
+                {
+                    "code": "CONCURRENT_START_INVALID_RUN_ID",
+                    "path": path,
+                    "message": "run_id must be a non-empty string",
+                }
+            )
+        elif run_id in first_run_paths:
             diagnostics.append(
                 {
                     "code": "CONCURRENT_START_DUPLICATE_RUN_ID",
