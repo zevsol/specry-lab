@@ -155,3 +155,33 @@ python -m json.tool spikes/spike-09-runner-reliability/fixtures/并发启动的�
 ### 未验证假设
 
 纯数据时间线是否足以表达后续串行/并行实验、`runs` 保持输入顺序是否适合未来调用方，以及该候选模型能否适用于真实批量请求和跨 adapter 一致性，均尚未验证。
+
+## 并发启动的串行与并行语义：无效夹具
+
+夹具：`fixtures/并发启动的串行与并行语义-invalid.json`。它使用本地合成数据固定一个未知启动模式反例，不需要真实时钟、随机数、线程、网络或外部模型。
+
+### 无效字段与预期拒绝原因
+
+| 无效字段 | 无效值 | 预期拒绝原因 |
+| --- | --- | --- |
+| `input.mode` | `concurrent` | 该值不在候选启动模式集合 `serial`、`parallel` 中；处理器必须拒绝该输入，且不得将其默认为任何一种合法启动模式。 |
+
+夹具的 `expected_rejection.field`、`expected_rejection.invalid_value` 和 `expected_rejection.reason` 分别记录上述字段、值和原因。这些字段是夹具元数据，不是处理器输入。
+
+### 本地验收
+
+```sh
+python -m json.tool spikes/spike-09-runner-reliability/fixtures/并发启动的串行与并行语义-invalid.json
+```
+
+### 观察范围
+
+该反例来自候选启动模式集合的静态对照，不是对既有或生产 runner 拒绝行为的动态观察。
+
+### 限制
+
+本任务仅新增无效夹具与说明，不改变处理器行为，也不预定后续任务的稳定诊断码、错误位置格式或诊断排序。JSON 可解析不代表处理器已经实现预期拒绝行为。
+
+### 未验证假设
+
+后续处理器能否以结构化诊断拒绝未知启动模式，以及该拒绝如何映射到 CLI 与 HTTP adapter，均尚未验证。

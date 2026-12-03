@@ -1,0 +1,22 @@
+{
+  "fixture_id": "concurrent-start-serial-parallel-invalid-001",
+  "input": {
+    "batch_id": "SYNTH-START-002",
+    "mode": "concurrent",
+    "requests": [
+      {
+        "run_id": "A",
+        "duration_ticks": 2
+      },
+      {
+        "run_id": "B",
+        "duration_ticks": 1
+      }
+    ]
+  },
+  "expected_rejection": {
+    "field": "input.mode",
+    "invalid_value": "concurrent",
+    "reason": "concurrent 不在候选启动模式集合 serial、parallel 中；处理器必须拒绝该输入，且不得将其默认为任何一种合法启动模式。"
+  }
+}
