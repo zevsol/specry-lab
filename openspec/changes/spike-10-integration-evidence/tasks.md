@@ -65,7 +65,7 @@
 - [x] 3.18 在 docs/research/spike-10-integration-evidence/findings/topic-03-closure.md 更新证据矩阵与决策顺序；验收：来源完整、未决问题仍明确且无架构批准暗示。
 ## 4. 校验与路径检查流水线
 
-- [ ] 4.1 在 docs/research/spike-10-integration-evidence/topics/校验与路径检查流水线.md 建立“校验与路径检查流水线”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
+- [x] 4.1 在 docs/research/spike-10-integration-evidence/topics/校验与路径检查流水线.md 建立“校验与路径检查流水线”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
 - [ ] 4.2 为“校验与路径检查流水线”新增本地有效合成夹具 spikes/spike-10-integration-evidence/fixtures/校验与路径检查流水线-valid.json，并在 spikes/spike-10-integration-evidence/README.md 说明字段和关系；验收：python -m json.tool spikes/spike-10-integration-evidence/fixtures/校验与路径检查流水线-valid.json 可解析。
 - [ ] 4.3 在 spikes/spike-10-integration-evidence/tests/test_校验与路径检查流水线.py 写预期行为测试，并在 spikes/spike-10-integration-evidence/src/校验与路径检查流水线.py 放置显式未实现 stub；运行 python -m unittest discover -s spikes/spike-10-integration-evidence/tests -v，验收：失败点是预期行为断言而不是导入或语法错误。
 - [ ] 4.4 实现 spikes/spike-10-integration-evidence/src/校验与路径检查流水线.py 中处理“校验与路径检查流水线”的确定性逻辑；运行 python -m unittest discover -s spikes/spike-10-integration-evidence/tests -v，验收：前一项有效案例测试通过且结果与契约一致。
