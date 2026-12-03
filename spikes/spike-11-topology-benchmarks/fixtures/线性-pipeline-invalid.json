@@ -44,6 +44,13 @@
   ],
   "expected": {
     "ok": false,
-    "error": "stages[1].inputs[0] 引用了未提供的键 missing；它不等于 raw，也不是任何前序阶段的输出"
+    "error": "stages[1].inputs[0] 引用了未提供的键 missing；它不等于 raw，也不是任何前序阶段的输出",
+    "diagnostics": [
+      {
+        "code": "LINEAR_PIPELINE_MISSING_INPUT",
+        "path": "stages[1].inputs[0]",
+        "message": "stages[1].inputs[0] 引用了未提供的键 missing；它不等于 raw，也不是任何前序阶段的输出"
+      }
+    ]
   }
 }

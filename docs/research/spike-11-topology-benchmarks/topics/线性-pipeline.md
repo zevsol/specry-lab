@@ -107,3 +107,29 @@
 ```
 
 **通过条件：** 实际结果与上述结构完全相等，且以相同输入再次运行得到完全相等的结果。任一阶段乱序、轨迹缺失、索引不连续或值传递不符均判定失败。该例只判定成功路径的顺序、确定性和值传递，不决定上面的 Unknown。
+
+## 稳定诊断实验（任务 1.6）
+
+### 合成契约
+
+- 无来源输入使用稳定诊断码 `LINEAR_PIPELINE_MISSING_INPUT`；每条诊断包含 `code`、`path` 和 `message`。
+- `path` 使用 `stages[<阶段下标>].inputs[<输入下标>]` 定位声明位置；`message` 重复该路径并给出缺失键名及原因，`error` 等于首条诊断消息。
+- 诊断按阶段下标、输入下标、诊断码依次升序排列。实现位于 `spikes/spike-11-topology-benchmarks/src/线性_pipeline.py`，精确期望保存在 `spikes/spike-11-topology-benchmarks/fixtures/线性-pipeline-invalid.json`。
+- `spikes/spike-11-topology-benchmarks/tests/test_线性_pipeline.py` 还构造 `z_missing` 位于 `a_missing` 之前的双缺陷案例，避免把按键名排序误当成按位置排序，并断言两次运行的完整结果一致。
+
+### 观察结果
+
+- 本地执行 `python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v`，3 项测试全部通过，结果为 `OK`。
+- 测试精确断言无效夹具的诊断码、`stages[1].inputs[0]` 路径、完整消息、双诊断位置顺序及重复运行一致性；原有效夹具的完整输出断言保持通过。
+- 上述观察只来自本仓库代码和本地合成数据，没有调用外部模型、付费 API 或公网服务。
+
+### 限制
+
+- 当前诊断只覆盖“声明输入既不是 `raw`，也不是前序阶段输出”这一类静态缺陷；未覆盖其他 schema 错误、操作异常或运行中失败。
+- 三阶段及双缺陷合成案例不证明真实项目的诊断覆盖率、可理解性或大规模排序性能。
+- 失败结果目前只包含 `ok`、`error`、`diagnostics`；这不是已批准的 Specry 通用失败 schema。
+
+### 未验证假设
+
+- 在执行前收集全部无来源输入、并令后续阶段声明的输出可用于静态来源判断，是本原型的实验选择；是否应采用级联错误、逐阶段失败或其他产品语义尚未验证。
+- 按字段数组位置排序便于本例复现，但它是否适合未来 DAG、并行执行或跨文件诊断仍未决定。

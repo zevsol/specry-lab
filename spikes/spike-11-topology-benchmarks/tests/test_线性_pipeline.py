@@ -21,6 +21,47 @@ class LinearPipelineTest(unittest.TestCase):
         self.assertEqual(fixture["expected"], actual)
         self.assertEqual(actual, run_pipeline(fixture["raw"], fixture["stages"]))
 
+    def test_invalid_fixture_reports_precise_diagnostic(self):
+        fixture_path = SPIKE_ROOT / "fixtures" / "线性-pipeline-invalid.json"
+        with fixture_path.open(encoding="utf-8") as fixture_file:
+            fixture = json.load(fixture_file)
+
+        actual = run_pipeline(fixture["raw"], fixture["stages"])
+
+        self.assertEqual(fixture["expected"], actual)
+        diagnostic = actual["diagnostics"][0]
+        self.assertEqual("LINEAR_PIPELINE_MISSING_INPUT", diagnostic["code"])
+        self.assertEqual("stages[1].inputs[0]", diagnostic["path"])
+        self.assertEqual(actual["error"], diagnostic["message"])
+
+    def test_diagnostics_have_stable_location_order(self):
+        fixture_path = SPIKE_ROOT / "fixtures" / "线性-pipeline-valid.json"
+        with fixture_path.open(encoding="utf-8") as fixture_file:
+            fixture = json.load(fixture_file)
+        fixture["stages"][1]["inputs"][0] = "z_missing"
+        fixture["stages"][2]["inputs"][0] = "a_missing"
+
+        first = run_pipeline(fixture["raw"], fixture["stages"])
+        second = run_pipeline(fixture["raw"], fixture["stages"])
+
+        self.assertEqual(
+            [
+                {
+                    "code": "LINEAR_PIPELINE_MISSING_INPUT",
+                    "path": "stages[1].inputs[0]",
+                    "message": "stages[1].inputs[0] 引用了未提供的键 z_missing；它不等于 raw，也不是任何前序阶段的输出",
+                },
+                {
+                    "code": "LINEAR_PIPELINE_MISSING_INPUT",
+                    "path": "stages[2].inputs[0]",
+                    "message": "stages[2].inputs[0] 引用了未提供的键 a_missing；它不等于 raw，也不是任何前序阶段的输出",
+                },
+            ],
+            first["diagnostics"],
+        )
+        self.assertEqual(first, second)
+        self.assertEqual(first["diagnostics"][0]["message"], first["error"])
+
 
 if __name__ == "__main__":
     unittest.main()

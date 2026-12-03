@@ -53,16 +53,28 @@ python -m json.tool spikes/spike-11-topology-benchmarks/fixtures/线性-pipeline
 | --- | --- | --- |
 | `stages[1].inputs[0]` | `"missing"` | 初始状态只提供 `raw`，前序阶段 A 只输出 `a`；`missing` 没有输入来源，因此 B 的声明输入无法满足，不能构成有效的线性数据依赖链。 |
 
-夹具的 `expected.ok` 为 `false`，`expected.error` 记录上述字段路径和拒绝原因。本例只要求识别并拒绝无来源输入，不定义稳定诊断码、完整失败结果或后续阶段处理策略。
+夹具的 `expected.ok` 为 `false`，`expected.error` 是首条诊断消息，`expected.diagnostics` 记录完整诊断列表。本例的失败结果只包含 `ok`、`error` 和 `diagnostics`，不定义后续阶段处理策略。
 
-### 本地解析验收
+### 稳定诊断契约
+
+| 字段 | 本例的精确值或规则 |
+| --- | --- |
+| `diagnostics[].code` | 无来源输入固定为 `LINEAR_PIPELINE_MISSING_INPUT`。 |
+| `diagnostics[].path` | 指向声明该输入的数组位置；本例为 `stages[1].inputs[0]`。 |
+| `diagnostics[].message` | 以相同字段路径开头，并包含未提供的键名及原因。 |
+| `error` | 等于 `diagnostics[0].message`，不另造摘要文本。 |
+
+诊断在任何阶段执行前收集，按 `stages` 下标、`inputs` 下标、`code` 依次升序排列。测试使用两个键名字典序与位置顺序相反的缺陷，断言完整诊断列表及重复运行结果完全一致；成功结果的既有结构不变。
+
+### 本地验收
 
 ```bash
 python -m json.tool spikes/spike-11-topology-benchmarks/fixtures/线性-pipeline-invalid.json
+python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v
 ```
 
 ### 观察结果、限制与未验证假设
 
-- **观察结果：** 该 JSON 与有效夹具的唯一阶段差异是 B 的输入键由 `a` 改为 `missing`；A 的 `outputs` 仍为 `["a"]`，所以缺陷可定位到 `stages[1].inputs[0]`。
-- **限制：** 当前 `src/线性_pipeline.py` 尚未实现这种预期的拒绝行为；本任务只新增无效输入及说明，未新增行为测试，JSON 解析成功也不证明运行时会按预期拒绝。
-- **未验证假设：** 将无来源输入视为无效只是本合成案例的实验契约，不代表已批准的 Specry 架构；真实系统采用拒绝、阻塞、跳过或其他语义仍未决定。
+- **观察结果：** 该 JSON 与有效夹具的唯一阶段差异是 B 的输入键由 `a` 改为 `missing`；A 的 `outputs` 仍为 `["a"]`，所以缺陷可定位到 `stages[1].inputs[0]`。`src/线性_pipeline.py` 和 `tests/test_线性_pipeline.py` 分别实现并断言上述诊断契约。
+- **限制：** 当前只诊断无来源输入，不覆盖其他结构错误、运行时异常、性能或真实工作负载；稳定排序规则也仅属于这个线性合成原型。
+- **未验证假设：** 将无来源输入视为无效、在执行前收集全部此类诊断，只是本合成案例的实验契约，不代表已批准的 Specry 架构；真实系统采用拒绝、阻塞、跳过或其他语义仍未决定。
