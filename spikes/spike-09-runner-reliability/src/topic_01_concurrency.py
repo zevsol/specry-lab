@@ -35,16 +35,18 @@ class ConcurrentTopic01Runner:
 
         try:
             event = operation()
+            with self._condition:
+                self._commit_locked(context, event)
+                return deepcopy(context.response)
         except BaseException:
             with self._condition:
-                if context.terminal_state is None:
+                if (
+                    context.terminal_state is None
+                    and self._contexts.get(key) is context
+                ):
                     del self._contexts[key]
                 self._condition.notify_all()
             raise
-
-        with self._condition:
-            self._commit_locked(context, event)
-            return deepcopy(context.response)
 
     def expire(self, idempotency_key, now):
         with self._condition:

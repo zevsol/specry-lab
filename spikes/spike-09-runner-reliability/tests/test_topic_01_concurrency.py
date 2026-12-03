@@ -191,6 +191,48 @@ class Topic01ConcurrencyTests(unittest.TestCase):
         self.assertEqual("succeeded", context["terminal_state"])
         self.assertEqual(("succeeded",), context["terminal_history"])
 
+    def test_exceptions_clean_uncommitted_context_and_allow_retry(self):
+        def fail_operation():
+            raise RuntimeError("synthetic operation failure")
+
+        cases = (
+            ("OPERATION-EXCEPTION", fail_operation, RuntimeError),
+            ("COMMIT-EXCEPTION", lambda: "not-a-terminal-event", ValueError),
+        )
+
+        for label, operation, expected_error in cases:
+            with self.subTest(label=label):
+                runner = ConcurrentTopic01Runner()
+                request = synthetic_request(label)
+
+                with self.assertRaises(expected_error):
+                    runner.execute(request, operation)
+
+                self.assertEqual({}, runner.snapshot())
+                recovered = runner.execute(request, lambda: "succeed")
+                self.assertEqual("succeeded", recovered["result"]["to_state"])
+                self.assertEqual(
+                    ("succeeded",),
+                    runner.snapshot()[request["idempotency_key"]][
+                        "terminal_history"
+                    ],
+                )
+
+    def test_late_operation_exception_preserves_expired_terminal(self):
+        request = synthetic_request("LATE-EXCEPTION", deadline=5)
+
+        def fail_after_expiry():
+            expired = self.runner.expire(request["idempotency_key"], now=5)
+            self.assertEqual("timed_out", expired["result"]["to_state"])
+            raise RuntimeError("synthetic late operation failure")
+
+        with self.assertRaises(RuntimeError):
+            self.runner.execute(request, fail_after_expiry)
+
+        context = self.runner.snapshot()[request["idempotency_key"]]
+        self.assertEqual("timed_out", context["terminal_state"])
+        self.assertEqual(("timed_out",), context["terminal_history"])
+
 
 if __name__ == "__main__":
     unittest.main()
