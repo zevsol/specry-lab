@@ -6,7 +6,7 @@ from pathlib import Path
 SPIKE_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SPIKE_DIR / "src"))
 
-from json_canonicalization import canonicalize
+from json_canonicalization import CanonicalizationError, Diagnostic, canonicalize
 
 
 def _reject_duplicate_keys(pairs):
@@ -26,7 +26,9 @@ class JsonCanonicalizationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         fixture_path = SPIKE_DIR / "fixtures" / "json-canonicalization-valid.json"
+        invalid_path = SPIKE_DIR / "fixtures" / "json-canonicalization-invalid.json"
         cls.fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
+        cls.invalid_fixture = json.loads(invalid_path.read_text(encoding="utf-8"))
 
     def test_valid_fixture_contract(self):
         source = self.fixture["source"]
@@ -54,6 +56,75 @@ class JsonCanonicalizationTests(unittest.TestCase):
         self.assertEqual(canonicalize(actual), actual)
         self.assertEqual(canonicalize(expected), expected)
         self.assertEqual(canonicalize(canonicalize(source)), canonicalize(source))
+
+    def test_invalid_fixture_has_exact_located_diagnostic(self):
+        source = self.invalid_fixture["source"]
+        expected = self.invalid_fixture["expected_rejection"]["diagnostic"]
+
+        self.assertEqual(json.loads(source), {"a": 2})
+        with self.assertRaises(CanonicalizationError) as raised:
+            canonicalize(source)
+        with self.assertRaises(CanonicalizationError) as repeated:
+            canonicalize(source)
+
+        self.assertEqual(len(raised.exception.diagnostics), 1)
+        diagnostic = raised.exception.diagnostics[0]
+        self.assertEqual(diagnostic.code, "duplicate-key")
+        self.assertEqual(diagnostic.code, expected["code"])
+        self.assertEqual(diagnostic.path, expected["path"])
+        self.assertEqual(diagnostic.message, expected["message"])
+        self.assertEqual((diagnostic.line, diagnostic.column), (1, 10))
+        self.assertEqual(
+            (diagnostic.line, diagnostic.column),
+            (expected["line"], expected["column"]),
+        )
+        self.assertEqual(str(diagnostic), expected["formatted"])
+        self.assertEqual(str(raised.exception), expected["formatted"])
+        self.assertEqual(raised.exception.diagnostics, repeated.exception.diagnostics)
+        self.assertEqual(str(raised.exception), str(repeated.exception))
+
+    def test_invalid_json_syntax_has_exact_located_diagnostic(self):
+        with self.assertRaises(CanonicalizationError) as raised:
+            canonicalize('{"a": }')
+
+        self.assertEqual(
+            raised.exception.diagnostics,
+            (
+                Diagnostic(
+                    code="invalid-json",
+                    path="$",
+                    message="invalid JSON syntax",
+                    line=1,
+                    column=7,
+                ),
+            ),
+        )
+        self.assertEqual(
+            str(raised.exception),
+            "<input>:1:7: $: invalid-json: invalid JSON syntax",
+        )
+
+    def test_diagnostics_have_stable_location_order(self):
+        early = Diagnostic("invalid-json", "$", "early", line=1, column=2)
+        path_a = Diagnostic(
+            "duplicate-key", '$["a"]', "same location", line=1, column=5
+        )
+        path_b = Diagnostic(
+            "duplicate-key", '$["b"]', "same location", line=1, column=5
+        )
+        late = Diagnostic("duplicate-key", "$", "late", line=3, column=1)
+        unknown = Diagnostic("invalid-json", "$", "unknown location")
+        diagnostics = (unknown, late, path_b, path_a, early)
+        expected = (early, path_a, path_b, late, unknown)
+
+        for candidate in (diagnostics, tuple(reversed(diagnostics))):
+            with self.subTest(order=[diagnostic.path for diagnostic in candidate]):
+                error = CanonicalizationError(candidate)
+                self.assertEqual(error.diagnostics, expected)
+                self.assertEqual(
+                    str(error),
+                    "\n".join(str(diagnostic) for diagnostic in expected),
+                )
 
 
 if __name__ == "__main__":

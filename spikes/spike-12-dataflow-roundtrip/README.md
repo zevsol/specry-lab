@@ -211,19 +211,46 @@ python -m unittest discover -s spikes/spike-12-dataflow-roundtrip/tests -v
 | `invalid_field` | string | 固定为 `source`，明确指出缺陷位于该字段包装的 JSON 文本，而不是外层 JSON fixture。 |
 | `expected_rejection` | object | 预期拒绝信息。 |
 | `expected_rejection.reason` | string | 重复定义键 `a` 时必须拒绝整个输入，不得静默以后值覆盖前值或生成部分 canonical JSON。 |
+| `expected_rejection.diagnostic` | object | 预期稳定诊断的精确码、逻辑路径、消息、源位置和格式化文本。 |
+
+### 预期拒绝与稳定诊断
+
+`canonicalize()` 通过抛出 `CanonicalizationError` 拒绝整个 `source`，不返回部分 canonical JSON。异常的 `diagnostics` 是确定性排序的 `Diagnostic` 元组；每个诊断包含以下字段：
+
+| 字段 | 本夹具的精确值 | 含义 |
+| --- | --- | --- |
+| `code` | `duplicate-key` | 稳定的重复 object key 分类。 |
+| `path` | `$` | 含重复键的 object 的逻辑路径；键名由消息标出。 |
+| `message` | `duplicate object key "a"` | 使用 JSON 字符串表示键名，不直接暴露解析器原始异常文本。 |
+| `line` | `1` | 第二次出现的键 `a` 所在的一起始行号。 |
+| `column` | `10` | 第二次出现的键 `a` 的开场引号所在的一起始列号。 |
+
+`str(diagnostic)` 将位置并入消息，本夹具的精确结果为：
+
+```text
+<input>:1:10: $: duplicate-key: duplicate object key "a"
+```
+
+多个诊断按行、列、诊断码、逻辑路径、消息排序；已知位置排在未知位置之前。JSON 语法错误使用稳定代码 `invalid-json`、根路径 `$` 和固定消息 `invalid JSON syntax`，并采用 `JSONDecodeError` 的一起始行列。重复键位置由本地源文本扫描取得；扫描只处理已经通过标准库语法解析的输入。
 
 ### 观察结果
 
 - README 和 fixture 均将无效字段标为 `source`；具体缺陷是该字段内 object 的重复键 `a`。
-- 重复 key 不等于 JSON 语法损坏；这里的无效性来自本 Spike 禁止静默覆盖的候选契约。
-- 本任务只新增静态反例和预期拒绝原因，尚未实现或验证 `canonicalize()` 的重复键拒绝、稳定诊断码及定位消息。
+- 重复 key 不等于 JSON 语法损坏；标准库默认加载该文本会得到 `{"a": 2}`，而本 Spike 的候选契约禁止这种静默覆盖。
+- `tests/test_json_canonicalization.py` 使用本夹具断言精确错误码、路径、消息、`1:10` 位置、格式化消息和重复调用相等；另一个本地语法案例断言 `invalid-json` 的精确 `1:7` 位置。
+- 排序测试以正序和逆序输入同一组本地合成诊断，断言输出元组及格式化文本的顺序一致。
+- 本地命令 `python -m unittest discover -s spikes/spike-12-dataflow-roundtrip/tests -v` 实际运行 39 项测试，结果为 `OK`。
 - 可用 `python -m json.tool spikes/spike-12-dataflow-roundtrip/fixtures/json-canonicalization-invalid.json` 验证外层 fixture 的 JSON 语法。
 
 ### 限制
 
-- 该反例只覆盖同一 object 中一个键重复两次，不覆盖嵌套或跨 object 的同名键、语法错误、非法 Unicode、非有限数字或损坏编码。
-- JSON 解析命令只验证外层 fixture 可解析，不验证内嵌文本会被拒绝，也不验证任何诊断行为。
+- 该反例只覆盖根 object 中一个键重复两次；嵌套 object、array 内 object、转义等价键、跨 object 的同名键及一次出现多个重复键均未由本任务的夹具验证。
+- `1:10` 定位到第二次出现的键，而不是第一次出现的键；路径定位到包含该键的 object，不保留第一次定义的位置。
+- 语法测试只覆盖缺失值这一处错误，解析仍在首个语法错误处拒绝；排序测试直接构造多个诊断，不声称能够收集多个语法错误。
+- 非法 Unicode、非有限数字、损坏编码、跨 Python 版本的位置一致性和大规模输入开销均未验证；JSON 解析命令只验证外层 fixture 可解析。
 
 ### 未验证假设
 
-- 假设将重复 key 作为硬错误而不是采用先值或后值适合后续实验；该选择是否满足真实项目需求尚未验证，不构成生产 API 或 Specry 架构决定。
+- 假设将重复 key 作为硬错误而不是采用先值或后值适合后续实验；该选择是否满足真实项目需求尚未验证。
+- 假设 `duplicate-key`、`invalid-json` 及当前排序键足以支持后续实验；其错误细分、跨运行时稳定性和真实恢复流程适用性尚未验证。
+- 上述行为仅是可替换 Spike 的合成契约，不构成生产 API、诊断 schema 或 Specry 架构决定。
