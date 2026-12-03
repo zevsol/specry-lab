@@ -1,0 +1,14 @@
+{
+  "fixture_id": "deadline-cancellation-propagation-invalid-001",
+  "input": {
+    "run_id": "SYNTH-DEADLINE-CANCEL-002",
+    "deadline": 5,
+    "cancel_at": 5,
+    "cleanup": "terminated"
+  },
+  "expected_rejection": {
+    "field": "input.cancel_at",
+    "invalid_value": 5,
+    "reason": "cancel_at 必须满足 0 <= cancel_at < deadline；本例 cancel_at = deadline = 5，取消不早于截止时刻，处理器必须拒绝该输入，且不得将其作为截止前显式取消处理。"
+  }
+}

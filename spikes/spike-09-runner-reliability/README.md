@@ -366,3 +366,33 @@ python -m json.tool spikes/spike-09-runner-reliability/fixtures/deadline-与取�
 ### 未验证假设
 
 整数逻辑时刻与显式输入是否足以表达后续取消实验，以及“先传播、再清理、最后提交唯一 `cancelled`”能否适用于到期传播、重试、幂等重放和跨 adapter 契约，均尚未验证。`child`、`terminate` 与 `terminated` 只是候选建模值，不是已批准的 Specry 架构或生产 API。
+
+## deadline 与取消传播：无效夹具
+
+夹具：`fixtures/deadline-与取消传播-invalid.json`。它以本地纯数据固定一个取消时刻等于截止时刻的反例，不需要真实时钟、随机数、进程、网络或外部模型。
+
+### 无效字段与预期拒绝原因
+
+| 无效字段 | 无效值 | 预期拒绝原因 |
+| --- | --- | --- |
+| `input.cancel_at` | `5` | 首轮有效域要求 `0 <= cancel_at < deadline`；本例 `cancel_at = deadline = 5`，取消不早于截止时刻，处理器必须拒绝该输入，且不得将其作为截止前显式取消处理。 |
+
+夹具的 `expected_rejection.field`、`expected_rejection.invalid_value` 和 `expected_rejection.reason` 分别记录上述字段、值和原因。这些字段是夹具元数据，不是处理器输入。
+
+### 本地验收
+
+```sh
+python -m json.tool spikes/spike-09-runner-reliability/fixtures/deadline-与取消传播-invalid.json
+```
+
+### 观察范围
+
+该反例来自首轮候选有效域 `0 <= cancel_at < deadline` 的静态对照，只记录任务 4.5 的预期拒绝契约，不是对现有或生产 runner 拒绝行为的动态观察。
+
+### 限制
+
+本任务仅新增无效夹具与说明，不改变处理器行为，也不预定后续任务的稳定诊断码、错误位置格式或诊断排序。JSON 可解析不代表处理器已经实现结构化拒绝行为。本例不裁决到期自动取消传播、到期与完成竞态、终态选择或清理顺序。
+
+### 未验证假设
+
+后续处理器能否以结构化诊断定位该字段关系错误，以及该拒绝如何映射到 CLI 与 HTTP adapter，均尚未验证或批准为 Specry 架构。
