@@ -1,6 +1,6 @@
 # Spike-10 集成证据
 
-本目录当前仅包含“能力与证据目录”的本地有效合成夹具，用于验证可离线复现的合成证据契约。本工作是可替换的 Phase-0 Spike，不代表已批准的 Specry 架构或生产 API。
+本目录包含“能力与证据目录”的本地有效与无效合成夹具，用于验证可离线复现的合成证据契约。本工作是可替换的 Phase-0 Spike，不代表已批准的 Specry 架构或生产 API。
 
 ## 能力与证据目录有效夹具
 
@@ -48,3 +48,33 @@ python -m json.tool spikes/spike-10-integration-evidence/fixtures/能力与证�
 ### 未验证假设
 
 `source_path` 与 `evidence_status: observed` 是否足以支持后续集成判断仍未验证；本夹具不证明证据新鲜、跨 Spike 兼容或生产批准。
+
+## 能力与证据目录无效夹具
+
+- 夹具路径：`fixtures/能力与证据目录-invalid.json`
+- 无效字段：`capabilities[0].source_path`（数组索引从 0 开始）。
+- 无效值：空字符串 `""`。
+- 预期拒绝原因：候选输入契约要求每个目录项的 `source_path` 都是非空且可定位到现有文件的仓库相对路径；空字符串违反非空约束，因此应拒绝该输入。其余字段与有效夹具相同，不引入第二个故意缺陷。
+- 契约来源：`docs/research/spike-10-integration-evidence/topics/能力与证据目录.md:20-41`。
+
+### 无效夹具的本地解析检查
+
+在仓库根目录运行：
+
+```sh
+python -m json.tool spikes/spike-10-integration-evidence/fixtures/能力与证据目录-invalid.json
+```
+
+该命令只验证 JSON 可解析性，不验证字段约束或实际拒绝行为。
+
+### 无效夹具的观察结果
+
+无效夹具仅在 `capabilities[0].source_path` 处与有效夹具不同；上述预期拒绝原因来自候选输入契约，不是对当前处理器拒绝行为的观察。
+
+### 无效夹具的限制
+
+本任务不实现字段校验、稳定诊断码、错误位置或诊断排序，也不新增实际拒绝行为的单元测试；后续任务需要单独验证这些行为。
+
+### 无效夹具的未验证假设
+
+未来实现是否会把该缺陷映射为特定诊断码和消息仍未验证；本夹具不预先批准任何诊断格式或生产校验规则。
