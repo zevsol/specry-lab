@@ -1,0 +1,67 @@
+import importlib
+import json
+import sys
+import unittest
+from pathlib import Path
+
+
+SPIKE_DIR = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(SPIKE_DIR / "src"))
+load_document = importlib.import_module("多文档分隔符语义").load_document
+
+
+class MultiDocumentSeparatorSemanticsTests(unittest.TestCase):
+    def test_valid_fixture_preserves_block_scalar_separator_text(self):
+        fixture_path = (
+            SPIKE_DIR / "fixtures" / "多文档分隔符语义-valid.json"
+        )
+        with fixture_path.open(encoding="utf-8") as fixture_file:
+            fixture = json.load(fixture_file)
+
+        first = load_document(fixture["yaml"], fixture["source"])
+        second = load_document(fixture["yaml"], fixture["source"])
+
+        self.assertEqual(fixture["expected"]["valid"], first.valid)
+        self.assertEqual(fixture["expected"]["document"], first.document)
+        self.assertIsInstance(first.document, dict)
+        self.assertEqual("specry", first.document["metadata"]["owner"])
+        self.assertEqual(
+            "---\n...\n", first.document["metadata"]["template"]
+        )
+        self.assertEqual(fixture["expected"]["diagnostics"], first.diagnostics)
+        self.assertEqual(first, second)
+
+    def test_second_nonempty_document_is_rejected_at_its_separator(self):
+        source = "<synthetic-multiple>"
+        yaml_text = (
+            "metadata:\n"
+            "  owner: first\n"
+            "---\n"
+            "metadata:\n"
+            "  owner: second\n"
+        )
+
+        first = load_document(yaml_text, source)
+        second = load_document(yaml_text, source)
+
+        self.assertIs(first.valid, False)
+        self.assertIsNone(first.document)
+        self.assertEqual(1, len(first.diagnostics))
+
+        diagnostic = first.diagnostics[0]
+        self.assertEqual(source, diagnostic.source)
+        self.assertEqual("documents[1]", diagnostic.path)
+        self.assertEqual((3, 1), (diagnostic.line, diagnostic.column))
+        self.assertNotEqual("invalid-yaml", diagnostic.code)
+        self.assertIn("additional document", diagnostic.message)
+        self.assertIn("single document", diagnostic.message)
+        self.assertEqual(first.diagnostics, second.diagnostics)
+        self.assertEqual(
+            [str(item) for item in first.diagnostics],
+            [str(item) for item in second.diagnostics],
+        )
+        self.assertEqual(first, second)
+
+
+if __name__ == "__main__":
+    unittest.main()
