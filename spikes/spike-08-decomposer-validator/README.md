@@ -268,3 +268,17 @@ python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v
 - 固定种子 `80211`、目标字段集合、变异命名与分类标签仅是本 Spike 的合成实验选择；它们是否适合长期回归语料尚未验证。
 - 把额外字段加入嵌套记录和断言对象只用于提供变异输入，不预先决定长期扩展字段或版本兼容策略。
 - 本任务不构成 Specry 生产 Schema、校验器、诊断协议或架构的批准。
+
+## 任务 2.12：cross-field 组合回归
+
+`src/topic_02_cross_field.py` 组合本主题的嵌套必填字段校验与 Spike 03 的引用/任务依赖目标存在性检查。后者也会检查必填字段，因此组合入口只提取其 `dangling_reference` 诊断，再与本主题诊断合并并按 `path` 排序，避免重复报告。
+
+`fixtures/topic-02-cross-field-valid.json` 包含两个存在合法依赖关系的合成任务；`fixtures/topic-02-cross-field-invalid.json` 同时删除 `/architecture/0/kind` 和 `/tasks/0/assertions/0/expected`，并制造悬空 `/architecture/0/ideaRefs/0` 与 `/tasks/1/dependsOn/0`。`tests/test_topic_02_cross_field.py` 对四条完整诊断及路径顺序作精确断言，还覆盖有效输入、合法前向依赖、非对象根值不重复诊断及输入不变性。
+
+从仓库根目录运行：
+
+```bash
+python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v
+```
+
+2026-12-03 实际运行结果为 **`Ran 60 tests in 1.043s`**、**`OK`**，无失败或跳过；新增 4 项和既有 56 项均通过。观察、限制和未验证假设见 `docs/research/spike-08-decomposer-validator/topics/嵌套必填字段.md` 的任务 2.12 一节。本任务仍是可替换 Phase-0 实验，不构成 Specry 生产契约或架构批准。
