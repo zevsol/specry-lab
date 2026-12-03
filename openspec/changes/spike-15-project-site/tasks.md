@@ -11,7 +11,7 @@
 - [x] 1.7 为“视觉 token 和品牌基线”补充键盘焦点、可访问名称、语义结构和对比度检查；验收：研究材料列出可逐步执行的键盘检查并注明未做屏幕阅读器实测。
 - [x] 1.8 在 spikes/spike-15-project-site/tests/test_site_01-视觉-token-和品牌基线.py 增加 Python 标准库静态检查；运行 python -m unittest discover -s spikes/spike-15-project-site/tests -v，验收：断言页面标题、来源链接和本地资源存在。
 - [x] 1.9 对“视觉 token 和品牌基线”执行静态安全与部署路径检查，确保不使用 eval、远程脚本或绝对站点根路径；运行该主题测试，验收：仓库源文件中检查项通过。
-- [ ] 1.10 在 docs/research/spike-15-project-site/findings/01-视觉-token-和品牌基线.md 记录实现边界、事实来源、复现命令和未验证事项；验收：站点测试全通过且所有链接可追溯到本地材料。
+- [x] 1.10 在 docs/research/spike-15-project-site/findings/01-视觉-token-和品牌基线.md 记录实现边界、事实来源、复现命令和未验证事项；验收：站点测试全通过且所有链接可追溯到本地材料。
 
 - [ ] 1.11 为该站点主题的全部事实添加来源、状态标签和仓库链接；验收：本地内容 JSON 解析成功且没有无来源事实。
 - [ ] 1.12 把该主题接入本地搜索/筛选索引并测试组合条件；运行 python -m unittest discover -s spikes/spike-15-project-site/tests -v，验收：命中、无匹配和清除条件都可观察。
