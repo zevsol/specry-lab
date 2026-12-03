@@ -152,3 +152,55 @@ root:
 - 采用 `str.isalnum()` 接受 Unicode anchor/alias 是本任务为解决观察到的扫描失败而作出的局部实验选择，不是已批准的 Specry 语法、解析器选型或长期兼容契约。
 - 当前测试没有决定 anchor 名称是否应做 Unicode 规范化，也没有证明保留原始码点匹配适合所有真实项目；这些规则需要独立证据与产品决策。
 - 保持 `SafeLoader` 构造器只限制本原型的对象构造能力，不等于完成恶意输入、安全边界、CPU、内存或诊断数量上限验证。本节所有结论均不批准 Specry 架构。
+
+## 任务 2.9 实验记录（2026-12-03）
+
+本记录只对应可替换的规模阶梯实验，不批准 Specry 生产 API、资源预算、性能目标或长期架构。
+
+### 方法
+
+- 新增 `spikes/spike-06-yaml-hardening/benchmarks/bench_alias_深度与展开上限.py`，以 4、16、64 三档链长生成确定性的本地单文档 YAML。每档含一个锚定 scalar、后续锚定 mapping 和一个根 alias；显式 alias 引用数及结构最大深度均等于链长。
+- 对链长 `n`，生成器按当前实验计数规则推导全文档展开次数为 `1 + ... + n = n(n+1)/2`，并把 `max_alias_depth=n`、`max_alias_expansions=n(n+1)/2` 传给现有原型。因此每档都是在两项上限恰好到达处运行的有效对照，而不是超限压力测试。
+- 每档输出一行 JSON，记录链长、显式引用数、生成结构推导的深度与展开计数、两项上限、UTF-8 输入字节数、接受状态、是否返回文档、诊断数及一次 `load_document()` 调用的 `elapsed_ns`。耗时由 `time.perf_counter_ns()` 本地测量，没有设置上下限或性能通过条件。
+- 新增 `spikes/spike-06-yaml-hardening/tests/test_bench_alias_深度与展开上限.py`，检查三档计数与接受结果、去掉耗时后的重复执行一致性、单 alias 最小规模，以及主程序每档恰好输出一个可解析 JSON 对象。
+
+### 观察结果
+
+在仓库根目录实际运行：
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python spikes/spike-06-yaml-hardening/benchmarks/bench_alias_深度与展开上限.py
+```
+
+本次原始输出为以下三行 JSON Lines；`elapsed_ns` 仅保留本次观察，不是后续运行的固定期望：
+
+```jsonl
+{"alias_chain_length": 4, "alias_reference_count": 4, "benchmark": "alias-depth-and-expansion-limits", "diagnostic_count": 0, "document_returned": true, "elapsed_ns": 771018, "generated_alias_expansion_count": 10, "generated_max_alias_depth": 4, "input_bytes": 177, "max_alias_depth_limit": 4, "max_alias_expansions_limit": 10, "source": "<benchmark-alias-depth-and-expansion>", "valid": true}
+{"alias_chain_length": 16, "alias_reference_count": 16, "benchmark": "alias-depth-and-expansion-limits", "diagnostic_count": 0, "document_returned": true, "elapsed_ns": 1780338, "generated_alias_expansion_count": 136, "generated_max_alias_depth": 16, "input_bytes": 681, "max_alias_depth_limit": 16, "max_alias_expansions_limit": 136, "source": "<benchmark-alias-depth-and-expansion>", "valid": true}
+{"alias_chain_length": 64, "alias_reference_count": 64, "benchmark": "alias-depth-and-expansion-limits", "diagnostic_count": 0, "document_returned": true, "elapsed_ns": 6607515, "generated_alias_expansion_count": 2080, "generated_max_alias_depth": 64, "input_bytes": 2697, "max_alias_depth_limit": 64, "max_alias_expansions_limit": 2080, "source": "<benchmark-alias-depth-and-expansion>", "valid": true}
+```
+
+三档均返回 `valid=true`、`document_returned=true`、`diagnostic_count=0`；输入字节数依次为 177、681、2697，生成结构推导的展开计数依次为 10、136、2080。单次耗时依次为 771018、1780338、6607515 纳秒，只说明这三次本地调用，不据此建立性能排名或目标。
+
+随后实际运行：
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s spikes/spike-06-yaml-hardening/tests -v
+```
+
+结果为 `Ran 36 tests in 0.543s`、`OK`。其中新增 4 项基准测试通过；完整套件同时回归本 Spike 的既有行为。测试命令耗时同样不是性能指标。所有输入均为本地合成数据，没有调用外部模型、付费 API 或公网服务。
+
+### 限制
+
+- 阶梯只覆盖无环、已定义且名称唯一的 anchor/alias 单链，不覆盖分叉 DAG、共享子图宽度、循环、悬空或重复 anchor、多文档及真实项目分布。
+- `generated_max_alias_depth` 与 `generated_alias_expansion_count` 是由固定生成器结构推导的工作负载计数，不是原型新增的内部遍历仪表读数；原型输出只直接提供接受状态、文档与诊断数。
+- 每档只测量一次完整 `load_document()`，没有区分事件预检与文档构造，也没有预热、多样本统计、CPU 或峰值内存测量。三组耗时不能用于推断渐近复杂度、稳定吞吐量或生产延迟。
+- 三档都在双上限恰好到达处接受，没有在本基准中增加低于上限的拒绝阶梯；既有小案例拒绝行为不由本规模实验扩大证明。
+- 36 项测试通过仅对当前本地运行时、现有原型和固定合成输入成立，不构成其他 PyYAML 版本、其他解析器或生产加载器的保证。
+
+### 未验证假设
+
+- 单链及其二次增长的展开计数是否代表真实项目工作负载尚未验证；不能由此选择生产规模、默认阈值或资源预算。
+- 把结构推导计数作为工作量代理是否有益，以及它是否应映射到 CPU、耗时或内存上限，仍需独立实验。
+- 双上限恰好到达即接受只是当前可替换实验契约；长期默认值、共享节点计数、循环语义和超限恢复策略均未决定。
+- 本基准没有验证何种延迟可接受，也没有提出或批准任何 Specry 性能目标或架构。
