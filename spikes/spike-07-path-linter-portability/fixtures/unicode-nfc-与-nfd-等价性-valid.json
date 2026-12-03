@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "unicode_normalization": "NFC",
+  "pairs": [
+    {
+      "id": "latin-nfc-nfd-equivalent",
+      "left": "docs/caf\u00E9.txt",
+      "right": "docs/cafe\u0301.txt",
+      "expected": {
+        "left_canonical": "docs/caf\u00E9.txt",
+        "right_canonical": "docs/caf\u00E9.txt",
+        "equivalent": true
+      }
+    },
+    {
+      "id": "hangul-jamo-nfc-equivalent",
+      "left": "docs/\uD55C.txt",
+      "right": "docs/\u1112\u1161\u11AB.txt",
+      "expected": {
+        "left_canonical": "docs/\uD55C.txt",
+        "right_canonical": "docs/\uD55C.txt",
+        "equivalent": true
+      }
+    },
+    {
+      "id": "already-nfc-preserved",
+      "left": "docs/\u00E9.txt",
+      "right": "docs/\u00E9.txt",
+      "expected": {
+        "left_canonical": "docs/\u00E9.txt",
+        "right_canonical": "docs/\u00E9.txt",
+        "equivalent": true
+      }
+    },
+    {
+      "id": "compatibility-character-not-folded",
+      "left": "docs/\u2460.txt",
+      "right": "docs/1.txt",
+      "expected": {
+        "left_canonical": "docs/\u2460.txt",
+        "right_canonical": "docs/1.txt",
+        "equivalent": false
+      }
+    },
+    {
+      "id": "case-and-accents-remain-significant",
+      "left": "docs/R\u00E9sum\u00E9.txt",
+      "right": "docs/re\u0301sume\u0301.txt",
+      "expected": {
+        "left_canonical": "docs/R\u00E9sum\u00E9.txt",
+        "right_canonical": "docs/r\u00E9sum\u00E9.txt",
+        "equivalent": false
+      }
+    },
+    {
+      "id": "percent-and-separator-not-decoded",
+      "left": "docs%2Fcafe\u0301.txt",
+      "right": "docs/caf\u00E9.txt",
+      "expected": {
+        "left_canonical": "docs%2Fcaf\u00E9.txt",
+        "right_canonical": "docs/caf\u00E9.txt",
+        "equivalent": false
+      }
+    }
+  ]
+}

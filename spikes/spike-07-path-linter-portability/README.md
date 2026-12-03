@@ -1,6 +1,53 @@
 # Spike-07：路径检查器可移植性
 
-本目录包含可替换的 Phase-0 合成实验材料，不代表已批准的 Specry 架构、生产 API 或仓库安全策略。当前包含“POSIX dot segment 归一化”的有效/无效输入夹具与候选归一化实现、“Windows drive 与根目录语义”的有效/无效输入夹具、“UNC 网络路径识别”的有效/无效输入夹具、“混合斜杠规范化”的有效/无效输入夹具，以及“URL percent escape 解码策略”的有效/无效输入夹具。
+本目录包含可替换的 Phase-0 合成实验材料，不代表已批准的 Specry 架构、生产 API 或仓库安全策略。当前包含“POSIX dot segment 归一化”的有效/无效输入夹具与候选归一化实现、“Windows drive 与根目录语义”的有效/无效输入夹具、“UNC 网络路径识别”的有效/无效输入夹具、“混合斜杠规范化”的有效/无效输入夹具、“URL percent escape 解码策略”的有效/无效输入夹具，以及“Unicode NFC 与 NFD 等价性”的有效输入夹具。
+
+## Unicode NFC 与 NFD 等价性有效夹具（任务 6.2）
+
+`fixtures/unicode-nfc-与-nfd-等价性-valid.json` 收录证据基线 `docs/research/spike-07-path-linter-portability/topics/unicode-nfc-与-nfd-等价性.md` 中 Acceptance 的六个候选预期例。这里的 `N` 仅指该基线定义的纯词法 NFC 候选函数；本任务不实现 `N`。
+
+### 字段
+
+| 字段 | 含义 |
+| --- | --- |
+| `schema_version` | 本夹具结构的版本，目前固定为 `1`。 |
+| `unicode_normalization` | 候选 canonical 形式，目前固定为 `NFC`。 |
+| `pairs` | 本地合成路径对数组；每对独立描述一次候选 NFC 规范化与词法等价比较。 |
+| `pairs[].id` | 案例的唯一稳定标识，用于定位后续断言或诊断。 |
+| `pairs[].left` | 左侧有效输入字符串；非空、可按 UTF-8 编码且不含 NUL。 |
+| `pairs[].right` | 右侧有效输入字符串，输入约束与 `left` 相同。 |
+| `pairs[].expected` | 本案例的候选预期输出与关系，不是当前实现的观察结果。 |
+| `pairs[].expected.left_canonical` | 候选函数 `N(left)` 的精确预期 canonical NFC 字符串。 |
+| `pairs[].expected.right_canonical` | 候选函数 `N(right)` 的精确预期 canonical NFC 字符串。 |
+| `pairs[].expected.equivalent` | 两侧 canonical 字符串逐字相等时为 `true`，否则为 `false`。 |
+
+### 字段关系
+
+对每个案例，后续实现应验证 `N(left) == expected.left_canonical`、`N(right) == expected.right_canonical`，并验证重复调用结果相同及两个输出各自的幂等性。`expected.equivalent` 必须等于 `expected.left_canonical == expected.right_canonical`；这里的等价仅指 `N(left) == N(right)` 的纯词法关系。
+
+六条案例覆盖 Latin-1 预组成字符与分解序列、Hangul 预组成音节与 Jamo 序列、已是 NFC 的输入、兼容性字符不经 NFKC 折叠、大小写保持显著，以及字面 `%2F` 不经 percent decoding。前两条等价案例的原始 `left` 与 `right` 必须不同，后三条不等价案例仍分别具有确定的 NFC 输出。JSON 中的 `\uXXXX` 是对应 code point 的转义，不是输入中的字面反斜杠和 `u`。
+
+### 观察结果
+
+本任务只新增本地合成 JSON 和本说明，没有创建或运行 `N` 原型及行为测试。六条 `expected` 值来自上述证据基线的候选预期，不是已观察到的实现输出。从仓库根目录实际运行下方本地验证命令，退出码为 `0` 并输出格式化 JSON；这只是语法解析观察。
+
+### 限制
+
+文件名中的“有效”只表示每个 `left` 和 `right` 属于候选输入域，不表示所有路径对都等价，也不表示路径存在、可访问、位于仓库根目录内或通过 linter。夹具不访问文件系统或网络，不执行 NFKC/NFKD、大小写折叠、percent decoding、斜杠替换、dot-segment 消解、仓库边界检查或碰撞裁决。NFC canonical 相等不证明真实文件系统上的文件身份相同；六个固定小样本也不代表完整 Unicode 或真实项目路径分布。
+
+### 未验证假设
+
+选择 NFC 作为 canonical 形式、以独立 `N` 和 canonical 字符串相等定义最小词法等价关系，均只是本 Spike 的候选约定。不同 Python/Unicode 数据库版本对更广输入是否始终一致尚未验证。原始拼写不同但 canonical 相同的路径应被视为等价引用还是重复碰撞、由哪一层报告及如何保留原始名称，仍是证据基线中的 U01 未决项；本夹具不作选择，也不构成已批准的 Specry 架构或跨平台政策。
+
+### 本地验证
+
+从仓库根目录运行：
+
+```sh
+python -m json.tool spikes/spike-07-path-linter-portability/fixtures/unicode-nfc-与-nfd-等价性-valid.json
+```
+
+该命令只验证 JSON 语法，不验证候选 NFC 规范化或等价行为。
 
 ## URL percent escape 解码策略有效夹具（任务 5.2）
 
