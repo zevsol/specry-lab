@@ -117,3 +117,50 @@
 
 - `run_id` 只需满足非空字符串条件、无需另行规定长度或字符集，仍是候选假设；生产标识约束尚未验证或获批。
 - CLI、HTTP 和后续存储层能否无损保留同一 Unicode 标识，需要后续 adapter parity 或端到端实验验证，本任务没有验证该假设。
+
+## 任务 1.12：CLI/HTTP adapter parity
+
+本节只记录任务 1.12 的可替换 Phase-0 合成实验，不批准 Specry 的生产 adapter、结果信封或 runner 架构。
+
+### 合成组合与候选契约
+
+- 共用逻辑为 `spikes/spike-09-runner-reliability/src/runner_状态转换表.py` 的 `transition`；`src/topic_01_adapter.py` 将其包装为候选响应信封，`src/topic_01_cli.py` 和 `src/topic_01_http.py` 分别提供 stdin/stdout JSON 与本地回环 HTTP adapter。
+- 接受转换时响应为 `ok: true` 和完整 `result`。拒绝转换时保留完整 `result`，并以排序后的首条诊断作为 `error.code`，同时把诊断列表放入 `error.issues`。JSON 解析失败使用候选错误码 `invalid_json`。
+- CLI 成功/失败退出码分别为 `0`/`1`，HTTP 成功/已处理失败状态分别为 `200`/`400`。测试分别检查这些传输值，不要求退出码与 HTTP 状态相等。
+- parity 测试为 `tests/test_topic_01_adapter_parity.py`。它从 `fixtures/mutations/topic-01.json` 读取同一组五个请求尝试，测试内把 `planned_outcome` 的 `succeeded`、`cancelled`、`timed_out` 分别映射为 `succeed`、`cancel`、`timeout`，并固定 `from_state: running`。该映射只是本实验的合成输入构造，不是真实 runner 的执行策略。
+- 同一 JSON 请求分别经由独立 CLI 子进程和 `127.0.0.1` 临时端口 HTTP 服务发送。比较字段显式包含完整 `result` 与 `error.code`，并额外比较完整响应对象。
+
+### 观察结果
+
+从仓库根目录实际运行：
+
+```sh
+python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v
+```
+
+结果为 **Ran 25 tests，OK**，无失败或跳过。其中新增 4 个 parity 测试方法，观察到：
+
+1. 固定序列的五个尝试在两个 adapter 中均得到相同且符合预期的完整结果，覆盖成功、取消、超时及同一逻辑请求的第二次成功尝试。
+2. 既有无效夹具中的未知事件在两个 adapter 中均保留 `accepted: false`、`to_state: running`，并返回相同错误码 `RUNNER_UNKNOWN_EVENT`。
+3. 同一个截断 JSON 输入在两个 adapter 中均返回 `invalid_json`；对应 CLI 退出码为 `1`，HTTP 状态为 `400`。
+4. `run_id: "合成运行-α"` 经 CLI 与 HTTP JSON 序列化后均逐字符保留。
+5. 测试只使用本地合成文件、Python 标准库、子进程和回环 HTTP；未调用外部模型、付费 API 或公网服务。
+
+### 限制
+
+- 每个请求尝试都是独立的纯函数调用；第二次成功尝试没有复用第一次超时的状态，也没有验证重试决策、幂等去重或终态唯一性。
+- 本实验没有并发请求、真实截止时间、取消传播、子进程回收、持久化或崩溃恢复，不能据此推断真实 runner 的可靠性。
+- 固定序列不包含合法 `fail` 事件；adapter 层的合法失败转换、缺字段、非对象 JSON、请求体上限及更多 malformed JSON 变体仍未覆盖。
+- HTTP 仅绑定临时回环端口；没有验证认证、TLS、反向代理、跨主机传输或不受信网络环境。
+- 完整响应一致只适用于这两个共用候选信封的本地 adapter，不代表 CLI 与 HTTP 的传输状态、部署语义或未来独立实现必然一致。
+
+### 未验证假设
+
+- 把首条排序诊断提升为单一 `error.code` 是否适合多错误和未来产品调用方，仍未验证。
+- `planned_outcome` 到事件的测试映射能否代表真实执行、取消与超时路径，仍未验证。
+- 共用纯函数是否足以支撑后续并发、截止时间和幂等语义，需要任务 1.13 等独立实验验证。
+- Unicode 标识在日志、存储和其他传输实现中是否无损，不由本次两个 JSON adapter 的结果证明。
+
+### 复现入口
+
+实现与测试均位于 `spikes/spike-09-runner-reliability/`；运行上述 unittest discovery 命令即可重放本任务及该 Spike 当前全套测试，无需网络凭据或外部服务。
