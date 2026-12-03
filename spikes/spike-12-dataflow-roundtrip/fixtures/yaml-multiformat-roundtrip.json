@@ -1,0 +1,72 @@
+{
+  "name": "yaml-json-markdown-yaml-boundaries",
+  "chain": [
+    "YAML",
+    "JSON",
+    "Markdown fenced JSON",
+    "YAML"
+  ],
+  "cases": [
+    {
+      "name": "scalar-container-and-markdown-fence",
+      "source": "metadata:\n  empty_mapping: {}\n  empty_text: \"\"\n  decomposed: \"é\"\n  text: \"雪😀\"\n  multiline: |2-\n    first line\n    second line\n    ```json\n    {}\n  empty: null\nnodes: []\n",
+      "expected_data": {
+        "metadata": {
+          "empty_mapping": {},
+          "empty_text": "",
+          "decomposed": "é",
+          "text": "雪😀",
+          "multiline": "first line\nsecond line\n```json\n{}",
+          "empty": null
+        },
+        "nodes": []
+      },
+      "expected_differences": []
+    },
+    {
+      "name": "non-string-mapping-keys",
+      "source": "1: numeric\nnested:\n  true: boolean\n  null: null key\n  7:\n  - kept\n",
+      "expected_data": {
+        "1": "numeric",
+        "nested": {
+          "7": [
+            "kept"
+          ],
+          "null": "null key",
+          "true": "boolean"
+        }
+      },
+      "expected_differences": [
+        {
+          "code": "mapping-key-type-changed",
+          "path": "$[\"1\"]",
+          "message": "mapping key type changed from int to str"
+        },
+        {
+          "code": "mapping-key-type-changed",
+          "path": "$[\"nested\"][\"7\"]",
+          "message": "mapping key type changed from int to str"
+        },
+        {
+          "code": "mapping-key-type-changed",
+          "path": "$[\"nested\"][\"null\"]",
+          "message": "mapping key type changed from NoneType to str"
+        },
+        {
+          "code": "mapping-key-type-changed",
+          "path": "$[\"nested\"][\"true\"]",
+          "message": "mapping key type changed from bool to str"
+        }
+      ]
+    },
+    {
+      "name": "json-key-collision",
+      "source": "1: numeric\n\"1\": string\n",
+      "expected_rejection": {
+        "code": "json-key-collision",
+        "path": "$",
+        "message": "multiple YAML mapping keys become JSON object key \"1\""
+      }
+    }
+  ]
+}

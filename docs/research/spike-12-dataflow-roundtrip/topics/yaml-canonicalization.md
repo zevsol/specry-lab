@@ -145,3 +145,29 @@ expected = "a: 雪\nz: 2\n"
 - 假设解析后数据等价加未知字段原样通过足以作为本轮 YAML round-trip 的观察标准；它是否满足真实 authoring 和前向兼容需求尚未验证。
 - 假设把注释丢失、多行块样式改变与字符串值丢失分开断言有助于后续损失分类；哪些表现层信息必须进入长期契约仍待独立决策。
 - 本实验不批准 Specry 架构、生产 API、schema 演进策略或 YAML 作为最终格式。
+
+## 任务 1.13：YAML→JSON→Markdown→YAML 多格式链边界
+
+本节只记录任务 1.13 的本地合成实验。A 是 YAML，B 是 JSON 文本，C 是包含该 JSON 的 Markdown fenced code block，最后一个 A 是从 C 的 JSON payload 重新发射的 YAML。夹具为 `spikes/spike-12-dataflow-roundtrip/fixtures/yaml-multiformat-roundtrip.json`，实现为 `spikes/spike-12-dataflow-roundtrip/src/yaml_multiformat_roundtrip.py`，测试为 `spikes/spike-12-dataflow-roundtrip/tests/test_yaml_multiformat_roundtrip.py`。
+
+### 观察结果（合成实验）
+
+- `scalar-container-and-markdown-fence` 组合空 mapping、空 sequence、空字符串、`null`、分解 Unicode 序列、非 BMP 字符，以及内含 ```json fence 文本的多行字符串。完整链返回的解析后数据与输入相等，`differences` 为空；JSON、Markdown 和返回 YAML 的测试预言均可从夹具重放，重复运行结果相等。
+- `non-string-mapping-keys` 中的整数、布尔和 `null` mapping key 经 JSON object 后成为字符串 key。完整链没有把这些变化当作无损结果：返回的 `differences` 含 4 条 `mapping-key-type-changed`，分别定位到 `$["1"]`、`$["nested"]["7"]`、`$["nested"]["null"]` 和 `$["nested"]["true"]`，并精确记录原类型与 `str`。测试同时断言返回数据确实包含转换后的字符串 key。
+- `json-key-collision` 使用两个不同的 YAML key：整数 `1` 与字符串 `"1"`。它们会成为同一个 JSON object key，因此原型在 `$` 返回稳定诊断 `json-key-collision`，不返回部分链结果，也不让后值覆盖前值。重复调用的诊断相等。
+- 通用结构比较另有合成测试，确认 mapping 新增/删除、sequence 新增、标量类型变化和值变化分别归为 `mapping-key-added`、`mapping-key-removed`、`sequence-item-added`、`type-changed` 和 `value-changed`，而不是只报告布尔“不相等”。
+- 2026-12-03 从仓库根目录运行 `python -m unittest discover -s spikes/spike-12-dataflow-roundtrip/tests -v`，实际执行 **26 项测试**，结果为 **`OK`**；其中 4 项是本任务新增测试。`python -m json.tool spikes/spike-12-dataflow-roundtrip/fixtures/yaml-multiformat-roundtrip.json >/dev/null` 退出码为 0。实验未调用外部模型、付费 API 或公网服务。
+
+### 限制
+
+- C 只是包装确定性 JSON 的 Markdown fenced code block，不是自然语言 Markdown、表格或任意 Markdown 数据流语法的解析器。本实验不能证明真实 Markdown 表示具有相同往返行为。
+- 样本仅含三个小型本地合成案例和当前 Python/PyYAML/标准库 JSON 环境；不覆盖跨解析器、跨运行时、跨语言整数精度、真实项目分布、性能或恢复策略。
+- JSON 转换只实验字符串、布尔、整数、`null`、有限浮点数、list 和 mapping；非字符串 key 仅支持本例涉及的布尔、整数和 `null` 转换。其他类型不属于本任务验证范围。
+- 语义比较针对解析后的 Python 数据并使用严格类型检查；注释、排版、原始 mapping key 顺序和 YAML block 样式不在其语义模型中。结构差异分类测试使用直接构造的数据，不是额外一次完整多格式链。
+- `mapping-key-type-changed` 是本次实验对 JSON 表示差异的分类，不表示这种 key 强制转换适合生产数据；键碰撞案例反而证明某些转换必须拒绝。
+
+### 未验证假设
+
+- 假设“显式结构差异列表 + 键碰撞拒绝”足以防止本组合成案例中的语义差异被静默丢弃；它是否满足真实工具链的错误恢复和呈现需求尚未验证。
+- 假设 JSON object key 字符串化应作为差异报告而不是静默规范化；长期契约应选择允许转换、保留扩展类型还是拒绝所有非字符串 key，仍待独立决策。
+- 假设 fenced JSON 是后续比较有用的 Markdown 对照基线；其必要性和可接受的信息损失均未裁决。本实验不批准 Specry 架构、生产 API、格式转换协议或诊断 schema。
