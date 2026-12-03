@@ -200,3 +200,27 @@ expected = "a: 雪\nz: 2\n"
 - 假设这三个诊断码和字段足以支持本轮可重复比较；真实恢复界面是否需要其他严重级别、修复建议或多诊断聚合尚未验证。
 - 假设在往返前拒绝重复 key 和悬空链接比静默覆盖或输出部分结果更适合本实验；长期交互与恢复契约仍待独立决策。
 - 尚未验证不同 Python/PyYAML 版本、其他 YAML 解析器或真实 authoring 数据上的诊断位置和分类一致性。本实验不批准 Specry 架构、生产 API、诊断 schema 或恢复策略。
+
+## 任务 1.17：跨格式引用一致性纵向用例
+
+本节只记录任务 1.17 的本地合成实验。命名夹具为 `spikes/spike-12-dataflow-roundtrip/fixtures/yaml-reference-consistency.json`，测试为 `spikes/spike-12-dataflow-roundtrip/tests/test_yaml_reference_consistency.py`；转换沿用 `spikes/spike-12-dataflow-roundtrip/src/yaml_multiformat_roundtrip.py`，没有新增生产 API 或修改既有转换行为。
+
+### 观察结果（合成实验）
+
+- `unit-node-source-link-vertical-trace` 使用两个合成 unit、四个合成 node 和三条合成 link。node 以 `unit_id` 指向 unit，link 以 `source`/`target` 指向 node；`link.normalize_write` 跨 unit 连接 `unit.collect` 与 `unit.publish`，另外两条 link 覆盖 unit 内部引用。输入故意采用非排序的 mapping/sequence 声明次序，追溯表则按 ID 排序，以便把引用检查与文本顺序分开。
+- 测试分别解析 YAML 输入、JSON 文本、Markdown fenced JSON payload 和返回 YAML，而不是只检查最终 `document`。每个阶段都与同一份夹具 `expected_trace` 精确比较：`unit_to_nodes`、`node_to_unit`、`node_to_source_links`，以及逐 link 的 `source_node_id`、`source_unit_id`、`target_node_id`、`target_unit_id`。因此可从 unit 找到 node 和 outgoing source link，也可从 source link 找回 source/target node 及所属 unit。
+- 测试断言各阶段 ID 数量与原始列表长度一致，避免索引构造静默覆盖重复 ID；对 node 所属 unit、link 两端 node 及其 unit 反向成员关系也逐项断言。四个阶段的解析后文档相等，完整链 `differences` 为空，重复调用结果相等。
+- 2026-12-03 从仓库根目录运行 `python -m json.tool spikes/spike-12-dataflow-roundtrip/fixtures/yaml-reference-consistency.json >/dev/null`，退出码为 0；运行 `python -m unittest discover -s spikes/spike-12-dataflow-roundtrip/tests -v`，实际执行 **35 项测试**，结果为 **`OK`**，其中 1 项是本任务新增测试。输入和代码均在本地，本任务未调用外部模型、付费 API 或公网服务。
+
+### 限制
+
+- 这是一个有效输入的纵向案例，不证明无效 unit 引用、重复 ID、缺失 source/target、跨文件引用或自动恢复行为；任务 1.16 的错误链接诊断也不因本测试而扩展到 unit 引用。
+- 本例的 `source link` 仅指合成数据流图中的 `links[].source` 关系，不是文件系统路径、URI、源码位置或外部资源链接；测试没有读取或解析任何外部链接目标。
+- Markdown 阶段仍是固定标题中的完整 JSON payload，不是自然语言 Markdown、表格或任意 Markdown 引用语法。四个阶段由同一原型生成和解析，不能推出其他转换器、解析器、运行时或真实项目具有相同行为。
+- 追溯帮助函数位于单元测试中，仅服务于该固定合成结构；它不是通用图索引、schema 校验器或 Specry 数据模型。ID 数量检查只防止本例索引覆盖，不构成全局身份或命名空间方案。
+
+### 未验证假设
+
+- 假设 `units[].id`、`nodes[].id/unit_id`、`links[].id/source/target` 足以表达本轮引用一致性实验；这些字段只是合成夹具约定，真实 Specry 是否需要相同结构尚未裁决。
+- 假设由 `unit_to_nodes` 与 `node_to_source_links` 组合出的反向追溯满足本阶段验收；长期模型是否需要显式反向字段、稳定链接身份或跨文档作用域仍未验证。
+- 尚未验证真实 authoring 数据中的引用分布、ID 迁移、别名、版本升级及跨解析器一致性。本实验不批准 Specry 架构、生产 API、引用 schema 或任何格式作为最终格式。
