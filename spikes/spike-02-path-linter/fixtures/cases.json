@@ -1,0 +1,148 @@
+{
+  "schema_version": 1,
+  "path_syntax": "relative-posix",
+  "cases": [
+    {
+      "id": "id-format-two-ascii-digits",
+      "rule_id": "PL001",
+      "expected": "pass",
+      "entries": [
+        {
+          "path": "capabilities/en/authentication",
+          "identifier": "SK-01"
+        }
+      ]
+    },
+    {
+      "id": "id-format-rejects-one-digit",
+      "rule_id": "PL001",
+      "expected": "reject",
+      "entries": [
+        {
+          "path": "capabilities/en/one-digit",
+          "identifier": "SK-1"
+        }
+      ]
+    },
+    {
+      "id": "id-format-rejects-lowercase-prefix",
+      "rule_id": "PL001",
+      "expected": "reject",
+      "entries": [
+        {
+          "path": "capabilities/en/lowercase",
+          "identifier": "sk-01"
+        }
+      ]
+    },
+    {
+      "id": "id-format-rejects-fullwidth-digits",
+      "rule_id": "PL001",
+      "expected": "reject",
+      "entries": [
+        {
+          "path": "capabilities/ja/fullwidth-digits",
+          "identifier": "SK-０１"
+        }
+      ]
+    },
+    {
+      "id": "id-format-rejects-extra-suffix",
+      "rule_id": "PL001",
+      "expected": "reject",
+      "entries": [
+        {
+          "path": "capabilities/en/suffixed",
+          "identifier": "SK-01-extra"
+        }
+      ]
+    },
+    {
+      "id": "scoped-duplicate-allowed-across-parents",
+      "rule_id": "PL002",
+      "expected": "pass",
+      "scope": "parent",
+      "entries": [
+        {
+          "path": "capabilities/en/authentication",
+          "identifier": "SK-02"
+        },
+        {
+          "path": "capabilities/ja/認証",
+          "identifier": "SK-02"
+        }
+      ]
+    },
+    {
+      "id": "scoped-duplicate-rejected-within-parent",
+      "rule_id": "PL002",
+      "expected": "reject",
+      "scope": "parent",
+      "entries": [
+        {
+          "path": "capabilities/en/authentication",
+          "identifier": "SK-03"
+        },
+        {
+          "path": "capabilities/en/authorization",
+          "identifier": "SK-03"
+        }
+      ]
+    },
+    {
+      "id": "path-length-at-configured-limit",
+      "rule_id": "PL003",
+      "expected": "pass",
+      "max_length": 9,
+      "entries": [
+        {
+          "path": "alpha/one",
+          "identifier": "SK-04"
+        }
+      ]
+    },
+    {
+      "id": "path-length-above-configured-limit",
+      "rule_id": "PL003",
+      "expected": "reject",
+      "max_length": 9,
+      "entries": [
+        {
+          "path": "alpha/four",
+          "identifier": "SK-05"
+        }
+      ]
+    },
+    {
+      "id": "path-length-counts-unicode-code-points",
+      "rule_id": "PL003",
+      "expected": "pass",
+      "max_length": 17,
+      "entries": [
+        {
+          "path": "capabilities/ja/短",
+          "identifier": "SK-06"
+        }
+      ]
+    },
+    {
+      "id": "semantic-generic-names-need-review",
+      "rule_id": "PL004",
+      "expected": "ambiguous",
+      "ambiguous_names": [
+        "misc",
+        "その他"
+      ],
+      "entries": [
+        {
+          "path": "capabilities/en/misc",
+          "identifier": "SK-07"
+        },
+        {
+          "path": "capabilities/ja/その他",
+          "identifier": "SK-08"
+        }
+      ]
+    }
+  ]
+}
