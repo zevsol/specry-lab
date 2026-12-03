@@ -261,3 +261,33 @@ python -m json.tool spikes/spike-09-runner-reliability/fixtures/幂等请求键-
 ### 未验证假设
 
 以完整 JSON 请求相等识别重放、保存并重放完整响应，以及顺序纯数据处理器能否复用于 CLI/HTTP，均只是后续合成实验的候选约定，尚未验证或批准为 Specry 架构。
+
+## 幂等请求键：无效夹具
+
+夹具：`fixtures/幂等请求键-invalid.json`。它以本地纯数据固定一个同键冲突反例，不需要时钟、随机数、网络或外部模型。
+
+### 无效字段与预期拒绝原因
+
+| 无效字段 | 无效值 | 预期拒绝原因 |
+| --- | --- | --- |
+| `input.requests[1].request_id` | `SYNTH-IDEMPOTENCY-REQUEST-02` | 第二项复用第一项的 `idempotency_key = synth-idempotency-conflict-01`，但 `request_id` 与第一项不同；按本 Spike 的同键冲突候选约定，处理器必须拒绝该输入，且不得将其作为完全相等请求重放或覆盖首次响应。 |
+
+夹具的 `expected_rejection.field`、`expected_rejection.invalid_value` 和 `expected_rejection.reason` 分别记录上述字段、值和原因。这些字段是夹具元数据，不是处理器输入。
+
+### 本地验收
+
+```sh
+python -m json.tool spikes/spike-09-runner-reliability/fixtures/幂等请求键-invalid.json
+```
+
+### 观察范围
+
+该反例由本地合成字段关系构造，只记录任务 3.5 的预期拒绝契约；本任务未运行动态拒绝实验，因此不将其描述为对现有或生产 runner 拒绝行为的观察。
+
+### 限制
+
+本任务仅新增无效夹具与说明，不改变处理器行为，也不预定后续任务的稳定诊断码、错误位置格式或诊断排序。JSON 可解析不代表处理器已经实现结构化拒绝行为。本例不裁决同键新 `attempt`、合法重试、并发等待、持久化或跨实例仲裁语义。
+
+### 未验证假设
+
+后续处理器能否以结构化诊断定位该同键冲突、该拒绝如何映射到 CLI 与 HTTP adapter，以及完整请求相等是否适合作为长期幂等指纹，均尚未验证或批准为 Specry 架构。
