@@ -102,6 +102,58 @@ class CapabilityEvidenceCatalogTests(unittest.TestCase):
         self.assertEqual(first_result, expected)
         self.assertEqual(second_result, expected)
 
+    def test_empty_capabilities_boundary_returns_empty_result(self):
+        fixture_path = SPIKE_DIR / "fixtures" / "能力与证据目录-boundary-empty.json"
+        with fixture_path.open(encoding="utf-8") as fixture_file:
+            document = json.load(fixture_file)
+
+        expected = {"capabilities": [], "diagnostics": []}
+
+        self.assertEqual(catalog.build_catalog(document), expected)
+
+    def test_unicode_boundary_uses_code_point_order_without_normalization(self):
+        fixture_path = SPIKE_DIR / "fixtures" / "能力与证据目录-boundary-unicode.json"
+        with fixture_path.open(encoding="utf-8") as fixture_file:
+            document = json.load(fixture_file)
+
+        expected = {
+            "capabilities": [
+                {
+                    "capability_id": "spike.é",
+                    "source_path": (
+                        "docs/research/spike-10-integration-evidence/topics/"
+                        "能力与证据目录.md"
+                    ),
+                    "input_contract": "组合序列 é 必须原样保留",
+                    "output_contract": "原样保留 Unicode 字段",
+                    "evidence_status": "proposed",
+                },
+                {
+                    "capability_id": "spike.é",
+                    "source_path": (
+                        "docs/research/spike-10-integration-evidence/topics/"
+                        "能力与证据目录.md"
+                    ),
+                    "input_contract": "预组字符 é 与组合序列保持区分",
+                    "output_contract": "原样保留 Unicode 字段",
+                    "evidence_status": "proposed",
+                },
+                {
+                    "capability_id": "spike.😀",
+                    "source_path": (
+                        "docs/research/spike-10-integration-evidence/topics/"
+                        "能力与证据目录.md"
+                    ),
+                    "input_contract": "补充平面字符 😀 参与码点排序",
+                    "output_contract": "原样保留 Unicode 字段",
+                    "evidence_status": "proposed",
+                },
+            ],
+            "diagnostics": [],
+        }
+
+        self.assertEqual(catalog.build_catalog(document), expected)
+
 
 if __name__ == "__main__":
     unittest.main()

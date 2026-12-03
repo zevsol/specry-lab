@@ -1,0 +1,25 @@
+{
+  "capabilities": [
+    {
+      "capability_id": "spike.é",
+      "source_path": "docs/research/spike-10-integration-evidence/topics/能力与证据目录.md",
+      "input_contract": "预组字符 é 与组合序列保持区分",
+      "output_contract": "原样保留 Unicode 字段",
+      "evidence_status": "proposed"
+    },
+    {
+      "capability_id": "spike.😀",
+      "source_path": "docs/research/spike-10-integration-evidence/topics/能力与证据目录.md",
+      "input_contract": "补充平面字符 😀 参与码点排序",
+      "output_contract": "原样保留 Unicode 字段",
+      "evidence_status": "proposed"
+    },
+    {
+      "capability_id": "spike.é",
+      "source_path": "docs/research/spike-10-integration-evidence/topics/能力与证据目录.md",
+      "input_contract": "组合序列 é 必须原样保留",
+      "output_contract": "原样保留 Unicode 字段",
+      "evidence_status": "proposed"
+    }
+  ]
+}
