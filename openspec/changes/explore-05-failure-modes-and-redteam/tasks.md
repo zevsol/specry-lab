@@ -3,7 +3,7 @@
 ## 1. 案例目录与红队说明
 
 - [x] 1.1 创建 `spikes/redteam-cases/README.md`，说明本地 Mock 范围、八类失败输入、探针只读和非穷尽/非产品架构声明。验收：`python -c "from pathlib import Path; s=Path('spikes/redteam-cases/README.md').read_text(encoding='utf-8'); assert all(x in s for x in ('八类','Mock','只读','不穷尽','不代表'))"`
-- [ ] 1.2 创建 `spikes/redteam-cases/cases.py` 与 `spikes/redteam-cases/tests/test_case_catalog.py`，定义八个具唯一 ID、注入条件、预期信号及盲区的确定性案例。验收：`python -m unittest discover -s spikes/redteam-cases/tests -p "test_case_catalog.py" -v`
+- [x] 1.2 创建 `spikes/redteam-cases/cases.py` 与 `spikes/redteam-cases/tests/test_case_catalog.py`，定义八个具唯一 ID、注入条件、预期信号及盲区的确定性案例。验收：`python -m unittest discover -s spikes/redteam-cases/tests -p "test_case_catalog.py" -v`
 
 ## 2. 拆解与上下文失控探针
 
