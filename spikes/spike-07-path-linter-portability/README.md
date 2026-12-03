@@ -1,6 +1,6 @@
 # Spike-07：路径检查器可移植性
 
-本目录包含可替换的 Phase-0 合成实验材料，不代表已批准的 Specry 架构、生产 API 或仓库安全策略。当前包含“POSIX dot segment 归一化”的有效/无效输入夹具与候选归一化实现、“Windows drive 与根目录语义”的有效/无效输入夹具，以及“UNC 网络路径识别”的有效输入夹具。
+本目录包含可替换的 Phase-0 合成实验材料，不代表已批准的 Specry 架构、生产 API 或仓库安全策略。当前包含“POSIX dot segment 归一化”的有效/无效输入夹具与候选归一化实现、“Windows drive 与根目录语义”的有效/无效输入夹具，以及“UNC 网络路径识别”的有效/无效输入夹具。
 
 ## UNC 网络路径识别有效夹具（任务 3.2）
 
@@ -50,6 +50,36 @@ python -m json.tool spikes/spike-07-path-linter-portability/fixtures/unc-网络�
 ```
 
 该命令只验证 JSON 语法，不验证候选识别行为。
+
+## UNC 网络路径识别无效夹具（任务 3.5）
+
+`fixtures/unc-网络路径识别-invalid.json` 收录一个本地合成的明确无效输入。唯一无效字段是 `cases[0].path`，并由 `cases[0].invalid_field = "path"` 明确指出。其 JSON 值 `"\\\\server\\\\share"` 表示字符串 `\\server\\share`：server 后连续出现两个反斜杠，按第一个反斜杠分隔后得到空 share，违反候选输入契约中“非空 server、单个反斜杠、非空 share 依次排列”的约束。
+
+本夹具复用有效夹具的 `schema_version`、`path_syntax`、`cases[].id` 和 `cases[].path`，并增加以下字段：
+
+| 字段 | 含义 |
+| --- | --- |
+| `cases[].invalid_field` | 相对当前案例对象的无效字段路径；本例为 `path`，对应 `cases[0].path`。 |
+| `cases[].expected_rejection_reason` | 预期拒绝原因；本例明确指出 `path` 中 server 后的连续反斜杠导致空 share。 |
+
+### 观察结果
+
+从仓库根目录实际运行下方 JSON 校验命令，退出码为 `0` 并输出格式化 JSON；运行 `python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v`，实际结果为 `Ran 47 tests`、`OK`。这些结果只证明夹具可解析且既有测试通过，不是当前实现对无效输入的拒绝观察。
+
+### 限制
+
+`expected_rejection_reason` 是依据候选输入契约记录的预期，不是稳定诊断码、错误位置或当前 `recognize_unc_path` 的实测输出。本任务不修改识别实现或行为测试；JSON 语法解析和既有套件通过均不验证该预期拒绝原因，也不访问真实文件系统或网络共享。
+
+### 未验证假设
+
+把空 share 和 server 后的连续分隔符排除在输入域之外，是本 Spike 为隔离传统 UNC 词法识别而采用的候选约束。真实调用方是否需要该限制、应由哪一层执行拒绝，以及相应诊断形式均未验证；本夹具不构成已批准的 Specry 架构、生产 API 或网络访问政策。
+
+### 本地验证
+
+```sh
+python -m json.tool spikes/spike-07-path-linter-portability/fixtures/unc-网络路径识别-invalid.json
+python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v
+```
 
 ## Windows drive 与根目录语义有效夹具（任务 2.2）
 

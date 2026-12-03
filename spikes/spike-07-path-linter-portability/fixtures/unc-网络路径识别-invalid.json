@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "path_syntax": "unc-lexical",
+  "cases": [
+    {
+      "id": "empty-share-rejected",
+      "path": "\\\\server\\\\share",
+      "invalid_field": "path",
+      "expected_rejection_reason": "path 中 server 后连续出现两个反斜杠，使 share 为空，违反 unc-lexical 要求非空 server、单个反斜杠、非空 share 依次排列的约束。"
+    }
+  ]
+}
