@@ -1,0 +1,42 @@
+{
+  "fixture": "线性-pipeline-boundary-empty",
+  "raw": "",
+  "stages": [
+    {
+      "name": "A",
+      "inputs": [
+        "raw"
+      ],
+      "outputs": [
+        "a"
+      ],
+      "operation": {
+        "type": "append",
+        "suffix": "A"
+      }
+    }
+  ],
+  "expected": {
+    "ok": true,
+    "error": "",
+    "final_state": {
+      "raw": "",
+      "a": "A"
+    },
+    "connection_order": [
+      "A"
+    ],
+    "trajectory": [
+      {
+        "index": 0,
+        "name": "A",
+        "inputs": {
+          "raw": ""
+        },
+        "outputs": {
+          "a": "A"
+        }
+      }
+    ]
+  }
+}

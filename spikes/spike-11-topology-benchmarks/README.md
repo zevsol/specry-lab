@@ -78,3 +78,9 @@ python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v
 - **观察结果：** 该 JSON 与有效夹具的唯一阶段差异是 B 的输入键由 `a` 改为 `missing`；A 的 `outputs` 仍为 `["a"]`，所以缺陷可定位到 `stages[1].inputs[0]`。`src/线性_pipeline.py` 和 `tests/test_线性_pipeline.py` 分别实现并断言上述诊断契约。
 - **限制：** 当前只诊断无来源输入，不覆盖其他结构错误、运行时异常、性能或真实工作负载；稳定排序规则也仅属于这个线性合成原型。
 - **未验证假设：** 将无来源输入视为无效、在执行前收集全部此类诊断，只是本合成案例的实验契约，不代表已批准的 Specry 架构；真实系统采用拒绝、阻塞、跳过或其他语义仍未决定。
+
+## 线性 pipeline 边界夹具
+
+- `fixtures/线性-pipeline-boundary-empty.json` 使用空字符串 `raw` 和后缀 `A`；空字符串是有效的字符串输入，轨迹必须保留 `raw = ""`，输出必须为 `A`。
+- `fixtures/线性-pipeline-boundary-unicode.json` 使用 `raw = "你好🙂"`、Unicode 阶段名与输出键，以及后缀 `→世界`；完整结果必须精确保留这些 Unicode 字符，最终输出为 `你好🙂→世界`。
+- 两个夹具都通过 `expected` 固定完整结果，并由 `tests/test_线性_pipeline.py` 分别断言边界值和拼接结果。本任务不定义 JSON `null`、长度上限、Unicode 规范化或编码转换语义。

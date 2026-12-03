@@ -62,6 +62,28 @@ class LinearPipelineTest(unittest.TestCase):
         self.assertEqual(first, second)
         self.assertEqual(first["diagnostics"][0]["message"], first["error"])
 
+    def test_empty_raw_boundary_is_preserved_and_appended(self):
+        fixture_path = SPIKE_ROOT / "fixtures" / "线性-pipeline-boundary-empty.json"
+        with fixture_path.open(encoding="utf-8") as fixture_file:
+            fixture = json.load(fixture_file)
+
+        actual = run_pipeline(fixture["raw"], fixture["stages"])
+
+        self.assertEqual(fixture["expected"], actual)
+        self.assertEqual("", actual["trajectory"][0]["inputs"]["raw"])
+        self.assertEqual("A", actual["trajectory"][0]["outputs"]["a"])
+
+    def test_unicode_boundary_is_preserved_exactly(self):
+        fixture_path = SPIKE_ROOT / "fixtures" / "线性-pipeline-boundary-unicode.json"
+        with fixture_path.open(encoding="utf-8") as fixture_file:
+            fixture = json.load(fixture_file)
+
+        actual = run_pipeline(fixture["raw"], fixture["stages"])
+
+        self.assertEqual(fixture["expected"], actual)
+        self.assertEqual("你好🙂", actual["trajectory"][0]["inputs"]["raw"])
+        self.assertEqual("你好🙂→世界", actual["final_state"]["结果"])
+
 
 if __name__ == "__main__":
     unittest.main()

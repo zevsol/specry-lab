@@ -133,3 +133,31 @@
 
 - 在执行前收集全部无来源输入、并令后续阶段声明的输出可用于静态来源判断，是本原型的实验选择；是否应采用级联错误、逐阶段失败或其他产品语义尚未验证。
 - 按字段数组位置排序便于本例复现，但它是否适合未来 DAG、并行执行或跨文件诊断仍未决定。
+
+## 边界值实验（任务 1.7）
+
+### 合成案例与预期处理
+
+| 命名夹具 | 边界输入 | 本原型的预期处理 |
+| --- | --- | --- |
+| `spikes/spike-11-topology-benchmarks/fixtures/线性-pipeline-boundary-empty.json` | `raw = ""`，后缀为 `A` | 空字符串是有效字符串，不与缺键或 JSON `null` 混同；轨迹保留空输入，输出精确等于 `A`。 |
+| `spikes/spike-11-topology-benchmarks/fixtures/线性-pipeline-boundary-unicode.json` | `raw = "你好🙂"`，后缀为 `→世界`，阶段名和输出键也含 Unicode | 直接拼接且不做规范化或转码；最终 `结果` 精确等于 `你好🙂→世界`。 |
+
+两个夹具均包含完整 `expected`。`spikes/spike-11-topology-benchmarks/tests/test_线性_pipeline.py` 分别比较完整结果，并额外断言空输入及其输出、Unicode 输入及最终输出；现有 `run_pipeline()` 的字符串拼接已满足这两个预期，无需增加边界专用分支。
+
+### 观察结果
+
+- 本地执行 `python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v`，5 项测试全部通过，结果为 `OK`。
+- 空字符串案例的实际轨迹保留 `inputs.raw = ""` 并得到 `outputs.a = "A"`；Unicode 案例实际保留 `你好🙂` 并得到最终状态 `结果 = "你好🙂→世界"`，均与夹具完整期望一致。
+- 实验只使用上述本地合成 JSON 和 Python 标准库，没有调用外部模型、付费 API 或公网服务。
+
+### 限制
+
+- 两个案例各只有一个阶段，只验证当前线性原型的空字符串和 Unicode 拼接；不证明长链、并行图、真实用户文本或大规模输入行为。
+- 本任务未定义或测试字符串长度上限，也未把 JSON `null` 纳入 `raw: str` 契约；不能据此推断 `None`、空阶段数组或超长输入的处理方式。
+- Unicode 断言只覆盖夹具中的字符序列，不覆盖 NFC/NFD 规范化、非法 Unicode、文件编码策略或不同显示环境的字形一致性。
+
+### 未验证假设
+
+- 接受空字符串并继续拼接是本合成原型的实验选择，不是已批准的 Specry 输入校验规则。
+- 精确保留 Unicode 字符且不做规范化是本例的可复现预期；未来产品是否需要长度限制、规范化或编码策略仍未决定。
