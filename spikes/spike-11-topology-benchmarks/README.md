@@ -84,3 +84,42 @@ python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v
 - `fixtures/线性-pipeline-boundary-empty.json` 使用空字符串 `raw` 和后缀 `A`；空字符串是有效的字符串输入，轨迹必须保留 `raw = ""`，输出必须为 `A`。
 - `fixtures/线性-pipeline-boundary-unicode.json` 使用 `raw = "你好🙂"`、Unicode 阶段名与输出键，以及后缀 `→世界`；完整结果必须精确保留这些 Unicode 字符，最终输出为 `你好🙂→世界`。
 - 两个夹具都通过 `expected` 固定完整结果，并由 `tests/test_线性_pipeline.py` 分别断言边界值和拼接结果。本任务不定义 JSON `null`、长度上限、Unicode 规范化或编码转换语义。
+
+## fan-out 与 fan-in 有效夹具
+
+`fixtures/fan-out-与-fan-in-valid.json` 表示 `root → {left, right} → join` 的菱形 DAG 成功路径。所有输入和期望值均为本地合成整数，不调用外部模型、付费 API 或公网服务。
+
+### 字段
+
+| 字段 | 含义 |
+| --- | --- |
+| `fixture` | 夹具的本地名称。 |
+| `nodes` | 有序节点数组；本例依次声明 `root`、`left`、`right`、`join`，节点名唯一。 |
+| `nodes[].name` | 节点名称，供边、轨迹和完成序列引用。 |
+| `nodes[].value` | 可选静态整数值；声明时直接作为节点输出，本例仅 `root` 声明为 `1`。 |
+| `edges` | 有序有向边数组；成功路径要求节点和边构成 DAG，且两端均引用已声明节点。 |
+| `edges[].source` / `edges[].target` | 边的直接前驱与直接后继节点名。 |
+| `expected` | 后续原型应与之一致的完整成功结果，不代表本任务已经执行了图。 |
+| `expected.completion_sequence` | 采用 FIFO 时的确定性节点完成顺序。 |
+| `expected.trajectory` | 按完成顺序记录节点轨迹；`index` 从 0 开始，`name`、`inputs`、`output` 分别记录节点名、全部直接前驱的值快照和唯一整数输出。 |
+| `expected.final_values` | 每个节点的最终整数值；对象键序不参与比较。 |
+
+### 字段间关系
+
+- `root` 的静态值是 `1`；`root → left` 与 `root → right` 两条边把该值分别提供给两个分支，二者均输出 `1`。
+- `left → join` 与 `right → join` 使 `join` 具有两个直接前驱；`join` 等待二者完成后恰好执行一次，其 `inputs` 为 `{"left": 1, "right": 1}`，输出为两者之和 `2`。
+- 未声明 `value` 的节点对全部直接前驱的值求和；因此 `left`、`right` 各输出 `1`，`join` 输出 `2`。本有效案例不涉及分支失败或部分汇合。
+- 初始 ready 节点和新就绪节点均按声明及边遍历顺序进入 FIFO；期望完成顺序为 `["root", "left", "right", "join"]`，`trajectory` 的名称顺序与之相同，索引连续为 0、1、2、3。
+- `expected.final_values` 固定为 `{"root": 1, "left": 1, "right": 1, "join": 2}`；相同输入重复运行应得到完全相等的完整结果。
+
+### 本地解析验收
+
+```bash
+python -m json.tool spikes/spike-11-topology-benchmarks/fixtures/fan-out-与-fan-in-valid.json
+```
+
+### 观察结果、限制与未验证假设
+
+- **观察结果：** 夹具的 `nodes`、`edges` 和完整 `expected` 来自 `docs/research/spike-11-topology-benchmarks/topics/fan-out-与-fan-in.md` 中记录的未执行验收预言，显式固定了 fan-out 值传递、fan-in 求和及 FIFO 顺序。
+- **限制：** 本任务只新增 JSON 夹具和说明，没有实现执行器或行为单元测试；JSON 解析成功不证明 DAG 校验、依赖等待、求和、确定性或失败处理正确，也不提供并发或性能结论。
+- **未验证假设：** 菱形图、静态整数、直接前驱求和和 FIFO 均是供后续 Spike 验证的合成约定，不是已批准的 Specry 架构；fan-in 是否必须等待全部直接前驱成功，以及 partial、quorum 或 best-effort 汇合语义仍未决定。
