@@ -86,7 +86,7 @@
 - [x] 4.18 在 docs/research/spike-07-path-linter-portability/findings/topic-04-closure.md 汇总兼容矩阵与边界；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：引用输入和结果文件存在且全套测试通过。
 ## 5. URL percent escape 解码策略
 
-- [ ] 5.1 在 docs/research/spike-07-path-linter-portability/topics/url-percent-escape-解码策略.md 建立“URL percent escape 解码策略”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
+- [x] 5.1 在 docs/research/spike-07-path-linter-portability/topics/url-percent-escape-解码策略.md 建立“URL percent escape 解码策略”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
 - [ ] 5.2 为“URL percent escape 解码策略”新增本地有效合成夹具 spikes/spike-07-path-linter-portability/fixtures/url-percent-escape-解码策略-valid.json，并在 spikes/spike-07-path-linter-portability/README.md 说明字段和关系；验收：python -m json.tool spikes/spike-07-path-linter-portability/fixtures/url-percent-escape-解码策略-valid.json 可解析。
 - [ ] 5.3 在 spikes/spike-07-path-linter-portability/tests/test_url_percent_escape_解码策略.py 写预期行为测试，并在 spikes/spike-07-path-linter-portability/src/url_percent_escape_解码策略.py 放置显式未实现 stub；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：失败点是预期行为断言而不是导入或语法错误。
 - [ ] 5.4 实现 spikes/spike-07-path-linter-portability/src/url_percent_escape_解码策略.py 中处理“URL percent escape 解码策略”的确定性逻辑；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：前一项有效案例测试通过且结果与契约一致。
