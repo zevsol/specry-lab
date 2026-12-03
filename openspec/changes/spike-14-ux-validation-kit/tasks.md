@@ -4,7 +4,7 @@
 
 - [x] 1.1 在 docs/research/spike-14-ux-validation-kit/topics/首次创建项目流程.md 建立“首次创建项目流程”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
 - [x] 1.2 为“首次创建项目流程”新增本地有效合成夹具 spikes/spike-14-ux-validation-kit/fixtures/首次创建项目流程-valid.json，并在 spikes/spike-14-ux-validation-kit/README.md 说明字段和关系；验收：python -m json.tool spikes/spike-14-ux-validation-kit/fixtures/首次创建项目流程-valid.json 可解析。
-- [ ] 1.3 在 spikes/spike-14-ux-validation-kit/tests/test_首次创建项目流程.py 写预期行为测试，并在 spikes/spike-14-ux-validation-kit/src/首次创建项目流程.py 放置显式未实现 stub；运行 python -m unittest discover -s spikes/spike-14-ux-validation-kit/tests -v，验收：失败点是预期行为断言而不是导入或语法错误。
+- [x] 1.3 在 spikes/spike-14-ux-validation-kit/tests/test_首次创建项目流程.py 写预期行为测试，并在 spikes/spike-14-ux-validation-kit/src/首次创建项目流程.py 放置显式未实现 stub；运行 python -m unittest discover -s spikes/spike-14-ux-validation-kit/tests -v，验收：失败点是预期行为断言而不是导入或语法错误。
 - [ ] 1.4 实现 spikes/spike-14-ux-validation-kit/src/首次创建项目流程.py 中处理“首次创建项目流程”的确定性逻辑；运行 python -m unittest discover -s spikes/spike-14-ux-validation-kit/tests -v，验收：前一项有效案例测试通过且结果与契约一致。
 - [ ] 1.5 新增 spikes/spike-14-ux-validation-kit/fixtures/首次创建项目流程-invalid.json 表示“首次创建项目流程”的一个明确无效输入，并记录预期拒绝原因；验收：python -m json.tool spikes/spike-14-ux-validation-kit/fixtures/首次创建项目流程-invalid.json 可解析且 README 指出无效字段。
 - [ ] 1.6 为“首次创建项目流程”定义稳定诊断码和可定位消息，并补充到 test_首次创建项目流程.py；运行 python -m unittest discover -s spikes/spike-14-ux-validation-kit/tests -v，验收：测试断言精确错误码、位置和稳定排序。
