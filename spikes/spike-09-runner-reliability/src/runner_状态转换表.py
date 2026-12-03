@@ -10,10 +10,19 @@ _STATES = ("cancelled", "failed", "queued", "running", "succeeded", "timed_out")
 
 
 def transition(request):
+    run_id = request["run_id"]
     from_state = request["from_state"]
     event = request["event"]
     diagnostics = []
 
+    if not isinstance(run_id, str) or not run_id:
+        diagnostics.append(
+            {
+                "code": "RUNNER_INVALID_RUN_ID",
+                "path": "input.run_id",
+                "message": "run_id must be a non-empty string",
+            }
+        )
     if from_state not in _STATES:
         diagnostics.append(
             {

@@ -90,3 +90,30 @@
 ```
 
 判定条件是完整对象字段及值精确相等，且处理过程不读取时钟、不生成随机数、不访问外部模型、付费 API 或公网服务。另一个可判定的拒绝例为 `{"run_id":"SYNTH-RUN-002","from_state":"succeeded","event":"cancel"}`：后续处理器必须返回 `accepted: false`、`to_state: "succeeded"` 和错误对象；其错误码及完整错误对象由后续诊断任务验收，本任务不预先宣告通过。
+
+## 任务 1.7：边界合成案例
+
+以下两个案例只扩展本 Spike 的可替换纯数据原型，不构成生产 runner 的标识策略或已批准的 Specry 架构。除表中字段外，输入均为 `from_state: "queued"` 和 `event: "dispatch"`。
+
+| 案例 | 合成边界输入 | 预期处理 |
+| --- | --- | --- |
+| 空运行标识 | `run_id: ""` | 拒绝转换，`accepted: false`、`to_state: "queued"`；唯一诊断精确为 `code: "RUNNER_INVALID_RUN_ID"`、`path: "input.run_id"`、`message: "run_id must be a non-empty string"`。 |
+| Unicode 运行标识 | `run_id: "合成运行-α"` | 接受转换，`to_state: "running"`、`is_terminal: false`；输出 `run_id` 必须逐字符保留为 `"合成运行-α"`，不做规范化或截断。 |
+
+测试位于 `spikes/spike-09-runner-reliability/tests/test_runner_状态转换表.py`，处理逻辑位于 `spikes/spike-09-runner-reliability/src/runner_状态转换表.py`。两个测试都用完整输出对象相等性断言固定预期，而不是只检查是否抛出异常。
+
+### 观察结果
+
+- 先加入预期测试、尚未加入空标识校验时，运行 `python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v`：空 `run_id` 案例失败，实际结果被误接受；Unicode 案例通过。该失败用于定位缺失行为，不作为最终通过结果。
+- 增加非空字符串校验后，再次运行同一命令：实际执行 6 个测试，结果为 `OK`。空标识返回上表精确诊断，Unicode 标识在成功输出中原样保留。
+- 两次执行均只使用本地字典输入和 Python 标准库；未调用外部模型、付费 API 或公网服务。
+
+### 限制
+
+- 动态实验只覆盖空字符串和一个含中文、希腊字母的 Unicode 标识；没有覆盖空白字符串、长度上限、Unicode 规范化等价形式或非法代理项，因此不对这些输入作结论。
+- 结果仅适用于当前纯 Python 单次状态转换，不证明 CLI/HTTP 传输、持久化、日志展示、并发竞态或跨进程一致性。
+
+### 未验证假设
+
+- `run_id` 只需满足非空字符串条件、无需另行规定长度或字符集，仍是候选假设；生产标识约束尚未验证或获批。
+- CLI、HTTP 和后续存储层能否无损保留同一 Unicode 标识，需要后续 adapter parity 或端到端实验验证，本任务没有验证该假设。

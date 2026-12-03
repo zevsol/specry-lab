@@ -73,6 +73,56 @@ class RunnerStateTransitionTests(unittest.TestCase):
             actual,
         )
 
+    def test_empty_run_id_returns_exact_diagnostic(self):
+        actual = runner_state_transition.transition(
+            {
+                "run_id": "",
+                "from_state": "queued",
+                "event": "dispatch",
+            }
+        )
+
+        self.assertEqual(
+            {
+                "accepted": False,
+                "run_id": "",
+                "from_state": "queued",
+                "event": "dispatch",
+                "to_state": "queued",
+                "diagnostics": [
+                    {
+                        "code": "RUNNER_INVALID_RUN_ID",
+                        "path": "input.run_id",
+                        "message": "run_id must be a non-empty string",
+                    }
+                ],
+            },
+            actual,
+        )
+
+    def test_unicode_run_id_is_preserved(self):
+        run_id = "合成运行-α"
+
+        actual = runner_state_transition.transition(
+            {
+                "run_id": run_id,
+                "from_state": "queued",
+                "event": "dispatch",
+            }
+        )
+
+        self.assertEqual(
+            {
+                "accepted": True,
+                "run_id": "合成运行-α",
+                "from_state": "queued",
+                "event": "dispatch",
+                "to_state": "running",
+                "is_terminal": False,
+            },
+            actual,
+        )
+
     def test_multiple_diagnostics_have_exact_stable_order(self):
         request = {
             "event": "restart",
