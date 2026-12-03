@@ -1,0 +1,7 @@
+{
+  "source": "{\"a\": 1, \"a\": 2}\n",
+  "invalid_field": "source",
+  "expected_rejection": {
+    "reason": "`source` 中的 JSON object 重复定义键 `a`；规范化器必须拒绝整个输入，不能静默以后值覆盖前值，也不能生成部分 canonical JSON。"
+  }
+}

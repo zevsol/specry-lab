@@ -198,3 +198,32 @@ python -m unittest discover -s spikes/spike-12-dataflow-roundtrip/tests -v
 
 - “递归 object key 排序 + array 保序 + 紧凑分隔符 + 单一末尾 LF + Unicode 原码点保留”是否足以减少非语义文本差异，仍待后续对照实验验证。
 - 只保持解析后数据等价、不保留原始 object 键顺序、空白和字符串转义形式是否满足使用需求，尚未裁决；本夹具不构成逐字无损 JSON 往返、生产 API 或 Specry 架构结论。
+
+## JSON canonicalization 无效合成夹具
+
+`fixtures/json-canonicalization-invalid.json` 包装一个含有重复 object key 的 JSON 文本及其预期拒绝原因。所有内容均为本地合成数据。
+
+### 字段与预期拒绝
+
+| 字段 | 类型 | 含义 |
+| --- | --- | --- |
+| `source` | string | 无效输入文本；同一个 object 依次定义两次键 `a`，值分别为 `1` 和 `2`。 |
+| `invalid_field` | string | 固定为 `source`，明确指出缺陷位于该字段包装的 JSON 文本，而不是外层 JSON fixture。 |
+| `expected_rejection` | object | 预期拒绝信息。 |
+| `expected_rejection.reason` | string | 重复定义键 `a` 时必须拒绝整个输入，不得静默以后值覆盖前值或生成部分 canonical JSON。 |
+
+### 观察结果
+
+- README 和 fixture 均将无效字段标为 `source`；具体缺陷是该字段内 object 的重复键 `a`。
+- 重复 key 不等于 JSON 语法损坏；这里的无效性来自本 Spike 禁止静默覆盖的候选契约。
+- 本任务只新增静态反例和预期拒绝原因，尚未实现或验证 `canonicalize()` 的重复键拒绝、稳定诊断码及定位消息。
+- 可用 `python -m json.tool spikes/spike-12-dataflow-roundtrip/fixtures/json-canonicalization-invalid.json` 验证外层 fixture 的 JSON 语法。
+
+### 限制
+
+- 该反例只覆盖同一 object 中一个键重复两次，不覆盖嵌套或跨 object 的同名键、语法错误、非法 Unicode、非有限数字或损坏编码。
+- JSON 解析命令只验证外层 fixture 可解析，不验证内嵌文本会被拒绝，也不验证任何诊断行为。
+
+### 未验证假设
+
+- 假设将重复 key 作为硬错误而不是采用先值或后值适合后续实验；该选择是否满足真实项目需求尚未验证，不构成生产 API 或 Specry 架构决定。
