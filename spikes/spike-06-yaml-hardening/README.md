@@ -388,3 +388,53 @@ python -m unittest discover -s spikes/spike-06-yaml-hardening/tests -v
 ```
 
 该场景只覆盖一个小型有效输入，不覆盖超限或无效输入的纵向路径、重复 key 与三阶段的交互、跨进程或跨版本稳定性。详细实测、限制和未验证假设见 `docs/research/spike-06-yaml-hardening/findings/topic-02-vertical.md`。这些实验函数和夹具不是已批准的 Specry 生产 API、资源预算或长期 Schema。
+
+## 多文档分隔符语义：有效夹具
+
+`fixtures/多文档分隔符语义-valid.json` 是本地合成对照输入，对应证据基线 `docs/research/spike-06-yaml-hardening/topics/多文档分隔符语义.md` 的 Acceptance 例 1。这里的“有效”表示输入恰好包含一个非空 mapping 文档：开头允许一个显式 `---`，字面块标量中的 `---` 与 `...` 是普通内容，不增加文档数。
+
+### 字段
+
+| 字段 | 含义 |
+| --- | --- |
+| `source` | 调用方提供的逻辑输入名称 `<synthetic-valid>`，不是文件系统路径。 |
+| `yaml` | 本地 UTF-8 YAML 字符串，包含一个显式文档起始标记和一个非空 mapping。 |
+| `expected` | 后续可替换原型处理同一 `source` 与 `yaml` 时的期望结果。 |
+| `expected.valid` | 期望输入被接受；本对照例为 `true`。 |
+| `expected.document` | 期望保留的单个 mapping 本身，不包装为文档列表。 |
+| `expected.document.metadata.template` | 期望保留块标量文本 `---\n...\n`，包括两行内容及各自末尾换行。 |
+| `expected.document.metadata.owner` | 期望保留普通字符串值 `specry`。 |
+| `expected.diagnostics` | 期望诊断集合；本对照例为空数组。 |
+
+### 字段关系
+
+- `source` 与 `yaml` 共同定义输入，`expected` 是同一输入的确定性期望结果，不能分别替换后仍宣称属于同一案例。
+- `yaml` 第 1 行第 1 列的 `---` 是唯一文档的显式起始标记，不表示额外文档；`metadata.template` 使用字面块标量 `|`，其中缩进的 `---` 与 `...` 都是该标量的内容。
+- `expected.document.metadata.template` 必须与上述块标量内容一致。文档边界应由 YAML 解析结果识别，不能按字符串 `---` 或 `...` 直接切分，否则会产生与本夹具矛盾的结果。
+- `expected.valid == true`、单个 mapping 形状的 `expected.document` 与空 `expected.diagnostics` 共同表达“恰好一个有效文档”的候选契约。本有效例没有诊断，因而不展示诊断 `source` 与输入 `source` 的对应实例。
+
+### 本地验证
+
+在仓库根目录运行：
+
+```sh
+python -m json.tool spikes/spike-06-yaml-hardening/fixtures/多文档分隔符语义-valid.json
+```
+
+该命令只验证外层 JSON 可解析，不执行 YAML 解析器、多文档计数或原型逻辑。
+
+### 观察结果
+
+- 任务 3.2 于 2026-12-03 实际运行上述 `json.tool` 命令，外层 JSON 解析成功。
+- 本任务只新增有效夹具及本文档，没有新增或执行多文档原型与测试，因此没有块标量已被 YAML 解析器保留或文档数已被正确识别的运行观察。
+
+### 限制
+
+- 本例仅覆盖一个小型非空 mapping、一个显式起始标记和一个字面块标量，不覆盖空文档、显式结束标记的边界、多个额外文档、流式块标量、带引号标量、YAML 指令、CRLF 或真实项目分布。
+- JSON 解析成功不代表内嵌 YAML 已被接受，也不代表 `expected` 字段、重复执行一致性或分隔符语义已经由测试验证。
+- 真正的第二个非空文档及其拒绝与定位不属于本有效夹具，不能由本例推断无效输入行为。
+
+### 未验证假设
+
+- `source`、`yaml`、`expected` 的形状是供后续 Spike 任务使用的实验性夹具契约，不是已批准的长期 Schema。
+- `expected.valid == true`、保留单个 mapping 和块标量文本、空诊断集合，以及通过 YAML 解析结果而非文本切分识别边界，均为待后续原型和测试验证的候选规则，不是已批准的 Specry 架构或生产 API。

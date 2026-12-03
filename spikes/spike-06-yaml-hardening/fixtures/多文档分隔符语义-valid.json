@@ -1,0 +1,14 @@
+{
+  "source": "<synthetic-valid>",
+  "yaml": "---\nmetadata:\n  template: |\n    ---\n    ...\n  owner: specry\n",
+  "expected": {
+    "valid": true,
+    "document": {
+      "metadata": {
+        "template": "---\n...\n",
+        "owner": "specry"
+      }
+    },
+    "diagnostics": []
+  }
+}
