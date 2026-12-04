@@ -237,7 +237,17 @@ python -m json.tool spikes/spike-13-unit-identity-migration/fixtures/相同-disp
 
 夹具位于 `fixtures/相同-display-name-的区分-invalid.json`，所有值均为本地合成数据。相对有效例，仅将 `units[1].id` 从 `second` 改为 `first`，其余输入字段保持不变。
 
-**无效字段是 `units[1].id`。** 本主题的最小区分不变量要求两个同名 unit 具有不同的原始 ID 和派生标识；当前两项原始 ID 均为 `first`，在 `id_length=12` 下派生标识均为 `a7937b64b8ca`，因此预期以重复派生标识为由拒绝输入。`expected_rejection.field` 记录该字段位置，`expected_rejection.reason` 记录上述原因；本任务不定义新的稳定诊断码。
+**无效字段是 `units[1].id`。** 本主题的最小区分不变量要求两个同名 unit 具有不同的原始 ID 和派生标识；当前两项原始 ID 均为 `first`，在 `id_length=12` 下派生标识均为 `a7937b64b8ca`，因此以重复派生标识为由拒绝输入。`expected_rejection.field` 记录该字段位置，`expected_rejection.reason` 记录上述原因。
+
+### Spike 局部稳定诊断
+
+`run_display_name_distinction` 在构造索引前检查派生标识，并以 `DisplayNameDistinctionError` 拒绝重复项。异常的 `diagnostics` 是按 `(location, code, message)` 字典序排列的元组；每项包含稳定的 `code`、字段位置 `location` 和确定性 `message`。异常字符串按同样顺序逐行输出 `<code> at <location>: <message>`。
+
+| 错误码 | 位置 | 当前无效夹具的精确消息 |
+| --- | --- | --- |
+| `DISPLAY_NAME_DUPLICATE_IDENTIFIER` | 重复项的 `units[<index>].id`，本例为 `units[1].id` | `duplicate derived identifier 'a7937b64b8ca' for unit id 'first'; first defined at units[0].id` |
+
+消息同时给出重复派生标识、原始 unit ID 和首次定义位置。相同 `display_name` 本身不是错误；只有派生标识重复才产生此诊断。错误码、位置字符串和字典序排序仅属于本可替换 Spike，不是 Specry 全局诊断规范。
 
 ### 本地语法验收
 
@@ -250,14 +260,16 @@ python -m json.tool spikes/spike-13-unit-identity-migration/fixtures/相同-disp
 ### 观察结果
 
 - 既有 `OpaqueAliasIndex` 要求派生标识互不重复；本例通过重复原始 ID 构造出重复派生标识，对应既有索引的拒绝条件。
-- 本任务只新增无效输入及预期拒绝元数据，没有新增字段校验、稳定诊断码或行为测试。
+- 任务 2.6 已在构造索引前加入重复派生标识诊断；无效夹具测试精确断言 `DISPLAY_NAME_DUPLICATE_IDENTIFIER`、`units[1].id`、完整消息和异常字符串，另一个合成测试精确断言 `units[10].id` 先于 `units[2].id` 的字典序结果。
+- 2026-12-04 本地运行 `python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v`，实际结果为 `Ran 50 tests in 0.240s`、`OK`；其中本主题的有效行为、精确诊断和稳定排序 3 项测试均通过。
 
 ### 限制
 
 - 上述 `json.tool` 命令只验证 JSON 可解析，不执行派生标识或索引逻辑，也不证明拒绝行为。
-- 本例仅覆盖重复原始 ID 导致的重复派生标识，不覆盖空 ID、错误字段类型、缺失字段或其他派生标识碰撞。
+- 本例的行为测试仅覆盖重复原始 ID 导致的重复派生标识，不覆盖空 ID、错误字段类型、缺失字段或不同原始 ID 经截断后产生的派生标识碰撞。
+- 字典序排序测试使用固定合成位置验证确定性，不证明该顺序适合所有真实工具、数值索引展示或用户界面。
 
 ### 未验证假设
 
 - 将重复原始 ID 作为本合成例的无效输入只是实验前置条件，不表示真实系统应如何合并、去重或迁移重复 ID。
-- 预期拒绝位置和未来诊断形式尚未形成 Specry 全局契约，也不表示该可替换 Spike 已获架构批准。
+- 本 Spike 局部的错误码、位置和排序尚未形成 Specry 全局契约，也不表示该可替换 Spike 已获架构批准。

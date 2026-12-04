@@ -1,5 +1,6 @@
 """相同 display name 区分的可替换实验接口。"""
 
+from dataclasses import dataclass
 from pathlib import Path
 import sys
 
@@ -8,6 +9,51 @@ sys.path.insert(0, str(_UNIT_INDEXING_DIR))
 
 from fixture import MockUnit  # noqa: E402
 from opaque_alias import OpaqueAliasIndex, assign_opaque_ids  # noqa: E402
+
+
+@dataclass(frozen=True)
+class DisplayNameDiagnostic:
+    code: str
+    location: str
+    message: str
+
+
+class DisplayNameDistinctionError(ValueError):
+    def __init__(self, diagnostics):
+        self.diagnostics = diagnostics
+        super().__init__("\n".join(
+            f"{diagnostic.code} at {diagnostic.location}: {diagnostic.message}"
+            for diagnostic in diagnostics
+        ))
+
+
+def _diagnose_duplicate_identifiers(assignments):
+    first_locations = {}
+    diagnostics = []
+    for index, assignment in enumerate(assignments):
+        identifier = assignment.identifier
+        location = f"units[{index}].id"
+        if identifier not in first_locations:
+            first_locations[identifier] = location
+            continue
+        diagnostics.append(DisplayNameDiagnostic(
+            code="DISPLAY_NAME_DUPLICATE_IDENTIFIER",
+            location=location,
+            message=(
+                f"duplicate derived identifier {identifier!r} for unit id "
+                f"{assignment.unit.id!r}; first defined at "
+                f"{first_locations[identifier]}"
+            ),
+        ))
+
+    return tuple(sorted(
+        diagnostics,
+        key=lambda diagnostic: (
+            diagnostic.location,
+            diagnostic.code,
+            diagnostic.message,
+        ),
+    ))
 
 
 def _make_unit(snapshot):
@@ -25,6 +71,9 @@ def _make_unit(snapshot):
 def run_display_name_distinction(fixture):
     units = tuple(_make_unit(snapshot) for snapshot in fixture["units"])
     assignments = assign_opaque_ids(units, id_length=fixture["id_length"])
+    diagnostics = _diagnose_duplicate_identifiers(assignments)
+    if diagnostics:
+        raise DisplayNameDistinctionError(diagnostics)
     index = OpaqueAliasIndex(assignments)
 
     queries = {
