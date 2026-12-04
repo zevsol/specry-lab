@@ -27,6 +27,33 @@ class DisplayNameDistinctionError(ValueError):
         ))
 
 
+def _diagnose_boundaries(fixture):
+    diagnostics = []
+    if not 1 <= fixture["id_length"] <= 64:
+        diagnostics.append(DisplayNameDiagnostic(
+            code="DISPLAY_NAME_ID_LENGTH_OUT_OF_RANGE",
+            location="id_length",
+            message="id_length must be between 1 and 64",
+        ))
+
+    for index, snapshot in enumerate(fixture["units"]):
+        if snapshot["display_name"] == "":
+            diagnostics.append(DisplayNameDiagnostic(
+                code="DISPLAY_NAME_EMPTY",
+                location=f"units[{index}].display_name",
+                message="display name must be a non-empty string",
+            ))
+
+    return tuple(sorted(
+        diagnostics,
+        key=lambda diagnostic: (
+            diagnostic.location,
+            diagnostic.code,
+            diagnostic.message,
+        ),
+    ))
+
+
 def _diagnose_duplicate_identifiers(assignments):
     first_locations = {}
     diagnostics = []
@@ -69,6 +96,10 @@ def _make_unit(snapshot):
 
 
 def run_display_name_distinction(fixture):
+    diagnostics = _diagnose_boundaries(fixture)
+    if diagnostics:
+        raise DisplayNameDistinctionError(diagnostics)
+
     units = tuple(_make_unit(snapshot) for snapshot in fixture["units"])
     assignments = assign_opaque_ids(units, id_length=fixture["id_length"])
     diagnostics = _diagnose_duplicate_identifiers(assignments)

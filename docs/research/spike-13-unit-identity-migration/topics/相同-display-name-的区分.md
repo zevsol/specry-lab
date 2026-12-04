@@ -1,6 +1,6 @@
 # 相同 display name 的区分：证据基线
 
-> 范围：Specry Phase-0、可替换的 Spike-13 研究材料，不是已批准的 Specry 架构、统一身份规范或生产 API。本文件只建立任务 2.1 的证据基线；后续合成验收使用本地固定值，不代表真实项目的名称分布或交互决策。
+> 范围：Specry Phase-0、可替换的 Spike-13 研究材料，不是已批准的 Specry 架构、统一身份规范或生产 API。本文件建立任务 2.1 的证据基线，并在末尾记录任务 2.7 的边界实验；合成验收使用本地固定值，不代表真实项目的名称分布或交互决策。
 
 ## Evidence
 
@@ -82,3 +82,37 @@ python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v
 ```
 
 任务 2.1 不创建该主题的夹具、测试目录或原型，因此此处没有虚构测试运行结果。
+
+## 任务 2.7：边界合成实验
+
+以下案例均以 `fixtures/相同-display-name-的区分-valid.json` 为控制底稿，由 `tests/test_相同_display_name_的区分.py` 在内存中只修改指定字段；所有值均为本地合成数据。实现位于 `src/相同_display_name_的区分.py`，路径均相对 `spikes/spike-13-unit-identity-migration/`。
+
+### 观察结果
+
+| 边界 | 合成变更 | 测试明确断言及本地观察 |
+| --- | --- | --- |
+| 空字符串 | 两个 unit 的 `display_name` 都改为 `""` | 输入被 `DisplayNameDistinctionError` 拒绝；诊断按位置顺序精确为 `DISPLAY_NAME_EMPTY at units[0].display_name` 与 `DISPLAY_NAME_EMPTY at units[1].display_name`，消息均为 `display name must be a non-empty string`。 |
+| 派生长度上限 | `id_length=64` | 输入被接受；`first`、`second` 分别得到完整 64 位摘要 `a7937b64b8caa58f03721bb6bacf5c78cb235febe0e70b1b84cd99541461a08e`、`16367aacb67a4a017c8da8ab95682ccb390863780f7114dda0a0e0c55644c7c4`，查询 `Search` 仍按固定输入顺序返回这两个不同标识。 |
+| 超过派生长度上限 | `id_length=65` | 在派生前拒绝输入；精确诊断为 `DISPLAY_NAME_ID_LENGTH_OUT_OF_RANGE`，位置 `id_length`，消息 `id_length must be between 1 and 64`。 |
+| Unicode 同名 | 两个 `display_name` 都改为 `Ｓtraße` | 查询原始名称和 `STRASSE` 均返回 `a7937b64b8ca`、`16367aacb67a`；唯一碰撞的 `normalized_alias` 为 `strasse`，同时保留两个原始 ID 及两个未改写的 `raw_aliases`。 |
+
+在仓库根目录运行：
+
+```bash
+python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v
+```
+
+2026-12-04 本地实际结果为 `Ran 54 tests in 0.244s`、`OK`。相对任务 2.6 的 50 项测试，本次新增 4 项边界测试全部通过，既有 50 项也保持通过；耗时只是本次运行观察，不是性能目标。
+
+### 限制
+
+- 空值案例只覆盖空字符串，不覆盖 JSON `null`、缺失字段、错误类型或纯空白名称；拒绝空显示名是本 Spike 的显式实验处理，不是全局名称规范。
+- 64 位上限沿用 `spikes/unit-indexing` 的既有实验接口，不证明截断标识在任意规模下无碰撞，也不构成生产长度决策。
+- Unicode 案例只覆盖当前 Python 运行时中 NFKC 与 `casefold()` 对单个合成名称的处理，不覆盖 NFC/NFD、跨平台文件系统、翻译或所有 Unicode 版本。
+- 固定输入顺序只用于复现候选与碰撞结果；本实验没有验证自动选择、权限过滤、交互澄清或真实引用消解。
+
+### 未验证假设
+
+- 真实调用方是否应拒绝空显示名，以及是否应保留全部同名候选，尚未由真实工作流验证。
+- `DISPLAY_NAME_EMPTY`、`DISPLAY_NAME_ID_LENGTH_OUT_OF_RANGE`、字段位置和英文消息能否直接用于真实工具尚未验证；它们仅是本 Spike 局部诊断。
+- 完整 64 位摘要和 Unicode 归一化是否应成为长期 Specry 行为仍是未决产品问题，本实验不表示相关架构已获批准。
