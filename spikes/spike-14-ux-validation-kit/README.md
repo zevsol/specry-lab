@@ -124,3 +124,62 @@ python -m unittest discover -s spikes/spike-14-ux-validation-kit/tests -v
 ```
 
 smoke check 的“链接可达”仅指上述本地文件解析与回环 HTTP 响应，“文案状态可识别”仅指状态标识、标题、说明和直接入口符合固定断言；两者都不证明真实用户能够发现或理解这些文案。任务 1.17 的观察、限制和未验证假设记录在 `docs/research/spike-14-ux-validation-kit/findings/topic-01-index-smoke.md`。
+
+## 查看既有 YAML 的入口：有效合成夹具
+
+夹具路径：`fixtures/查看既有-yaml-的入口-valid.json`。
+
+该文件把 `spikes/spike-01-yaml-projector/fixtures/shared-operation.yaml` 的本地合成数据表示为 JSON，供后续隔离实验使用。“有效”仅指数据按 `docs/research/spike-14-ux-validation-kit/topics/查看既有-yaml-的入口.md` 整理的 Spike 01 项目契约构造，不表示已经实现文件选择、原始 YAML 展示或用户可发现的查看入口。
+
+### 字段
+
+| JSON 路径 | 类型 | 契约与本夹具取值 |
+| --- | --- | --- |
+| `$` | object | 包含 `operations`、`data_nodes`、`slices` 三个同级记录数组。 |
+| `$.operations` | array | 本夹具包含一个操作记录。 |
+| `$.operations[0].id` | string | 操作标识 `op.submit-order`。 |
+| `$.operations[0].name` | string | 展示名称 `Submit order`，不能替代 `id` 作为引用键。 |
+| `$.operations[0].parent_id` | null | 表示此合成样例中的根操作，没有父操作引用。 |
+| `$.operations[0].input_ids` | array | 包含输入数据节点引用 `data.cart`。 |
+| `$.operations[0].output_ids` | array | 包含输出数据节点引用 `data.order`。 |
+| `$.data_nodes` | array | 包含 `data.cart` 与 `data.order` 两个记录；每个记录只有 `id` 和 `name` 字符串字段。 |
+| `$.slices` | array | 按声明顺序包含 `slice.web-checkout` 与 `slice.mobile-checkout` 两个记录。 |
+| `$.slices[*].id` | string | 切片的稳定标识。 |
+| `$.slices[*].name` | string | 切片的展示名称，不能替代 `id` 作为引用键。 |
+| `$.slices[*].operation_ids` | array | 本夹具的两个数组都包含 `op.submit-order`。 |
+| `$.slices[*].line_count` | integer | 非负合成测量值，依次为 `50` 和 `12`；不是 YAML 或 JSON 文本的物理行数。 |
+
+### 字段关系
+
+- `operations`、`data_nodes`、`slices` 是根对象的同级数组，不存在嵌套包含关系。
+- `op.submit-order.input_ids` 引用 `data_nodes` 中定义的 `data.cart`，`output_ids` 引用同一数组中定义的 `data.order`；本夹具没有缺失的数据节点引用。
+- 两个切片的 `operation_ids` 都引用同一个 `op.submit-order`，表示共享操作定义，不表示创建两个操作副本。
+- 所有实体 `id` 在本夹具内唯一；`op.`、`data.`、`slice.` 前缀仅用于提高合成样例的可读性。
+- `slice.web-checkout.line_count` 的 `50` 是 Spike 01 默认阈值的上边界，`slice.mobile-checkout.line_count` 的 `12` 低于该阈值；这两个值不代表本任务验证了阈值配置或边界处理。
+- 夹具没有文件路径、原始 YAML 文本、页面状态或入口元数据，不能从这些记录推断文件发现、选择或展示行为。
+
+### 观察结果
+
+- 仓库观察：来源文件 `shared-operation.yaml` 是 Spike 01 的既有合成有效夹具；其现有测试断言无诊断，并保持切片顺序 `slice.web-checkout`、`slice.mobile-checkout`。
+- 本文件仅新增相同数据的 JSON 表示；本节不把来源文件的测试结论冒充为新文件已通过项目校验或查看流程验证。
+
+### 限制
+
+- 这是单个小型合成样本，不能代表真实项目分布、跨文件关系或大型文件行为。
+- JSON 可解析不等于通过 Spike 01 项目校验，也不等于 YAML 加载、源文件不变、入口可发现或查看任务已完成。
+- 本任务未新增 Topic 02 的处理实现或单元测试，未验证无效输入、诊断、边界值或真实用户行为。
+
+### 未验证假设
+
+- 显式本地路径可能是后续最小合成探针的起点，但它是否适合作为真实用户入口尚未验证。
+- 解析后的记录与可定位诊断可能支持后续只读查看实验，但用户需要原始 YAML、解析投影还是两者并列，尚未验证。
+
+### 本地验收
+
+在仓库根目录运行：
+
+```bash
+python -m json.tool spikes/spike-14-ux-validation-kit/fixtures/查看既有-yaml-的入口-valid.json
+```
+
+该命令只验证 JSON 语法并格式化输出，不调用外部模型、付费 API 或公网服务，也不验证 Schema、项目引用关系或 UX 入口。
