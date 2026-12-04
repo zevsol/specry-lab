@@ -183,3 +183,41 @@ python -m json.tool spikes/spike-14-ux-validation-kit/fixtures/查看既有-yaml
 ```
 
 该命令只验证 JSON 语法并格式化输出，不调用外部模型、付费 API 或公网服务，也不验证 Schema、项目引用关系或 UX 入口。
+
+## 查看既有 YAML 的入口：无效合成夹具
+
+夹具路径：`fixtures/查看既有-yaml-的入口-invalid.json`。
+
+该文件与有效夹具的唯一差异是 `operations[0].input_ids[0]` 使用未定义的数据节点引用 `data.missing`，其余字段保持不变。
+
+### 无效字段与预期拒绝原因
+
+| JSON 路径 | 无效值 | 预期拒绝原因 |
+| --- | --- | --- |
+| `/operations/0/input_ids/0` | `"data.missing"` | 操作输入引用必须指向 `data_nodes` 中已定义的数据节点；当前 `data_nodes` 只有 `data.cart` 和 `data.order`，不存在 `data.missing`，因此预期拒绝该输入并定位到此引用字段。 |
+
+依据 `spikes/spike-01-yaml-projector/loader.py:327-359` 的现有引用校验，此类缺陷对应来源实现的 `missing-reference`。这里的预期只描述 Spike 01 的项目引用契约，不提前定义后续任务的 Spike 14 稳定诊断，也不表示当前 Spike 14 加载器已经拒绝该文件。
+
+### 观察结果
+
+- 仓库观察：Spike 01 会检查操作 `input_ids` 中的引用是否存在于 `data_nodes`，缺失引用属于无效项目关系。
+- 合成夹具观察：本文件只注入上述一个缺失引用；`data.missing` 是本地合成标识，没有对应外部文件、服务或真实项目数据。
+
+### 限制
+
+- 本任务只新增无效输入及预期拒绝原因，未新增或修改无效输入处理逻辑和单元测试，未观察当前 Spike 14 加载器对该文件的实际校验结果。
+- JSON 可解析不等于项目引用有效，也不等于 YAML 已加载、原始文本已展示、诊断可定位或用户已完成查看任务。
+
+### 未验证假设
+
+- 缺失数据节点引用可能适合作为后续只读查看实验的最小无效探针，但它是否代表真实项目中的常见错误，以及用户能否理解并修复对应诊断，均未验证。
+
+### 本地验收
+
+在仓库根目录运行：
+
+```bash
+python -m json.tool spikes/spike-14-ux-validation-kit/fixtures/查看既有-yaml-的入口-invalid.json
+```
+
+该命令只验证 JSON 语法并格式化输出，不调用外部模型、付费 API 或公网服务，也不验证项目引用关系或 UX 入口。
