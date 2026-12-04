@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "unicode_normalization": "NFC",
+  "pairs": [
+    {
+      "id": "nul-in-left-rejected",
+      "left": "docs/caf\u0000é.txt",
+      "right": "docs/café.txt",
+      "invalid_field": "left",
+      "expected_rejection_reason": "left 在从零开始的偏移 8 包含 NUL（U+0000），违反输入必须是非空、可按 UTF-8 编码且不含 NUL 的字符串这一候选约束。"
+    }
+  ]
+}

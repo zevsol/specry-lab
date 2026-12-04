@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "topic": "unc-网络路径识别",
+  "seed": 70313,
+  "source_fixture": "fixtures/unc-网络路径识别-valid.json",
+  "cases": [
+    {
+      "id": "posix-unc-with-remainder",
+      "family": "posix",
+      "source_case_id": "unc-with-remainder",
+      "operation": "insert-parent",
+      "base_path": "/server/share/docs/guide.md",
+      "path": "/server/share/../docs/guide.md"
+    },
+    {
+      "id": "posix-unc-share-root",
+      "family": "posix",
+      "source_case_id": "unc-share-root",
+      "operation": "insert-parent-after-normal",
+      "base_path": "/server/share",
+      "path": "/server/../share"
+    },
+    {
+      "id": "posix-unc-case-and-unicode-preserved",
+      "family": "posix",
+      "source_case_id": "unc-case-and-unicode-preserved",
+      "operation": "insert-current",
+      "base_path": "/Server/共享/目录/café.txt",
+      "path": "/./Server/共享/目录/café.txt"
+    },
+    {
+      "id": "posix-unc-punctuation-in-anchor",
+      "family": "posix",
+      "source_case_id": "unc-punctuation-in-anchor",
+      "operation": "insert-current",
+      "base_path": "/file-server01/team.share/drafts",
+      "path": "/file-server01/team.share/./drafts"
+    },
+    {
+      "id": "windows-unc-with-remainder",
+      "family": "windows",
+      "source_case_id": "unc-with-remainder",
+      "operation": "insert-current",
+      "base_path": "C:\\server\\share\\docs\\guide.md",
+      "path": "C:\\server\\.\\share\\docs\\guide.md"
+    },
+    {
+      "id": "windows-unc-share-root",
+      "family": "windows",
+      "source_case_id": "unc-share-root",
+      "operation": "insert-parent-after-normal",
+      "base_path": "C:\\server\\share",
+      "path": "C:\\server\\..\\share"
+    },
+    {
+      "id": "windows-unc-case-and-unicode-preserved",
+      "family": "windows",
+      "source_case_id": "unc-case-and-unicode-preserved",
+      "operation": "insert-parent-after-normal",
+      "base_path": "C:\\Server\\共享\\目录\\café.txt",
+      "path": "C:\\Server\\..\\共享\\目录\\café.txt"
+    },
+    {
+      "id": "windows-unc-punctuation-in-anchor",
+      "family": "windows",
+      "source_case_id": "unc-punctuation-in-anchor",
+      "operation": "insert-parent-after-normal",
+      "base_path": "C:\\file-server01\\team.share\\drafts",
+      "path": "C:\\file-server01\\..\\team.share\\drafts"
+    },
+    {
+      "id": "unc-unc-with-remainder",
+      "family": "unc",
+      "source_case_id": "unc-with-remainder",
+      "operation": "insert-current",
+      "base_path": "\\\\server\\share\\docs\\guide.md",
+      "path": "\\\\server\\share\\docs\\.\\guide.md"
+    },
+    {
+      "id": "unc-unc-share-root",
+      "family": "unc",
+      "source_case_id": "unc-share-root",
+      "operation": "insert-current",
+      "base_path": "\\\\server\\share",
+      "path": "\\\\server\\share\\."
+    },
+    {
+      "id": "unc-unc-case-and-unicode-preserved",
+      "family": "unc",
+      "source_case_id": "unc-case-and-unicode-preserved",
+      "operation": "insert-parent",
+      "base_path": "\\\\Server\\共享\\目录\\café.txt",
+      "path": "\\\\Server\\共享\\目录\\..\\café.txt"
+    },
+    {
+      "id": "unc-unc-punctuation-in-anchor",
+      "family": "unc",
+      "source_case_id": "unc-punctuation-in-anchor",
+      "operation": "insert-parent",
+      "base_path": "\\\\file-server01\\team.share\\drafts",
+      "path": "\\\\file-server01\\team.share\\drafts\\.."
+    }
+  ]
+}

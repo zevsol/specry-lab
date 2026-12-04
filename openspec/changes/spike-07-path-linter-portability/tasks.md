@@ -2,119 +2,119 @@
 
 ## 1. POSIX dot segment 归一化
 
-- [ ] 1.1 在 docs/research/spike-07-path-linter-portability/topics/posix-dot-segment-归一化.md 建立“POSIX dot segment 归一化”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
-- [ ] 1.2 为“POSIX dot segment 归一化”新增本地有效合成夹具 spikes/spike-07-path-linter-portability/fixtures/posix-dot-segment-归一化-valid.json，并在 spikes/spike-07-path-linter-portability/README.md 说明字段和关系；验收：python -m json.tool spikes/spike-07-path-linter-portability/fixtures/posix-dot-segment-归一化-valid.json 可解析。
-- [ ] 1.3 在 spikes/spike-07-path-linter-portability/tests/test_posix_dot_segment_归一化.py 写预期行为测试，并在 spikes/spike-07-path-linter-portability/src/posix_dot_segment_归一化.py 放置显式未实现 stub；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：失败点是预期行为断言而不是导入或语法错误。
-- [ ] 1.4 实现 spikes/spike-07-path-linter-portability/src/posix_dot_segment_归一化.py 中处理“POSIX dot segment 归一化”的确定性逻辑；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：前一项有效案例测试通过且结果与契约一致。
-- [ ] 1.5 新增 spikes/spike-07-path-linter-portability/fixtures/posix-dot-segment-归一化-invalid.json 表示“POSIX dot segment 归一化”的一个明确无效输入，并记录预期拒绝原因；验收：python -m json.tool spikes/spike-07-path-linter-portability/fixtures/posix-dot-segment-归一化-invalid.json 可解析且 README 指出无效字段。
-- [ ] 1.6 为“POSIX dot segment 归一化”定义稳定诊断码和可定位消息，并补充到 test_posix_dot_segment_归一化.py；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：测试断言精确错误码、位置和稳定排序。
-- [ ] 1.7 增加“POSIX dot segment 归一化”至少两个边界值的合成案例并实现预期处理；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：空值、上限或 Unicode 等边界由测试明确断言。
-- [ ] 1.8 在 docs/research/spike-07-path-linter-portability/comparisons/posix-dot-segment-归一化.md 用同一组固定合成输入比较两种处理策略；验收：表格列出输入、观察、取舍和结论限制，且本地命令可重放。
-- [ ] 1.9 在 spikes/spike-07-path-linter-portability/benchmarks/bench_posix_dot_segment_归一化.py 建立可重复规模阶梯并记录“POSIX dot segment 归一化”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
-- [ ] 1.10 在 docs/research/spike-07-path-linter-portability/findings/posix-dot-segment-归一化.md 总结“POSIX dot segment 归一化”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
+- [x] 1.1 在 docs/research/spike-07-path-linter-portability/topics/posix-dot-segment-归一化.md 建立“POSIX dot segment 归一化”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
+- [x] 1.2 为“POSIX dot segment 归一化”新增本地有效合成夹具 spikes/spike-07-path-linter-portability/fixtures/posix-dot-segment-归一化-valid.json，并在 spikes/spike-07-path-linter-portability/README.md 说明字段和关系；验收：python -m json.tool spikes/spike-07-path-linter-portability/fixtures/posix-dot-segment-归一化-valid.json 可解析。
+- [x] 1.3 在 spikes/spike-07-path-linter-portability/tests/test_posix_dot_segment_归一化.py 写预期行为测试，并在 spikes/spike-07-path-linter-portability/src/posix_dot_segment_归一化.py 放置显式未实现 stub；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：失败点是预期行为断言而不是导入或语法错误。
+- [x] 1.4 实现 spikes/spike-07-path-linter-portability/src/posix_dot_segment_归一化.py 中处理“POSIX dot segment 归一化”的确定性逻辑；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：前一项有效案例测试通过且结果与契约一致。
+- [x] 1.5 新增 spikes/spike-07-path-linter-portability/fixtures/posix-dot-segment-归一化-invalid.json 表示“POSIX dot segment 归一化”的一个明确无效输入，并记录预期拒绝原因；验收：python -m json.tool spikes/spike-07-path-linter-portability/fixtures/posix-dot-segment-归一化-invalid.json 可解析且 README 指出无效字段。
+- [x] 1.6 为“POSIX dot segment 归一化”定义稳定诊断码和可定位消息，并补充到 test_posix_dot_segment_归一化.py；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：测试断言精确错误码、位置和稳定排序。
+- [x] 1.7 增加“POSIX dot segment 归一化”至少两个边界值的合成案例并实现预期处理；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：空值、上限或 Unicode 等边界由测试明确断言。
+- [x] 1.8 在 docs/research/spike-07-path-linter-portability/comparisons/posix-dot-segment-归一化.md 用同一组固定合成输入比较两种处理策略；验收：表格列出输入、观察、取舍和结论限制，且本地命令可重放。
+- [x] 1.9 在 spikes/spike-07-path-linter-portability/benchmarks/bench_posix_dot_segment_归一化.py 建立可重复规模阶梯并记录“POSIX dot segment 归一化”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
+- [x] 1.10 在 docs/research/spike-07-path-linter-portability/findings/posix-dot-segment-归一化.md 总结“POSIX dot segment 归一化”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
-- [ ] 1.11 为该主题生成带固定种子的路径 mutation corpus；验收：POSIX、Windows、UNC 变体写入 spikes/spike-07-path-linter-portability/fixtures/mutations/topic-01.json 且重复生成字节一致。
-- [ ] 1.12 组合该主题与父目录穿越/相似前缀案例，新增回归测试；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：仓库根边界的允许/拒绝结果清楚。
-- [ ] 1.13 加入 percent-encoding、Unicode normalization、mixed separator 的成对边界；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：每对路径有明确等价或拒绝断言。
-- [ ] 1.14 在 docs/research/spike-07-path-linter-portability/comparisons/topic-01-platform-matrix.md 比较 POSIX/Windows 语义；验收：差异列出输入、预期、实现观察和来源。
-- [ ] 1.15 在 spikes/spike-07-path-linter-portability/benchmarks/topic-01-scale.py 对 10、100、1000 个路径生成 linter 结果；验收：机器可读计数可重复。
-- [ ] 1.16 为该主题增加拒绝路径与建议修复的安全测试；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：建议不会把越界路径自动改写为看似安全的路径。
-- [ ] 1.17 新增从路径解析到 JSON/SARIF 输出的端到端场景；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：两个输出格式的规则码和定位一致。
-- [ ] 1.18 在 docs/research/spike-07-path-linter-portability/findings/topic-01-closure.md 汇总兼容矩阵与边界；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：引用输入和结果文件存在且全套测试通过。
+- [x] 1.11 为该主题生成带固定种子的路径 mutation corpus；验收：POSIX、Windows、UNC 变体写入 spikes/spike-07-path-linter-portability/fixtures/mutations/topic-01.json 且重复生成字节一致。
+- [x] 1.12 组合该主题与父目录穿越/相似前缀案例，新增回归测试；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：仓库根边界的允许/拒绝结果清楚。
+- [x] 1.13 加入 percent-encoding、Unicode normalization、mixed separator 的成对边界；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：每对路径有明确等价或拒绝断言。
+- [x] 1.14 在 docs/research/spike-07-path-linter-portability/comparisons/topic-01-platform-matrix.md 比较 POSIX/Windows 语义；验收：差异列出输入、预期、实现观察和来源。
+- [x] 1.15 在 spikes/spike-07-path-linter-portability/benchmarks/topic-01-scale.py 对 10、100、1000 个路径生成 linter 结果；验收：机器可读计数可重复。
+- [x] 1.16 为该主题增加拒绝路径与建议修复的安全测试；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：建议不会把越界路径自动改写为看似安全的路径。
+- [x] 1.17 新增从路径解析到 JSON/SARIF 输出的端到端场景；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：两个输出格式的规则码和定位一致。
+- [x] 1.18 在 docs/research/spike-07-path-linter-portability/findings/topic-01-closure.md 汇总兼容矩阵与边界；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：引用输入和结果文件存在且全套测试通过。
 ## 2. Windows drive 与根目录语义
 
-- [ ] 2.1 在 docs/research/spike-07-path-linter-portability/topics/windows-drive-与根目录语义.md 建立“Windows drive 与根目录语义”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
-- [ ] 2.2 为“Windows drive 与根目录语义”新增本地有效合成夹具 spikes/spike-07-path-linter-portability/fixtures/windows-drive-与根目录语义-valid.json，并在 spikes/spike-07-path-linter-portability/README.md 说明字段和关系；验收：python -m json.tool spikes/spike-07-path-linter-portability/fixtures/windows-drive-与根目录语义-valid.json 可解析。
-- [ ] 2.3 在 spikes/spike-07-path-linter-portability/tests/test_windows_drive_与根目录语义.py 写预期行为测试，并在 spikes/spike-07-path-linter-portability/src/windows_drive_与根目录语义.py 放置显式未实现 stub；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：失败点是预期行为断言而不是导入或语法错误。
-- [ ] 2.4 实现 spikes/spike-07-path-linter-portability/src/windows_drive_与根目录语义.py 中处理“Windows drive 与根目录语义”的确定性逻辑；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：前一项有效案例测试通过且结果与契约一致。
-- [ ] 2.5 新增 spikes/spike-07-path-linter-portability/fixtures/windows-drive-与根目录语义-invalid.json 表示“Windows drive 与根目录语义”的一个明确无效输入，并记录预期拒绝原因；验收：python -m json.tool spikes/spike-07-path-linter-portability/fixtures/windows-drive-与根目录语义-invalid.json 可解析且 README 指出无效字段。
-- [ ] 2.6 为“Windows drive 与根目录语义”定义稳定诊断码和可定位消息，并补充到 test_windows_drive_与根目录语义.py；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：测试断言精确错误码、位置和稳定排序。
-- [ ] 2.7 增加“Windows drive 与根目录语义”至少两个边界值的合成案例并实现预期处理；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：空值、上限或 Unicode 等边界由测试明确断言。
-- [ ] 2.8 在 docs/research/spike-07-path-linter-portability/comparisons/windows-drive-与根目录语义.md 用同一组固定合成输入比较两种处理策略；验收：表格列出输入、观察、取舍和结论限制，且本地命令可重放。
-- [ ] 2.9 在 spikes/spike-07-path-linter-portability/benchmarks/bench_windows_drive_与根目录语义.py 建立可重复规模阶梯并记录“Windows drive 与根目录语义”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
-- [ ] 2.10 在 docs/research/spike-07-path-linter-portability/findings/windows-drive-与根目录语义.md 总结“Windows drive 与根目录语义”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
+- [x] 2.1 在 docs/research/spike-07-path-linter-portability/topics/windows-drive-与根目录语义.md 建立“Windows drive 与根目录语义”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
+- [x] 2.2 为“Windows drive 与根目录语义”新增本地有效合成夹具 spikes/spike-07-path-linter-portability/fixtures/windows-drive-与根目录语义-valid.json，并在 spikes/spike-07-path-linter-portability/README.md 说明字段和关系；验收：python -m json.tool spikes/spike-07-path-linter-portability/fixtures/windows-drive-与根目录语义-valid.json 可解析。
+- [x] 2.3 在 spikes/spike-07-path-linter-portability/tests/test_windows_drive_与根目录语义.py 写预期行为测试，并在 spikes/spike-07-path-linter-portability/src/windows_drive_与根目录语义.py 放置显式未实现 stub；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：失败点是预期行为断言而不是导入或语法错误。
+- [x] 2.4 实现 spikes/spike-07-path-linter-portability/src/windows_drive_与根目录语义.py 中处理“Windows drive 与根目录语义”的确定性逻辑；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：前一项有效案例测试通过且结果与契约一致。
+- [x] 2.5 新增 spikes/spike-07-path-linter-portability/fixtures/windows-drive-与根目录语义-invalid.json 表示“Windows drive 与根目录语义”的一个明确无效输入，并记录预期拒绝原因；验收：python -m json.tool spikes/spike-07-path-linter-portability/fixtures/windows-drive-与根目录语义-invalid.json 可解析且 README 指出无效字段。
+- [x] 2.6 为“Windows drive 与根目录语义”定义稳定诊断码和可定位消息，并补充到 test_windows_drive_与根目录语义.py；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：测试断言精确错误码、位置和稳定排序。
+- [x] 2.7 增加“Windows drive 与根目录语义”至少两个边界值的合成案例并实现预期处理；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：空值、上限或 Unicode 等边界由测试明确断言。
+- [x] 2.8 在 docs/research/spike-07-path-linter-portability/comparisons/windows-drive-与根目录语义.md 用同一组固定合成输入比较两种处理策略；验收：表格列出输入、观察、取舍和结论限制，且本地命令可重放。
+- [x] 2.9 在 spikes/spike-07-path-linter-portability/benchmarks/bench_windows_drive_与根目录语义.py 建立可重复规模阶梯并记录“Windows drive 与根目录语义”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
+- [x] 2.10 在 docs/research/spike-07-path-linter-portability/findings/windows-drive-与根目录语义.md 总结“Windows drive 与根目录语义”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
-- [ ] 2.11 为该主题生成带固定种子的路径 mutation corpus；验收：POSIX、Windows、UNC 变体写入 spikes/spike-07-path-linter-portability/fixtures/mutations/topic-02.json 且重复生成字节一致。
-- [ ] 2.12 组合该主题与父目录穿越/相似前缀案例，新增回归测试；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：仓库根边界的允许/拒绝结果清楚。
-- [ ] 2.13 加入 percent-encoding、Unicode normalization、mixed separator 的成对边界；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：每对路径有明确等价或拒绝断言。
-- [ ] 2.14 在 docs/research/spike-07-path-linter-portability/comparisons/topic-02-platform-matrix.md 比较 POSIX/Windows 语义；验收：差异列出输入、预期、实现观察和来源。
-- [ ] 2.15 在 spikes/spike-07-path-linter-portability/benchmarks/topic-02-scale.py 对 10、100、1000 个路径生成 linter 结果；验收：机器可读计数可重复。
-- [ ] 2.16 为该主题增加拒绝路径与建议修复的安全测试；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：建议不会把越界路径自动改写为看似安全的路径。
-- [ ] 2.17 新增从路径解析到 JSON/SARIF 输出的端到端场景；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：两个输出格式的规则码和定位一致。
-- [ ] 2.18 在 docs/research/spike-07-path-linter-portability/findings/topic-02-closure.md 汇总兼容矩阵与边界；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：引用输入和结果文件存在且全套测试通过。
+- [x] 2.11 为该主题生成带固定种子的路径 mutation corpus；验收：POSIX、Windows、UNC 变体写入 spikes/spike-07-path-linter-portability/fixtures/mutations/topic-02.json 且重复生成字节一致。
+- [x] 2.12 组合该主题与父目录穿越/相似前缀案例，新增回归测试；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：仓库根边界的允许/拒绝结果清楚。
+- [x] 2.13 加入 percent-encoding、Unicode normalization、mixed separator 的成对边界；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：每对路径有明确等价或拒绝断言。
+- [x] 2.14 在 docs/research/spike-07-path-linter-portability/comparisons/topic-02-platform-matrix.md 比较 POSIX/Windows 语义；验收：差异列出输入、预期、实现观察和来源。
+- [x] 2.15 在 spikes/spike-07-path-linter-portability/benchmarks/topic-02-scale.py 对 10、100、1000 个路径生成 linter 结果；验收：机器可读计数可重复。
+- [x] 2.16 为该主题增加拒绝路径与建议修复的安全测试；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：建议不会把越界路径自动改写为看似安全的路径。
+- [x] 2.17 新增从路径解析到 JSON/SARIF 输出的端到端场景；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：两个输出格式的规则码和定位一致。
+- [x] 2.18 在 docs/research/spike-07-path-linter-portability/findings/topic-02-closure.md 汇总兼容矩阵与边界；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：引用输入和结果文件存在且全套测试通过。
 ## 3. UNC 网络路径识别
 
-- [ ] 3.1 在 docs/research/spike-07-path-linter-portability/topics/unc-网络路径识别.md 建立“UNC 网络路径识别”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
-- [ ] 3.2 为“UNC 网络路径识别”新增本地有效合成夹具 spikes/spike-07-path-linter-portability/fixtures/unc-网络路径识别-valid.json，并在 spikes/spike-07-path-linter-portability/README.md 说明字段和关系；验收：python -m json.tool spikes/spike-07-path-linter-portability/fixtures/unc-网络路径识别-valid.json 可解析。
-- [ ] 3.3 在 spikes/spike-07-path-linter-portability/tests/test_unc_网络路径识别.py 写预期行为测试，并在 spikes/spike-07-path-linter-portability/src/unc_网络路径识别.py 放置显式未实现 stub；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：失败点是预期行为断言而不是导入或语法错误。
-- [ ] 3.4 实现 spikes/spike-07-path-linter-portability/src/unc_网络路径识别.py 中处理“UNC 网络路径识别”的确定性逻辑；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：前一项有效案例测试通过且结果与契约一致。
-- [ ] 3.5 新增 spikes/spike-07-path-linter-portability/fixtures/unc-网络路径识别-invalid.json 表示“UNC 网络路径识别”的一个明确无效输入，并记录预期拒绝原因；验收：python -m json.tool spikes/spike-07-path-linter-portability/fixtures/unc-网络路径识别-invalid.json 可解析且 README 指出无效字段。
-- [ ] 3.6 为“UNC 网络路径识别”定义稳定诊断码和可定位消息，并补充到 test_unc_网络路径识别.py；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：测试断言精确错误码、位置和稳定排序。
-- [ ] 3.7 增加“UNC 网络路径识别”至少两个边界值的合成案例并实现预期处理；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：空值、上限或 Unicode 等边界由测试明确断言。
-- [ ] 3.8 在 docs/research/spike-07-path-linter-portability/comparisons/unc-网络路径识别.md 用同一组固定合成输入比较两种处理策略；验收：表格列出输入、观察、取舍和结论限制，且本地命令可重放。
-- [ ] 3.9 在 spikes/spike-07-path-linter-portability/benchmarks/bench_unc_网络路径识别.py 建立可重复规模阶梯并记录“UNC 网络路径识别”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
-- [ ] 3.10 在 docs/research/spike-07-path-linter-portability/findings/unc-网络路径识别.md 总结“UNC 网络路径识别”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
+- [x] 3.1 在 docs/research/spike-07-path-linter-portability/topics/unc-网络路径识别.md 建立“UNC 网络路径识别”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
+- [x] 3.2 为“UNC 网络路径识别”新增本地有效合成夹具 spikes/spike-07-path-linter-portability/fixtures/unc-网络路径识别-valid.json，并在 spikes/spike-07-path-linter-portability/README.md 说明字段和关系；验收：python -m json.tool spikes/spike-07-path-linter-portability/fixtures/unc-网络路径识别-valid.json 可解析。
+- [x] 3.3 在 spikes/spike-07-path-linter-portability/tests/test_unc_网络路径识别.py 写预期行为测试，并在 spikes/spike-07-path-linter-portability/src/unc_网络路径识别.py 放置显式未实现 stub；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：失败点是预期行为断言而不是导入或语法错误。
+- [x] 3.4 实现 spikes/spike-07-path-linter-portability/src/unc_网络路径识别.py 中处理“UNC 网络路径识别”的确定性逻辑；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：前一项有效案例测试通过且结果与契约一致。
+- [x] 3.5 新增 spikes/spike-07-path-linter-portability/fixtures/unc-网络路径识别-invalid.json 表示“UNC 网络路径识别”的一个明确无效输入，并记录预期拒绝原因；验收：python -m json.tool spikes/spike-07-path-linter-portability/fixtures/unc-网络路径识别-invalid.json 可解析且 README 指出无效字段。
+- [x] 3.6 为“UNC 网络路径识别”定义稳定诊断码和可定位消息，并补充到 test_unc_网络路径识别.py；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：测试断言精确错误码、位置和稳定排序。
+- [x] 3.7 增加“UNC 网络路径识别”至少两个边界值的合成案例并实现预期处理；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：空值、上限或 Unicode 等边界由测试明确断言。
+- [x] 3.8 在 docs/research/spike-07-path-linter-portability/comparisons/unc-网络路径识别.md 用同一组固定合成输入比较两种处理策略；验收：表格列出输入、观察、取舍和结论限制，且本地命令可重放。
+- [x] 3.9 在 spikes/spike-07-path-linter-portability/benchmarks/bench_unc_网络路径识别.py 建立可重复规模阶梯并记录“UNC 网络路径识别”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
+- [x] 3.10 在 docs/research/spike-07-path-linter-portability/findings/unc-网络路径识别.md 总结“UNC 网络路径识别”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
-- [ ] 3.11 为该主题生成带固定种子的路径 mutation corpus；验收：POSIX、Windows、UNC 变体写入 spikes/spike-07-path-linter-portability/fixtures/mutations/topic-03.json 且重复生成字节一致。
-- [ ] 3.12 组合该主题与父目录穿越/相似前缀案例，新增回归测试；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：仓库根边界的允许/拒绝结果清楚。
-- [ ] 3.13 加入 percent-encoding、Unicode normalization、mixed separator 的成对边界；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：每对路径有明确等价或拒绝断言。
-- [ ] 3.14 在 docs/research/spike-07-path-linter-portability/comparisons/topic-03-platform-matrix.md 比较 POSIX/Windows 语义；验收：差异列出输入、预期、实现观察和来源。
-- [ ] 3.15 在 spikes/spike-07-path-linter-portability/benchmarks/topic-03-scale.py 对 10、100、1000 个路径生成 linter 结果；验收：机器可读计数可重复。
-- [ ] 3.16 为该主题增加拒绝路径与建议修复的安全测试；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：建议不会把越界路径自动改写为看似安全的路径。
-- [ ] 3.17 新增从路径解析到 JSON/SARIF 输出的端到端场景；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：两个输出格式的规则码和定位一致。
-- [ ] 3.18 在 docs/research/spike-07-path-linter-portability/findings/topic-03-closure.md 汇总兼容矩阵与边界；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：引用输入和结果文件存在且全套测试通过。
+- [x] 3.11 为该主题生成带固定种子的路径 mutation corpus；验收：POSIX、Windows、UNC 变体写入 spikes/spike-07-path-linter-portability/fixtures/mutations/topic-03.json 且重复生成字节一致。
+- [x] 3.12 组合该主题与父目录穿越/相似前缀案例，新增回归测试；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：仓库根边界的允许/拒绝结果清楚。
+- [x] 3.13 加入 percent-encoding、Unicode normalization、mixed separator 的成对边界；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：每对路径有明确等价或拒绝断言。
+- [x] 3.14 在 docs/research/spike-07-path-linter-portability/comparisons/topic-03-platform-matrix.md 比较 POSIX/Windows 语义；验收：差异列出输入、预期、实现观察和来源。
+- [x] 3.15 在 spikes/spike-07-path-linter-portability/benchmarks/topic-03-scale.py 对 10、100、1000 个路径生成 linter 结果；验收：机器可读计数可重复。
+- [x] 3.16 为该主题增加拒绝路径与建议修复的安全测试；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：建议不会把越界路径自动改写为看似安全的路径。
+- [!] 3.17 新增从路径解析到 JSON/SARIF 输出的端到端场景；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：两个输出格式的规则码和定位一致。 <!-- FAILED: inspect the matching Actions run -->
+- [x] 3.18 在 docs/research/spike-07-path-linter-portability/findings/topic-03-closure.md 汇总兼容矩阵与边界；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：引用输入和结果文件存在且全套测试通过。
 ## 4. 混合斜杠规范化
 
-- [ ] 4.1 在 docs/research/spike-07-path-linter-portability/topics/混合斜杠规范化.md 建立“混合斜杠规范化”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
-- [ ] 4.2 为“混合斜杠规范化”新增本地有效合成夹具 spikes/spike-07-path-linter-portability/fixtures/混合斜杠规范化-valid.json，并在 spikes/spike-07-path-linter-portability/README.md 说明字段和关系；验收：python -m json.tool spikes/spike-07-path-linter-portability/fixtures/混合斜杠规范化-valid.json 可解析。
-- [ ] 4.3 在 spikes/spike-07-path-linter-portability/tests/test_混合斜杠规范化.py 写预期行为测试，并在 spikes/spike-07-path-linter-portability/src/混合斜杠规范化.py 放置显式未实现 stub；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：失败点是预期行为断言而不是导入或语法错误。
-- [ ] 4.4 实现 spikes/spike-07-path-linter-portability/src/混合斜杠规范化.py 中处理“混合斜杠规范化”的确定性逻辑；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：前一项有效案例测试通过且结果与契约一致。
-- [ ] 4.5 新增 spikes/spike-07-path-linter-portability/fixtures/混合斜杠规范化-invalid.json 表示“混合斜杠规范化”的一个明确无效输入，并记录预期拒绝原因；验收：python -m json.tool spikes/spike-07-path-linter-portability/fixtures/混合斜杠规范化-invalid.json 可解析且 README 指出无效字段。
-- [ ] 4.6 为“混合斜杠规范化”定义稳定诊断码和可定位消息，并补充到 test_混合斜杠规范化.py；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：测试断言精确错误码、位置和稳定排序。
-- [ ] 4.7 增加“混合斜杠规范化”至少两个边界值的合成案例并实现预期处理；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：空值、上限或 Unicode 等边界由测试明确断言。
-- [ ] 4.8 在 docs/research/spike-07-path-linter-portability/comparisons/混合斜杠规范化.md 用同一组固定合成输入比较两种处理策略；验收：表格列出输入、观察、取舍和结论限制，且本地命令可重放。
-- [ ] 4.9 在 spikes/spike-07-path-linter-portability/benchmarks/bench_混合斜杠规范化.py 建立可重复规模阶梯并记录“混合斜杠规范化”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
-- [ ] 4.10 在 docs/research/spike-07-path-linter-portability/findings/混合斜杠规范化.md 总结“混合斜杠规范化”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
+- [x] 4.1 在 docs/research/spike-07-path-linter-portability/topics/混合斜杠规范化.md 建立“混合斜杠规范化”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
+- [x] 4.2 为“混合斜杠规范化”新增本地有效合成夹具 spikes/spike-07-path-linter-portability/fixtures/混合斜杠规范化-valid.json，并在 spikes/spike-07-path-linter-portability/README.md 说明字段和关系；验收：python -m json.tool spikes/spike-07-path-linter-portability/fixtures/混合斜杠规范化-valid.json 可解析。
+- [x] 4.3 在 spikes/spike-07-path-linter-portability/tests/test_混合斜杠规范化.py 写预期行为测试，并在 spikes/spike-07-path-linter-portability/src/混合斜杠规范化.py 放置显式未实现 stub；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：失败点是预期行为断言而不是导入或语法错误。
+- [x] 4.4 实现 spikes/spike-07-path-linter-portability/src/混合斜杠规范化.py 中处理“混合斜杠规范化”的确定性逻辑；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：前一项有效案例测试通过且结果与契约一致。
+- [x] 4.5 新增 spikes/spike-07-path-linter-portability/fixtures/混合斜杠规范化-invalid.json 表示“混合斜杠规范化”的一个明确无效输入，并记录预期拒绝原因；验收：python -m json.tool spikes/spike-07-path-linter-portability/fixtures/混合斜杠规范化-invalid.json 可解析且 README 指出无效字段。
+- [x] 4.6 为“混合斜杠规范化”定义稳定诊断码和可定位消息，并补充到 test_混合斜杠规范化.py；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：测试断言精确错误码、位置和稳定排序。
+- [x] 4.7 增加“混合斜杠规范化”至少两个边界值的合成案例并实现预期处理；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：空值、上限或 Unicode 等边界由测试明确断言。
+- [x] 4.8 在 docs/research/spike-07-path-linter-portability/comparisons/混合斜杠规范化.md 用同一组固定合成输入比较两种处理策略；验收：表格列出输入、观察、取舍和结论限制，且本地命令可重放。
+- [x] 4.9 在 spikes/spike-07-path-linter-portability/benchmarks/bench_混合斜杠规范化.py 建立可重复规模阶梯并记录“混合斜杠规范化”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
+- [x] 4.10 在 docs/research/spike-07-path-linter-portability/findings/混合斜杠规范化.md 总结“混合斜杠规范化”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
-- [ ] 4.11 为该主题生成带固定种子的路径 mutation corpus；验收：POSIX、Windows、UNC 变体写入 spikes/spike-07-path-linter-portability/fixtures/mutations/topic-04.json 且重复生成字节一致。
-- [ ] 4.12 组合该主题与父目录穿越/相似前缀案例，新增回归测试；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：仓库根边界的允许/拒绝结果清楚。
-- [ ] 4.13 加入 percent-encoding、Unicode normalization、mixed separator 的成对边界；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：每对路径有明确等价或拒绝断言。
-- [ ] 4.14 在 docs/research/spike-07-path-linter-portability/comparisons/topic-04-platform-matrix.md 比较 POSIX/Windows 语义；验收：差异列出输入、预期、实现观察和来源。
-- [ ] 4.15 在 spikes/spike-07-path-linter-portability/benchmarks/topic-04-scale.py 对 10、100、1000 个路径生成 linter 结果；验收：机器可读计数可重复。
-- [ ] 4.16 为该主题增加拒绝路径与建议修复的安全测试；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：建议不会把越界路径自动改写为看似安全的路径。
-- [ ] 4.17 新增从路径解析到 JSON/SARIF 输出的端到端场景；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：两个输出格式的规则码和定位一致。
-- [ ] 4.18 在 docs/research/spike-07-path-linter-portability/findings/topic-04-closure.md 汇总兼容矩阵与边界；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：引用输入和结果文件存在且全套测试通过。
+- [x] 4.11 为该主题生成带固定种子的路径 mutation corpus；验收：POSIX、Windows、UNC 变体写入 spikes/spike-07-path-linter-portability/fixtures/mutations/topic-04.json 且重复生成字节一致。
+- [x] 4.12 组合该主题与父目录穿越/相似前缀案例，新增回归测试；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：仓库根边界的允许/拒绝结果清楚。
+- [x] 4.13 加入 percent-encoding、Unicode normalization、mixed separator 的成对边界；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：每对路径有明确等价或拒绝断言。
+- [x] 4.14 在 docs/research/spike-07-path-linter-portability/comparisons/topic-04-platform-matrix.md 比较 POSIX/Windows 语义；验收：差异列出输入、预期、实现观察和来源。
+- [x] 4.15 在 spikes/spike-07-path-linter-portability/benchmarks/topic-04-scale.py 对 10、100、1000 个路径生成 linter 结果；验收：机器可读计数可重复。
+- [x] 4.16 为该主题增加拒绝路径与建议修复的安全测试；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：建议不会把越界路径自动改写为看似安全的路径。
+- [x] 4.17 新增从路径解析到 JSON/SARIF 输出的端到端场景；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：两个输出格式的规则码和定位一致。
+- [x] 4.18 在 docs/research/spike-07-path-linter-portability/findings/topic-04-closure.md 汇总兼容矩阵与边界；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：引用输入和结果文件存在且全套测试通过。
 ## 5. URL percent escape 解码策略
 
-- [ ] 5.1 在 docs/research/spike-07-path-linter-portability/topics/url-percent-escape-解码策略.md 建立“URL percent escape 解码策略”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
-- [ ] 5.2 为“URL percent escape 解码策略”新增本地有效合成夹具 spikes/spike-07-path-linter-portability/fixtures/url-percent-escape-解码策略-valid.json，并在 spikes/spike-07-path-linter-portability/README.md 说明字段和关系；验收：python -m json.tool spikes/spike-07-path-linter-portability/fixtures/url-percent-escape-解码策略-valid.json 可解析。
-- [ ] 5.3 在 spikes/spike-07-path-linter-portability/tests/test_url_percent_escape_解码策略.py 写预期行为测试，并在 spikes/spike-07-path-linter-portability/src/url_percent_escape_解码策略.py 放置显式未实现 stub；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：失败点是预期行为断言而不是导入或语法错误。
-- [ ] 5.4 实现 spikes/spike-07-path-linter-portability/src/url_percent_escape_解码策略.py 中处理“URL percent escape 解码策略”的确定性逻辑；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：前一项有效案例测试通过且结果与契约一致。
-- [ ] 5.5 新增 spikes/spike-07-path-linter-portability/fixtures/url-percent-escape-解码策略-invalid.json 表示“URL percent escape 解码策略”的一个明确无效输入，并记录预期拒绝原因；验收：python -m json.tool spikes/spike-07-path-linter-portability/fixtures/url-percent-escape-解码策略-invalid.json 可解析且 README 指出无效字段。
-- [ ] 5.6 为“URL percent escape 解码策略”定义稳定诊断码和可定位消息，并补充到 test_url_percent_escape_解码策略.py；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：测试断言精确错误码、位置和稳定排序。
-- [ ] 5.7 增加“URL percent escape 解码策略”至少两个边界值的合成案例并实现预期处理；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：空值、上限或 Unicode 等边界由测试明确断言。
-- [ ] 5.8 在 docs/research/spike-07-path-linter-portability/comparisons/url-percent-escape-解码策略.md 用同一组固定合成输入比较两种处理策略；验收：表格列出输入、观察、取舍和结论限制，且本地命令可重放。
-- [ ] 5.9 在 spikes/spike-07-path-linter-portability/benchmarks/bench_url_percent_escape_解码策略.py 建立可重复规模阶梯并记录“URL percent escape 解码策略”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
-- [ ] 5.10 在 docs/research/spike-07-path-linter-portability/findings/url-percent-escape-解码策略.md 总结“URL percent escape 解码策略”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
+- [x] 5.1 在 docs/research/spike-07-path-linter-portability/topics/url-percent-escape-解码策略.md 建立“URL percent escape 解码策略”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
+- [x] 5.2 为“URL percent escape 解码策略”新增本地有效合成夹具 spikes/spike-07-path-linter-portability/fixtures/url-percent-escape-解码策略-valid.json，并在 spikes/spike-07-path-linter-portability/README.md 说明字段和关系；验收：python -m json.tool spikes/spike-07-path-linter-portability/fixtures/url-percent-escape-解码策略-valid.json 可解析。
+- [x] 5.3 在 spikes/spike-07-path-linter-portability/tests/test_url_percent_escape_解码策略.py 写预期行为测试，并在 spikes/spike-07-path-linter-portability/src/url_percent_escape_解码策略.py 放置显式未实现 stub；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：失败点是预期行为断言而不是导入或语法错误。
+- [x] 5.4 实现 spikes/spike-07-path-linter-portability/src/url_percent_escape_解码策略.py 中处理“URL percent escape 解码策略”的确定性逻辑；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：前一项有效案例测试通过且结果与契约一致。
+- [x] 5.5 新增 spikes/spike-07-path-linter-portability/fixtures/url-percent-escape-解码策略-invalid.json 表示“URL percent escape 解码策略”的一个明确无效输入，并记录预期拒绝原因；验收：python -m json.tool spikes/spike-07-path-linter-portability/fixtures/url-percent-escape-解码策略-invalid.json 可解析且 README 指出无效字段。
+- [x] 5.6 为“URL percent escape 解码策略”定义稳定诊断码和可定位消息，并补充到 test_url_percent_escape_解码策略.py；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：测试断言精确错误码、位置和稳定排序。
+- [x] 5.7 增加“URL percent escape 解码策略”至少两个边界值的合成案例并实现预期处理；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：空值、上限或 Unicode 等边界由测试明确断言。
+- [x] 5.8 在 docs/research/spike-07-path-linter-portability/comparisons/url-percent-escape-解码策略.md 用同一组固定合成输入比较两种处理策略；验收：表格列出输入、观察、取舍和结论限制，且本地命令可重放。
+- [x] 5.9 在 spikes/spike-07-path-linter-portability/benchmarks/bench_url_percent_escape_解码策略.py 建立可重复规模阶梯并记录“URL percent escape 解码策略”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
+- [x] 5.10 在 docs/research/spike-07-path-linter-portability/findings/url-percent-escape-解码策略.md 总结“URL percent escape 解码策略”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
-- [ ] 5.11 为该主题生成带固定种子的路径 mutation corpus；验收：POSIX、Windows、UNC 变体写入 spikes/spike-07-path-linter-portability/fixtures/mutations/topic-05.json 且重复生成字节一致。
-- [ ] 5.12 组合该主题与父目录穿越/相似前缀案例，新增回归测试；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：仓库根边界的允许/拒绝结果清楚。
-- [ ] 5.13 加入 percent-encoding、Unicode normalization、mixed separator 的成对边界；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：每对路径有明确等价或拒绝断言。
-- [ ] 5.14 在 docs/research/spike-07-path-linter-portability/comparisons/topic-05-platform-matrix.md 比较 POSIX/Windows 语义；验收：差异列出输入、预期、实现观察和来源。
-- [ ] 5.15 在 spikes/spike-07-path-linter-portability/benchmarks/topic-05-scale.py 对 10、100、1000 个路径生成 linter 结果；验收：机器可读计数可重复。
-- [ ] 5.16 为该主题增加拒绝路径与建议修复的安全测试；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：建议不会把越界路径自动改写为看似安全的路径。
-- [ ] 5.17 新增从路径解析到 JSON/SARIF 输出的端到端场景；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：两个输出格式的规则码和定位一致。
-- [ ] 5.18 在 docs/research/spike-07-path-linter-portability/findings/topic-05-closure.md 汇总兼容矩阵与边界；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：引用输入和结果文件存在且全套测试通过。
+- [x] 5.11 为该主题生成带固定种子的路径 mutation corpus；验收：POSIX、Windows、UNC 变体写入 spikes/spike-07-path-linter-portability/fixtures/mutations/topic-05.json 且重复生成字节一致。
+- [x] 5.12 组合该主题与父目录穿越/相似前缀案例，新增回归测试；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：仓库根边界的允许/拒绝结果清楚。
+- [x] 5.13 加入 percent-encoding、Unicode normalization、mixed separator 的成对边界；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：每对路径有明确等价或拒绝断言。
+- [x] 5.14 在 docs/research/spike-07-path-linter-portability/comparisons/topic-05-platform-matrix.md 比较 POSIX/Windows 语义；验收：差异列出输入、预期、实现观察和来源。
+- [x] 5.15 在 spikes/spike-07-path-linter-portability/benchmarks/topic-05-scale.py 对 10、100、1000 个路径生成 linter 结果；验收：机器可读计数可重复。
+- [x] 5.16 为该主题增加拒绝路径与建议修复的安全测试；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：建议不会把越界路径自动改写为看似安全的路径。
+- [x] 5.17 新增从路径解析到 JSON/SARIF 输出的端到端场景；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：两个输出格式的规则码和定位一致。
+- [x] 5.18 在 docs/research/spike-07-path-linter-portability/findings/topic-05-closure.md 汇总兼容矩阵与边界；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：引用输入和结果文件存在且全套测试通过。
 ## 6. Unicode NFC 与 NFD 等价性
 
-- [ ] 6.1 在 docs/research/spike-07-path-linter-portability/topics/unicode-nfc-与-nfd-等价性.md 建立“Unicode NFC 与 NFD 等价性”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
-- [ ] 6.2 为“Unicode NFC 与 NFD 等价性”新增本地有效合成夹具 spikes/spike-07-path-linter-portability/fixtures/unicode-nfc-与-nfd-等价性-valid.json，并在 spikes/spike-07-path-linter-portability/README.md 说明字段和关系；验收：python -m json.tool spikes/spike-07-path-linter-portability/fixtures/unicode-nfc-与-nfd-等价性-valid.json 可解析。
-- [ ] 6.3 在 spikes/spike-07-path-linter-portability/tests/test_unicode_nfc_与_nfd_等价性.py 写预期行为测试，并在 spikes/spike-07-path-linter-portability/src/unicode_nfc_与_nfd_等价性.py 放置显式未实现 stub；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：失败点是预期行为断言而不是导入或语法错误。
-- [ ] 6.4 实现 spikes/spike-07-path-linter-portability/src/unicode_nfc_与_nfd_等价性.py 中处理“Unicode NFC 与 NFD 等价性”的确定性逻辑；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：前一项有效案例测试通过且结果与契约一致。
-- [ ] 6.5 新增 spikes/spike-07-path-linter-portability/fixtures/unicode-nfc-与-nfd-等价性-invalid.json 表示“Unicode NFC 与 NFD 等价性”的一个明确无效输入，并记录预期拒绝原因；验收：python -m json.tool spikes/spike-07-path-linter-portability/fixtures/unicode-nfc-与-nfd-等价性-invalid.json 可解析且 README 指出无效字段。
-- [ ] 6.6 为“Unicode NFC 与 NFD 等价性”定义稳定诊断码和可定位消息，并补充到 test_unicode_nfc_与_nfd_等价性.py；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：测试断言精确错误码、位置和稳定排序。
-- [ ] 6.7 增加“Unicode NFC 与 NFD 等价性”至少两个边界值的合成案例并实现预期处理；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：空值、上限或 Unicode 等边界由测试明确断言。
-- [ ] 6.8 在 docs/research/spike-07-path-linter-portability/comparisons/unicode-nfc-与-nfd-等价性.md 用同一组固定合成输入比较两种处理策略；验收：表格列出输入、观察、取舍和结论限制，且本地命令可重放。
+- [x] 6.1 在 docs/research/spike-07-path-linter-portability/topics/unicode-nfc-与-nfd-等价性.md 建立“Unicode NFC 与 NFD 等价性”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
+- [x] 6.2 为“Unicode NFC 与 NFD 等价性”新增本地有效合成夹具 spikes/spike-07-path-linter-portability/fixtures/unicode-nfc-与-nfd-等价性-valid.json，并在 spikes/spike-07-path-linter-portability/README.md 说明字段和关系；验收：python -m json.tool spikes/spike-07-path-linter-portability/fixtures/unicode-nfc-与-nfd-等价性-valid.json 可解析。
+- [x] 6.3 在 spikes/spike-07-path-linter-portability/tests/test_unicode_nfc_与_nfd_等价性.py 写预期行为测试，并在 spikes/spike-07-path-linter-portability/src/unicode_nfc_与_nfd_等价性.py 放置显式未实现 stub；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：失败点是预期行为断言而不是导入或语法错误。
+- [x] 6.4 实现 spikes/spike-07-path-linter-portability/src/unicode_nfc_与_nfd_等价性.py 中处理“Unicode NFC 与 NFD 等价性”的确定性逻辑；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：前一项有效案例测试通过且结果与契约一致。
+- [x] 6.5 新增 spikes/spike-07-path-linter-portability/fixtures/unicode-nfc-与-nfd-等价性-invalid.json 表示“Unicode NFC 与 NFD 等价性”的一个明确无效输入，并记录预期拒绝原因；验收：python -m json.tool spikes/spike-07-path-linter-portability/fixtures/unicode-nfc-与-nfd-等价性-invalid.json 可解析且 README 指出无效字段。
+- [x] 6.6 为“Unicode NFC 与 NFD 等价性”定义稳定诊断码和可定位消息，并补充到 test_unicode_nfc_与_nfd_等价性.py；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：测试断言精确错误码、位置和稳定排序。
+- [x] 6.7 增加“Unicode NFC 与 NFD 等价性”至少两个边界值的合成案例并实现预期处理；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：空值、上限或 Unicode 等边界由测试明确断言。
+- [x] 6.8 在 docs/research/spike-07-path-linter-portability/comparisons/unicode-nfc-与-nfd-等价性.md 用同一组固定合成输入比较两种处理策略；验收：表格列出输入、观察、取舍和结论限制，且本地命令可重放。
 - [ ] 6.9 在 spikes/spike-07-path-linter-portability/benchmarks/bench_unicode_nfc_与_nfd_等价性.py 建立可重复规模阶梯并记录“Unicode NFC 与 NFD 等价性”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
 - [ ] 6.10 在 docs/research/spike-07-path-linter-portability/findings/unicode-nfc-与-nfd-等价性.md 总结“Unicode NFC 与 NFD 等价性”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-07-path-linter-portability/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 

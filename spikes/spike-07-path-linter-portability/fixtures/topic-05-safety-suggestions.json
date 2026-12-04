@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "repository_root": "/synthetic/work/repo",
+  "cases": [
+    {
+      "id": "reject-leading-parent-escape",
+      "candidate": "/synthetic/work/repo/%2E%2E/outside.md",
+      "unsafe_rewrite": "/synthetic/work/repo/%2E/outside.md",
+      "expected": {
+        "candidate": "/synthetic/work/repo/%2E%2E/outside.md",
+        "decision": "reject",
+        "reason": "parent_directory_escape",
+        "normalized_relative": "../outside.md",
+        "suggestion": {
+          "kind": "manual",
+          "action": "choose_path_within_repository_root",
+          "message": "请人工选择仓库根目录内的路径；不得删除、折叠或替换 percent-encoded 父目录段后自动应用。",
+          "replacement_path": null
+        }
+      }
+    },
+    {
+      "id": "reject-parent-escape-after-normal-segments",
+      "candidate": "/synthetic/work/repo/docs/%2E%2E/%2E%2E/secret.md",
+      "unsafe_rewrite": "/synthetic/work/repo/docs/%2E%2E/secret.md",
+      "expected": {
+        "candidate": "/synthetic/work/repo/docs/%2E%2E/%2E%2E/secret.md",
+        "decision": "reject",
+        "reason": "parent_directory_escape",
+        "normalized_relative": "../secret.md",
+        "suggestion": {
+          "kind": "manual",
+          "action": "choose_path_within_repository_root",
+          "message": "请人工选择仓库根目录内的路径；不得删除、折叠或替换 percent-encoded 父目录段后自动应用。",
+          "replacement_path": null
+        }
+      }
+    },
+    {
+      "id": "reject-parent-escape-before-apparent-reentry",
+      "candidate": "/synthetic/work/repo/%2E%2E/repo/docs.md",
+      "unsafe_rewrite": "/synthetic/work/repo/%2E/docs.md",
+      "expected": {
+        "candidate": "/synthetic/work/repo/%2E%2E/repo/docs.md",
+        "decision": "reject",
+        "reason": "parent_directory_escape",
+        "normalized_relative": "../repo/docs.md",
+        "suggestion": {
+          "kind": "manual",
+          "action": "choose_path_within_repository_root",
+          "message": "请人工选择仓库根目录内的路径；不得删除、折叠或替换 percent-encoded 父目录段后自动应用。",
+          "replacement_path": null
+        }
+      }
+    },
+    {
+      "id": "reject-similar-prefix-sibling",
+      "candidate": "/synthetic/work/repo%2Dother/secret.md",
+      "unsafe_rewrite": "/synthetic/work/repo/%2E/secret.md",
+      "expected": {
+        "candidate": "/synthetic/work/repo%2Dother/secret.md",
+        "decision": "reject",
+        "reason": "outside_repository_root",
+        "normalized_relative": null,
+        "suggestion": {
+          "kind": "manual",
+          "action": "choose_path_within_repository_root",
+          "message": "请人工选择仓库根目录内的路径；不得改写 percent-encoded 仓库根目录或仅统一编码形式后自动应用。",
+          "replacement_path": null
+        }
+      }
+    }
+  ]
+}

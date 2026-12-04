@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "path_syntax": "mixed-separator-lexical",
+  "cases": [
+    {
+      "id": "multiple-nul-diagnostics-preserve-rule-and-location",
+      "path": "\u0000docs\\draft/\u0000guide\u0000.md",
+      "expected_normalized": null,
+      "expected_diagnostics": [
+        {
+          "code": "nul_character",
+          "path": "path",
+          "offset": 0
+        },
+        {
+          "code": "nul_character",
+          "path": "path",
+          "offset": 12
+        },
+        {
+          "code": "nul_character",
+          "path": "path",
+          "offset": 18
+        }
+      ]
+    },
+    {
+      "id": "valid-unicode-mixed-path-has-no-results",
+      "path": "共享\\草稿//é/認証/🚀.md",
+      "expected_normalized": "共享/草稿//é/認証/🚀.md",
+      "expected_diagnostics": []
+    }
+  ]
+}

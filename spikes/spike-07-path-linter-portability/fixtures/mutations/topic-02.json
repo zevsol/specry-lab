@@ -1,0 +1,176 @@
+{
+  "schema_version": 1,
+  "topic": "windows-drive-与根目录语义",
+  "seed": 70211,
+  "source_fixture": "fixtures/windows-drive-与根目录语义-valid.json",
+  "cases": [
+    {
+      "id": "posix-drive-absolute-with-remainder",
+      "family": "posix",
+      "source_case_id": "drive-absolute-with-remainder",
+      "operation": "insert-parent-after-normal",
+      "base_path": "/drive-absolute-with-remainder/repo/docs",
+      "path": "/drive-absolute-with-remainder/repo/../docs"
+    },
+    {
+      "id": "posix-drive-relative-with-remainder",
+      "family": "posix",
+      "source_case_id": "drive-relative-with-remainder",
+      "operation": "insert-current",
+      "base_path": "drive-relative-with-remainder/repo/docs",
+      "path": "drive-relative-with-remainder/repo/./docs"
+    },
+    {
+      "id": "posix-rooted-without-drive",
+      "family": "posix",
+      "source_case_id": "rooted-without-drive",
+      "operation": "insert-parent-after-normal",
+      "base_path": "/rooted-without-drive/repo/docs",
+      "path": "/rooted-without-drive/repo/docs/.."
+    },
+    {
+      "id": "posix-plain-relative",
+      "family": "posix",
+      "source_case_id": "plain-relative",
+      "operation": "insert-parent",
+      "base_path": "plain-relative/repo/docs",
+      "path": "plain-relative/../repo/docs"
+    },
+    {
+      "id": "posix-drive-root-only",
+      "family": "posix",
+      "source_case_id": "drive-root-only",
+      "operation": "insert-parent",
+      "base_path": "/drive-root-only",
+      "path": "/../drive-root-only"
+    },
+    {
+      "id": "posix-drive-only",
+      "family": "posix",
+      "source_case_id": "drive-only",
+      "operation": "insert-parent-after-normal",
+      "base_path": "drive-only",
+      "path": "drive-only/.."
+    },
+    {
+      "id": "posix-root-only",
+      "family": "posix",
+      "source_case_id": "root-only",
+      "operation": "insert-current",
+      "base_path": "/root-only",
+      "path": "/./root-only"
+    },
+    {
+      "id": "windows-drive-absolute-with-remainder",
+      "family": "windows",
+      "source_case_id": "drive-absolute-with-remainder",
+      "operation": "insert-current",
+      "base_path": "C:\\repo\\docs",
+      "path": "C:\\.\\repo\\docs"
+    },
+    {
+      "id": "windows-drive-relative-with-remainder",
+      "family": "windows",
+      "source_case_id": "drive-relative-with-remainder",
+      "operation": "insert-parent",
+      "base_path": "C:repo\\docs",
+      "path": "C:..\\repo\\docs"
+    },
+    {
+      "id": "windows-rooted-without-drive",
+      "family": "windows",
+      "source_case_id": "rooted-without-drive",
+      "operation": "insert-parent",
+      "base_path": "\\repo\\docs",
+      "path": "\\repo\\..\\docs"
+    },
+    {
+      "id": "windows-plain-relative",
+      "family": "windows",
+      "source_case_id": "plain-relative",
+      "operation": "insert-parent",
+      "base_path": "repo\\docs",
+      "path": "repo\\..\\docs"
+    },
+    {
+      "id": "windows-drive-root-only",
+      "family": "windows",
+      "source_case_id": "drive-root-only",
+      "operation": "insert-current",
+      "base_path": "C:\\",
+      "path": "C:\\."
+    },
+    {
+      "id": "windows-drive-only",
+      "family": "windows",
+      "source_case_id": "drive-only",
+      "operation": "insert-current",
+      "base_path": "C:",
+      "path": "C:."
+    },
+    {
+      "id": "windows-root-only",
+      "family": "windows",
+      "source_case_id": "root-only",
+      "operation": "insert-parent",
+      "base_path": "\\",
+      "path": "\\.."
+    },
+    {
+      "id": "unc-drive-absolute-with-remainder",
+      "family": "unc",
+      "source_case_id": "drive-absolute-with-remainder",
+      "operation": "insert-parent",
+      "base_path": "\\\\server\\share\\repo\\drive-absolute-with-remainder\\repo\\docs",
+      "path": "\\\\server\\share\\repo\\..\\drive-absolute-with-remainder\\repo\\docs"
+    },
+    {
+      "id": "unc-drive-relative-with-remainder",
+      "family": "unc",
+      "source_case_id": "drive-relative-with-remainder",
+      "operation": "insert-parent",
+      "base_path": "\\\\server\\share\\repo\\drive-relative-with-remainder\\repo\\docs",
+      "path": "\\\\server\\share\\repo\\drive-relative-with-remainder\\..\\repo\\docs"
+    },
+    {
+      "id": "unc-rooted-without-drive",
+      "family": "unc",
+      "source_case_id": "rooted-without-drive",
+      "operation": "insert-parent",
+      "base_path": "\\\\server\\share\\repo\\rooted-without-drive\\repo\\docs",
+      "path": "\\\\server\\share\\repo\\rooted-without-drive\\..\\repo\\docs"
+    },
+    {
+      "id": "unc-plain-relative",
+      "family": "unc",
+      "source_case_id": "plain-relative",
+      "operation": "insert-parent-after-normal",
+      "base_path": "\\\\server\\share\\repo\\plain-relative\\repo\\docs",
+      "path": "\\\\server\\share\\repo\\plain-relative\\repo\\docs\\.."
+    },
+    {
+      "id": "unc-drive-root-only",
+      "family": "unc",
+      "source_case_id": "drive-root-only",
+      "operation": "insert-current",
+      "base_path": "\\\\server\\share\\repo\\drive-root-only",
+      "path": "\\\\server\\share\\repo\\.\\drive-root-only"
+    },
+    {
+      "id": "unc-drive-only",
+      "family": "unc",
+      "source_case_id": "drive-only",
+      "operation": "insert-current",
+      "base_path": "\\\\server\\share\\repo\\drive-only",
+      "path": "\\\\server\\share\\repo\\drive-only\\."
+    },
+    {
+      "id": "unc-root-only",
+      "family": "unc",
+      "source_case_id": "root-only",
+      "operation": "insert-parent",
+      "base_path": "\\\\server\\share\\repo\\root-only",
+      "path": "\\\\server\\share\\repo\\root-only\\.."
+    }
+  ]
+}

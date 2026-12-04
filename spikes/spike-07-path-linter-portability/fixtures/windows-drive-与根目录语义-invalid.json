@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "path_syntax": "windows-drive-lexical",
+  "cases": [
+    {
+      "id": "trailing-separator-rejected",
+      "path": "C:\\repo\\",
+      "invalid_field": "path",
+      "expected_rejection_reason": "path 去掉 anchor 'C:\\' 后的 remainder 为 'repo\\'，以反斜杠结尾并产生空尾段，违反 remainder 要么为空，要么由非空普通段以单个反斜杠连接的约束。"
+    }
+  ]
+}

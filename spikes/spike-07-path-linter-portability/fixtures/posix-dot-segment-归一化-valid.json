@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "path_syntax": "relative-posix",
+  "cases": [
+    {
+      "id": "dot-current-directory",
+      "path": "capabilities/./en/authentication",
+      "expected_normalized": "capabilities/en/authentication"
+    },
+    {
+      "id": "dot-parent-cancels-name",
+      "path": "capabilities/en/../ja/認証",
+      "expected_normalized": "capabilities/ja/認証"
+    },
+    {
+      "id": "dot-parent-unmatched-prefix",
+      "path": "../capabilities/./en",
+      "expected_normalized": "../capabilities/en"
+    },
+    {
+      "id": "dot-parent-cancels-to-current",
+      "path": "capabilities/en/../..",
+      "expected_normalized": "."
+    },
+    {
+      "id": "dot-parent-stacked-boundary",
+      "path": "capabilities/../../outside",
+      "expected_normalized": "../outside"
+    },
+    {
+      "id": "dot-only-current",
+      "path": "./.",
+      "expected_normalized": "."
+    }
+  ]
+}

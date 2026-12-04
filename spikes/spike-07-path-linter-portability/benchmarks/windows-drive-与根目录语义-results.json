@@ -1,0 +1,68 @@
+{
+  "benchmark": "windows-drive-root-semantics-scale",
+  "path_counts": [
+    10,
+    100,
+    1000
+  ],
+  "results": [
+    {
+      "absolute_count": 3,
+      "classification_count": 10,
+      "drive_present_count": 6,
+      "kind_counts": {
+        "drive-absolute": 3,
+        "drive-relative": 3,
+        "relative": 2,
+        "rooted-without-drive": 2
+      },
+      "path_count": 10,
+      "results_sha256": "08bdb26dc90c3286edc3d5d4000ef2f9fb7c663e5794c6c8111a4f9b45ba8ad5",
+      "root_present_count": 5
+    },
+    {
+      "absolute_count": 25,
+      "classification_count": 100,
+      "drive_present_count": 50,
+      "kind_counts": {
+        "drive-absolute": 25,
+        "drive-relative": 25,
+        "relative": 25,
+        "rooted-without-drive": 25
+      },
+      "path_count": 100,
+      "results_sha256": "fb46e7c8c44320105b47c7ce47178b7c40e07c2ac409f666f09de98fe66e2f3c",
+      "root_present_count": 50
+    },
+    {
+      "absolute_count": 250,
+      "classification_count": 1000,
+      "drive_present_count": 500,
+      "kind_counts": {
+        "drive-absolute": 250,
+        "drive-relative": 250,
+        "relative": 250,
+        "rooted-without-drive": 250
+      },
+      "path_count": 1000,
+      "results_sha256": "d70b25a1560e1b8ade0b6a5160d8faf9e1a3b3caf1cc8bbcf5c161cbc63c0094",
+      "root_present_count": 500
+    }
+  ],
+  "scale_unit": "paths",
+  "schema_version": 1,
+  "source_function": "classify_windows_drive_path",
+  "synthetic_anchors": {
+    "drive-absolute": "C:\\",
+    "drive-relative": "C:",
+    "relative": "",
+    "rooted-without-drive": "\\"
+  },
+  "synthetic_families": [
+    "drive-absolute",
+    "drive-relative",
+    "rooted-without-drive",
+    "relative"
+  ],
+  "topic": "Windows drive 与根目录语义"
+}

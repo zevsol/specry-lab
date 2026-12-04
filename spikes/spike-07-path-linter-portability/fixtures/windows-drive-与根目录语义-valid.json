@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "path_syntax": "windows-drive-lexical",
+  "cases": [
+    {
+      "id": "drive-absolute-with-remainder",
+      "path": "C:\\repo\\docs",
+      "expected": {
+        "drive": "C:",
+        "root": "\\",
+        "anchor": "C:\\",
+        "kind": "drive-absolute",
+        "remainder": "repo\\docs",
+        "is_absolute": true
+      }
+    },
+    {
+      "id": "drive-relative-with-remainder",
+      "path": "C:repo\\docs",
+      "expected": {
+        "drive": "C:",
+        "root": "",
+        "anchor": "C:",
+        "kind": "drive-relative",
+        "remainder": "repo\\docs",
+        "is_absolute": false
+      }
+    },
+    {
+      "id": "rooted-without-drive",
+      "path": "\\repo\\docs",
+      "expected": {
+        "drive": "",
+        "root": "\\",
+        "anchor": "\\",
+        "kind": "rooted-without-drive",
+        "remainder": "repo\\docs",
+        "is_absolute": false
+      }
+    },
+    {
+      "id": "plain-relative",
+      "path": "repo\\docs",
+      "expected": {
+        "drive": "",
+        "root": "",
+        "anchor": "",
+        "kind": "relative",
+        "remainder": "repo\\docs",
+        "is_absolute": false
+      }
+    },
+    {
+      "id": "drive-root-only",
+      "path": "C:\\",
+      "expected": {
+        "drive": "C:",
+        "root": "\\",
+        "anchor": "C:\\",
+        "kind": "drive-absolute",
+        "remainder": "",
+        "is_absolute": true
+      }
+    },
+    {
+      "id": "drive-only",
+      "path": "C:",
+      "expected": {
+        "drive": "C:",
+        "root": "",
+        "anchor": "C:",
+        "kind": "drive-relative",
+        "remainder": "",
+        "is_absolute": false
+      }
+    },
+    {
+      "id": "root-only",
+      "path": "\\",
+      "expected": {
+        "drive": "",
+        "root": "\\",
+        "anchor": "\\",
+        "kind": "rooted-without-drive",
+        "remainder": "",
+        "is_absolute": false
+      }
+    }
+  ]
+}

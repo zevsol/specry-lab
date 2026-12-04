@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "path_syntax": "windows-drive-lexical",
+  "cases": [
+    {
+      "id": "multiple-diagnostics-preserve-rule-and-location",
+      "path": "C:\\repo\\\\docs\\",
+      "expected_classification": null,
+      "expected_diagnostics": [
+        {
+          "code": "empty_segment",
+          "path": "path",
+          "offset": 8
+        },
+        {
+          "code": "trailing_separator",
+          "path": "path",
+          "offset": 13
+        }
+      ]
+    },
+    {
+      "id": "valid-unicode-drive-path-has-no-results",
+      "path": "C:\\é\\認証",
+      "expected_classification": {
+        "drive": "C:",
+        "root": "\\",
+        "anchor": "C:\\",
+        "kind": "drive-absolute",
+        "remainder": "é\\認証",
+        "is_absolute": true
+      },
+      "expected_diagnostics": []
+    }
+  ]
+}

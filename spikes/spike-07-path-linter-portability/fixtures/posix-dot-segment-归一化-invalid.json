@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "path_syntax": "relative-posix",
+  "cases": [
+    {
+      "id": "absolute-path-rejected",
+      "path": "/capabilities/./en",
+      "invalid_field": "path",
+      "expected_rejection_reason": "path 以 '/' 开头，违反 relative-posix 输入必须是不以 '/' 开头的非空相对路径的约束。"
+    }
+  ]
+}

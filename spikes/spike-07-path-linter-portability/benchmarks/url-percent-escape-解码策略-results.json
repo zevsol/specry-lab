@@ -1,0 +1,100 @@
+{
+  "benchmark": "url-percent-escape-decoding-scale",
+  "path_counts": [
+    10,
+    100,
+    1000
+  ],
+  "results": [
+    {
+      "changed_path_count": 8,
+      "decoding_count": 10,
+      "family_counts": {
+        "ascii-space-and-literal-plus": 2,
+        "double-encoded-separator-one-pass": 1,
+        "encoded-dot-segment-decoded-only": 2,
+        "non-bmp-and-combining": 1,
+        "plain-unicode-unchanged": 2,
+        "utf8-multibyte": 2
+      },
+      "path_count": 10,
+      "percent_escape_count": 17,
+      "results_sha256": "26a5e146ce0da538d969e5cffe483e17c33840a2e73218fd93d58841aaca2706",
+      "unchanged_path_count": 2,
+      "unique_path_count": 10
+    },
+    {
+      "changed_path_count": 83,
+      "decoding_count": 100,
+      "family_counts": {
+        "ascii-space-and-literal-plus": 17,
+        "double-encoded-separator-one-pass": 16,
+        "encoded-dot-segment-decoded-only": 17,
+        "non-bmp-and-combining": 16,
+        "plain-unicode-unchanged": 17,
+        "utf8-multibyte": 17
+      },
+      "path_count": 100,
+      "percent_escape_count": 197,
+      "results_sha256": "026e2e895adf24c64fae45e56c112f219a6f639027bf7d5e98e836360a025ce8",
+      "unchanged_path_count": 17,
+      "unique_path_count": 100
+    },
+    {
+      "changed_path_count": 833,
+      "decoding_count": 1000,
+      "family_counts": {
+        "ascii-space-and-literal-plus": 167,
+        "double-encoded-separator-one-pass": 166,
+        "encoded-dot-segment-decoded-only": 167,
+        "non-bmp-and-combining": 166,
+        "plain-unicode-unchanged": 167,
+        "utf8-multibyte": 167
+      },
+      "path_count": 1000,
+      "percent_escape_count": 1997,
+      "results_sha256": "02cf4d7f6920aa55ef05a9307f25d50cfbe3c49522843d5fd39360b82edf9ff2",
+      "unchanged_path_count": 167,
+      "unique_path_count": 1000
+    }
+  ],
+  "scale_unit": "paths",
+  "schema_version": 1,
+  "source_function": "decode_url_percent_escapes",
+  "synthetic_families": [
+    "utf8-multibyte",
+    "ascii-space-and-literal-plus",
+    "plain-unicode-unchanged",
+    "encoded-dot-segment-decoded-only",
+    "double-encoded-separator-one-pass",
+    "non-bmp-and-combining"
+  ],
+  "synthetic_templates": {
+    "ascii-space-and-literal-plus": {
+      "candidate": "docs/a+b%20c-{index}.txt",
+      "expected_decoded": "docs/a+b c-{index}.txt"
+    },
+    "double-encoded-separator-one-pass": {
+      "candidate": "docs/%252Fguide-{index}.md",
+      "expected_decoded": "docs/%2Fguide-{index}.md"
+    },
+    "encoded-dot-segment-decoded-only": {
+      "candidate": "docs/%2E%2E/guide-{index}.md",
+      "expected_decoded": "docs/../guide-{index}.md"
+    },
+    "non-bmp-and-combining": {
+      "candidate": "共享/e%CC%81/%F0%9F%93%81/file-{index}.md",
+      "expected_decoded": "共享/é/📁/file-{index}.md"
+    },
+    "plain-unicode-unchanged": {
+      "candidate": "共享/café-{index}.txt",
+      "expected_decoded": "共享/café-{index}.txt"
+    },
+    "utf8-multibyte": {
+      "candidate": "docs/caf%C3%A9-{index}.txt",
+      "expected_decoded": "docs/café-{index}.txt"
+    }
+  },
+  "topic": "URL percent escape 解码策略",
+  "validation_function": "diagnose_url_percent_escape_path"
+}

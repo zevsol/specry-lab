@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "unicode_normalization": "NFC",
+  "pairs": [
+    {
+      "id": "percent-utf8-equivalent",
+      "boundary": "percent-encoding",
+      "left": "docs/caf%C3%A9.txt",
+      "right": "docs/café.txt",
+      "expected": {
+        "decision": "equivalent",
+        "reason": "canonical_match",
+        "left_canonical": "docs/café.txt",
+        "right_canonical": "docs/café.txt",
+        "diagnostic": null
+      }
+    },
+    {
+      "id": "percent-malformed-rejected",
+      "boundary": "percent-encoding",
+      "left": "docs/bad%2.txt",
+      "right": "docs/bad2.txt",
+      "expected": {
+        "decision": "reject",
+        "reason": "malformed_percent_encoding",
+        "left_canonical": null,
+        "right_canonical": null,
+        "diagnostic": {
+          "member": "left",
+          "offset": 8,
+          "message": "left[8]: percent-encoding 在 '%' 后必须恰好包含两个十六进制数字。"
+        }
+      }
+    },
+    {
+      "id": "percent-invalid-utf8-rejected",
+      "boundary": "percent-encoding",
+      "left": "docs/%FF.txt",
+      "right": "docs/.txt",
+      "expected": {
+        "decision": "reject",
+        "reason": "invalid_percent_utf8",
+        "left_canonical": null,
+        "right_canonical": null,
+        "diagnostic": {
+          "member": "left",
+          "offset": 5,
+          "message": "left[5]: percent-decoded 字节不是有效 UTF-8。"
+        }
+      }
+    },
+    {
+      "id": "percent-encoded-separator-rejected",
+      "boundary": "percent-encoding",
+      "left": "docs%2Fguide.md",
+      "right": "docs/guide.md",
+      "expected": {
+        "decision": "reject",
+        "reason": "encoded_separator",
+        "left_canonical": null,
+        "right_canonical": null,
+        "diagnostic": {
+          "member": "left",
+          "offset": 4,
+          "message": "left[4]: percent-encoding 不得引入 '/' 或 '\\' 路径分隔符。"
+        }
+      }
+    },
+    {
+      "id": "unicode-nfc-nfd-equivalent",
+      "boundary": "unicode-normalization",
+      "left": "docs/café.txt",
+      "right": "docs/café.txt",
+      "expected": {
+        "decision": "equivalent",
+        "reason": "canonical_match",
+        "left_canonical": "docs/café.txt",
+        "right_canonical": "docs/café.txt",
+        "diagnostic": null
+      }
+    },
+    {
+      "id": "unicode-compatibility-mismatch-rejected",
+      "boundary": "unicode-normalization",
+      "left": "docs/①.txt",
+      "right": "docs/1.txt",
+      "expected": {
+        "decision": "reject",
+        "reason": "canonical_mismatch",
+        "left_canonical": "docs/①.txt",
+        "right_canonical": "docs/1.txt",
+        "diagnostic": null
+      }
+    },
+    {
+      "id": "mixed-uniform-separator-equivalent",
+      "boundary": "mixed-separator",
+      "left": "docs\\guide.md",
+      "right": "docs/guide.md",
+      "expected": {
+        "decision": "equivalent",
+        "reason": "canonical_match",
+        "left_canonical": "docs/guide.md",
+        "right_canonical": "docs/guide.md",
+        "diagnostic": null
+      }
+    },
+    {
+      "id": "mixed-within-one-path-rejected",
+      "boundary": "mixed-separator",
+      "left": "docs\\draft/guide.md",
+      "right": "docs/draft/guide.md",
+      "expected": {
+        "decision": "reject",
+        "reason": "mixed_separator",
+        "left_canonical": null,
+        "right_canonical": null,
+        "diagnostic": {
+          "member": "left",
+          "offset": 10,
+          "message": "left[10]: 同一路径不得混用 '/' 和 '\\' 分隔符。"
+        }
+      }
+    }
+  ]
+}

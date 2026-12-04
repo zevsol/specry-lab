@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "repository_root": "\\\\server\\share\\synthetic\\work\\repo",
+  "cases": [
+    {
+      "id": "allow-repository-root",
+      "candidate": "\\\\server\\share\\synthetic\\work\\repo\\.",
+      "expected": {
+        "decision": "allow",
+        "reason": "within_repository_root",
+        "normalized_relative": "."
+      }
+    },
+    {
+      "id": "allow-dot-segments-staying-inside",
+      "candidate": "\\\\server\\share\\synthetic\\work\\repo\\docs\\.\\draft\\..\\guide.md",
+      "expected": {
+        "decision": "allow",
+        "reason": "within_repository_root",
+        "normalized_relative": "docs\\guide.md"
+      }
+    },
+    {
+      "id": "allow-similar-prefix-directory-inside-root",
+      "candidate": "\\\\server\\share\\synthetic\\work\\repo\\repo-other\\.\\guide.md",
+      "expected": {
+        "decision": "allow",
+        "reason": "within_repository_root",
+        "normalized_relative": "repo-other\\guide.md"
+      }
+    },
+    {
+      "id": "reject-leading-parent-escape",
+      "candidate": "\\\\server\\share\\synthetic\\work\\repo\\..\\outside.md",
+      "expected": {
+        "decision": "reject",
+        "reason": "parent_directory_escape",
+        "normalized_relative": "..\\outside.md"
+      }
+    },
+    {
+      "id": "reject-parent-escape-after-normal-segments",
+      "candidate": "\\\\server\\share\\synthetic\\work\\repo\\docs\\..\\..\\outside.md",
+      "expected": {
+        "decision": "reject",
+        "reason": "parent_directory_escape",
+        "normalized_relative": "..\\outside.md"
+      }
+    },
+    {
+      "id": "reject-similar-prefix-sibling",
+      "candidate": "\\\\server\\share\\synthetic\\work\\repo-other\\secret.md",
+      "expected": {
+        "decision": "reject",
+        "reason": "outside_repository_root",
+        "normalized_relative": null
+      }
+    },
+    {
+      "id": "reject-parent-escape-before-apparent-reentry",
+      "candidate": "\\\\server\\share\\synthetic\\work\\repo\\..\\repo\\docs.md",
+      "expected": {
+        "decision": "reject",
+        "reason": "parent_directory_escape",
+        "normalized_relative": "..\\repo\\docs.md"
+      }
+    }
+  ]
+}
