@@ -20,7 +20,7 @@
 - [x] 1.15 在 spikes/spike-13-unit-identity-migration/benchmarks/topic-01-scale.py 对 10、100、1000 个 unit 测查找和迁移；验收：输出机器可读计数。
 - [x] 1.16 加入 Unicode、NFC/NFD 和大小写折叠组合安全测试；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：不同平台碰撞结果明确且可重复。
 - [x] 1.17 新增导入、迁移、引用更新、撤销的端到端 sequence；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：undo 后身份与引用回到预期状态。
-- [ ] 1.18 在 docs/research/spike-13-unit-identity-migration/findings/topic-01-closure.md 汇总身份稳定性证据与迁移限制；验收：fixture 可定位且全套测试通过。
+- [x] 1.18 在 docs/research/spike-13-unit-identity-migration/findings/topic-01-closure.md 汇总身份稳定性证据与迁移限制；验收：fixture 可定位且全套测试通过。
 ## 2. 相同 display name 的区分
 
 - [ ] 2.1 在 docs/research/spike-13-unit-identity-migration/topics/相同-display-name-的区分.md 建立“相同 display name 的区分”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
