@@ -1,6 +1,6 @@
 # Spike 13：Unit 身份与迁移
 
-本目录是可替换的 Phase-0 研究原型区，不是已批准的 Specry 架构、统一身份规范或生产 API。当前记录稳定 ID 不变量的本地有效与无效合成夹具；`expected` 和 `expected_rejection` 分别是行为预期与待验证拒绝预期，实际验证范围以本地单元测试结果为准。
+本目录是可替换的 Phase-0 研究原型区，不是已批准的 Specry 架构、统一身份规范或生产 API。当前记录稳定 ID 不变量与相同 display name 区分的本地合成夹具；`expected` 和 `expected_rejection` 分别是行为预期与待验证拒绝预期，实际验证范围以本地单元测试结果为准。
 
 ## 稳定 ID 不变量：有效夹具
 
@@ -161,3 +161,74 @@ PYTHONDONTWRITEBYTECODE=1 python \
 ```
 
 2026-12-04 本地实际结果为 `Ran 47 tests in 0.249s`、`OK`，其中任务 1.16 新增 7 项测试。三个 profile 均得到 4 个案例和 2 个显式跨 unit 碰撞；两个不同 `PYTHONHASHSEED` 的独立进程输出逐字节一致。平台 profile 是合成输入控制，不是真实跨平台兼容性证明。详细观察、限制与未验证假设见 `docs/research/spike-13-unit-identity-migration/findings/topic-01-identity-continuity.md` 的任务 1.16 部分。
+
+## 相同 display name 的区分：有效夹具
+
+夹具位于 `fixtures/相同-display-name-的区分-valid.json`，依据 `docs/research/spike-13-unit-identity-migration/topics/相同-display-name-的区分.md` 的可判定合成验收例编写。所有值均为本地合成数据，不对应真实用户或项目；`expected` 是后续原型与单元测试的待验证预期，不是本任务已经取得的行为测试结果。
+
+### 顶层字段
+
+| 字段 | 含义 |
+| --- | --- |
+| `schema_version` | 本 Spike 私有夹具结构的版本，当前为 `1`。 |
+| `fixture_id` | 夹具名称，与文件名主体一致。 |
+| `description` | 本合成例的控制条件说明。 |
+| `id_length` | 派生标识的十六进制字符数，固定为 `12`。 |
+| `units` | 按固定顺序排列的两个 unit 快照。 |
+| `expected` | 后续原型和单元测试应验证的确定性预期。 |
+
+### unit 字段及关系
+
+`units` 中两项都具有以下七个字段，对应既有可替换实验 `spikes/unit-indexing/fixture.py` 中 `MockUnit` 的输入字段。JSON 数组在适配为 `MockUnit` 时应转换为元组。
+
+| 字段 | 含义 | 本例关系 |
+| --- | --- | --- |
+| `id` | 原始 unit 标识，也是派生标识的唯一输入。 | 按输入顺序分别为 `first`、`second`，二者不同。 |
+| `scenario` | 合成场景标签。 | 两项均为 `test`。 |
+| `candidate_type` | 候选 unit 类型标签。 | 两项均为 `custom-type`。 |
+| `display_name` | 展示名称，同时会进入别名索引。 | 两项均精确为 `Search`，是本例的同名控制条件。 |
+| `scope` | 合成范围标签。 | 分别为 `inbox`、`team/catalog`，只用于辅助区分两个输入。 |
+| `aliases` | 显式别名列表。 | 两项均为空，隔离展示名称自身的碰撞。 |
+| `related_ids` | 关联的原始 unit ID 列表。 | 两项均为空，排除关联迁移变量。 |
+
+### 预期字段及关系
+
+| 字段 | 待验证预期 |
+| --- | --- |
+| `expected.assignments` | 按 `units` 输入顺序记录 `unit_id` 与对应派生 `identifier`。 |
+| `expected.index.queries` | 记录 `Search`、`SEARCH` 和未命中对照 `missing` 的查询结果。 |
+| `expected.index.collisions` | 记录同名索引应保留的一项碰撞及其归一化名称、原始 ID、派生标识和原始名称。 |
+
+核心关系如下：
+
+1. 固定 `id_length=12`，两个原始 ID 分别派生为 `sha256(b"first")` 的前 12 位 `a7937b64b8ca` 和 `sha256(b"second")` 的前 12 位 `16367aacb67a`；显示名不参与派生。
+2. 两项的 `display_name` 完全相同，但原始 ID 和派生标识不同。`Search` 与 `SEARCH` 经 NFKC 和大小写折叠后都应按输入顺序返回两个标识，不得因同名而静默覆盖其中一项。
+3. 唯一预期碰撞的 `normalized_alias` 为 `search`，`unit_ids`、`identifiers` 与 `raw_aliases` 分别保留两项输入的对应值和顺序。
+4. `missing` 的预期结果为空列表，仅作为未命中对照，不表示同名候选已经自动消解。
+
+### 本地语法验收
+
+在仓库根目录运行：
+
+```bash
+python -m json.tool spikes/spike-13-unit-identity-migration/fixtures/相同-display-name-的区分-valid.json
+```
+
+该命令只验证 JSON 可解析并输出格式化内容，不执行派生标识、索引查询或碰撞检测逻辑。
+
+### 观察结果
+
+- 本夹具直接采用任务 2.1 证据基线中的固定输入和预期值；两个派生值分别来自对应原始 ID 的 SHA-256 截断定义。
+- 任务 2.2 只新增有效夹具与字段说明，没有新增或执行本主题的行为原型和单元测试。
+- 2026-12-04 本地运行上述 `json.tool` 命令退出码为 0；现有全套测试实际结果为 `Ran 47 tests in 0.249s`、`OK`，其中没有本主题的新行为测试。
+
+### 限制
+
+- JSON 语法验收不能证明任何 `expected` 行为；行为验证由任务 2.3 起的测试与实现负责。
+- 固定输入顺序只用于复现本例，不建立跨输入排列的稳定排序契约；`scope` 也只是合成标签，不定义权限、可见性或自动选择规则。
+- 两个同名 unit 的最小案例不覆盖真实项目的名称分布、引用消解、跨项目导入或交互决策。
+
+### 未验证假设
+
+- 真实系统是否会持续提供不同的稳定原始 ID，以及名称查询是否应保留全部候选，尚未由本任务验证。
+- 调用方应如何利用 `scope`、其他上下文或诊断选择目标仍未决；本夹具不预选产品方案，也不表示 Specry 已采用该身份模型。
