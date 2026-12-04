@@ -41,7 +41,7 @@
 - [x] 2.15 在 spikes/spike-12-dataflow-roundtrip/benchmarks/topic-02-scale.py 测量 10、100、1000 个节点的往返过程；验收：报告行数和损失计数。
 - [x] 2.16 加入损坏编码、重复 key 和错误链接的恢复测试；运行 python -m unittest discover -s spikes/spike-12-dataflow-roundtrip/tests -v，验收：诊断带稳定分类且输入保持本地。
 - [x] 2.17 新增跨格式引用一致性的纵向用例；运行 python -m unittest discover -s spikes/spike-12-dataflow-roundtrip/tests -v，验收：unit ID、node ID 与 source link 可互相追溯。
-- [ ] 2.18 在 docs/research/spike-12-dataflow-roundtrip/findings/topic-02-closure.md 归纳该主题的 round-trip 保证和边界；验收：所有结论链接 fixture 且完整 suite 通过。
+- [x] 2.18 在 docs/research/spike-12-dataflow-roundtrip/findings/topic-02-closure.md 归纳该主题的 round-trip 保证和边界；验收：所有结论链接 fixture 且完整 suite 通过。
 ## 3. Markdown fenced block 提取
 
 - [ ] 3.1 在 docs/research/spike-12-dataflow-roundtrip/topics/markdown-fenced-block-提取.md 建立“Markdown fenced block 提取”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
