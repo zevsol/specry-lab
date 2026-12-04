@@ -319,3 +319,31 @@ python -m unittest discover -s spikes/spike-12-dataflow-roundtrip/tests -v
 ```
 
 `tests/test_topic_02_mutations.py` 逐字节比较磁盘夹具与两次内存生成结果，并断言缩进、object 键序、CRLF 和 Unicode 覆盖、array 顺序、解析后数据等价及 canonical 文本收敛。实际观察、限制和未验证假设记录在 `docs/research/spike-12-dataflow-roundtrip/topics/json-canonicalization.md` 的任务 2.11 小节；该生成器不是生产 API 或 Specry 架构决定。
+
+## JSON round-trip 恢复合成夹具
+
+`fixtures/json-roundtrip-recovery.json` 为任务 2.16 提供本地合成字节输入及精确诊断预言。`source` 是内嵌 JSON 文本；可选 `source_hex_prefix` 以十六进制附加无法按 UTF-8 解码的前缀；`expected_rejection` 固定诊断的 `code`、`path`、`message`、`line` 和 `column`；有效对照使用 `expected_data` 固定完整链返回的数据。
+
+| `name` | 缺陷或对照 | 候选结果 |
+| --- | --- | --- |
+| `corrupted-encoding` | JSON 字节前添加 `0xff`。 | `invalid-utf8`，根路径 `$`，报告零起始字节偏移 `0`。 |
+| `duplicate-key` | 第一个 node object 重复定义 `id`。 | `duplicate-key`，路径 `$["nodes"][0]`，第二个 key 位于 `1:26`。 |
+| `wrong-source-link` | link 的 `source` 为不存在的 `missing`。 | `missing-link-source`，路径 `$["links"][0]["source"]`。 |
+| `wrong-target-link` | link 的 `target` 为不存在的 `missing`。 | `missing-link-target`，路径 `$["links"][0]["target"]`。 |
+| `valid-local-control` | 两个 node 和一条有效 link。 | 完成 JSON→YAML→Markdown fenced YAML→JSON 链，数据等于 `expected_data` 且语义差异为空。 |
+
+`src/json_roundtrip_recovery.py` 的 `recover_round_trip()` 接收 `bytes`，严格解码 UTF-8，复用 JSON canonicalization 拒绝重复 key，检查 link 引用后执行现有多格式链。测试重复调用并比较完整诊断及格式化文本；同时在调用期间禁止 `socket.connect`/`connect_ex`，断言输入 bytes 未改变。可用 `python -m json.tool spikes/spike-12-dataflow-roundtrip/fixtures/json-roundtrip-recovery.json` 验证外层夹具语法。
+
+### 观察结果
+
+- `tests/test_json_roundtrip_recovery.py` 的 4 项测试覆盖上述 5 个案例，其中错误 link 测试包含 source/target 两个子案例；无效输入整体拒绝，不返回部分 round-trip 结果。
+- 实际测试命令、完整套件结果以及更详细边界见 `docs/research/spike-12-dataflow-roundtrip/topics/json-canonicalization.md` 的任务 2.16 小节。
+
+### 限制
+
+- 样本只覆盖一个损坏字节、一个嵌套重复 key、两种缺失引用和一个微型有效图，不表示自动修复、真实项目恢复率或跨运行时保证。
+- 错误 link 诊断只有稳定逻辑路径，没有源行列；socket mock 不是操作系统网络沙箱，只约束本次调用的两个连接入口。
+
+### 未验证假设
+
+- 严格 UTF-8、重复 key 和缺失 link 均采用硬拒绝是否适合真实恢复需求尚未裁决；这些候选诊断码和路径不是已批准的 Specry 生产 API、诊断 schema 或架构决定。
