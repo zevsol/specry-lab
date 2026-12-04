@@ -347,3 +347,44 @@ python -m unittest discover -s spikes/spike-12-dataflow-roundtrip/tests -v
 ### 未验证假设
 
 - 严格 UTF-8、重复 key 和缺失 link 均采用硬拒绝是否适合真实恢复需求尚未裁决；这些候选诊断码和路径不是已批准的 Specry 生产 API、诊断 schema 或架构决定。
+
+## Markdown fenced block 提取有效合成夹具
+
+`fixtures/markdown-fenced-block-提取-valid.json` 包装证据基线 A1 的本地合成 Markdown 及其候选提取结果。输入含标题、空行和两个 fenced block，不包含真实项目数据。
+
+### 字段
+
+| 字段 | 类型 | 含义 |
+| --- | --- | --- |
+| `source` | string | 使用 LF 的 Markdown 文本；第 3–5 行是 info 为 `text` 的 block，第 7–10 行是 info 为 `yaml`、payload 含两空格缩进和 `雪` 的 block。 |
+| `expected` | array | 按源顺序排列的两个预期 block mapping；JSON array 对应候选提取结果 tuple 的顺序。 |
+| `expected[].info` | string | opening fence 的 info string 去除首尾空格和 tab 后的值；本例分别为 `text` 和 `yaml`，不按语言过滤。 |
+| `expected[].content` | string | 两条 fence 行之间的精确 payload，不含 fence 行，保留缩进、字符和末尾 LF；本例分别为 `ignore\n` 和 `nodes:\n  - id: 雪\n`。 |
+| `expected[].start_line` | integer | opening fence 的一起始行号；本例分别为 `3` 和 `7`。 |
+| `expected[].end_line` | integer | closing fence 的一起始行号；本例分别为 `5` 和 `10`。 |
+
+### 字段关系
+
+记候选提取操作为 `E`。后续原型和测试应以精确等式判定：
+
+- `E(source)` 按源顺序产生与 `expected` 逐项相等的两个 block；第一项不会被当作非 YAML 内容而丢弃。
+- 第一项只提取第 4 行，第二项只提取第 8–9 行；标题、空行和 fence 行均不混入 `content`。
+- 第二项 `content` 必须保留 `nodes:`、两空格缩进、`雪` 和最后一个 LF；不能用 YAML 解析后的数据等价代替文本相等。
+- 连续两次 `E(source)` 的结果应相等，且调用不得修改 `source`。该操作只提取文本与位置，不解析 payload。
+
+这些关系是供后续任务判定的候选契约，不是本任务已经观察到的提取器行为。
+
+### 观察结果
+
+- 静态输入包含两个不同 info 的 block，其 opening/closing 行号与 `expected` 中记录的位置一致；本任务只新增夹具和说明，没有实现 `E` 或运行提取行为测试。
+- 可用 `python -m json.tool spikes/spike-12-dataflow-roundtrip/fixtures/markdown-fenced-block-提取-valid.json` 验证外层夹具的 JSON 语法。
+
+### 限制
+
+- 该正例只覆盖 LF、列 1 的三个反引号、两个不同 info、短 payload 和一个 Unicode 字符；不覆盖零 block、空 block、同 info 多 block、CRLF、缩进或长 fence、tilde fence、info 属性、未闭合 fence 或 fence 样散文。
+- JSON 解析命令只验证夹具包装可解析，不验证提取顺序、payload 保真、行号、重复调用或输入不变性，也不证明完整 CommonMark、真实项目或无损 Markdown 往返行为。
+
+### 未验证假设
+
+- “按源顺序返回全部 block”只是候选实验口径；消费者是否应按 info 选择唯一 block，以及无匹配或多个匹配时的行为仍未裁决。
+- 精确 payload 与一起始行列是否满足后续 round-trip 比较，以及提取阶段是否应始终与 payload 解析分离，均待后续实验验证；本夹具不构成生产 API、Markdown 方言或 Specry 架构决定。
