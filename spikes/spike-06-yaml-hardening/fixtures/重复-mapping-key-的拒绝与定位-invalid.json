@@ -1,0 +1,22 @@
+{
+  "source": "<synthetic>",
+  "yaml": "metadata:\n  owner: first\n  owner: second\n",
+  "expected": {
+    "valid": false,
+    "document": null,
+    "rejection_reason": "同一 mapping 中重复定义普通字符串 key owner；必须拒绝第二次定义，不得采用 first-wins 或 last-wins。",
+    "diagnostics": [
+      {
+        "source": "<synthetic>",
+        "path": "metadata.owner",
+        "line": 3,
+        "column": 3,
+        "message_contains": [
+          "owner",
+          "metadata.owner",
+          "2:3"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "source": "<synthetic>",
+  "yaml": "metadata:\n  owner: first\n  reviewer: second\n",
+  "expected": {
+    "valid": true,
+    "document": {
+      "metadata": {
+        "owner": "first",
+        "reviewer": "second"
+      }
+    },
+    "diagnostics": []
+  }
+}

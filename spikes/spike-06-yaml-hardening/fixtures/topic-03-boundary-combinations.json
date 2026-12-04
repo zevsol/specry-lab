@@ -1,0 +1,423 @@
+{
+  "alias_depth_limit": 2,
+  "alias_expansion_limit": 6,
+  "cases": [
+    {
+      "defects": [
+        "duplicate-key"
+      ],
+      "expected": {
+        "diagnostics": [
+          {
+            "code": "duplicate-mapping-key",
+            "column": 5,
+            "line": 5,
+            "message": "duplicate mapping key 'id' at operations[0].id; first defined at <topic-03-boundary-duplicate-key>:4:5",
+            "path": "operations[0].id",
+            "source": "<topic-03-boundary-duplicate-key>"
+          }
+        ],
+        "valid": false
+      },
+      "id": "duplicate-key",
+      "source": "<topic-03-boundary-duplicate-key>",
+      "yaml": "data_nodes:\n  - id: data.present\noperations:\n  - id: op.main\n    id: op.duplicate\n    input_ids: [data.present]\n    output_ids: []\n"
+    },
+    {
+      "defects": [
+        "alias-depth"
+      ],
+      "expected": {
+        "diagnostics": [
+          {
+            "code": "alias-depth-exceeded",
+            "column": 8,
+            "line": 7,
+            "message": "alias depth 3 exceeds limit 2",
+            "path": "aliases.use",
+            "source": "<topic-03-boundary-alias-depth>"
+          }
+        ],
+        "valid": false
+      },
+      "id": "alias-depth",
+      "source": "<topic-03-boundary-alias-depth>",
+      "yaml": "aliases:\n  level_0: &level_0 {value: ok}\n  level_1: &level_1\n    next: *level_0\n  level_2: &level_2\n    next: *level_1\n  use: *level_2\ndata_nodes:\n  - id: data.present\noperations:\n  - id: op.main\n    input_ids: [data.present]\n    output_ids: []\n"
+    },
+    {
+      "defects": [
+        "duplicate-key",
+        "alias-depth"
+      ],
+      "expected": {
+        "diagnostics": [
+          {
+            "code": "alias-depth-exceeded",
+            "column": 8,
+            "line": 7,
+            "message": "alias depth 3 exceeds limit 2",
+            "path": "aliases.use",
+            "source": "<topic-03-boundary-duplicate-key+alias-depth>"
+          }
+        ],
+        "valid": false
+      },
+      "id": "duplicate-key+alias-depth",
+      "source": "<topic-03-boundary-duplicate-key+alias-depth>",
+      "yaml": "aliases:\n  level_0: &level_0 {value: ok}\n  level_1: &level_1\n    next: *level_0\n  level_2: &level_2\n    next: *level_1\n  use: *level_2\ndata_nodes:\n  - id: data.present\noperations:\n  - id: op.main\n    id: op.duplicate\n    input_ids: [data.present]\n    output_ids: []\n"
+    },
+    {
+      "defects": [
+        "missing-reference"
+      ],
+      "expected": {
+        "diagnostics": [
+          {
+            "code": "missing-reference",
+            "column": null,
+            "line": null,
+            "message": "missing data node ID 'data.missing' referenced by 'op.main'",
+            "path": "operations[0].input_ids[0]",
+            "source": "<topic-03-boundary-missing-reference>"
+          }
+        ],
+        "valid": false
+      },
+      "id": "missing-reference",
+      "source": "<topic-03-boundary-missing-reference>",
+      "yaml": "data_nodes:\n  - id: data.present\noperations:\n  - id: op.main\n    input_ids: [data.missing, data.present]\n    output_ids: []\n"
+    },
+    {
+      "defects": [
+        "duplicate-key",
+        "missing-reference"
+      ],
+      "expected": {
+        "diagnostics": [
+          {
+            "code": "duplicate-mapping-key",
+            "column": 5,
+            "line": 5,
+            "message": "duplicate mapping key 'id' at operations[0].id; first defined at <topic-03-boundary-duplicate-key+missing-reference>:4:5",
+            "path": "operations[0].id",
+            "source": "<topic-03-boundary-duplicate-key+missing-reference>"
+          }
+        ],
+        "valid": false
+      },
+      "id": "duplicate-key+missing-reference",
+      "source": "<topic-03-boundary-duplicate-key+missing-reference>",
+      "yaml": "data_nodes:\n  - id: data.present\noperations:\n  - id: op.main\n    id: op.duplicate\n    input_ids: [data.missing, data.present]\n    output_ids: []\n"
+    },
+    {
+      "defects": [
+        "alias-depth",
+        "missing-reference"
+      ],
+      "expected": {
+        "diagnostics": [
+          {
+            "code": "alias-depth-exceeded",
+            "column": 8,
+            "line": 7,
+            "message": "alias depth 3 exceeds limit 2",
+            "path": "aliases.use",
+            "source": "<topic-03-boundary-alias-depth+missing-reference>"
+          }
+        ],
+        "valid": false
+      },
+      "id": "alias-depth+missing-reference",
+      "source": "<topic-03-boundary-alias-depth+missing-reference>",
+      "yaml": "aliases:\n  level_0: &level_0 {value: ok}\n  level_1: &level_1\n    next: *level_0\n  level_2: &level_2\n    next: *level_1\n  use: *level_2\ndata_nodes:\n  - id: data.present\noperations:\n  - id: op.main\n    input_ids: [data.missing, data.present]\n    output_ids: []\n"
+    },
+    {
+      "defects": [
+        "duplicate-key",
+        "alias-depth",
+        "missing-reference"
+      ],
+      "expected": {
+        "diagnostics": [
+          {
+            "code": "alias-depth-exceeded",
+            "column": 8,
+            "line": 7,
+            "message": "alias depth 3 exceeds limit 2",
+            "path": "aliases.use",
+            "source": "<topic-03-boundary-duplicate-key+alias-depth+missing-reference>"
+          }
+        ],
+        "valid": false
+      },
+      "id": "duplicate-key+alias-depth+missing-reference",
+      "source": "<topic-03-boundary-duplicate-key+alias-depth+missing-reference>",
+      "yaml": "aliases:\n  level_0: &level_0 {value: ok}\n  level_1: &level_1\n    next: *level_0\n  level_2: &level_2\n    next: *level_1\n  use: *level_2\ndata_nodes:\n  - id: data.present\noperations:\n  - id: op.main\n    id: op.duplicate\n    input_ids: [data.missing, data.present]\n    output_ids: []\n"
+    },
+    {
+      "defects": [
+        "wrong-type"
+      ],
+      "expected": {
+        "diagnostics": [
+          {
+            "code": "invalid-type",
+            "column": null,
+            "line": null,
+            "message": "expected sequence at operations[0].output_ids, got string",
+            "path": "operations[0].output_ids",
+            "source": "<topic-03-boundary-wrong-type>"
+          }
+        ],
+        "valid": false
+      },
+      "id": "wrong-type",
+      "source": "<topic-03-boundary-wrong-type>",
+      "yaml": "data_nodes:\n  - id: data.present\noperations:\n  - id: op.main\n    input_ids: [data.present]\n    output_ids: data.present\n"
+    },
+    {
+      "defects": [
+        "duplicate-key",
+        "wrong-type"
+      ],
+      "expected": {
+        "diagnostics": [
+          {
+            "code": "duplicate-mapping-key",
+            "column": 5,
+            "line": 5,
+            "message": "duplicate mapping key 'id' at operations[0].id; first defined at <topic-03-boundary-duplicate-key+wrong-type>:4:5",
+            "path": "operations[0].id",
+            "source": "<topic-03-boundary-duplicate-key+wrong-type>"
+          }
+        ],
+        "valid": false
+      },
+      "id": "duplicate-key+wrong-type",
+      "source": "<topic-03-boundary-duplicate-key+wrong-type>",
+      "yaml": "data_nodes:\n  - id: data.present\noperations:\n  - id: op.main\n    id: op.duplicate\n    input_ids: [data.present]\n    output_ids: data.present\n"
+    },
+    {
+      "defects": [
+        "alias-depth",
+        "wrong-type"
+      ],
+      "expected": {
+        "diagnostics": [
+          {
+            "code": "alias-depth-exceeded",
+            "column": 8,
+            "line": 7,
+            "message": "alias depth 3 exceeds limit 2",
+            "path": "aliases.use",
+            "source": "<topic-03-boundary-alias-depth+wrong-type>"
+          }
+        ],
+        "valid": false
+      },
+      "id": "alias-depth+wrong-type",
+      "source": "<topic-03-boundary-alias-depth+wrong-type>",
+      "yaml": "aliases:\n  level_0: &level_0 {value: ok}\n  level_1: &level_1\n    next: *level_0\n  level_2: &level_2\n    next: *level_1\n  use: *level_2\ndata_nodes:\n  - id: data.present\noperations:\n  - id: op.main\n    input_ids: [data.present]\n    output_ids: data.present\n"
+    },
+    {
+      "defects": [
+        "duplicate-key",
+        "alias-depth",
+        "wrong-type"
+      ],
+      "expected": {
+        "diagnostics": [
+          {
+            "code": "alias-depth-exceeded",
+            "column": 8,
+            "line": 7,
+            "message": "alias depth 3 exceeds limit 2",
+            "path": "aliases.use",
+            "source": "<topic-03-boundary-duplicate-key+alias-depth+wrong-type>"
+          }
+        ],
+        "valid": false
+      },
+      "id": "duplicate-key+alias-depth+wrong-type",
+      "source": "<topic-03-boundary-duplicate-key+alias-depth+wrong-type>",
+      "yaml": "aliases:\n  level_0: &level_0 {value: ok}\n  level_1: &level_1\n    next: *level_0\n  level_2: &level_2\n    next: *level_1\n  use: *level_2\ndata_nodes:\n  - id: data.present\noperations:\n  - id: op.main\n    id: op.duplicate\n    input_ids: [data.present]\n    output_ids: data.present\n"
+    },
+    {
+      "defects": [
+        "missing-reference",
+        "wrong-type"
+      ],
+      "expected": {
+        "diagnostics": [
+          {
+            "code": "invalid-type",
+            "column": null,
+            "line": null,
+            "message": "expected sequence at operations[0].output_ids, got string",
+            "path": "operations[0].output_ids",
+            "source": "<topic-03-boundary-missing-reference+wrong-type>"
+          }
+        ],
+        "valid": false
+      },
+      "id": "missing-reference+wrong-type",
+      "source": "<topic-03-boundary-missing-reference+wrong-type>",
+      "yaml": "data_nodes:\n  - id: data.present\noperations:\n  - id: op.main\n    input_ids: [data.missing, data.present]\n    output_ids: data.present\n"
+    },
+    {
+      "defects": [
+        "duplicate-key",
+        "missing-reference",
+        "wrong-type"
+      ],
+      "expected": {
+        "diagnostics": [
+          {
+            "code": "duplicate-mapping-key",
+            "column": 5,
+            "line": 5,
+            "message": "duplicate mapping key 'id' at operations[0].id; first defined at <topic-03-boundary-duplicate-key+missing-reference+wrong-type>:4:5",
+            "path": "operations[0].id",
+            "source": "<topic-03-boundary-duplicate-key+missing-reference+wrong-type>"
+          }
+        ],
+        "valid": false
+      },
+      "id": "duplicate-key+missing-reference+wrong-type",
+      "source": "<topic-03-boundary-duplicate-key+missing-reference+wrong-type>",
+      "yaml": "data_nodes:\n  - id: data.present\noperations:\n  - id: op.main\n    id: op.duplicate\n    input_ids: [data.missing, data.present]\n    output_ids: data.present\n"
+    },
+    {
+      "defects": [
+        "alias-depth",
+        "missing-reference",
+        "wrong-type"
+      ],
+      "expected": {
+        "diagnostics": [
+          {
+            "code": "alias-depth-exceeded",
+            "column": 8,
+            "line": 7,
+            "message": "alias depth 3 exceeds limit 2",
+            "path": "aliases.use",
+            "source": "<topic-03-boundary-alias-depth+missing-reference+wrong-type>"
+          }
+        ],
+        "valid": false
+      },
+      "id": "alias-depth+missing-reference+wrong-type",
+      "source": "<topic-03-boundary-alias-depth+missing-reference+wrong-type>",
+      "yaml": "aliases:\n  level_0: &level_0 {value: ok}\n  level_1: &level_1\n    next: *level_0\n  level_2: &level_2\n    next: *level_1\n  use: *level_2\ndata_nodes:\n  - id: data.present\noperations:\n  - id: op.main\n    input_ids: [data.missing, data.present]\n    output_ids: data.present\n"
+    },
+    {
+      "defects": [
+        "duplicate-key",
+        "alias-depth",
+        "missing-reference",
+        "wrong-type"
+      ],
+      "expected": {
+        "diagnostics": [
+          {
+            "code": "alias-depth-exceeded",
+            "column": 8,
+            "line": 7,
+            "message": "alias depth 3 exceeds limit 2",
+            "path": "aliases.use",
+            "source": "<topic-03-boundary-duplicate-key+alias-depth+missing-reference+wrong-type>"
+          }
+        ],
+        "valid": false
+      },
+      "id": "duplicate-key+alias-depth+missing-reference+wrong-type",
+      "source": "<topic-03-boundary-duplicate-key+alias-depth+missing-reference+wrong-type>",
+      "yaml": "aliases:\n  level_0: &level_0 {value: ok}\n  level_1: &level_1\n    next: *level_0\n  level_2: &level_2\n    next: *level_1\n  use: *level_2\ndata_nodes:\n  - id: data.present\noperations:\n  - id: op.main\n    id: op.duplicate\n    input_ids: [data.missing, data.present]\n    output_ids: data.present\n"
+    },
+    {
+      "defects": [
+        "missing-reference"
+      ],
+      "expected": {
+        "diagnostics": [
+          {
+            "code": "missing-reference",
+            "column": null,
+            "line": null,
+            "message": "missing data node ID 'data.missing_0' referenced by 'op.main'",
+            "path": "operations[0].input_ids[0]",
+            "source": "<topic-03-boundary-diagnostic-overflow>"
+          },
+          {
+            "code": "missing-reference",
+            "column": null,
+            "line": null,
+            "message": "missing data node ID 'data.missing_1' referenced by 'op.main'",
+            "path": "operations[0].input_ids[1]",
+            "source": "<topic-03-boundary-diagnostic-overflow>"
+          },
+          {
+            "code": "missing-reference",
+            "column": null,
+            "line": null,
+            "message": "missing data node ID 'data.missing_2' referenced by 'op.main'",
+            "path": "operations[0].input_ids[2]",
+            "source": "<topic-03-boundary-diagnostic-overflow>"
+          },
+          {
+            "code": "missing-reference",
+            "column": null,
+            "line": null,
+            "message": "missing data node ID 'data.missing_3' referenced by 'op.main'",
+            "path": "operations[0].input_ids[3]",
+            "source": "<topic-03-boundary-diagnostic-overflow>"
+          },
+          {
+            "code": "missing-reference",
+            "column": null,
+            "line": null,
+            "message": "missing data node ID 'data.missing_4' referenced by 'op.main'",
+            "path": "operations[0].input_ids[4]",
+            "source": "<topic-03-boundary-diagnostic-overflow>"
+          },
+          {
+            "code": "missing-reference",
+            "column": null,
+            "line": null,
+            "message": "missing data node ID 'data.missing_5' referenced by 'op.main'",
+            "path": "operations[0].input_ids[5]",
+            "source": "<topic-03-boundary-diagnostic-overflow>"
+          },
+          {
+            "code": "missing-reference",
+            "column": null,
+            "line": null,
+            "message": "missing data node ID 'data.missing_6' referenced by 'op.main'",
+            "path": "operations[0].input_ids[6]",
+            "source": "<topic-03-boundary-diagnostic-overflow>"
+          },
+          {
+            "code": "missing-reference",
+            "column": null,
+            "line": null,
+            "message": "missing data node ID 'data.missing_7' referenced by 'op.main'",
+            "path": "operations[0].input_ids[7]",
+            "source": "<topic-03-boundary-diagnostic-overflow>"
+          }
+        ],
+        "valid": false
+      },
+      "id": "diagnostic-overflow",
+      "source": "<topic-03-boundary-diagnostic-overflow>",
+      "yaml": "data_nodes:\n  - id: data.present\noperations:\n  - id: op.main\n    input_ids: [data.missing_0, data.missing_1, data.missing_2, data.missing_3, data.missing_4, data.missing_5, data.missing_6, data.missing_7, data.missing_8]\n    output_ids: []\n"
+    }
+  ],
+  "defect_order": [
+    "duplicate-key",
+    "alias-depth",
+    "missing-reference",
+    "wrong-type"
+  ],
+  "diagnostic_limit": 8,
+  "schema": "spike-06-topic-03-boundary-combinations/v1"
+}

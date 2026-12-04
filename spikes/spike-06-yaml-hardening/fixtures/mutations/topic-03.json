@@ -1,0 +1,248 @@
+{
+  "base_fixture": "spikes/spike-06-yaml-hardening/fixtures/多文档分隔符语义-valid.json",
+  "mutations": [
+    {
+      "expected": {
+        "diagnostics": [],
+        "document": {
+          "metadata": {
+            "owner": "specry",
+            "template": "---\n...\n"
+          }
+        },
+        "valid": true
+      },
+      "id": "topic-03-00",
+      "mutation": "implicit-start-control",
+      "source": "<mutation-topic-03-00>",
+      "yaml": "metadata:\n  template: |\n    ---\n    ...\n  owner: specry\n"
+    },
+    {
+      "expected": {
+        "diagnostics": [
+          {
+            "code": "multiple-documents",
+            "column": 1,
+            "line": 7,
+            "message": "additional document is not allowed; expected a single document",
+            "path": "documents[1]",
+            "source": "<mutation-topic-03-01>"
+          },
+          {
+            "code": "multiple-documents",
+            "column": 1,
+            "line": 10,
+            "message": "additional document is not allowed; expected a single document",
+            "path": "documents[2]",
+            "source": "<mutation-topic-03-01>"
+          }
+        ],
+        "document": null,
+        "valid": false
+      },
+      "id": "topic-03-01",
+      "mutation": "multiple-additional-documents",
+      "source": "<mutation-topic-03-01>",
+      "yaml": "---\nmetadata:\n  template: |\n    ---\n    ...\n  owner: specry\n---\nmetadata:\n  owner: gamma\n---\nmetadata:\n  owner: first\n"
+    },
+    {
+      "expected": {
+        "diagnostics": [],
+        "document": {
+          "metadata": {
+            "owner": "specry",
+            "template": "---\n...\n"
+          }
+        },
+        "valid": true
+      },
+      "id": "topic-03-02",
+      "mutation": "implicit-start-control",
+      "source": "<mutation-topic-03-02>",
+      "yaml": "metadata:\n  template: |\n    ---\n    ...\n  owner: specry\n"
+    },
+    {
+      "expected": {
+        "diagnostics": [],
+        "document": {
+          "metadata": {
+            "owner": "specry",
+            "template": "---\n...\n"
+          }
+        },
+        "valid": true
+      },
+      "id": "topic-03-03",
+      "mutation": "implicit-start-control",
+      "source": "<mutation-topic-03-03>",
+      "yaml": "metadata:\n  template: |\n    ---\n    ...\n  owner: specry\n"
+    },
+    {
+      "expected": {
+        "diagnostics": [],
+        "document": {
+          "metadata": {
+            "owner": "specry",
+            "template": "---\n...\n...\n"
+          }
+        },
+        "valid": true
+      },
+      "id": "topic-03-04",
+      "mutation": "block-scalar-marker-control",
+      "source": "<mutation-topic-03-04>",
+      "yaml": "---\nmetadata:\n  template: |\n    ---\n    ...\n    ...\n  owner: specry\n"
+    },
+    {
+      "expected": {
+        "diagnostics": [
+          {
+            "code": "multiple-documents",
+            "column": 1,
+            "line": 7,
+            "message": "additional document is not allowed; expected a single document",
+            "path": "documents[1]",
+            "source": "<mutation-topic-03-05>"
+          },
+          {
+            "code": "multiple-documents",
+            "column": 1,
+            "line": 10,
+            "message": "additional document is not allowed; expected a single document",
+            "path": "documents[2]",
+            "source": "<mutation-topic-03-05>"
+          }
+        ],
+        "document": null,
+        "valid": false
+      },
+      "id": "topic-03-05",
+      "mutation": "multiple-additional-documents",
+      "source": "<mutation-topic-03-05>",
+      "yaml": "---\nmetadata:\n  template: |\n    ---\n    ...\n  owner: specry\n---\nmetadata:\n  owner: gamma\n---\nmetadata:\n  owner: first\n"
+    },
+    {
+      "expected": {
+        "diagnostics": [
+          {
+            "code": "multiple-documents",
+            "column": 1,
+            "line": 7,
+            "message": "additional document is not allowed; expected a single document",
+            "path": "documents[1]",
+            "source": "<mutation-topic-03-06>"
+          }
+        ],
+        "document": null,
+        "valid": false
+      },
+      "id": "topic-03-06",
+      "mutation": "additional-document",
+      "source": "<mutation-topic-03-06>",
+      "yaml": "---\nmetadata:\n  template: |\n    ---\n    ...\n  owner: specry\n---\nmetadata:\n  owner: gamma\n"
+    },
+    {
+      "expected": {
+        "diagnostics": [],
+        "document": {
+          "metadata": {
+            "owner": "specry",
+            "template": "---\n...\n---\n"
+          }
+        },
+        "valid": true
+      },
+      "id": "topic-03-07",
+      "mutation": "block-scalar-marker-control",
+      "source": "<mutation-topic-03-07>",
+      "yaml": "---\nmetadata:\n  template: |\n    ---\n    ...\n    ---\n  owner: specry\n"
+    },
+    {
+      "expected": {
+        "diagnostics": [
+          {
+            "code": "multiple-documents",
+            "column": 1,
+            "line": 7,
+            "message": "additional document is not allowed; expected a single document",
+            "path": "documents[1]",
+            "source": "<mutation-topic-03-08>"
+          }
+        ],
+        "document": null,
+        "valid": false
+      },
+      "id": "topic-03-08",
+      "mutation": "additional-document",
+      "source": "<mutation-topic-03-08>",
+      "yaml": "---\nmetadata:\n  template: |\n    ---\n    ...\n  owner: specry\n---\nmetadata:\n  owner: gamma\n"
+    },
+    {
+      "expected": {
+        "diagnostics": [],
+        "document": {
+          "metadata": {
+            "owner": "specry",
+            "template": "---\n...\n---\n"
+          }
+        },
+        "valid": true
+      },
+      "id": "topic-03-09",
+      "mutation": "block-scalar-marker-control",
+      "source": "<mutation-topic-03-09>",
+      "yaml": "---\nmetadata:\n  template: |\n    ---\n    ...\n    ---\n  owner: specry\n"
+    },
+    {
+      "expected": {
+        "diagnostics": [
+          {
+            "code": "multiple-documents",
+            "column": 1,
+            "line": 7,
+            "message": "additional document is not allowed; expected a single document",
+            "path": "documents[1]",
+            "source": "<mutation-topic-03-10>"
+          },
+          {
+            "code": "multiple-documents",
+            "column": 1,
+            "line": 10,
+            "message": "additional document is not allowed; expected a single document",
+            "path": "documents[2]",
+            "source": "<mutation-topic-03-10>"
+          }
+        ],
+        "document": null,
+        "valid": false
+      },
+      "id": "topic-03-10",
+      "mutation": "multiple-additional-documents",
+      "source": "<mutation-topic-03-10>",
+      "yaml": "---\nmetadata:\n  template: |\n    ---\n    ...\n  owner: specry\n---\nmetadata:\n  owner: alpha\n---\nmetadata:\n  owner: first\n"
+    },
+    {
+      "expected": {
+        "diagnostics": [
+          {
+            "code": "multiple-documents",
+            "column": 1,
+            "line": 7,
+            "message": "additional document is not allowed; expected a single document",
+            "path": "documents[1]",
+            "source": "<mutation-topic-03-11>"
+          }
+        ],
+        "document": null,
+        "valid": false
+      },
+      "id": "topic-03-11",
+      "mutation": "additional-document",
+      "source": "<mutation-topic-03-11>",
+      "yaml": "---\nmetadata:\n  template: |\n    ---\n    ...\n  owner: specry\n---\nmetadata:\n  owner: gamma\n"
+    }
+  ],
+  "schema": "spike-06-mutation-corpus/v1",
+  "seed": 60311,
+  "topic": "multi-document-separator-semantics"
+}

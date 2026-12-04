@@ -1,0 +1,4 @@
+{
+  "source": "<topic-01-vertical>",
+  "yaml": "operations:\n  - id: op.publish\n    input_ids: [data.report]\n    output_ids: []\n  - id: op.collect\n    input_ids: [data.raw]\n    output_ids: [data.report]\ndata_nodes:\n  - id: data.report\n  - id: data.raw\nmetadata:\n  owner: synthetic\n"
+}

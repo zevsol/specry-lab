@@ -1,0 +1,36 @@
+{
+  "source": "<synthetic-valid>",
+  "yaml": "a: &a {value: ok}\nb: &b\n  inner: *a\nc: &c\n  inner: *b\nroot: *c\n",
+  "limits": {
+    "max_alias_depth": 3,
+    "max_alias_expansions": 6
+  },
+  "expected": {
+    "valid": true,
+    "document": {
+      "a": {
+        "value": "ok"
+      },
+      "b": {
+        "inner": {
+          "value": "ok"
+        }
+      },
+      "c": {
+        "inner": {
+          "inner": {
+            "value": "ok"
+          }
+        }
+      },
+      "root": {
+        "inner": {
+          "inner": {
+            "value": "ok"
+          }
+        }
+      }
+    },
+    "diagnostics": []
+  }
+}
