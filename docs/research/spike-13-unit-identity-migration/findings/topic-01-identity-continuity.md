@@ -1,6 +1,6 @@
 # Topic 01：alias/reference 更新与身份连续性
 
-> 范围：仅覆盖任务 1.12 与 1.13 的 Specry Phase-0、可替换 Spike-13 实验。本文不是已批准的 Specry 架构、身份规范、生产 API 或迁移策略；所有输入均为本地合成数据。
+> 范围：仅覆盖任务 1.12、1.13 与 1.16 的 Specry Phase-0、可替换 Spike-13 实验。本文不是已批准的 Specry 架构、身份规范、生产 API 或迁移策略；所有输入均为本地合成数据。
 
 ## 实验契约与产物
 
@@ -104,3 +104,47 @@ python -m unittest discover \
 在这组受控合成输入和上述局部策略下，重命名后的 alias 与已更新 reference 都能继续解析到同一个且仅一个目标，稳定标识在 12 步内未变化。该结论只回答任务 1.12 的合成验收，不证明真实迁移、冲突治理或生产身份模型已经成立。
 
 任务 1.13 的五个独立案例进一步表明，本局部原型能够按设计表拒绝三类冲突、阻止部分状态变更，并在无冲突 restore 与同 owner 对照中保持确定性结果。该观察不外推为真实 merge/restore 语义、并发安全性或已批准的 Specry 架构。
+
+## 任务 1.16：Unicode、NFC/NFD 与大小写折叠组合安全测试
+
+### 实验契约
+
+- 固定输入为 `spikes/spike-13-unit-identity-migration/fixtures/mutations/topic-01-unicode-collisions.json`，重放器为 `src/topic_01_unicode_collisions.py`，专项测试为 `tests/test_topic_01_unicode_collisions.py`。所有字符串均为本地合成数据。
+- 三种 profile `synthetic-macos-nfd`、`synthetic-windows-nfc`、`synthetic-linux-mixed` 分别在建立索引前把输入转为 NFD、转为 NFC、保留夹具中的混合形式。它们只是平台风格输入标签，不断言对应操作系统总是产生某种形式。
+- 索引仍使用既有 `spikes/unit-indexing/opaque_alias.py` 的 NFKC + `casefold()`。每个案例直接对照夹具中的 `alias_counts`、`collisions` 和 `queries`；碰撞成员与查询目标使用排序后的原始 unit ID，不使用展示顺序代替身份。
+- `render_results` 输出包含运行时 `unicodedata.unidata_version` 的排序 JSON。专项测试在两个不同 `PYTHONHASHSEED` 的独立进程中比较完整 stdout 字节，并比较反转 unit 输入顺序前后的结构化结果。
+
+### 合成观察结果
+
+以下是 2026-12-04 在当前本地 Linux 环境实际运行的观察：
+
+1. NFC 字符串 `Café` 与 NFD 字符串 `Cafe\u0301` 在夹具中原始值不同，测试分别验证其 NFC/NFD 转换关系。它们与大写 `CAFÉ` 形成且只形成一个归一化碰撞：`normalized_alias="café"`，成员稳定排序为 `nfc-owner`、`nfd-owner`、`upper-owner`。NFD、大写和全角组合查询都返回这三个目标。
+2. `Straße`、`STRASSE` 与全角 `Ｓｔｒａｓｓｅ` 形成归一化键 `strasse` 的三目标碰撞；小写、大写锐 S 和全角查询均明确返回同一组三个 unit ID。该结果只呈现碰撞，不将其静默选为唯一目标。
+3. 同一 owner 的 NFC、NFD、大写和全角变体只保留一个已登记 alias，查询始终只有一个目标且没有跨 unit 碰撞。对照例中 `Café` 与 `Cafe` 不发生碰撞，带重音查询只命中 `accented-owner`，不带重音查询只命中 `ascii-owner`，说明本组规则没有删除重音来合并不同名称。
+4. 三种合成平台输入 profile 都得到 4 个案例、2 个跨 unit 碰撞，所有案例的 alias 计数、碰撞和查询结果一致。反转每个案例的 unit 输入顺序不改变结果，重放器未修改输入对象。
+5. 当前运行时输出 `unicode_version="16.0.0"`。`PYTHONHASHSEED=1` 与 `PYTHONHASHSEED=98765` 两次独立命令的 stdout 逐字节相同，也都等于测试进程内 `render_results` 的 UTF-8 编码。
+6. 专项命令实际得到 `Ran 7 tests in 0.075s`、`OK`。完整命令 `PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v` 实际得到 `Ran 47 tests in 0.249s`、`OK`，无失败、错误、跳过或预期失败。单次耗时只是命令输出记录，不是性能结论。
+
+### 复现命令
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 python -m unittest discover \
+  -s spikes/spike-13-unit-identity-migration/tests -v
+PYTHONDONTWRITEBYTECODE=1 python \
+  spikes/spike-13-unit-identity-migration/src/topic_01_unicode_collisions.py
+```
+
+### 限制
+
+- 本任务只在当前本地 Linux 运行时执行；没有启动真实 macOS 或 Windows，也没有读写 APFS、NTFS 或其他文件系统。因此“平台”结果仅是三种合成字符串输入 profile 的确定性观察，不是真实跨平台兼容性证明。
+- 四个手工构造案例覆盖所列 NFC/NFD、NFKC、大小写展开、同 owner 幂等和重音非合并边界，不覆盖完整 Unicode 数据集、locale 特定排序、规范化版本差异或所有组合字符序列。
+- 显式多目标碰撞是检测与呈现结果，不是拒绝、覆盖、改名、命名空间隔离或人工消解策略；本任务没有验证真实迁移事务、持久化或并发安全。
+- 结果依赖当前 Python Unicode 数据版本。输出记录版本便于定位，但没有证明不同 Python/Unicode 版本会得到相同结果。
+- 新增重放器复用既有 alias 索引，没有改变 `spikes/unit-indexing` 或其他 worker 的原型，也没有把碰撞检测规则提升为全局规范。
+
+### 未验证假设
+
+- 真实平台、编辑器和导入链会以何种比例产生 NFC、NFD 或混合输入尚未验证；合成 profile 名称不构成对该分布的假设验证。
+- 大小写折叠与兼容归一化产生的多目标碰撞在真实产品中应被拒绝、保留还是消解，仍是未决产品与技术问题。
+- 真实部署是否会混用不同 Python/Unicode 数据版本，以及版本升级是否改变目标输入的归一化结果，尚未验证。
+- 这些结果只支持本 Spike 的可替换合成实验，不表示 Specry 已批准 NFKC + `casefold()`、unit ID 排序或碰撞治理作为生产架构。

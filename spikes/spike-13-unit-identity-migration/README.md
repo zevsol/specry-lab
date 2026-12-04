@@ -144,3 +144,20 @@ cmp \
 ```
 
 两条 `cmp` 均无输出且退出码为 0 时表示完全一致。`tests/test_topic_01_mutations.py` 还在不同 `PYTHONHASHSEED` 下运行两个独立进程，并断言操作覆盖、受控 ID、连续状态及非空操作边界。详细结果和结论边界见 `docs/research/spike-13-unit-identity-migration/findings/topic-01-mutations.md`。
+
+## 任务 1.16：Unicode 与平台输入碰撞
+
+`fixtures/mutations/topic-01-unicode-collisions.json` 是本地合成夹具，包含 NFC/NFD 与大小写折叠、兼容字符与大小写展开、同 owner 重复变体、重音差异四组案例。`synthetic-macos-nfd`、`synthetic-windows-nfc` 和 `synthetic-linux-mixed` 只是把输入分别转换为 NFD、NFC 或保留混合写法的测试 profile，不表示在真实操作系统或文件系统上执行。
+
+`src/topic_01_unicode_collisions.py` 复用 `spikes/unit-indexing/opaque_alias.py` 的 NFKC + `casefold()` 索引。输出按 unit ID 和归一化 alias 稳定排序；`alias_counts`、`collisions`、`queries` 分别用于观察同 owner 幂等、跨 unit 碰撞及查询目标。输出还记录当前 Python 的 Unicode 数据版本，避免把结果外推到未运行的运行时。
+
+在仓库根目录运行：
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 python -m unittest discover \
+  -s spikes/spike-13-unit-identity-migration/tests -v
+PYTHONDONTWRITEBYTECODE=1 python \
+  spikes/spike-13-unit-identity-migration/src/topic_01_unicode_collisions.py
+```
+
+2026-12-04 本地实际结果为 `Ran 47 tests in 0.249s`、`OK`，其中任务 1.16 新增 7 项测试。三个 profile 均得到 4 个案例和 2 个显式跨 unit 碰撞；两个不同 `PYTHONHASHSEED` 的独立进程输出逐字节一致。平台 profile 是合成输入控制，不是真实跨平台兼容性证明。详细观察、限制与未验证假设见 `docs/research/spike-13-unit-identity-migration/findings/topic-01-identity-continuity.md` 的任务 1.16 部分。
