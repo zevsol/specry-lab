@@ -23,7 +23,7 @@
 - [x] 1.18 在 docs/research/spike-14-ux-validation-kit/findings/topic-01-closure.md 汇总可观察证据与待用户验证问题；验收：测试材料完整且明确未执行真实用户研究。
 ## 2. 查看既有 YAML 的入口
 
-- [ ] 2.1 在 docs/research/spike-14-ux-validation-kit/topics/查看既有-yaml-的入口.md 建立“查看既有 YAML 的入口”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
+- [x] 2.1 在 docs/research/spike-14-ux-validation-kit/topics/查看既有-yaml-的入口.md 建立“查看既有 YAML 的入口”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
 - [ ] 2.2 为“查看既有 YAML 的入口”新增本地有效合成夹具 spikes/spike-14-ux-validation-kit/fixtures/查看既有-yaml-的入口-valid.json，并在 spikes/spike-14-ux-validation-kit/README.md 说明字段和关系；验收：python -m json.tool spikes/spike-14-ux-validation-kit/fixtures/查看既有-yaml-的入口-valid.json 可解析。
 - [ ] 2.3 在 spikes/spike-14-ux-validation-kit/tests/test_查看既有_yaml_的入口.py 写预期行为测试，并在 spikes/spike-14-ux-validation-kit/src/查看既有_yaml_的入口.py 放置显式未实现 stub；运行 python -m unittest discover -s spikes/spike-14-ux-validation-kit/tests -v，验收：失败点是预期行为断言而不是导入或语法错误。
 - [ ] 2.4 实现 spikes/spike-14-ux-validation-kit/src/查看既有_yaml_的入口.py 中处理“查看既有 YAML 的入口”的确定性逻辑；运行 python -m unittest discover -s spikes/spike-14-ux-validation-kit/tests -v，验收：前一项有效案例测试通过且结果与契约一致。
