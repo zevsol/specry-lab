@@ -1,0 +1,63 @@
+{
+  "name": "unit-node-source-link-vertical-trace",
+  "chain": [
+    "YAML",
+    "JSON",
+    "Markdown fenced JSON",
+    "YAML"
+  ],
+  "source": "units:\n  - id: unit.publish\n  - id: unit.collect\nnodes:\n  - id: node.write\n    unit_id: unit.publish\n  - id: node.read\n    unit_id: unit.collect\n  - id: node.audit\n    unit_id: unit.publish\n  - id: node.normalize\n    unit_id: unit.collect\nlinks:\n  - id: link.write_audit\n    source: node.write\n    target: node.audit\n  - id: link.normalize_write\n    source: node.normalize\n    target: node.write\n  - id: link.read_normalize\n    source: node.read\n    target: node.normalize\n",
+  "expected_trace": {
+    "unit_to_nodes": {
+      "unit.collect": [
+        "node.normalize",
+        "node.read"
+      ],
+      "unit.publish": [
+        "node.audit",
+        "node.write"
+      ]
+    },
+    "node_to_unit": {
+      "node.read": "unit.collect",
+      "node.normalize": "unit.collect",
+      "node.write": "unit.publish",
+      "node.audit": "unit.publish"
+    },
+    "node_to_source_links": {
+      "node.read": [
+        "link.read_normalize"
+      ],
+      "node.normalize": [
+        "link.normalize_write"
+      ],
+      "node.write": [
+        "link.write_audit"
+      ],
+      "node.audit": []
+    },
+    "source_link_traces": [
+      {
+        "link_id": "link.normalize_write",
+        "source_node_id": "node.normalize",
+        "source_unit_id": "unit.collect",
+        "target_node_id": "node.write",
+        "target_unit_id": "unit.publish"
+      },
+      {
+        "link_id": "link.read_normalize",
+        "source_node_id": "node.read",
+        "source_unit_id": "unit.collect",
+        "target_node_id": "node.normalize",
+        "target_unit_id": "unit.collect"
+      },
+      {
+        "link_id": "link.write_audit",
+        "source_node_id": "node.write",
+        "source_unit_id": "unit.publish",
+        "target_node_id": "node.audit",
+        "target_unit_id": "unit.publish"
+      }
+    ]
+  }
+}

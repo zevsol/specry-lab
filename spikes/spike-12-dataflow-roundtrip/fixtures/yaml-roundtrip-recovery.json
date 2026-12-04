@@ -1,0 +1,59 @@
+{
+  "name": "yaml-roundtrip-recovery",
+  "cases": [
+    {
+      "name": "corrupted-encoding",
+      "source_hex_prefix": "ff",
+      "source": "nodes:\n- id: source\nlinks: []\n",
+      "expected_rejection": {
+        "code": "invalid-utf8",
+        "path": "$",
+        "message": "input is not valid UTF-8 at zero-based byte offset 0",
+        "line": null,
+        "column": null
+      }
+    },
+    {
+      "name": "duplicate-key",
+      "source": "nodes:\n- id: source\n  id: alias\nlinks: []\n",
+      "expected_rejection": {
+        "code": "duplicate-key",
+        "path": "$[\"nodes\"][0]",
+        "message": "duplicate mapping key \"id\"",
+        "line": 3,
+        "column": 3
+      }
+    },
+    {
+      "name": "wrong-link",
+      "source": "nodes:\n- id: source\n- id: sink\nlinks:\n- source: source\n  target: missing\n",
+      "expected_rejection": {
+        "code": "missing-link-target",
+        "path": "$[\"links\"][0][\"target\"]",
+        "message": "link target \"missing\" does not match any node ID",
+        "line": 6,
+        "column": 11
+      }
+    },
+    {
+      "name": "valid-local-control",
+      "source": "nodes:\n- id: source\n- id: sink\nlinks:\n- source: source\n  target: sink\n",
+      "expected_data": {
+        "nodes": [
+          {
+            "id": "source"
+          },
+          {
+            "id": "sink"
+          }
+        ],
+        "links": [
+          {
+            "source": "source",
+            "target": "sink"
+          }
+        ]
+      }
+    }
+  ]
+}

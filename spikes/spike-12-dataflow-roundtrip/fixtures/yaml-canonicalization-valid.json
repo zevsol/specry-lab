@@ -1,0 +1,9 @@
+{
+  "source": "z: 2\r\na: 雪\r\n",
+  "equivalent_source": "a: 雪\nz: 2\n",
+  "expected": "a: 雪\nz: 2\n",
+  "expected_data": {
+    "a": "雪",
+    "z": 2
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "source": "{\r\n  \"z\": [2, 1],\r\n  \"a\": {\"snow\": \"\\u96ea\", \"empty\": null}\r\n}\r\n",
+  "equivalent_source": "{\"a\":{\"empty\":null,\"snow\":\"雪\"},\"z\":[2,1]}",
+  "expected": "{\"a\":{\"empty\":null,\"snow\":\"雪\"},\"z\":[2,1]}\n",
+  "expected_data": {
+    "a": {
+      "empty": null,
+      "snow": "雪"
+    },
+    "z": [
+      2,
+      1
+    ]
+  }
+}

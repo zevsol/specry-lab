@@ -1,0 +1,54 @@
+{
+  "cases": [
+    {
+      "name": "flat-crlf-z-a",
+      "equivalence_group": "flat-equivalent",
+      "source": "{\r\n  \"z\": 2,\r\n  \"a\": \"雪\"\r\n}\r\n",
+      "expected": {
+        "preserve_order": "{\"z\":2,\"a\":\"雪\"}\n",
+        "sorted_keys": "{\"a\":\"雪\",\"z\":2}\n"
+      }
+    },
+    {
+      "name": "flat-lf-escaped-a-z",
+      "equivalence_group": "flat-equivalent",
+      "source": "{\"a\":\"\\u96ea\",\"z\":2}\n",
+      "expected": {
+        "preserve_order": "{\"a\":\"雪\",\"z\":2}\n",
+        "sorted_keys": "{\"a\":\"雪\",\"z\":2}\n"
+      }
+    },
+    {
+      "name": "nested-array",
+      "source": "{\n  \"root\": [\n    {\"z\": 1, \"a\": 2},\n    {\"z\": 3, \"a\": 4}\n  ],\n  \"last\": true\n}\n",
+      "expected": {
+        "preserve_order": "{\"root\":[{\"z\":1,\"a\":2},{\"z\":3,\"a\":4}],\"last\":true}\n",
+        "sorted_keys": "{\"last\":true,\"root\":[{\"a\":2,\"z\":1},{\"a\":4,\"z\":3}]}\n"
+      }
+    },
+    {
+      "name": "null-value",
+      "source": "{\"empty\":null}\n",
+      "expected": {
+        "preserve_order": "{\"empty\":null}\n",
+        "sorted_keys": "{\"empty\":null}\n"
+      }
+    },
+    {
+      "name": "empty-containers",
+      "source": "{ \"items\": [], \"meta\": {}, \"empty\": null, \"text\": \"\" }",
+      "expected": {
+        "preserve_order": "{\"items\":[],\"meta\":{},\"empty\":null,\"text\":\"\"}\n",
+        "sorted_keys": "{\"empty\":null,\"items\":[],\"meta\":{},\"text\":\"\"}\n"
+      }
+    },
+    {
+      "name": "unicode-codepoints",
+      "source": "{\"z\":\"\\ud83d\\ude00\",\"a\":\"e\\u0301\"}\n",
+      "expected": {
+        "preserve_order": "{\"z\":\"😀\",\"a\":\"é\"}\n",
+        "sorted_keys": "{\"a\":\"é\",\"z\":\"😀\"}\n"
+      }
+    }
+  ]
+}

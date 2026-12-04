@@ -1,0 +1,21 @@
+{
+  "cases": [
+    {
+      "name": "null-value",
+      "source": "{\"empty\":null}\n",
+      "expected": "{\"empty\":null}\n",
+      "expected_data": {
+        "empty": null
+      }
+    },
+    {
+      "name": "unicode-codepoint-preservation",
+      "source": "{\"z\":\"\\ud83d\\ude00\",\"a\":\"e\\u0301\"}\n",
+      "expected": "{\"a\":\"é\",\"z\":\"😀\"}\n",
+      "expected_data": {
+        "a": "é",
+        "z": "😀"
+      }
+    }
+  ]
+}

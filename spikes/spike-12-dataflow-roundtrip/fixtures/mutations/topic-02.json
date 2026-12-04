@@ -1,0 +1,82 @@
+{
+  "seed": 120211,
+  "expected_data": {
+    "metadata": {
+      "title": "雪😀",
+      "decomposed": "é"
+    },
+    "nodes": [
+      {
+        "id": "source",
+        "value": 2
+      },
+      {
+        "id": "sink",
+        "value": null
+      }
+    ]
+  },
+  "expected_canonical": "{\"metadata\":{\"decomposed\":\"é\",\"title\":\"雪😀\"},\"nodes\":[{\"id\":\"source\",\"value\":2},{\"id\":\"sink\",\"value\":null}]}\n",
+  "variants": [
+    {
+      "name": "base-indent-2",
+      "format": {
+        "indent": 2,
+        "key_order": "declared",
+        "line_ending": "LF",
+        "unicode": "literal"
+      },
+      "source": "{\n  \"metadata\": {\n    \"title\": \"雪😀\",\n    \"decomposed\": \"é\"\n  },\n  \"nodes\": [\n    {\n      \"id\": \"source\",\n      \"value\": 2\n    },\n    {\n      \"id\": \"sink\",\n      \"value\": null\n    }\n  ]\n}\n"
+    },
+    {
+      "name": "indent-4",
+      "format": {
+        "indent": 4,
+        "key_order": "declared",
+        "line_ending": "LF",
+        "unicode": "literal"
+      },
+      "source": "{\n    \"metadata\": {\n        \"title\": \"雪😀\",\n        \"decomposed\": \"é\"\n    },\n    \"nodes\": [\n        {\n            \"id\": \"source\",\n            \"value\": 2\n        },\n        {\n            \"id\": \"sink\",\n            \"value\": null\n        }\n    ]\n}\n"
+    },
+    {
+      "name": "order-seeded",
+      "format": {
+        "indent": 2,
+        "key_order": "seeded",
+        "line_ending": "LF",
+        "unicode": "literal"
+      },
+      "source": "{\n  \"nodes\": [\n    {\n      \"id\": \"source\",\n      \"value\": 2\n    },\n    {\n      \"value\": null,\n      \"id\": \"sink\"\n    }\n  ],\n  \"metadata\": {\n    \"title\": \"雪😀\",\n    \"decomposed\": \"é\"\n  }\n}\n"
+    },
+    {
+      "name": "order-reversed",
+      "format": {
+        "indent": 2,
+        "key_order": "reversed",
+        "line_ending": "LF",
+        "unicode": "literal"
+      },
+      "source": "{\n  \"nodes\": [\n    {\n      \"value\": 2,\n      \"id\": \"source\"\n    },\n    {\n      \"value\": null,\n      \"id\": \"sink\"\n    }\n  ],\n  \"metadata\": {\n    \"decomposed\": \"é\",\n    \"title\": \"雪😀\"\n  }\n}\n"
+    },
+    {
+      "name": "crlf",
+      "format": {
+        "indent": 2,
+        "key_order": "declared",
+        "line_ending": "CRLF",
+        "unicode": "literal"
+      },
+      "source": "{\r\n  \"metadata\": {\r\n    \"title\": \"雪😀\",\r\n    \"decomposed\": \"é\"\r\n  },\r\n  \"nodes\": [\r\n    {\r\n      \"id\": \"source\",\r\n      \"value\": 2\r\n    },\r\n    {\r\n      \"id\": \"sink\",\r\n      \"value\": null\r\n    }\r\n  ]\r\n}\r\n"
+    },
+    {
+      "name": "unicode-escaped",
+      "format": {
+        "indent": 2,
+        "key_order": "declared",
+        "line_ending": "LF",
+        "unicode": "escaped"
+      },
+      "source": "{\n  \"metadata\": {\n    \"title\": \"\\u96ea\\ud83d\\ude00\",\n    \"decomposed\": \"e\\u0301\"\n  },\n  \"nodes\": [\n    {\n      \"id\": \"source\",\n      \"value\": 2\n    },\n    {\n      \"id\": \"sink\",\n      \"value\": null\n    }\n  ]\n}\n"
+    }
+  ]
+}

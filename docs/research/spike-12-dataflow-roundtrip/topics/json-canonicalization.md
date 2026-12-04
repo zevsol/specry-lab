@@ -1,0 +1,170 @@
+# JSON canonicalization：证据基线
+
+本文前半部分对应 `openspec/changes/spike-12-dataflow-roundtrip/tasks.md:26` 的任务 2.1，文末追加任务 2.7 的边界实验记录。它是可替换的 Phase-0 研究材料，不是已批准的 Specry 数据模型、生产 API 或架构决定。所有路径均相对仓库根目录；任务 2.1 建立基线时只阅读仓库材料并定义后续实验的候选契约，任务 2.7 的实际原型观察和测试命令另行标明，不把既有 JSON 序列化行为描述为完整 canonicalization。
+
+## Evidence
+
+### 仓库观察
+
+| ID | 来源路径 | 可定位观察 | 对本主题的支持边界 |
+| --- | --- | --- | --- |
+| E1 | `spikes/dataflow-sandbox/json_graph.py:99-136,169-174`；`docs/research/dataflow-paradigms.md:32-42,86-98` | 既有 toy 原型用含 `version`、`nodes`、`relations` 的内存对象表示 JSON 图谱；`JsonGraph.serialize()` 调用 `json.dumps(..., sort_keys=True, ensure_ascii=False)`，固定对象键顺序并保留可读非 ASCII 字符。 | 支持“排序键可用于确定性序列化”这一窄观察；输入是内存对象而非 JSON 源文本，没有定义空白、末尾换行、重复 key、数字等价或解析后幂等契约，也没有声称符合某个外部 canonical JSON 标准。 |
+| E2 | `spikes/dataflow-sandbox/tests/test_json_graph.py:56-66,247-268` | 测试将序列化结果交给 `json.loads()` 并检查版本和图谱字段，另断言同一对象重复序列化文本相等、同一合成变更的两次独立运行结果相等。 | 提供本地确定性测试先例；这些测试没有排列输入键序、断言完整精确 canonical 文本、验证 `C(C(source))`，也没有覆盖格式变体或边界数字，因此不能据此推出通用 JSON 往返保证。 |
+| E3 | `spikes/spike-04-capability-runners/cli.py:11-33`；`spikes/spike-04-capability-runners/tests/test_cli.py:21-79` | CLI 从 stdin 读取一个 JSON 值，malformed JSON 被映射为路径 `$` 的 `invalid_json` 结构化错误；输出使用 `sort_keys=True`、`separators=(",", ":")` 并追加一个 LF，测试覆盖有效输入和语法错误。 | 提供“单文档文本输入、紧凑输出、末尾 LF、稳定语法错误类别”的局部先例；它是传输适配器而非通用规范化器，未定义重复 key 拒绝、完整数值域、Unicode 直接输出或数据等价规则。 |
+| E4 | `openspec/changes/spike-12-dataflow-roundtrip/specs/dataflow-format-roundtrip/spec.md:9-52`；`openspec/changes/spike-12-dataflow-roundtrip/design.md:21-24` | 当前 Spike 要求命名本地合成夹具、确定性结果、稳定可行动诊断、本地 `unittest` 验证及无外部服务副作用。 | 这是后续实验的约束，不是 JSON canonicalization 已实现或已测试的证据。 |
+
+### 候选输入/输出契约（待后续原型验证）
+
+以下定义仅用于让后续合成实验可判定，不从上述观察推导出产品契约。
+
+**输入**
+
+- 规范化操作记为 `C(source)`；`source` 是包含恰好一个 JSON 值的 Unicode 字符串，而不是文件路径、字节流或已解析对象。命名 JSON 夹具可在后续任务中包装该字符串，以保留 CRLF、空白、键顺序和 Unicode 转义等变体。
+- 首轮有效子集限定为：根值是 object；object key 是字符串；value 可递归包含 object、array、`null`、布尔、十进制整数或字符串。array 顺序属于数据语义，输入文本及解析后的字符串不得含孤立代理项。
+- 同一 object 中重复出现的 key 是候选无效输入，不得由后值静默覆盖前值。首轮不声称支持分数、指数、非有限浮点数、JSON 注释或多文档流；遇到语法无效、重复 key 或超出子集的输入时不得静默生成部分 canonical 文本。
+
+**输出**
+
+- 有效输入产生一个 canonical JSON 字符串；无效输入产生稳定、可定位的诊断（至少含诊断码和逻辑路径，语法错误能取得时含源行列），且不返回部分 canonical 文本。具体结果信封和诊断码由后续测试固定。
+- object 在各层按 key 的 Unicode 码点字典序排列，array 保持原顺序；输出使用紧凑分隔符 `,` 和 `:`，不加入展示性空白，统一以恰好一个 LF 结尾。源文本中的 CRLF 只属于可忽略排版，字符串值内部的换行仍按 JSON 规则转义。
+- 非 ASCII 字符直接保留而不强制使用 `\u` 转义，不执行 NFC/NFD；引号、反斜杠和控制字符按 JSON 语法转义。整数输出为不带前导零的十进制形式。
+- 对首轮支持的数据模型，输入与输出经同一拒绝重复 key 的加载器解析后数据相等，并保持布尔与整数的类型区别。相同数据的合法空白、object 键顺序、CRLF/LF 和 Unicode 转义变体得到相同输出，并满足 `C(C(source)) == C(source)`。
+- 首轮等价只针对上述解析后数据，不承诺保留原始 object 键顺序、空白、换行或字符串转义书写形式；这些表现层差异不得被描述为逐字无损 JSON 往返。
+
+## Unknown
+
+**U1 — 完整 JSON number 的等价与互操作目标尚未裁决。** 首轮之外的分数和指数是否必须支持，`1`、`1.0`、`1e0` 是否应收敛到同一输出，负零如何处理，以及大整数或高精度十进制值跨运行时是否必须保持精确，均无本 Spike 实验证据。E1 只序列化既有内存对象，E2 未覆盖数字边界，E3 的通用 `json.load()` 也未定义这些等价关系。后续需用固定合成数字分别记录解析类型、值、精确输出和往返差异，再由有权决策者确定契约；当前排除分数和指数只是缩小首轮实验范围，不是产品限制或架构决定。
+
+## Acceptance
+
+### A1：嵌套键顺序、CRLF、array 与 Unicode 转义的确定性正例
+
+这是供后续实现判定的**合成验收预言**，本次未运行。输入为：
+
+```python
+source = '{\r\n  "z": [2, 1],\r\n  "a": {"snow": "\\u96ea", "empty": null}\r\n}\r\n'
+```
+
+候选契约要求 `C(source)` 的精确结果为：
+
+```python
+expected = '{"a":{"empty":null,"snow":"雪"},"z":[2,1]}\n'
+```
+
+同一本地单元测试必须同时断言：
+
+1. `C(source)` 等于 `expected`，不是只比较解析后的对象；结果不含 CR，非 ASCII 字符 `雪` 直接保留，且 array 仍为 `[2,1]`，没有被排序为 `[1,2]`。
+2. 输入与输出经同一拒绝重复 key 的 JSON 加载器解析后均等于 `{"z": [2, 1], "a": {"snow": "雪", "empty": None}}`。
+3. 连续两次调用结果相等，且 `C(C(source)) == expected`，验证确定性和文本幂等性。
+4. 将输入改为 `'{"a":{"empty":null,"snow":"雪"},"z":[2,1]}'` 后仍得到 `expected`，证明 canonical 输出不依赖输入 object 键顺序、排版、换行风格或 `雪` 的转义书写形式。
+
+任一项不满足即失败；不得以“JSON 仍可解析”替代精确文本、数据相等、array 顺序和幂等性检查。
+
+## Limitations
+
+- 任务 2.1 的上述内容是文档级基线；本任务没有新增原型、夹具或测试，也没有重放既有 Spike 的测试，因此不新增测试通过声明。A1 是后续测试预言，不是已观察结果。
+- 证据来自既有小型本地 toy/CLI 原型和当前源码阅读，不覆盖真实项目分布、跨语言解析器、签名或哈希互操作、版本迁移、性能或生产级恢复。
+- A1 只覆盖嵌套 object、两个整数组成的 array、`null`、一个 Unicode 转义及 CRLF；它不能验证重复 key、浮点数、大整数、非法 Unicode、损坏编码、深层嵌套或语法错误诊断。
+- 候选输出格式是本 Spike 的实验约定，不声称与 JCS 或任何其他外部 canonicalization 方案兼容；本任务未进行外部标准或跨实现验证。
+
+## Unverified assumptions
+
+- 假设“递归 object key 排序 + array 保序 + 紧凑分隔符 + 单一末尾 LF + Unicode 原码点保留”足以减少非语义文本差异，并足以作为后续往返比较的起点；该假设尚无本 Spike 的对照实验支持，可能需要替换。
+- 假设先排除分数和指数、拒绝重复 key，并限定解析后数据等价，能让首轮损失可判定；这是否满足真实 authoring、数值交换和前向兼容需要仍未验证。
+- 后续仍需独立决定这些候选行为是否进入长期契约；本文不批准 Specry 架构、生产 API、诊断 schema 或 JSON 作为最终格式。
+
+## 任务 2.7：边界合成实验
+
+### 观察结果（合成实验）
+
+输入来自 `spikes/spike-12-dataflow-roundtrip/fixtures/json-canonicalization-boundary.json`，实现是 `spikes/spike-12-dataflow-roundtrip/src/json_canonicalization.py`，断言位于 `spikes/spike-12-dataflow-roundtrip/tests/test_json_canonicalization.py`。两个案例均为本地合成数据。
+
+| 案例 | 合成边界 | 观察到的候选处理 |
+| --- | --- | --- |
+| `null-value` | object 的 `empty` 键具有显式 JSON `null` 值。 | `canonicalize()` 保留键和值，返回精确文本 `{"empty":null}\n`；拒绝重复 key 的加载器得到 `{"empty": None}`，测试另用 `assertIsNone` 固定空值语义，并断言再次规范化结果不变。 |
+| `unicode-codepoint-preservation` | 源文本以 `e\u0301` 表示 U+0065、U+0301 两个码点，以代理对 `\ud83d\ude00` 表示非 BMP 字符 😀（U+1F600）。 | 键排序后返回 `{"a":"e\u0301","z":"😀"}\n`；测试逐码点断言分解序列及 U+1F600 未改变，明确排除把前者改为 NFC `é`，并断言输出不包含这两个字符的 ASCII `\u` 转义且结果幂等。 |
+
+现有通用 `json.loads()`、重复 key 扫描及 `json.dumps(ensure_ascii=False, sort_keys=True, separators=(",", ":"))` 流程已经产生上述结果，因此本任务只增加命名夹具和显式测试，没有添加边界专用实现分支或改变其他输入行为。
+
+2026-12-03 在本地运行 `python -m json.tool spikes/spike-12-dataflow-roundtrip/fixtures/json-canonicalization-boundary.json >/dev/null`，退出码为 0；运行 `python -m unittest discover -s spikes/spike-12-dataflow-roundtrip/tests -v`，实际执行 **41 项测试**，结果为 **`OK`**。这些只是当前合成输入上的原型观察，不是产品采纳结论；执行过程未调用外部模型、付费 API 或公网服务。
+
+### 限制
+
+- 本实验没有定义或测试长度、深度、整数或节点数量上限；“边界”仅指显式 `null` 和所列 Unicode 码点组合，不能据此声明任何上限行为。
+- `null-value` 不覆盖空输入、空 object、空 array、空字符串或缺失字段；Unicode 案例不覆盖孤立代理项、非法 UTF-8、双向控制字符、其他规范化形式或转义等价 object key。
+- 精确输出断言只证明当前本地 Python 环境下该实现的确定性，不证明不同 JSON 解析器、运行时或版本会产生相同文本，也不代表真实项目分布。
+- 外层 fixture 的 `json.tool` 命令只验证 JSON 包装语法；内嵌源文本的精确输出、解析后数据、码点和幂等性由单元测试验证。
+
+### 未验证假设
+
+- 假设保留显式 `null` 而不是省略对应 key 是后续比较所需的候选行为；是否满足真实 authoring 和数据流交换需求尚未验证。
+- 假设 canonicalization 应保留 Unicode 码点而不执行 NFC/NFD，并优先直接输出非 ASCII 字符；这一数据等价与文本表示选择尚未经过跨实现或真实用户需求验证。
+- 后续仍需独立决策这些候选行为是否进入长期契约；本实验不批准 Specry 架构、生产 API、诊断 schema、外部 canonical JSON 标准兼容性或 JSON 作为最终格式。
+
+## 任务 2.11：固定种子格式变体
+
+### 观察结果（合成实验）
+
+生成器 `spikes/spike-12-dataflow-roundtrip/src/generate_topic_02_mutations.py` 以固定种子 `120211` 和一份本地合成嵌套 object/array 文档生成 `spikes/spike-12-dataflow-roundtrip/fixtures/mutations/topic-02.json`。夹具包含 6 个命名 `source`：2/4 空格缩进、SHA-256 种子键序、反向键序、CRLF 和 Unicode 转义变体；基准变体使用 LF 与字面 Unicode。字段定义和逐变体格式的表见 `spikes/spike-12-dataflow-roundtrip/README.md` 的“JSON canonicalization 固定种子格式变体”小节。
+
+`spikes/spike-12-dataflow-roundtrip/tests/test_topic_02_mutations.py` 的 5 项测试观察到：
+
+- 两次调用 `render_fixture()` 得到相同字符串，且其 UTF-8 字节与检入夹具完全相同；种子字段等于 `120211`。
+- 所有变体经同一个拒绝重复 key 的加载器解析后均等于 `expected_data`，`nodes` array 始终按 `source`、`sink` 排列；当前 `canonicalize()` 将它们归一到夹具中的同一精确 `expected_canonical`。
+- `order-seeded` 与 `order-reversed` 均把根 object 的 `nodes` 放在 `metadata` 前，但嵌套 object 的键序不同；种子排序键由 `seed`、object 路径和 key 计算，不依赖 Python 进程哈希随机化。该观察只涉及 object，不表示 array 被重排。
+- `crlf` 的每个排版换行均为 CRLF，将 CRLF 替换为 LF 后与 `base-indent-2` 完全相等。外层夹具以 JSON 字符串转义保存这些字符，因此这里检查的是解析外层夹具后的 `source`，不是外层文件的原始换行字节。
+- `unicode-escaped` 是纯 ASCII 文本，以 `\u96ea`、代理对 `\ud83d\ude00` 和 `e\u0301` 表示相应字符；解析后分别保持 U+96EA、U+1F600 以及 U+0065/U+0301，与字面量变体数据相等，没有执行 NFC 归一化。
+
+2026-12-03 从仓库根目录实际执行：
+
+```bash
+python spikes/spike-12-dataflow-roundtrip/src/generate_topic_02_mutations.py
+python spikes/spike-12-dataflow-roundtrip/src/generate_topic_02_mutations.py
+python -m json.tool spikes/spike-12-dataflow-roundtrip/fixtures/mutations/topic-02.json >/dev/null
+python -m unittest discover -s spikes/spike-12-dataflow-roundtrip/tests -p test_topic_02_mutations.py -v
+python -m unittest discover -s spikes/spike-12-dataflow-roundtrip/tests -v
+```
+
+两次独立生成均报告 SHA-256 `0774470fcdf41261f259e73d1c0dbcd1b5c53dc9473ed4a2c778a3775ee5e262`，另以生成前后的 `sha256sum` 结果做相等检查，退出码为 0。JSON 语法检查退出码为 0；专项 discovery 实际运行 **5 项测试**，结果为 **`OK`**；完整 discovery 实际运行 **57 项测试**，结果为 **`OK`**。所有输入和代码均在本地，未调用外部模型、付费 API 或公网服务。
+
+### 限制
+
+- 样本只有一个固定的小型嵌套文档、两个 array 项和有限标量值；没有覆盖分数、指数、大整数、非有限数、深层嵌套、重复 key、非法 Unicode、损坏 UTF-8 或真实项目分布。
+- 数据等价由同一个 Python JSON 加载器判定，canonical 收敛由当前本地原型判定；没有验证跨解析器、跨运行时或跨 Python 版本的文本一致性。记录的哈希用于重放当前检入夹具，不是跨环境稳定性承诺。
+- 种子键序只证明该固定输入上的确定性 object 重排；测试没有穷举所有路径、键名或种子，也没有证明哈希排序具有均匀分布等性质。
+- 变体保留的是本实验检查的解析后数据和 array 顺序，不保留原始 object 键序、缩进、CRLF/LF 或字符串转义书写形式；该生成器不是逐字无损往返实现。
+- `json.tool` 只验证外层夹具语法，不能替代内嵌 `source` 的数据等价、精确 canonical 文本、码点与换行断言。
+
+### 未验证假设
+
+- 假设 object 键序属于可在本组实验中忽略的展示差异，而 array 顺序属于数据语义；真实 authoring 是否赋予 object 键序额外意义尚未裁决。
+- 假设当前固定种子与路径参与排序的方式足以支持后续损失实验；其跨实现必要性、长期可维护性和是否需要成为稳定契约均未验证。
+- 假设解析后数据等价与 canonical 文本收敛是这组格式变体的合适首轮判定标准；是否满足真实项目和跨工具交换需求仍需独立决策。
+- 本任务只是可替换的 Phase-0 合成实验，不批准 Specry 数据模型、生产 API、诊断 schema、外部 canonical JSON 标准兼容性或 JSON 作为最终格式。
+
+## 任务 2.12：注释、未知字段与多行字符串组合 round-trip
+
+本节只记录当前 `canonicalize()` 在本地合成 JSON 文档上的往返观察。夹具是 `spikes/spike-12-dataflow-roundtrip/fixtures/json-canonicalization-roundtrip.json`，测试是 `spikes/spike-12-dataflow-roundtrip/tests/test_json_canonicalization_roundtrip.py`，实现沿用 `spikes/spike-12-dataflow-roundtrip/src/json_canonicalization.py`，没有新增生产 API。
+
+### 观察结果（合成实验）
+
+- 有效输入组合了 4 空格缩进、CRLF、非 canonical 的根及嵌套 object 键序、Unicode 转义、相对任务 2.11 基线文档未知的 `metadata.future_extension`、两个含换行的字符串值，以及内容形似 `//` 和 `/* */` 注释的字符串。所有内容均为合成数据。
+- `C(source)` 逐字等于夹具的 `expected_canonical`，且 `C(C(source)) == C(source)`。输入、第一次 canonical 输出和第二次 canonical 输出经同一 `json.loads()` 后都等于 `expected_data`；`nodes` array 顺序保持为 `source`、`sink`。
+- 未知字段在两次输出中都精确保持为 `{"enabled": True, "limits": [1, 2]}`。两个多行值分别保持为 `"first line\nsecond line"` 和 `"alpha\nbeta"`；注释状字符串精确保持为 `"// retained text\n/* retained text */"`。字面量 `雪😀`、分解序列 `e\u0301` 的解析后码点也保持。
+- 表现层不是逐字无损：CRLF 和展示性空白消失，object 键被排序，`雪`、😀 与 `e\u0301` 的 ASCII 转义书写改为直接 Unicode，`alpha\u000abeta` 的换行转义由 `\u000a` 改为 `\n`。精确 canonical 全文及这些定向断言共同固定保留项和丢失项；换行的字符串值保留不等于原转义书写保留。
+- 将 `// document comment` 或 `/* document comment */` 作为实际注释前缀加入同一完整输入时，当前 JSON 解析路径均在 `1:1` 整体拒绝，精确诊断为 `$` 路径的 `invalid-json` / `invalid JSON syntax`，而不是删除注释后返回数据。字符串值中的注释状文本则属于数据并保留，两种行为没有混同。
+- 独立反例 `{"text":"first line` + 字面 LF + `second line"}` 在 `1:20` 以相同的 `invalid-json` 分类拒绝。JSON 多行字符串正例使用 `\n` 或 `\u000a` 转义；本实验没有把字符串内部的未转义换行当作可接受格式。
+- 2026-12-03 从仓库根目录实际运行专项 discovery，执行 **5 项测试**，结果为 **`OK`**；`python -m json.tool spikes/spike-12-dataflow-roundtrip/fixtures/json-canonicalization-roundtrip.json >/dev/null` 退出码为 0。随后运行 `python -m unittest discover -s spikes/spike-12-dataflow-roundtrip/tests -v`，实际执行 **62 项测试**，结果为 **`Ran 62 tests in 0.073s`、`OK`**。耗时只是本次记录，不是验收门槛；实验未调用外部模型、付费 API 或公网服务。
+
+### 限制
+
+- 证据仅覆盖一个小型合成 object/array 文档、两种位于文档开头的注释写法、一个未知嵌套 object、两个转义换行值和一个字面换行反例；不代表真实项目分布，也不覆盖所有注释位置、控制字符或多行内容。
+- “未知字段”只表示它不在任务 2.11 的 `BASE_DOCUMENT` 中。当前通用 JSON 解析—发射路径没有 schema 白名单，因此该观察不证明任何特定 Specry schema 的前向兼容、校验、迁移或未知字段语义。
+- 注释反例是语法拒绝，不是成功往返后的注释丢失；本任务没有实现 JSONC/JSON5 注释剥离，也没有验证注释与节点的关联或保留策略。字面换行反例同样不能被描述为已恢复的合法多行字符串。
+- 数据等价使用当前本地 Python 标准库加载器，精确文本和诊断位置没有在其他解析器、运行时或版本中验证；本任务也没有测试损坏编码、重复 key、跨格式转换或恢复。
+
+### 未验证假设
+
+- 假设解析后数据等价、未知字段原样通过和表现层损失的显式断言足以作为本轮 JSON round-trip 的观察标准；它是否满足真实 authoring 与前向兼容需求尚未验证。
+- 假设把非标准注释和字符串内字面换行拒绝，与合法字符串数据的保留分开记录，有助于后续损失分类；是否需要支持带注释 JSON 或其他多行 authoring 形式仍待独立决策。
+- 本实验不批准 Specry 架构、生产 API、schema 演进策略、外部 canonical JSON 标准兼容性或 JSON 作为最终格式。

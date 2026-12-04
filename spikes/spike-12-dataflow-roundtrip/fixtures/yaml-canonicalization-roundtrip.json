@@ -1,0 +1,35 @@
+{
+  "name": "comments-unknown-fields-multiline-crlf",
+  "source": "# document comment\r\nnodes:\r\n- value: 2 # inline comment\r\n  id: source\r\n- id: sink\r\n  value: null\r\nmetadata:\r\n  title: \"雪😀\"\r\n  decomposed: \"e\\u0301\"\r\n  literal: |2-\r\n    first line\r\n    second line\r\n  folded: >-\r\n    alpha\r\n    beta\r\n  future_extension:\r\n    enabled: true\r\n    limits:\r\n    - 1\r\n    - 2\r\n# trailing comment\r\n",
+  "expected_data": {
+    "metadata": {
+      "title": "雪😀",
+      "decomposed": "é",
+      "literal": "first line\nsecond line",
+      "folded": "alpha beta",
+      "future_extension": {
+        "enabled": true,
+        "limits": [
+          1,
+          2
+        ]
+      }
+    },
+    "nodes": [
+      {
+        "id": "source",
+        "value": 2
+      },
+      {
+        "id": "sink",
+        "value": null
+      }
+    ]
+  },
+  "expected_canonical": "metadata:\n  decomposed: é\n  folded: alpha beta\n  future_extension:\n    enabled: true\n    limits:\n    - 1\n    - 2\n  literal: 'first line\n\n    second line'\n  title: 雪😀\nnodes:\n- id: source\n  value: 2\n- id: sink\n  value: null\n",
+  "comments": [
+    "document comment",
+    "inline comment",
+    "trailing comment"
+  ]
+}
