@@ -23,7 +23,7 @@
 - [x] 1.18 在 docs/research/spike-13-unit-identity-migration/findings/topic-01-closure.md 汇总身份稳定性证据与迁移限制；验收：fixture 可定位且全套测试通过。
 ## 2. 相同 display name 的区分
 
-- [ ] 2.1 在 docs/research/spike-13-unit-identity-migration/topics/相同-display-name-的区分.md 建立“相同 display name 的区分”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
+- [x] 2.1 在 docs/research/spike-13-unit-identity-migration/topics/相同-display-name-的区分.md 建立“相同 display name 的区分”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
 - [ ] 2.2 为“相同 display name 的区分”新增本地有效合成夹具 spikes/spike-13-unit-identity-migration/fixtures/相同-display-name-的区分-valid.json，并在 spikes/spike-13-unit-identity-migration/README.md 说明字段和关系；验收：python -m json.tool spikes/spike-13-unit-identity-migration/fixtures/相同-display-name-的区分-valid.json 可解析。
 - [ ] 2.3 在 spikes/spike-13-unit-identity-migration/tests/test_相同_display_name_的区分.py 写预期行为测试，并在 spikes/spike-13-unit-identity-migration/src/相同_display_name_的区分.py 放置显式未实现 stub；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：失败点是预期行为断言而不是导入或语法错误。
 - [ ] 2.4 实现 spikes/spike-13-unit-identity-migration/src/相同_display_name_的区分.py 中处理“相同 display name 的区分”的确定性逻辑；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：前一项有效案例测试通过且结果与契约一致。
