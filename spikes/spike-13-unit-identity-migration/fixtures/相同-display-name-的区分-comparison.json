@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "fixture_id": "相同-display-name-的区分-comparison",
+  "description": "同一组固定合成 unit 集、查询和 scope 提示，用于比较忽略 scope 与按 scope 精确过滤后唯一选择两种候选处理策略。",
+  "id_length": 12,
+  "unit_sets": {
+    "different-scopes": [
+      {
+        "id": "first",
+        "scenario": "test",
+        "candidate_type": "custom-type",
+        "display_name": "Search",
+        "scope": "inbox",
+        "aliases": [],
+        "related_ids": []
+      },
+      {
+        "id": "second",
+        "scenario": "test",
+        "candidate_type": "custom-type",
+        "display_name": "Search",
+        "scope": "team/catalog",
+        "aliases": [],
+        "related_ids": []
+      }
+    ],
+    "shared-scope": [
+      {
+        "id": "first",
+        "scenario": "test",
+        "candidate_type": "custom-type",
+        "display_name": "Search",
+        "scope": "inbox",
+        "aliases": [],
+        "related_ids": []
+      },
+      {
+        "id": "second",
+        "scenario": "test",
+        "candidate_type": "custom-type",
+        "display_name": "Search",
+        "scope": "inbox",
+        "aliases": [],
+        "related_ids": []
+      }
+    ],
+    "unicode": [
+      {
+        "id": "first",
+        "scenario": "test",
+        "candidate_type": "custom-type",
+        "display_name": "Ｓtraße",
+        "scope": "inbox",
+        "aliases": [],
+        "related_ids": []
+      },
+      {
+        "id": "second",
+        "scenario": "test",
+        "candidate_type": "custom-type",
+        "display_name": "Ｓtraße",
+        "scope": "team/catalog",
+        "aliases": [],
+        "related_ids": []
+      }
+    ]
+  },
+  "cases": [
+    {
+      "case_id": "same-name-scope-selects-second",
+      "unit_set": "different-scopes",
+      "query": "Search",
+      "scope": "team/catalog"
+    },
+    {
+      "case_id": "same-name-without-scope",
+      "unit_set": "different-scopes",
+      "query": "Search",
+      "scope": null
+    },
+    {
+      "case_id": "shared-scope-remains-ambiguous",
+      "unit_set": "shared-scope",
+      "query": "Search",
+      "scope": "inbox"
+    },
+    {
+      "case_id": "unknown-scope-has-no-scoped-match",
+      "unit_set": "different-scopes",
+      "query": "Search",
+      "scope": "missing-scope"
+    },
+    {
+      "case_id": "unicode-normalized-query-scope-selects-first",
+      "unit_set": "unicode",
+      "query": "STRASSE",
+      "scope": "inbox"
+    },
+    {
+      "case_id": "missing-name",
+      "unit_set": "different-scopes",
+      "query": "missing",
+      "scope": null
+    }
+  ]
+}
