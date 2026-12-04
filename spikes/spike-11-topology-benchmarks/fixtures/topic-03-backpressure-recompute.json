@@ -1,0 +1,115 @@
+{
+  "fixture": "topic-03-backpressure-recompute",
+  "graph": {
+    "nodes": [
+      {"name": "root", "value": 3},
+      {
+        "name": "child",
+        "subflow": {
+          "entry": "entry",
+          "output": "join",
+          "nodes": [
+            {"name": "entry"},
+            {"name": "left", "operation": "sum"},
+            {"name": "right", "operation": "sum"},
+            {"name": "join", "operation": "sum"}
+          ],
+          "edges": [
+            {"source": "entry", "target": "left"},
+            {"source": "entry", "target": "right"},
+            {"source": "left", "target": "join"},
+            {"source": "right", "target": "join"}
+          ]
+        }
+      },
+      {"name": "after", "operation": "sum"}
+    ],
+    "edges": [
+      {"source": "root", "target": "child"},
+      {"source": "child", "target": "after"}
+    ]
+  },
+  "pending_capacity": 2,
+  "recompute_target": "after",
+  "recompute_count": 2,
+  "expected": {
+    "submission_counts": {
+      "root": 1,
+      "child": 1,
+      "after": 3
+    },
+    "submission_sequence": [
+      "root",
+      "child",
+      "after",
+      "after",
+      "after"
+    ],
+    "output_sequence": [
+      "root",
+      "child",
+      "after",
+      "after",
+      "after"
+    ],
+    "flushes": [
+      {"reason": "dependency", "nodes": ["root"]},
+      {"reason": "dependency", "nodes": ["child"]},
+      {"reason": "wave_end", "nodes": ["after"]},
+      {"reason": "wave_end", "nodes": ["after"]},
+      {"reason": "wave_end", "nodes": ["after"]}
+    ],
+    "reused_dependencies": [
+      {
+        "wave": 1,
+        "target": "after",
+        "values": {"child": 6}
+      },
+      {
+        "wave": 2,
+        "target": "after",
+        "values": {"child": 6}
+      }
+    ],
+    "final_values": {
+      "root": 3,
+      "child": 6,
+      "after": 6
+    },
+    "subflows": {
+      "child": {
+        "submission_counts": {
+          "entry": 1,
+          "left": 1,
+          "right": 1,
+          "join": 1
+        },
+        "submission_sequence": [
+          "entry",
+          "left",
+          "right",
+          "join"
+        ],
+        "output_sequence": [
+          "entry",
+          "left",
+          "right",
+          "join"
+        ],
+        "flushes": [
+          {"reason": "dependency", "nodes": ["entry"]},
+          {"reason": "capacity", "nodes": ["left", "right"]},
+          {"reason": "wave_end", "nodes": ["join"]}
+        ],
+        "reused_dependencies": [],
+        "final_values": {
+          "entry": 3,
+          "left": 3,
+          "right": 3,
+          "join": 6
+        },
+        "subflows": {}
+      }
+    }
+  }
+}
