@@ -4,12 +4,12 @@ on:
   workflow_dispatch:
     inputs:
       max_tasks:
-        description: "Maximum tasks in this run; 0 drains this worker queue"
+        description: "Maximum tasks in this run; 0 drains the queue. Default 1 for controlled batches."
         required: false
         type: number
-        default: 0
+        default: 1
       start_pool_slot:
-        description: "First credential slot in this worker's pool (1-8)"
+        description: "Use slot 1 for this worker's assigned QQ seat."
         required: false
         type: number
         default: 1
@@ -48,11 +48,4 @@ jobs:
           max-tasks: ${{ inputs.max_tasks }}
           start-pool-slot: ${{ inputs.start_pool_slot }}
           gh-token: ${{ secrets.GITHUB_TOKEN }}
-          qoder-token-1: ${{ secrets.QODER_TOKEN_36 }}
-          qoder-token-2: ${{ secrets.QODER_TOKEN_37 }}
-          qoder-token-3: ${{ secrets.QODER_TOKEN_38 }}
-          qoder-token-4: ${{ secrets.QODER_TOKEN_39 }}
-          qoder-token-5: ${{ secrets.QODER_TOKEN_40 }}
-          qoder-token-6: ${{ secrets.Q29 }}
-          qoder-token-7: ${{ secrets.Q30 }}
-          qoder-token-8: ${{ secrets.Q31 }}
+          qoder-token-1: ${{ secrets.QQ3 }}
