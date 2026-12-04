@@ -232,3 +232,32 @@ python -m json.tool spikes/spike-13-unit-identity-migration/fixtures/相同-disp
 
 - 真实系统是否会持续提供不同的稳定原始 ID，以及名称查询是否应保留全部候选，尚未由本任务验证。
 - 调用方应如何利用 `scope`、其他上下文或诊断选择目标仍未决；本夹具不预选产品方案，也不表示 Specry 已采用该身份模型。
+
+## 相同 display name 的区分：无效夹具
+
+夹具位于 `fixtures/相同-display-name-的区分-invalid.json`，所有值均为本地合成数据。相对有效例，仅将 `units[1].id` 从 `second` 改为 `first`，其余输入字段保持不变。
+
+**无效字段是 `units[1].id`。** 本主题的最小区分不变量要求两个同名 unit 具有不同的原始 ID 和派生标识；当前两项原始 ID 均为 `first`，在 `id_length=12` 下派生标识均为 `a7937b64b8ca`，因此预期以重复派生标识为由拒绝输入。`expected_rejection.field` 记录该字段位置，`expected_rejection.reason` 记录上述原因；本任务不定义新的稳定诊断码。
+
+### 本地语法验收
+
+在仓库根目录运行：
+
+```bash
+python -m json.tool spikes/spike-13-unit-identity-migration/fixtures/相同-display-name-的区分-invalid.json
+```
+
+### 观察结果
+
+- 既有 `OpaqueAliasIndex` 要求派生标识互不重复；本例通过重复原始 ID 构造出重复派生标识，对应既有索引的拒绝条件。
+- 本任务只新增无效输入及预期拒绝元数据，没有新增字段校验、稳定诊断码或行为测试。
+
+### 限制
+
+- 上述 `json.tool` 命令只验证 JSON 可解析，不执行派生标识或索引逻辑，也不证明拒绝行为。
+- 本例仅覆盖重复原始 ID 导致的重复派生标识，不覆盖空 ID、错误字段类型、缺失字段或其他派生标识碰撞。
+
+### 未验证假设
+
+- 将重复原始 ID 作为本合成例的无效输入只是实验前置条件，不表示真实系统应如何合并、去重或迁移重复 ID。
+- 预期拒绝位置和未来诊断形式尚未形成 Specry 全局契约，也不表示该可替换 Spike 已获架构批准。

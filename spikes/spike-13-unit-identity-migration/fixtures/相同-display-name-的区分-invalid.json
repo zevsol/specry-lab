@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "fixture_id": "相同-display-name-的区分-invalid",
+  "description": "两个 display_name 相同的 unit 使用重复原始 ID，导致派生标识重复，违反本主题的最小区分前置条件。",
+  "id_length": 12,
+  "units": [
+    {
+      "id": "first",
+      "scenario": "test",
+      "candidate_type": "custom-type",
+      "display_name": "Search",
+      "scope": "inbox",
+      "aliases": [],
+      "related_ids": []
+    },
+    {
+      "id": "first",
+      "scenario": "test",
+      "candidate_type": "custom-type",
+      "display_name": "Search",
+      "scope": "team/catalog",
+      "aliases": [],
+      "related_ids": []
+    }
+  ],
+  "expected_rejection": {
+    "field": "units[1].id",
+    "reason": "本合成例要求两个同名 unit 的原始 ID 和派生标识均不同；units[0].id 与 units[1].id 当前均为 \"first\"，派生标识也均为 \"a7937b64b8ca\"，应因重复派生标识拒绝该输入。"
+  }
+}
