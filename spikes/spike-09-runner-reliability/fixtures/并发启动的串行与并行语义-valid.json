@@ -1,0 +1,77 @@
+{
+  "fixture_id": "concurrent-start-serial-parallel-valid-001",
+  "cases": [
+    {
+      "case_id": "serial",
+      "input": {
+        "batch_id": "SYNTH-START-001",
+        "mode": "serial",
+        "requests": [
+          {
+            "run_id": "A",
+            "duration_ticks": 2
+          },
+          {
+            "run_id": "B",
+            "duration_ticks": 1
+          }
+        ]
+      },
+      "expected": {
+        "batch_id": "SYNTH-START-001",
+        "mode": "serial",
+        "runs": [
+          {
+            "run_id": "A",
+            "started_at": 0,
+            "finished_at": 2,
+            "outcome": "succeeded"
+          },
+          {
+            "run_id": "B",
+            "started_at": 2,
+            "finished_at": 3,
+            "outcome": "succeeded"
+          }
+        ],
+        "max_in_flight": 1
+      }
+    },
+    {
+      "case_id": "parallel",
+      "input": {
+        "batch_id": "SYNTH-START-001",
+        "mode": "parallel",
+        "requests": [
+          {
+            "run_id": "A",
+            "duration_ticks": 2
+          },
+          {
+            "run_id": "B",
+            "duration_ticks": 1
+          }
+        ]
+      },
+      "expected": {
+        "batch_id": "SYNTH-START-001",
+        "mode": "parallel",
+        "runs": [
+          {
+            "run_id": "A",
+            "started_at": 0,
+            "finished_at": 2,
+            "outcome": "succeeded"
+          },
+          {
+            "run_id": "B",
+            "started_at": 0,
+            "finished_at": 1,
+            "outcome": "succeeded"
+          }
+        ],
+        "max_in_flight": 2
+      }
+    }
+  ]
+}

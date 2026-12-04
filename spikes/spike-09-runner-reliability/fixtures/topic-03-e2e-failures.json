@@ -1,0 +1,98 @@
+{
+  "fixture_id": "SYNTH-TOPIC-03-E2E-FAILURES-V1",
+  "cases": [
+    {
+      "case_id": "cooperative-cancel",
+      "request": {
+        "request_id": "SYNTH-T03-E2E-REQUEST-COOPERATIVE",
+        "run_id": "SYNTH-T03-E2E-RUN-COOPERATIVE",
+        "idempotency_key": "synth-t03-e2e-cooperative",
+        "attempt": 1,
+        "planned_outcome": "succeeded",
+        "deadline": 8
+      },
+      "mode": "cooperative",
+      "grace_period_seconds": 2.0,
+      "wait_before_cancel": false,
+      "expected": {
+        "runner_state": "cancelled",
+        "runner_history": ["running", "cancelled"],
+        "terminal_history": ["cancelled"],
+        "process_state": "exited",
+        "returncode": 0,
+        "cleanup": "terminated",
+        "diagnostic_codes": []
+      }
+    },
+    {
+      "case_id": "ignored-term-requires-kill",
+      "request": {
+        "request_id": "SYNTH-T03-E2E-REQUEST-IGNORED-TERM",
+        "run_id": "SYNTH-T03-E2E-RUN-IGNORED-TERM",
+        "idempotency_key": "synth-t03-e2e-ignored-term",
+        "attempt": 1,
+        "planned_outcome": "succeeded",
+        "deadline": 8
+      },
+      "mode": "ignore_term",
+      "grace_period_seconds": 0.1,
+      "wait_before_cancel": false,
+      "expected": {
+        "runner_state": "cancelled",
+        "runner_history": ["running", "cancelled"],
+        "terminal_history": ["cancelled"],
+        "process_state": "signaled",
+        "returncode": -9,
+        "cleanup": "killed",
+        "diagnostic_codes": []
+      }
+    },
+    {
+      "case_id": "nonzero-exit-before-cancel",
+      "request": {
+        "request_id": "SYNTH-T03-E2E-REQUEST-EARLY-CRASH",
+        "run_id": "SYNTH-T03-E2E-RUN-EARLY-CRASH",
+        "idempotency_key": "synth-t03-e2e-early-crash",
+        "attempt": 1,
+        "planned_outcome": "succeeded",
+        "deadline": 8
+      },
+      "mode": "crash",
+      "grace_period_seconds": 1.0,
+      "wait_before_cancel": true,
+      "expected": {
+        "runner_state": "failed",
+        "runner_history": ["running", "failed"],
+        "terminal_history": ["failed"],
+        "process_state": "exited",
+        "returncode": 23,
+        "cleanup": "reaped",
+        "diagnostic_codes": ["SYNTH_CHILD_EXIT_NONZERO"]
+      }
+    },
+    {
+      "case_id": "dispatch-executable-missing",
+      "request": {
+        "request_id": "SYNTH-T03-E2E-REQUEST-DISPATCH-FAILURE",
+        "run_id": "SYNTH-T03-E2E-RUN-DISPATCH-FAILURE",
+        "idempotency_key": "synth-t03-e2e-dispatch-failure",
+        "attempt": 1,
+        "planned_outcome": "succeeded",
+        "deadline": 8
+      },
+      "mode": null,
+      "executable": "fixtures/__synthetic_missing_executable__",
+      "grace_period_seconds": 1.0,
+      "wait_before_cancel": false,
+      "expected": {
+        "runner_state": "failed",
+        "runner_history": ["running", "failed"],
+        "terminal_history": ["failed"],
+        "process_state": "not_started",
+        "returncode": null,
+        "cleanup": "dispatch_failed",
+        "diagnostic_codes": ["SYNTH_DISPATCH_FAILED"]
+      }
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "fixture_id": "idempotency-request-key-invalid-001",
+  "input": {
+    "fixture_id": "SYNTH-IDEMPOTENCY-CONFLICT-V1",
+    "requests": [
+      {
+        "request_id": "SYNTH-IDEMPOTENCY-REQUEST-01",
+        "run_id": "SYNTH-IDEMPOTENCY-RUN-01",
+        "idempotency_key": "synth-idempotency-conflict-01",
+        "attempt": 1,
+        "planned_outcome": "succeeded"
+      },
+      {
+        "request_id": "SYNTH-IDEMPOTENCY-REQUEST-02",
+        "run_id": "SYNTH-IDEMPOTENCY-RUN-01",
+        "idempotency_key": "synth-idempotency-conflict-01",
+        "attempt": 1,
+        "planned_outcome": "succeeded"
+      }
+    ]
+  },
+  "expected_rejection": {
+    "field": "input.requests[1].request_id",
+    "invalid_value": "SYNTH-IDEMPOTENCY-REQUEST-02",
+    "reason": "第二项复用第一项的 idempotency_key，但 request_id 不同；按本 Spike 的同键冲突候选约定，处理器必须拒绝该输入，且不得将其作为完全相等请求重放或覆盖首次响应。"
+  }
+}

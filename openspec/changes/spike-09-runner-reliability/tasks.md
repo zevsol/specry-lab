@@ -2,75 +2,75 @@
 
 ## 1. runner 状态转换表
 
-- [ ] 1.1 在 docs/research/spike-09-runner-reliability/topics/runner-状态转换表.md 建立“runner 状态转换表”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
-- [ ] 1.2 为“runner 状态转换表”新增本地有效合成夹具 spikes/spike-09-runner-reliability/fixtures/runner-状态转换表-valid.json，并在 spikes/spike-09-runner-reliability/README.md 说明字段和关系；验收：python -m json.tool spikes/spike-09-runner-reliability/fixtures/runner-状态转换表-valid.json 可解析。
-- [ ] 1.3 在 spikes/spike-09-runner-reliability/tests/test_runner_状态转换表.py 写预期行为测试，并在 spikes/spike-09-runner-reliability/src/runner_状态转换表.py 放置显式未实现 stub；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：失败点是预期行为断言而不是导入或语法错误。
-- [ ] 1.4 实现 spikes/spike-09-runner-reliability/src/runner_状态转换表.py 中处理“runner 状态转换表”的确定性逻辑；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：前一项有效案例测试通过且结果与契约一致。
-- [ ] 1.5 新增 spikes/spike-09-runner-reliability/fixtures/runner-状态转换表-invalid.json 表示“runner 状态转换表”的一个明确无效输入，并记录预期拒绝原因；验收：python -m json.tool spikes/spike-09-runner-reliability/fixtures/runner-状态转换表-invalid.json 可解析且 README 指出无效字段。
-- [ ] 1.6 为“runner 状态转换表”定义稳定诊断码和可定位消息，并补充到 test_runner_状态转换表.py；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：测试断言精确错误码、位置和稳定排序。
-- [ ] 1.7 增加“runner 状态转换表”至少两个边界值的合成案例并实现预期处理；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：空值、上限或 Unicode 等边界由测试明确断言。
-- [ ] 1.8 在 docs/research/spike-09-runner-reliability/comparisons/runner-状态转换表.md 用同一组固定合成输入比较两种处理策略；验收：表格列出输入、观察、取舍和结论限制，且本地命令可重放。
-- [ ] 1.9 在 spikes/spike-09-runner-reliability/benchmarks/bench_runner_状态转换表.py 建立可重复规模阶梯并记录“runner 状态转换表”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
-- [ ] 1.10 在 docs/research/spike-09-runner-reliability/findings/runner-状态转换表.md 总结“runner 状态转换表”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
+- [x] 1.1 在 docs/research/spike-09-runner-reliability/topics/runner-状态转换表.md 建立“runner 状态转换表”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
+- [x] 1.2 为“runner 状态转换表”新增本地有效合成夹具 spikes/spike-09-runner-reliability/fixtures/runner-状态转换表-valid.json，并在 spikes/spike-09-runner-reliability/README.md 说明字段和关系；验收：python -m json.tool spikes/spike-09-runner-reliability/fixtures/runner-状态转换表-valid.json 可解析。
+- [x] 1.3 在 spikes/spike-09-runner-reliability/tests/test_runner_状态转换表.py 写预期行为测试，并在 spikes/spike-09-runner-reliability/src/runner_状态转换表.py 放置显式未实现 stub；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：失败点是预期行为断言而不是导入或语法错误。
+- [x] 1.4 实现 spikes/spike-09-runner-reliability/src/runner_状态转换表.py 中处理“runner 状态转换表”的确定性逻辑；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：前一项有效案例测试通过且结果与契约一致。
+- [x] 1.5 新增 spikes/spike-09-runner-reliability/fixtures/runner-状态转换表-invalid.json 表示“runner 状态转换表”的一个明确无效输入，并记录预期拒绝原因；验收：python -m json.tool spikes/spike-09-runner-reliability/fixtures/runner-状态转换表-invalid.json 可解析且 README 指出无效字段。
+- [x] 1.6 为“runner 状态转换表”定义稳定诊断码和可定位消息，并补充到 test_runner_状态转换表.py；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：测试断言精确错误码、位置和稳定排序。
+- [x] 1.7 增加“runner 状态转换表”至少两个边界值的合成案例并实现预期处理；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：空值、上限或 Unicode 等边界由测试明确断言。
+- [x] 1.8 在 docs/research/spike-09-runner-reliability/comparisons/runner-状态转换表.md 用同一组固定合成输入比较两种处理策略；验收：表格列出输入、观察、取舍和结论限制，且本地命令可重放。
+- [x] 1.9 在 spikes/spike-09-runner-reliability/benchmarks/bench_runner_状态转换表.py 建立可重复规模阶梯并记录“runner 状态转换表”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
+- [x] 1.10 在 docs/research/spike-09-runner-reliability/findings/runner-状态转换表.md 总结“runner 状态转换表”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
-- [ ] 1.11 为该主题生成固定种子的 request sequence，混合成功、取消、超时和重试；验收：spikes/spike-09-runner-reliability/fixtures/mutations/topic-01.json 可重复生成。
-- [ ] 1.12 组合该主题与 CLI/HTTP 两个 adapter，新增 parity 测试；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：同一 synthetic request 的结果和 error code 一致。
-- [ ] 1.13 加入并发请求、截止时间竞态和重复 idempotency key 的边界；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：请求上下文隔离且终态唯一。
-- [ ] 1.14 在 docs/research/spike-09-runner-reliability/comparisons/topic-01-failure-matrix.md 比较瞬时与永久失败策略；验收：每个类别有重试决定和依据。
-- [ ] 1.15 在 spikes/spike-09-runner-reliability/benchmarks/topic-01-scale.py 模拟 10、100、1000 个本地请求；验收：计数、排队和失败结果输出为机器可读数据。
-- [ ] 1.16 为该主题加入 token 脱敏、stdout 截断和异常清理的安全测试；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：合成凭据片段不出现在日志输出。
-- [ ] 1.17 新增从 dispatch 到取消/收尾的端到端故障场景；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：子进程状态和 runner 终态均可预测。
-- [ ] 1.18 在 docs/research/spike-09-runner-reliability/findings/topic-01-closure.md 汇总故障注入证据与缺口；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：复现命令可执行且完整 suite 通过。
+- [x] 1.11 为该主题生成固定种子的 request sequence，混合成功、取消、超时和重试；验收：spikes/spike-09-runner-reliability/fixtures/mutations/topic-01.json 可重复生成。
+- [x] 1.12 组合该主题与 CLI/HTTP 两个 adapter，新增 parity 测试；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：同一 synthetic request 的结果和 error code 一致。
+- [x] 1.13 加入并发请求、截止时间竞态和重复 idempotency key 的边界；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：请求上下文隔离且终态唯一。
+- [x] 1.14 在 docs/research/spike-09-runner-reliability/comparisons/topic-01-failure-matrix.md 比较瞬时与永久失败策略；验收：每个类别有重试决定和依据。
+- [x] 1.15 在 spikes/spike-09-runner-reliability/benchmarks/topic-01-scale.py 模拟 10、100、1000 个本地请求；验收：计数、排队和失败结果输出为机器可读数据。
+- [x] 1.16 为该主题加入 token 脱敏、stdout 截断和异常清理的安全测试；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：合成凭据片段不出现在日志输出。
+- [x] 1.17 新增从 dispatch 到取消/收尾的端到端故障场景；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：子进程状态和 runner 终态均可预测。
+- [x] 1.18 在 docs/research/spike-09-runner-reliability/findings/topic-01-closure.md 汇总故障注入证据与缺口；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：复现命令可执行且完整 suite 通过。
 ## 2. 并发启动的串行与并行语义
 
-- [ ] 2.1 在 docs/research/spike-09-runner-reliability/topics/并发启动的串行与并行语义.md 建立“并发启动的串行与并行语义”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
-- [ ] 2.2 为“并发启动的串行与并行语义”新增本地有效合成夹具 spikes/spike-09-runner-reliability/fixtures/并发启动的串行与并行语义-valid.json，并在 spikes/spike-09-runner-reliability/README.md 说明字段和关系；验收：python -m json.tool spikes/spike-09-runner-reliability/fixtures/并发启动的串行与并行语义-valid.json 可解析。
-- [ ] 2.3 在 spikes/spike-09-runner-reliability/tests/test_并发启动的串行与并行语义.py 写预期行为测试，并在 spikes/spike-09-runner-reliability/src/并发启动的串行与并行语义.py 放置显式未实现 stub；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：失败点是预期行为断言而不是导入或语法错误。
-- [ ] 2.4 实现 spikes/spike-09-runner-reliability/src/并发启动的串行与并行语义.py 中处理“并发启动的串行与并行语义”的确定性逻辑；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：前一项有效案例测试通过且结果与契约一致。
-- [ ] 2.5 新增 spikes/spike-09-runner-reliability/fixtures/并发启动的串行与并行语义-invalid.json 表示“并发启动的串行与并行语义”的一个明确无效输入，并记录预期拒绝原因；验收：python -m json.tool spikes/spike-09-runner-reliability/fixtures/并发启动的串行与并行语义-invalid.json 可解析且 README 指出无效字段。
-- [ ] 2.6 为“并发启动的串行与并行语义”定义稳定诊断码和可定位消息，并补充到 test_并发启动的串行与并行语义.py；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：测试断言精确错误码、位置和稳定排序。
-- [ ] 2.7 增加“并发启动的串行与并行语义”至少两个边界值的合成案例并实现预期处理；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：空值、上限或 Unicode 等边界由测试明确断言。
-- [ ] 2.8 在 docs/research/spike-09-runner-reliability/comparisons/并发启动的串行与并行语义.md 用同一组固定合成输入比较两种处理策略；验收：表格列出输入、观察、取舍和结论限制，且本地命令可重放。
-- [ ] 2.9 在 spikes/spike-09-runner-reliability/benchmarks/bench_并发启动的串行与并行语义.py 建立可重复规模阶梯并记录“并发启动的串行与并行语义”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
-- [ ] 2.10 在 docs/research/spike-09-runner-reliability/findings/并发启动的串行与并行语义.md 总结“并发启动的串行与并行语义”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
+- [x] 2.1 在 docs/research/spike-09-runner-reliability/topics/并发启动的串行与并行语义.md 建立“并发启动的串行与并行语义”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
+- [x] 2.2 为“并发启动的串行与并行语义”新增本地有效合成夹具 spikes/spike-09-runner-reliability/fixtures/并发启动的串行与并行语义-valid.json，并在 spikes/spike-09-runner-reliability/README.md 说明字段和关系；验收：python -m json.tool spikes/spike-09-runner-reliability/fixtures/并发启动的串行与并行语义-valid.json 可解析。
+- [x] 2.3 在 spikes/spike-09-runner-reliability/tests/test_并发启动的串行与并行语义.py 写预期行为测试，并在 spikes/spike-09-runner-reliability/src/并发启动的串行与并行语义.py 放置显式未实现 stub；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：失败点是预期行为断言而不是导入或语法错误。
+- [x] 2.4 实现 spikes/spike-09-runner-reliability/src/并发启动的串行与并行语义.py 中处理“并发启动的串行与并行语义”的确定性逻辑；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：前一项有效案例测试通过且结果与契约一致。
+- [x] 2.5 新增 spikes/spike-09-runner-reliability/fixtures/并发启动的串行与并行语义-invalid.json 表示“并发启动的串行与并行语义”的一个明确无效输入，并记录预期拒绝原因；验收：python -m json.tool spikes/spike-09-runner-reliability/fixtures/并发启动的串行与并行语义-invalid.json 可解析且 README 指出无效字段。
+- [x] 2.6 为“并发启动的串行与并行语义”定义稳定诊断码和可定位消息，并补充到 test_并发启动的串行与并行语义.py；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：测试断言精确错误码、位置和稳定排序。
+- [x] 2.7 增加“并发启动的串行与并行语义”至少两个边界值的合成案例并实现预期处理；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：空值、上限或 Unicode 等边界由测试明确断言。
+- [x] 2.8 在 docs/research/spike-09-runner-reliability/comparisons/并发启动的串行与并行语义.md 用同一组固定合成输入比较两种处理策略；验收：表格列出输入、观察、取舍和结论限制，且本地命令可重放。
+- [x] 2.9 在 spikes/spike-09-runner-reliability/benchmarks/bench_并发启动的串行与并行语义.py 建立可重复规模阶梯并记录“并发启动的串行与并行语义”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
+- [x] 2.10 在 docs/research/spike-09-runner-reliability/findings/并发启动的串行与并行语义.md 总结“并发启动的串行与并行语义”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
-- [ ] 2.11 为该主题生成固定种子的 request sequence，混合成功、取消、超时和重试；验收：spikes/spike-09-runner-reliability/fixtures/mutations/topic-02.json 可重复生成。
-- [ ] 2.12 组合该主题与 CLI/HTTP 两个 adapter，新增 parity 测试；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：同一 synthetic request 的结果和 error code 一致。
-- [ ] 2.13 加入并发请求、截止时间竞态和重复 idempotency key 的边界；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：请求上下文隔离且终态唯一。
-- [ ] 2.14 在 docs/research/spike-09-runner-reliability/comparisons/topic-02-failure-matrix.md 比较瞬时与永久失败策略；验收：每个类别有重试决定和依据。
-- [ ] 2.15 在 spikes/spike-09-runner-reliability/benchmarks/topic-02-scale.py 模拟 10、100、1000 个本地请求；验收：计数、排队和失败结果输出为机器可读数据。
-- [ ] 2.16 为该主题加入 token 脱敏、stdout 截断和异常清理的安全测试；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：合成凭据片段不出现在日志输出。
-- [ ] 2.17 新增从 dispatch 到取消/收尾的端到端故障场景；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：子进程状态和 runner 终态均可预测。
-- [ ] 2.18 在 docs/research/spike-09-runner-reliability/findings/topic-02-closure.md 汇总故障注入证据与缺口；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：复现命令可执行且完整 suite 通过。
+- [x] 2.11 为该主题生成固定种子的 request sequence，混合成功、取消、超时和重试；验收：spikes/spike-09-runner-reliability/fixtures/mutations/topic-02.json 可重复生成。
+- [x] 2.12 组合该主题与 CLI/HTTP 两个 adapter，新增 parity 测试；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：同一 synthetic request 的结果和 error code 一致。
+- [x] 2.13 加入并发请求、截止时间竞态和重复 idempotency key 的边界；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：请求上下文隔离且终态唯一。
+- [x] 2.14 在 docs/research/spike-09-runner-reliability/comparisons/topic-02-failure-matrix.md 比较瞬时与永久失败策略；验收：每个类别有重试决定和依据。
+- [x] 2.15 在 spikes/spike-09-runner-reliability/benchmarks/topic-02-scale.py 模拟 10、100、1000 个本地请求；验收：计数、排队和失败结果输出为机器可读数据。
+- [x] 2.16 为该主题加入 token 脱敏、stdout 截断和异常清理的安全测试；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：合成凭据片段不出现在日志输出。
+- [x] 2.17 新增从 dispatch 到取消/收尾的端到端故障场景；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：子进程状态和 runner 终态均可预测。
+- [x] 2.18 在 docs/research/spike-09-runner-reliability/findings/topic-02-closure.md 汇总故障注入证据与缺口；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：复现命令可执行且完整 suite 通过。
 ## 3. 幂等请求键
 
-- [ ] 3.1 在 docs/research/spike-09-runner-reliability/topics/幂等请求键.md 建立“幂等请求键”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
-- [ ] 3.2 为“幂等请求键”新增本地有效合成夹具 spikes/spike-09-runner-reliability/fixtures/幂等请求键-valid.json，并在 spikes/spike-09-runner-reliability/README.md 说明字段和关系；验收：python -m json.tool spikes/spike-09-runner-reliability/fixtures/幂等请求键-valid.json 可解析。
-- [ ] 3.3 在 spikes/spike-09-runner-reliability/tests/test_幂等请求键.py 写预期行为测试，并在 spikes/spike-09-runner-reliability/src/幂等请求键.py 放置显式未实现 stub；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：失败点是预期行为断言而不是导入或语法错误。
-- [ ] 3.4 实现 spikes/spike-09-runner-reliability/src/幂等请求键.py 中处理“幂等请求键”的确定性逻辑；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：前一项有效案例测试通过且结果与契约一致。
-- [ ] 3.5 新增 spikes/spike-09-runner-reliability/fixtures/幂等请求键-invalid.json 表示“幂等请求键”的一个明确无效输入，并记录预期拒绝原因；验收：python -m json.tool spikes/spike-09-runner-reliability/fixtures/幂等请求键-invalid.json 可解析且 README 指出无效字段。
-- [ ] 3.6 为“幂等请求键”定义稳定诊断码和可定位消息，并补充到 test_幂等请求键.py；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：测试断言精确错误码、位置和稳定排序。
-- [ ] 3.7 增加“幂等请求键”至少两个边界值的合成案例并实现预期处理；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：空值、上限或 Unicode 等边界由测试明确断言。
-- [ ] 3.8 在 docs/research/spike-09-runner-reliability/comparisons/幂等请求键.md 用同一组固定合成输入比较两种处理策略；验收：表格列出输入、观察、取舍和结论限制，且本地命令可重放。
-- [ ] 3.9 在 spikes/spike-09-runner-reliability/benchmarks/bench_幂等请求键.py 建立可重复规模阶梯并记录“幂等请求键”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
-- [ ] 3.10 在 docs/research/spike-09-runner-reliability/findings/幂等请求键.md 总结“幂等请求键”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
+- [x] 3.1 在 docs/research/spike-09-runner-reliability/topics/幂等请求键.md 建立“幂等请求键”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
+- [x] 3.2 为“幂等请求键”新增本地有效合成夹具 spikes/spike-09-runner-reliability/fixtures/幂等请求键-valid.json，并在 spikes/spike-09-runner-reliability/README.md 说明字段和关系；验收：python -m json.tool spikes/spike-09-runner-reliability/fixtures/幂等请求键-valid.json 可解析。
+- [x] 3.3 在 spikes/spike-09-runner-reliability/tests/test_幂等请求键.py 写预期行为测试，并在 spikes/spike-09-runner-reliability/src/幂等请求键.py 放置显式未实现 stub；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：失败点是预期行为断言而不是导入或语法错误。
+- [x] 3.4 实现 spikes/spike-09-runner-reliability/src/幂等请求键.py 中处理“幂等请求键”的确定性逻辑；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：前一项有效案例测试通过且结果与契约一致。
+- [x] 3.5 新增 spikes/spike-09-runner-reliability/fixtures/幂等请求键-invalid.json 表示“幂等请求键”的一个明确无效输入，并记录预期拒绝原因；验收：python -m json.tool spikes/spike-09-runner-reliability/fixtures/幂等请求键-invalid.json 可解析且 README 指出无效字段。
+- [x] 3.6 为“幂等请求键”定义稳定诊断码和可定位消息，并补充到 test_幂等请求键.py；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：测试断言精确错误码、位置和稳定排序。
+- [x] 3.7 增加“幂等请求键”至少两个边界值的合成案例并实现预期处理；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：空值、上限或 Unicode 等边界由测试明确断言。
+- [x] 3.8 在 docs/research/spike-09-runner-reliability/comparisons/幂等请求键.md 用同一组固定合成输入比较两种处理策略；验收：表格列出输入、观察、取舍和结论限制，且本地命令可重放。
+- [x] 3.9 在 spikes/spike-09-runner-reliability/benchmarks/bench_幂等请求键.py 建立可重复规模阶梯并记录“幂等请求键”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
+- [x] 3.10 在 docs/research/spike-09-runner-reliability/findings/幂等请求键.md 总结“幂等请求键”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
-- [ ] 3.11 为该主题生成固定种子的 request sequence，混合成功、取消、超时和重试；验收：spikes/spike-09-runner-reliability/fixtures/mutations/topic-03.json 可重复生成。
-- [ ] 3.12 组合该主题与 CLI/HTTP 两个 adapter，新增 parity 测试；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：同一 synthetic request 的结果和 error code 一致。
-- [ ] 3.13 加入并发请求、截止时间竞态和重复 idempotency key 的边界；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：请求上下文隔离且终态唯一。
-- [ ] 3.14 在 docs/research/spike-09-runner-reliability/comparisons/topic-03-failure-matrix.md 比较瞬时与永久失败策略；验收：每个类别有重试决定和依据。
-- [ ] 3.15 在 spikes/spike-09-runner-reliability/benchmarks/topic-03-scale.py 模拟 10、100、1000 个本地请求；验收：计数、排队和失败结果输出为机器可读数据。
-- [ ] 3.16 为该主题加入 token 脱敏、stdout 截断和异常清理的安全测试；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：合成凭据片段不出现在日志输出。
-- [ ] 3.17 新增从 dispatch 到取消/收尾的端到端故障场景；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：子进程状态和 runner 终态均可预测。
-- [ ] 3.18 在 docs/research/spike-09-runner-reliability/findings/topic-03-closure.md 汇总故障注入证据与缺口；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：复现命令可执行且完整 suite 通过。
+- [x] 3.11 为该主题生成固定种子的 request sequence，混合成功、取消、超时和重试；验收：spikes/spike-09-runner-reliability/fixtures/mutations/topic-03.json 可重复生成。
+- [x] 3.12 组合该主题与 CLI/HTTP 两个 adapter，新增 parity 测试；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：同一 synthetic request 的结果和 error code 一致。
+- [x] 3.13 加入并发请求、截止时间竞态和重复 idempotency key 的边界；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：请求上下文隔离且终态唯一。
+- [x] 3.14 在 docs/research/spike-09-runner-reliability/comparisons/topic-03-failure-matrix.md 比较瞬时与永久失败策略；验收：每个类别有重试决定和依据。
+- [x] 3.15 在 spikes/spike-09-runner-reliability/benchmarks/topic-03-scale.py 模拟 10、100、1000 个本地请求；验收：计数、排队和失败结果输出为机器可读数据。
+- [x] 3.16 为该主题加入 token 脱敏、stdout 截断和异常清理的安全测试；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：合成凭据片段不出现在日志输出。
+- [x] 3.17 新增从 dispatch 到取消/收尾的端到端故障场景；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：子进程状态和 runner 终态均可预测。
+- [x] 3.18 在 docs/research/spike-09-runner-reliability/findings/topic-03-closure.md 汇总故障注入证据与缺口；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：复现命令可执行且完整 suite 通过。
 ## 4. deadline 与取消传播
 
-- [ ] 4.1 在 docs/research/spike-09-runner-reliability/topics/deadline-与取消传播.md 建立“deadline 与取消传播”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
-- [ ] 4.2 为“deadline 与取消传播”新增本地有效合成夹具 spikes/spike-09-runner-reliability/fixtures/deadline-与取消传播-valid.json，并在 spikes/spike-09-runner-reliability/README.md 说明字段和关系；验收：python -m json.tool spikes/spike-09-runner-reliability/fixtures/deadline-与取消传播-valid.json 可解析。
-- [ ] 4.3 在 spikes/spike-09-runner-reliability/tests/test_deadline_与取消传播.py 写预期行为测试，并在 spikes/spike-09-runner-reliability/src/deadline_与取消传播.py 放置显式未实现 stub；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：失败点是预期行为断言而不是导入或语法错误。
-- [ ] 4.4 实现 spikes/spike-09-runner-reliability/src/deadline_与取消传播.py 中处理“deadline 与取消传播”的确定性逻辑；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：前一项有效案例测试通过且结果与契约一致。
-- [ ] 4.5 新增 spikes/spike-09-runner-reliability/fixtures/deadline-与取消传播-invalid.json 表示“deadline 与取消传播”的一个明确无效输入，并记录预期拒绝原因；验收：python -m json.tool spikes/spike-09-runner-reliability/fixtures/deadline-与取消传播-invalid.json 可解析且 README 指出无效字段。
-- [ ] 4.6 为“deadline 与取消传播”定义稳定诊断码和可定位消息，并补充到 test_deadline_与取消传播.py；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：测试断言精确错误码、位置和稳定排序。
+- [x] 4.1 在 docs/research/spike-09-runner-reliability/topics/deadline-与取消传播.md 建立“deadline 与取消传播”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
+- [x] 4.2 为“deadline 与取消传播”新增本地有效合成夹具 spikes/spike-09-runner-reliability/fixtures/deadline-与取消传播-valid.json，并在 spikes/spike-09-runner-reliability/README.md 说明字段和关系；验收：python -m json.tool spikes/spike-09-runner-reliability/fixtures/deadline-与取消传播-valid.json 可解析。
+- [x] 4.3 在 spikes/spike-09-runner-reliability/tests/test_deadline_与取消传播.py 写预期行为测试，并在 spikes/spike-09-runner-reliability/src/deadline_与取消传播.py 放置显式未实现 stub；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：失败点是预期行为断言而不是导入或语法错误。
+- [x] 4.4 实现 spikes/spike-09-runner-reliability/src/deadline_与取消传播.py 中处理“deadline 与取消传播”的确定性逻辑；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：前一项有效案例测试通过且结果与契约一致。
+- [x] 4.5 新增 spikes/spike-09-runner-reliability/fixtures/deadline-与取消传播-invalid.json 表示“deadline 与取消传播”的一个明确无效输入，并记录预期拒绝原因；验收：python -m json.tool spikes/spike-09-runner-reliability/fixtures/deadline-与取消传播-invalid.json 可解析且 README 指出无效字段。
+- [x] 4.6 为“deadline 与取消传播”定义稳定诊断码和可定位消息，并补充到 test_deadline_与取消传播.py；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：测试断言精确错误码、位置和稳定排序。
 - [ ] 4.7 增加“deadline 与取消传播”至少两个边界值的合成案例并实现预期处理；运行 python -m unittest discover -s spikes/spike-09-runner-reliability/tests -v，验收：空值、上限或 Unicode 等边界由测试明确断言。
 - [ ] 4.8 在 docs/research/spike-09-runner-reliability/comparisons/deadline-与取消传播.md 用同一组固定合成输入比较两种处理策略；验收：表格列出输入、观察、取舍和结论限制，且本地命令可重放。
 - [ ] 4.9 在 spikes/spike-09-runner-reliability/benchmarks/bench_deadline_与取消传播.py 建立可重复规模阶梯并记录“deadline 与取消传播”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。

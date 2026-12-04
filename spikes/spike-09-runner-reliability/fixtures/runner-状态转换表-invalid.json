@@ -1,0 +1,13 @@
+{
+  "fixture_id": "runner-state-transition-invalid-001",
+  "input": {
+    "run_id": "SYNTH-RUN-002",
+    "from_state": "running",
+    "event": "restart"
+  },
+  "expected_rejection": {
+    "field": "input.event",
+    "invalid_value": "restart",
+    "reason": "restart 不在候选事件集合 dispatch、succeed、fail、cancel、timeout 中；处理器必须拒绝该输入，且不得将其视为合法状态转换。"
+  }
+}
