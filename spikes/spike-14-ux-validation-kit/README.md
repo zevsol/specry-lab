@@ -110,3 +110,17 @@ python -m unittest discover -s spikes/spike-14-ux-validation-kit/tests -v
 ```
 
 该命令仅执行本地合成数据测试，不调用外部模型、付费 API 或公网服务。
+
+## Topic 01 本地原型索引与 smoke check
+
+本地索引入口为 `prototypes/index.html`，其中的相对链接指向 `prototypes/topic-01.html`。索引列出 `entry`、`empty`、`editing`、`invalid`、`valid`、`yaml`、`cancelled` 七个固定审阅状态及对应中文标题；这些标题只用于识别原型状态，不表示产品流程已经批准。
+
+`tests/test_topic_01_smoke.py` 使用 Python 标准库检查相对链接目标，通过仅绑定 `127.0.0.1` 的临时 HTTP 服务请求索引和链接页面，并执行既有内联状态模型，核对七个状态的唯一标题、非空说明和可见直接入口。临时服务随测试关闭，不作为原型运行依赖；直接打开 HTML 文件也可以审阅。
+
+在仓库根目录运行标准验收命令：
+
+```bash
+python -m unittest discover -s spikes/spike-14-ux-validation-kit/tests -v
+```
+
+smoke check 的“链接可达”仅指上述本地文件解析与回环 HTTP 响应，“文案状态可识别”仅指状态标识、标题、说明和直接入口符合固定断言；两者都不证明真实用户能够发现或理解这些文案。任务 1.17 的观察、限制和未验证假设记录在 `docs/research/spike-14-ux-validation-kit/findings/topic-01-index-smoke.md`。

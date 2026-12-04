@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Spike 14：本地 UX 原型索引</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: #17202a;
+      background: #f4f6f8;
+      line-height: 1.6;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    header, main, footer { width: min(900px, calc(100% - 32px)); margin: 0 auto; }
+    header { padding: 32px 0 16px; }
+    h1, h2 { line-height: 1.25; }
+    h1 { margin: 4px 0 12px; font-size: clamp(1.65rem, 4vw, 2.35rem); }
+    a { color: #174a73; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+    a:focus-visible { outline: 3px solid #9a5b00; outline-offset: 4px; }
+    .eyebrow { color: #425466; font-weight: 700; letter-spacing: .04em; }
+    .boundary { border-left: 4px solid #8a4b08; padding: 8px 14px; background: #fff7e8; }
+    .card { background: #ffffff; border: 1px solid #c7d0d9; border-radius: 12px; padding: 20px; margin: 16px 0; }
+    .prototype-link { font-size: 1.15rem; font-weight: 700; }
+    .state-list { list-style: none; padding: 0; display: grid; gap: 10px; }
+    .state-list li { border-left: 3px solid #174a73; padding: 8px 12px; background: #edf1f4; }
+    .state-list strong { margin-left: 8px; }
+    .state-list p { margin: 4px 0 0; }
+    footer { padding: 8px 0 32px; }
+    .evidence-note h2 { font-size: 1.1rem; margin-bottom: 6px; }
+    .evidence-note p { margin-bottom: 0; }
+    code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <header>
+    <p class="eyebrow">SPECRY / SPIKE 14 / LOCAL PROTOTYPES</p>
+    <h1>UX Validation Kit 原型索引</h1>
+    <p>此目录只汇集当前 Spike 已实现的本地 HTML 原型及其固定审阅状态。</p>
+    <p class="boundary"><strong>Phase-0 可替换研究材料：</strong>索引和原型仅使用本地合成数据，不创建、确认或保存项目，不代表已批准的 Specry 架构或产品流程。</p>
+  </header>
+
+  <main>
+    <nav class="card" aria-labelledby="available-title">
+      <h2 id="available-title">可用原型</h2>
+      <a class="prototype-link" href="topic-01.html">Topic 01：首个 Idea 草稿恢复与返回路径</a>
+      <p>覆盖“首次创建项目流程”与相邻的只读合成 YAML 入口探针。打开后可从常驻导航直接进入下列状态。</p>
+    </nav>
+
+    <section class="card" aria-labelledby="states-title">
+      <h2 id="states-title">Topic 01 文案状态</h2>
+      <p>状态标识用于本地检查；中文标题与原型状态模型保持一致。</p>
+      <ul class="state-list">
+        <li data-state="entry"><code>entry</code><strong>流程入口</strong><p>开始编辑首个 Idea，或查看只读合成 YAML。</p></li>
+        <li data-state="empty"><code>empty</code><strong>空状态：尚无 Idea 草稿</strong><p>固定合成场景没有 Idea，可开始新的内存草稿。</p></li>
+        <li data-state="editing"><code>editing</code><strong>编辑草稿</strong><p>编辑本地合成输入，返回入口不会清空当前草稿。</p></li>
+        <li data-state="invalid"><code>invalid</code><strong>校验失败</strong><p>显示可定位诊断，并允许保留输入返回修复。</p></li>
+        <li data-state="valid"><code>valid</code><strong>校验通过：仅限结构有效</strong><p>只表示当前草稿结构有效，不表示项目已创建或落盘。</p></li>
+        <li data-state="yaml"><code>yaml</code><strong>合成 YAML 预览</strong><p>显示当前内存草稿的只读文本，不读取或写入文件。</p></li>
+        <li data-state="cancelled"><code>cancelled</code><strong>已取消并暂停</strong><p>当前内存操作暂停且草稿保留，可继续编辑。</p></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <section class="card evidence-note" aria-labelledby="observed-title">
+      <h2 id="observed-title">观察结果</h2>
+      <p>索引提供一个指向现有 <code>topic-01.html</code> 的相对链接，并静态列出七个状态标识与标题。本地 smoke check 检查链接目标、回环 HTTP 响应以及原型状态模型中的标题和说明。</p>
+    </section>
+    <section class="card evidence-note" aria-labelledby="limits-title">
+      <h2 id="limits-title">限制</h2>
+      <p>链接可达和文案存在只证明本地页面与所选静态/状态模型断言可用，不证明所有浏览器渲染一致，也不证明文案能被首次使用者发现或理解。</p>
+    </section>
+    <section class="card evidence-note" aria-labelledby="assumptions-title">
+      <h2 id="assumptions-title">未验证假设</h2>
+      <p>状态名称是否清楚、索引是否有助于真实审阅者定位流程、七个状态是否足以覆盖实际使用，均未通过真实用户研究验证。</p>
+    </section>
+  </footer>
+</body>
+</html>
