@@ -18,7 +18,7 @@
 - [x] 1.13 加入 merge collision、tombstone restore 和历史 alias 冲突边界；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：冲突结果与设计表一致。
 - [x] 1.14 在 docs/research/spike-13-unit-identity-migration/comparisons/topic-01-identity-matrix.md 比较 ID、路径和 alias 策略；验收：每项取舍有合成用例支持。
 - [x] 1.15 在 spikes/spike-13-unit-identity-migration/benchmarks/topic-01-scale.py 对 10、100、1000 个 unit 测查找和迁移；验收：输出机器可读计数。
-- [ ] 1.16 加入 Unicode、NFC/NFD 和大小写折叠组合安全测试；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：不同平台碰撞结果明确且可重复。
+- [!] 1.16 加入 Unicode、NFC/NFD 和大小写折叠组合安全测试；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：不同平台碰撞结果明确且可重复。 <!-- FAILED: inspect the matching Actions run -->
 - [ ] 1.17 新增导入、迁移、引用更新、撤销的端到端 sequence；运行 python -m unittest discover -s spikes/spike-13-unit-identity-migration/tests -v，验收：undo 后身份与引用回到预期状态。
 - [ ] 1.18 在 docs/research/spike-13-unit-identity-migration/findings/topic-01-closure.md 汇总身份稳定性证据与迁移限制；验收：fixture 可定位且全套测试通过。
 ## 2. 相同 display name 的区分
