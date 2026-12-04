@@ -310,3 +310,27 @@ python -m json.tool spikes/spike-11-topology-benchmarks/fixtures/共享依赖节
 - **观察结果：** 夹具的 `nodes`、`edges` 和完整 `expected` 来自 `docs/research/spike-11-topology-benchmarks/topics/共享依赖节点.md` 中记录的未执行验收预言，显式固定了共享节点执行次数、消费者输入、FIFO 顺序和最终值。
 - **限制：** 本任务只新增 JSON 夹具和说明，没有实现执行器或行为单元测试；JSON 解析成功不证明 DAG 校验、依赖等待、共享节点去重、求和、确定性或失败处理正确，也不提供跨调用缓存、并发或性能结论。
 - **未验证假设：** 节点名作为单次调用内的依赖身份、每节点恰好执行一次、整数求和和 FIFO 均是供后续 Spike 验证的合成约定，不是已批准的 Specry 架构；下游单独重算或重试时共享依赖是否重新执行，以及持久缓存、并发去重和副作用语义仍未决定。
+
+## 共享依赖节点无效夹具
+
+`fixtures/共享依赖节点-invalid.json` 保留有效夹具的节点和其他边，仅把第三条边的 `source` 从 `shared` 改为未声明的 `missing`。所有数据均为本地合成数据，不调用外部模型、付费 API 或公网服务。
+
+### 无效字段与预期拒绝原因
+
+| 字段 | 无效值 | 预期拒绝原因 |
+| --- | --- | --- |
+| `edges[2].source` | `"missing"` | `nodes` 只声明 `root`、`shared`、`left`、`right` 和 `join`，没有 `missing`；每条边的 `source` 和 `target` 都必须引用已声明节点，因此该边无效，图应在任何节点执行前被拒绝。 |
+
+夹具的 `expected.ok` 为 `false`，`expected.error` 是首条预期诊断消息，`expected.diagnostics` 记录完整预期诊断列表。其中诊断码为 `SHARED_DEPENDENCY_MISSING_NODE`，`path` 精确定位到 `edges[2].source`。这些 `expected` 字段是后续原型的验收预言，不表示当前执行器已经产出该结果。
+
+### 本地解析验收
+
+```bash
+python -m json.tool spikes/spike-11-topology-benchmarks/fixtures/共享依赖节点-invalid.json
+```
+
+### 观察结果、限制与未验证假设
+
+- **观察结果：** 与有效夹具相比，唯一输入差异是 `edges[2].source` 的值由 `shared` 改为 `missing`；节点声明保持不变，因此缺陷可定位到该边端点字段。
+- **限制：** 本任务只新增 JSON 夹具和说明，没有实现无效图校验、诊断或对应行为测试；JSON 解析成功只证明语法有效，不证明执行器已按预期拒绝该图。
+- **未验证假设：** 将未声明边端点视为执行前拒绝条件，以及上述诊断码和失败结果结构，仅是本合成案例的实验契约，不代表已批准的 Specry 架构；真实系统采用拒绝、阻塞、跳过或其他恢复语义仍未决定。

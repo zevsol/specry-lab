@@ -1,0 +1,54 @@
+{
+  "fixture": "共享依赖节点-invalid",
+  "nodes": [
+    {
+      "name": "root",
+      "value": 2
+    },
+    {
+      "name": "shared"
+    },
+    {
+      "name": "left"
+    },
+    {
+      "name": "right"
+    },
+    {
+      "name": "join"
+    }
+  ],
+  "edges": [
+    {
+      "source": "root",
+      "target": "shared"
+    },
+    {
+      "source": "shared",
+      "target": "left"
+    },
+    {
+      "source": "missing",
+      "target": "right"
+    },
+    {
+      "source": "left",
+      "target": "join"
+    },
+    {
+      "source": "right",
+      "target": "join"
+    }
+  ],
+  "expected": {
+    "ok": false,
+    "error": "edges[2].source 引用了未声明节点 missing；边的 source 和 target 必须引用 nodes 中已声明的节点",
+    "diagnostics": [
+      {
+        "code": "SHARED_DEPENDENCY_MISSING_NODE",
+        "path": "edges[2].source",
+        "message": "edges[2].source 引用了未声明节点 missing；边的 source 和 target 必须引用 nodes 中已声明的节点"
+      }
+    ]
+  }
+}
