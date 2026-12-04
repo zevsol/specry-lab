@@ -2,75 +2,75 @@
 
 ## 1. 能力与证据目录
 
-- [ ] 1.1 在 docs/research/spike-10-integration-evidence/topics/能力与证据目录.md 建立“能力与证据目录”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
-- [ ] 1.2 为“能力与证据目录”新增本地有效合成夹具 spikes/spike-10-integration-evidence/fixtures/能力与证据目录-valid.json，并在 spikes/spike-10-integration-evidence/README.md 说明字段和关系；验收：python -m json.tool spikes/spike-10-integration-evidence/fixtures/能力与证据目录-valid.json 可解析。
-- [ ] 1.3 在 spikes/spike-10-integration-evidence/tests/test_能力与证据目录.py 写预期行为测试，并在 spikes/spike-10-integration-evidence/src/能力与证据目录.py 放置显式未实现 stub；运行 python -m unittest discover -s spikes/spike-10-integration-evidence/tests -v，验收：失败点是预期行为断言而不是导入或语法错误。
-- [ ] 1.4 实现 spikes/spike-10-integration-evidence/src/能力与证据目录.py 中处理“能力与证据目录”的确定性逻辑；运行 python -m unittest discover -s spikes/spike-10-integration-evidence/tests -v，验收：前一项有效案例测试通过且结果与契约一致。
-- [ ] 1.5 新增 spikes/spike-10-integration-evidence/fixtures/能力与证据目录-invalid.json 表示“能力与证据目录”的一个明确无效输入，并记录预期拒绝原因；验收：python -m json.tool spikes/spike-10-integration-evidence/fixtures/能力与证据目录-invalid.json 可解析且 README 指出无效字段。
-- [ ] 1.6 为“能力与证据目录”定义稳定诊断码和可定位消息，并补充到 test_能力与证据目录.py；运行 python -m unittest discover -s spikes/spike-10-integration-evidence/tests -v，验收：测试断言精确错误码、位置和稳定排序。
-- [ ] 1.7 增加“能力与证据目录”至少两个边界值的合成案例并实现预期处理；运行 python -m unittest discover -s spikes/spike-10-integration-evidence/tests -v，验收：空值、上限或 Unicode 等边界由测试明确断言。
-- [ ] 1.8 在 docs/research/spike-10-integration-evidence/comparisons/能力与证据目录.md 用同一组固定合成输入比较两种处理策略；验收：表格列出输入、观察、取舍和结论限制，且本地命令可重放。
-- [ ] 1.9 在 spikes/spike-10-integration-evidence/benchmarks/bench_能力与证据目录.py 建立可重复规模阶梯并记录“能力与证据目录”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
-- [ ] 1.10 在 docs/research/spike-10-integration-evidence/findings/能力与证据目录.md 总结“能力与证据目录”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-10-integration-evidence/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
+- [x] 1.1 在 docs/research/spike-10-integration-evidence/topics/能力与证据目录.md 建立“能力与证据目录”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
+- [x] 1.2 为“能力与证据目录”新增本地有效合成夹具 spikes/spike-10-integration-evidence/fixtures/能力与证据目录-valid.json，并在 spikes/spike-10-integration-evidence/README.md 说明字段和关系；验收：python -m json.tool spikes/spike-10-integration-evidence/fixtures/能力与证据目录-valid.json 可解析。
+- [x] 1.3 在 spikes/spike-10-integration-evidence/tests/test_能力与证据目录.py 写预期行为测试，并在 spikes/spike-10-integration-evidence/src/能力与证据目录.py 放置显式未实现 stub；运行 python -m unittest discover -s spikes/spike-10-integration-evidence/tests -v，验收：失败点是预期行为断言而不是导入或语法错误。
+- [x] 1.4 实现 spikes/spike-10-integration-evidence/src/能力与证据目录.py 中处理“能力与证据目录”的确定性逻辑；运行 python -m unittest discover -s spikes/spike-10-integration-evidence/tests -v，验收：前一项有效案例测试通过且结果与契约一致。
+- [x] 1.5 新增 spikes/spike-10-integration-evidence/fixtures/能力与证据目录-invalid.json 表示“能力与证据目录”的一个明确无效输入，并记录预期拒绝原因；验收：python -m json.tool spikes/spike-10-integration-evidence/fixtures/能力与证据目录-invalid.json 可解析且 README 指出无效字段。
+- [x] 1.6 为“能力与证据目录”定义稳定诊断码和可定位消息，并补充到 test_能力与证据目录.py；运行 python -m unittest discover -s spikes/spike-10-integration-evidence/tests -v，验收：测试断言精确错误码、位置和稳定排序。
+- [x] 1.7 增加“能力与证据目录”至少两个边界值的合成案例并实现预期处理；运行 python -m unittest discover -s spikes/spike-10-integration-evidence/tests -v，验收：空值、上限或 Unicode 等边界由测试明确断言。
+- [x] 1.8 在 docs/research/spike-10-integration-evidence/comparisons/能力与证据目录.md 用同一组固定合成输入比较两种处理策略；验收：表格列出输入、观察、取舍和结论限制，且本地命令可重放。
+- [x] 1.9 在 spikes/spike-10-integration-evidence/benchmarks/bench_能力与证据目录.py 建立可重复规模阶梯并记录“能力与证据目录”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
+- [x] 1.10 在 docs/research/spike-10-integration-evidence/findings/能力与证据目录.md 总结“能力与证据目录”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-10-integration-evidence/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
-- [ ] 1.11 为该主题建立有来源路径的 evidence ledger 增量并记录冲突项；验收：docs/research/spike-10-integration-evidence/topics/topic-01-ledger.md 区分事实、推断和未知。
-- [ ] 1.12 组合该主题与另一已合并 Spike 的契约，新增一条 cross-spike 纵向路径；验收：docs/research/spike-10-integration-evidence/scenarios/topic-01-handoff.md 列出输入、输出和失败边界。
-- [ ] 1.13 建立对该主题的反例/证据缺口清单；验收：每个缺口都标记为已知、假设或待验证且引用仓库路径。
-- [ ] 1.14 在 docs/research/spike-10-integration-evidence/comparisons/topic-01-options.md 比较至少两种交接方案；验收：用同一组真实仓库证据和合成案例评分，不宣称已批准决策。
-- [ ] 1.15 为该主题增加本地引用完整性检查脚本；运行脚本，验收：所有仓库相对路径存在，外部链接不作为事实依据。
-- [ ] 1.16 审查该主题是否隐含外部网络、凭据或用户数据需求；验收：在材料中逐项记录离线替代和剩余风险。
-- [ ] 1.17 新增一个覆盖至少两个 Spike 的 failure-recovery trace；验收：docs/research/spike-10-integration-evidence/scenarios/topic-01-recovery.md 含可重复步骤和责任边界。
-- [ ] 1.18 在 docs/research/spike-10-integration-evidence/findings/topic-01-closure.md 更新证据矩阵与决策顺序；验收：来源完整、未决问题仍明确且无架构批准暗示。
+- [x] 1.11 为该主题建立有来源路径的 evidence ledger 增量并记录冲突项；验收：docs/research/spike-10-integration-evidence/topics/topic-01-ledger.md 区分事实、推断和未知。
+- [x] 1.12 组合该主题与另一已合并 Spike 的契约，新增一条 cross-spike 纵向路径；验收：docs/research/spike-10-integration-evidence/scenarios/topic-01-handoff.md 列出输入、输出和失败边界。
+- [x] 1.13 建立对该主题的反例/证据缺口清单；验收：每个缺口都标记为已知、假设或待验证且引用仓库路径。
+- [x] 1.14 在 docs/research/spike-10-integration-evidence/comparisons/topic-01-options.md 比较至少两种交接方案；验收：用同一组真实仓库证据和合成案例评分，不宣称已批准决策。
+- [x] 1.15 为该主题增加本地引用完整性检查脚本；运行脚本，验收：所有仓库相对路径存在，外部链接不作为事实依据。
+- [x] 1.16 审查该主题是否隐含外部网络、凭据或用户数据需求；验收：在材料中逐项记录离线替代和剩余风险。
+- [x] 1.17 新增一个覆盖至少两个 Spike 的 failure-recovery trace；验收：docs/research/spike-10-integration-evidence/scenarios/topic-01-recovery.md 含可重复步骤和责任边界。
+- [x] 1.18 在 docs/research/spike-10-integration-evidence/findings/topic-01-closure.md 更新证据矩阵与决策顺序；验收：来源完整、未决问题仍明确且无架构批准暗示。
 ## 2. 数据格式选择矩阵
 
-- [ ] 2.1 在 docs/research/spike-10-integration-evidence/topics/数据格式选择矩阵.md 建立“数据格式选择矩阵”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
-- [ ] 2.2 为“数据格式选择矩阵”新增本地有效合成夹具 spikes/spike-10-integration-evidence/fixtures/数据格式选择矩阵-valid.json，并在 spikes/spike-10-integration-evidence/README.md 说明字段和关系；验收：python -m json.tool spikes/spike-10-integration-evidence/fixtures/数据格式选择矩阵-valid.json 可解析。
-- [ ] 2.3 在 spikes/spike-10-integration-evidence/tests/test_数据格式选择矩阵.py 写预期行为测试，并在 spikes/spike-10-integration-evidence/src/数据格式选择矩阵.py 放置显式未实现 stub；运行 python -m unittest discover -s spikes/spike-10-integration-evidence/tests -v，验收：失败点是预期行为断言而不是导入或语法错误。
-- [ ] 2.4 实现 spikes/spike-10-integration-evidence/src/数据格式选择矩阵.py 中处理“数据格式选择矩阵”的确定性逻辑；运行 python -m unittest discover -s spikes/spike-10-integration-evidence/tests -v，验收：前一项有效案例测试通过且结果与契约一致。
-- [ ] 2.5 新增 spikes/spike-10-integration-evidence/fixtures/数据格式选择矩阵-invalid.json 表示“数据格式选择矩阵”的一个明确无效输入，并记录预期拒绝原因；验收：python -m json.tool spikes/spike-10-integration-evidence/fixtures/数据格式选择矩阵-invalid.json 可解析且 README 指出无效字段。
-- [ ] 2.6 为“数据格式选择矩阵”定义稳定诊断码和可定位消息，并补充到 test_数据格式选择矩阵.py；运行 python -m unittest discover -s spikes/spike-10-integration-evidence/tests -v，验收：测试断言精确错误码、位置和稳定排序。
-- [ ] 2.7 增加“数据格式选择矩阵”至少两个边界值的合成案例并实现预期处理；运行 python -m unittest discover -s spikes/spike-10-integration-evidence/tests -v，验收：空值、上限或 Unicode 等边界由测试明确断言。
-- [ ] 2.8 在 docs/research/spike-10-integration-evidence/comparisons/数据格式选择矩阵.md 用同一组固定合成输入比较两种处理策略；验收：表格列出输入、观察、取舍和结论限制，且本地命令可重放。
-- [ ] 2.9 在 spikes/spike-10-integration-evidence/benchmarks/bench_数据格式选择矩阵.py 建立可重复规模阶梯并记录“数据格式选择矩阵”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
-- [ ] 2.10 在 docs/research/spike-10-integration-evidence/findings/数据格式选择矩阵.md 总结“数据格式选择矩阵”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-10-integration-evidence/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
+- [x] 2.1 在 docs/research/spike-10-integration-evidence/topics/数据格式选择矩阵.md 建立“数据格式选择矩阵”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
+- [x] 2.2 为“数据格式选择矩阵”新增本地有效合成夹具 spikes/spike-10-integration-evidence/fixtures/数据格式选择矩阵-valid.json，并在 spikes/spike-10-integration-evidence/README.md 说明字段和关系；验收：python -m json.tool spikes/spike-10-integration-evidence/fixtures/数据格式选择矩阵-valid.json 可解析。
+- [x] 2.3 在 spikes/spike-10-integration-evidence/tests/test_数据格式选择矩阵.py 写预期行为测试，并在 spikes/spike-10-integration-evidence/src/数据格式选择矩阵.py 放置显式未实现 stub；运行 python -m unittest discover -s spikes/spike-10-integration-evidence/tests -v，验收：失败点是预期行为断言而不是导入或语法错误。
+- [x] 2.4 实现 spikes/spike-10-integration-evidence/src/数据格式选择矩阵.py 中处理“数据格式选择矩阵”的确定性逻辑；运行 python -m unittest discover -s spikes/spike-10-integration-evidence/tests -v，验收：前一项有效案例测试通过且结果与契约一致。
+- [x] 2.5 新增 spikes/spike-10-integration-evidence/fixtures/数据格式选择矩阵-invalid.json 表示“数据格式选择矩阵”的一个明确无效输入，并记录预期拒绝原因；验收：python -m json.tool spikes/spike-10-integration-evidence/fixtures/数据格式选择矩阵-invalid.json 可解析且 README 指出无效字段。
+- [x] 2.6 为“数据格式选择矩阵”定义稳定诊断码和可定位消息，并补充到 test_数据格式选择矩阵.py；运行 python -m unittest discover -s spikes/spike-10-integration-evidence/tests -v，验收：测试断言精确错误码、位置和稳定排序。
+- [x] 2.7 增加“数据格式选择矩阵”至少两个边界值的合成案例并实现预期处理；运行 python -m unittest discover -s spikes/spike-10-integration-evidence/tests -v，验收：空值、上限或 Unicode 等边界由测试明确断言。
+- [x] 2.8 在 docs/research/spike-10-integration-evidence/comparisons/数据格式选择矩阵.md 用同一组固定合成输入比较两种处理策略；验收：表格列出输入、观察、取舍和结论限制，且本地命令可重放。
+- [x] 2.9 在 spikes/spike-10-integration-evidence/benchmarks/bench_数据格式选择矩阵.py 建立可重复规模阶梯并记录“数据格式选择矩阵”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
+- [x] 2.10 在 docs/research/spike-10-integration-evidence/findings/数据格式选择矩阵.md 总结“数据格式选择矩阵”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-10-integration-evidence/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
-- [ ] 2.11 为该主题建立有来源路径的 evidence ledger 增量并记录冲突项；验收：docs/research/spike-10-integration-evidence/topics/topic-02-ledger.md 区分事实、推断和未知。
-- [ ] 2.12 组合该主题与另一已合并 Spike 的契约，新增一条 cross-spike 纵向路径；验收：docs/research/spike-10-integration-evidence/scenarios/topic-02-handoff.md 列出输入、输出和失败边界。
-- [ ] 2.13 建立对该主题的反例/证据缺口清单；验收：每个缺口都标记为已知、假设或待验证且引用仓库路径。
-- [ ] 2.14 在 docs/research/spike-10-integration-evidence/comparisons/topic-02-options.md 比较至少两种交接方案；验收：用同一组真实仓库证据和合成案例评分，不宣称已批准决策。
-- [ ] 2.15 为该主题增加本地引用完整性检查脚本；运行脚本，验收：所有仓库相对路径存在，外部链接不作为事实依据。
-- [ ] 2.16 审查该主题是否隐含外部网络、凭据或用户数据需求；验收：在材料中逐项记录离线替代和剩余风险。
-- [ ] 2.17 新增一个覆盖至少两个 Spike 的 failure-recovery trace；验收：docs/research/spike-10-integration-evidence/scenarios/topic-02-recovery.md 含可重复步骤和责任边界。
-- [ ] 2.18 在 docs/research/spike-10-integration-evidence/findings/topic-02-closure.md 更新证据矩阵与决策顺序；验收：来源完整、未决问题仍明确且无架构批准暗示。
+- [x] 2.11 为该主题建立有来源路径的 evidence ledger 增量并记录冲突项；验收：docs/research/spike-10-integration-evidence/topics/topic-02-ledger.md 区分事实、推断和未知。
+- [x] 2.12 组合该主题与另一已合并 Spike 的契约，新增一条 cross-spike 纵向路径；验收：docs/research/spike-10-integration-evidence/scenarios/topic-02-handoff.md 列出输入、输出和失败边界。
+- [x] 2.13 建立对该主题的反例/证据缺口清单；验收：每个缺口都标记为已知、假设或待验证且引用仓库路径。
+- [x] 2.14 在 docs/research/spike-10-integration-evidence/comparisons/topic-02-options.md 比较至少两种交接方案；验收：用同一组真实仓库证据和合成案例评分，不宣称已批准决策。
+- [x] 2.15 为该主题增加本地引用完整性检查脚本；运行脚本，验收：所有仓库相对路径存在，外部链接不作为事实依据。
+- [x] 2.16 审查该主题是否隐含外部网络、凭据或用户数据需求；验收：在材料中逐项记录离线替代和剩余风险。
+- [x] 2.17 新增一个覆盖至少两个 Spike 的 failure-recovery trace；验收：docs/research/spike-10-integration-evidence/scenarios/topic-02-recovery.md 含可重复步骤和责任边界。
+- [x] 2.18 在 docs/research/spike-10-integration-evidence/findings/topic-02-closure.md 更新证据矩阵与决策顺序；验收：来源完整、未决问题仍明确且无架构批准暗示。
 ## 3. 身份和引用键交接
 
-- [ ] 3.1 在 docs/research/spike-10-integration-evidence/topics/身份和引用键交接.md 建立“身份和引用键交接”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
-- [ ] 3.2 为“身份和引用键交接”新增本地有效合成夹具 spikes/spike-10-integration-evidence/fixtures/身份和引用键交接-valid.json，并在 spikes/spike-10-integration-evidence/README.md 说明字段和关系；验收：python -m json.tool spikes/spike-10-integration-evidence/fixtures/身份和引用键交接-valid.json 可解析。
-- [ ] 3.3 在 spikes/spike-10-integration-evidence/tests/test_身份和引用键交接.py 写预期行为测试，并在 spikes/spike-10-integration-evidence/src/身份和引用键交接.py 放置显式未实现 stub；运行 python -m unittest discover -s spikes/spike-10-integration-evidence/tests -v，验收：失败点是预期行为断言而不是导入或语法错误。
-- [ ] 3.4 实现 spikes/spike-10-integration-evidence/src/身份和引用键交接.py 中处理“身份和引用键交接”的确定性逻辑；运行 python -m unittest discover -s spikes/spike-10-integration-evidence/tests -v，验收：前一项有效案例测试通过且结果与契约一致。
-- [ ] 3.5 新增 spikes/spike-10-integration-evidence/fixtures/身份和引用键交接-invalid.json 表示“身份和引用键交接”的一个明确无效输入，并记录预期拒绝原因；验收：python -m json.tool spikes/spike-10-integration-evidence/fixtures/身份和引用键交接-invalid.json 可解析且 README 指出无效字段。
-- [ ] 3.6 为“身份和引用键交接”定义稳定诊断码和可定位消息，并补充到 test_身份和引用键交接.py；运行 python -m unittest discover -s spikes/spike-10-integration-evidence/tests -v，验收：测试断言精确错误码、位置和稳定排序。
-- [ ] 3.7 增加“身份和引用键交接”至少两个边界值的合成案例并实现预期处理；运行 python -m unittest discover -s spikes/spike-10-integration-evidence/tests -v，验收：空值、上限或 Unicode 等边界由测试明确断言。
-- [ ] 3.8 在 docs/research/spike-10-integration-evidence/comparisons/身份和引用键交接.md 用同一组固定合成输入比较两种处理策略；验收：表格列出输入、观察、取舍和结论限制，且本地命令可重放。
-- [ ] 3.9 在 spikes/spike-10-integration-evidence/benchmarks/bench_身份和引用键交接.py 建立可重复规模阶梯并记录“身份和引用键交接”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
-- [ ] 3.10 在 docs/research/spike-10-integration-evidence/findings/身份和引用键交接.md 总结“身份和引用键交接”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-10-integration-evidence/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
+- [x] 3.1 在 docs/research/spike-10-integration-evidence/topics/身份和引用键交接.md 建立“身份和引用键交接”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
+- [x] 3.2 为“身份和引用键交接”新增本地有效合成夹具 spikes/spike-10-integration-evidence/fixtures/身份和引用键交接-valid.json，并在 spikes/spike-10-integration-evidence/README.md 说明字段和关系；验收：python -m json.tool spikes/spike-10-integration-evidence/fixtures/身份和引用键交接-valid.json 可解析。
+- [x] 3.3 在 spikes/spike-10-integration-evidence/tests/test_身份和引用键交接.py 写预期行为测试，并在 spikes/spike-10-integration-evidence/src/身份和引用键交接.py 放置显式未实现 stub；运行 python -m unittest discover -s spikes/spike-10-integration-evidence/tests -v，验收：失败点是预期行为断言而不是导入或语法错误。
+- [x] 3.4 实现 spikes/spike-10-integration-evidence/src/身份和引用键交接.py 中处理“身份和引用键交接”的确定性逻辑；运行 python -m unittest discover -s spikes/spike-10-integration-evidence/tests -v，验收：前一项有效案例测试通过且结果与契约一致。
+- [x] 3.5 新增 spikes/spike-10-integration-evidence/fixtures/身份和引用键交接-invalid.json 表示“身份和引用键交接”的一个明确无效输入，并记录预期拒绝原因；验收：python -m json.tool spikes/spike-10-integration-evidence/fixtures/身份和引用键交接-invalid.json 可解析且 README 指出无效字段。
+- [x] 3.6 为“身份和引用键交接”定义稳定诊断码和可定位消息，并补充到 test_身份和引用键交接.py；运行 python -m unittest discover -s spikes/spike-10-integration-evidence/tests -v，验收：测试断言精确错误码、位置和稳定排序。
+- [x] 3.7 增加“身份和引用键交接”至少两个边界值的合成案例并实现预期处理；运行 python -m unittest discover -s spikes/spike-10-integration-evidence/tests -v，验收：空值、上限或 Unicode 等边界由测试明确断言。
+- [x] 3.8 在 docs/research/spike-10-integration-evidence/comparisons/身份和引用键交接.md 用同一组固定合成输入比较两种处理策略；验收：表格列出输入、观察、取舍和结论限制，且本地命令可重放。
+- [x] 3.9 在 spikes/spike-10-integration-evidence/benchmarks/bench_身份和引用键交接.py 建立可重复规模阶梯并记录“身份和引用键交接”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
+- [x] 3.10 在 docs/research/spike-10-integration-evidence/findings/身份和引用键交接.md 总结“身份和引用键交接”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-10-integration-evidence/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
-- [ ] 3.11 为该主题建立有来源路径的 evidence ledger 增量并记录冲突项；验收：docs/research/spike-10-integration-evidence/topics/topic-03-ledger.md 区分事实、推断和未知。
-- [ ] 3.12 组合该主题与另一已合并 Spike 的契约，新增一条 cross-spike 纵向路径；验收：docs/research/spike-10-integration-evidence/scenarios/topic-03-handoff.md 列出输入、输出和失败边界。
-- [ ] 3.13 建立对该主题的反例/证据缺口清单；验收：每个缺口都标记为已知、假设或待验证且引用仓库路径。
-- [ ] 3.14 在 docs/research/spike-10-integration-evidence/comparisons/topic-03-options.md 比较至少两种交接方案；验收：用同一组真实仓库证据和合成案例评分，不宣称已批准决策。
-- [ ] 3.15 为该主题增加本地引用完整性检查脚本；运行脚本，验收：所有仓库相对路径存在，外部链接不作为事实依据。
-- [ ] 3.16 审查该主题是否隐含外部网络、凭据或用户数据需求；验收：在材料中逐项记录离线替代和剩余风险。
-- [ ] 3.17 新增一个覆盖至少两个 Spike 的 failure-recovery trace；验收：docs/research/spike-10-integration-evidence/scenarios/topic-03-recovery.md 含可重复步骤和责任边界。
-- [ ] 3.18 在 docs/research/spike-10-integration-evidence/findings/topic-03-closure.md 更新证据矩阵与决策顺序；验收：来源完整、未决问题仍明确且无架构批准暗示。
+- [x] 3.11 为该主题建立有来源路径的 evidence ledger 增量并记录冲突项；验收：docs/research/spike-10-integration-evidence/topics/topic-03-ledger.md 区分事实、推断和未知。
+- [x] 3.12 组合该主题与另一已合并 Spike 的契约，新增一条 cross-spike 纵向路径；验收：docs/research/spike-10-integration-evidence/scenarios/topic-03-handoff.md 列出输入、输出和失败边界。
+- [x] 3.13 建立对该主题的反例/证据缺口清单；验收：每个缺口都标记为已知、假设或待验证且引用仓库路径。
+- [x] 3.14 在 docs/research/spike-10-integration-evidence/comparisons/topic-03-options.md 比较至少两种交接方案；验收：用同一组真实仓库证据和合成案例评分，不宣称已批准决策。
+- [x] 3.15 为该主题增加本地引用完整性检查脚本；运行脚本，验收：所有仓库相对路径存在，外部链接不作为事实依据。
+- [x] 3.16 审查该主题是否隐含外部网络、凭据或用户数据需求；验收：在材料中逐项记录离线替代和剩余风险。
+- [x] 3.17 新增一个覆盖至少两个 Spike 的 failure-recovery trace；验收：docs/research/spike-10-integration-evidence/scenarios/topic-03-recovery.md 含可重复步骤和责任边界。
+- [x] 3.18 在 docs/research/spike-10-integration-evidence/findings/topic-03-closure.md 更新证据矩阵与决策顺序；验收：来源完整、未决问题仍明确且无架构批准暗示。
 ## 4. 校验与路径检查流水线
 
-- [ ] 4.1 在 docs/research/spike-10-integration-evidence/topics/校验与路径检查流水线.md 建立“校验与路径检查流水线”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
-- [ ] 4.2 为“校验与路径检查流水线”新增本地有效合成夹具 spikes/spike-10-integration-evidence/fixtures/校验与路径检查流水线-valid.json，并在 spikes/spike-10-integration-evidence/README.md 说明字段和关系；验收：python -m json.tool spikes/spike-10-integration-evidence/fixtures/校验与路径检查流水线-valid.json 可解析。
-- [ ] 4.3 在 spikes/spike-10-integration-evidence/tests/test_校验与路径检查流水线.py 写预期行为测试，并在 spikes/spike-10-integration-evidence/src/校验与路径检查流水线.py 放置显式未实现 stub；运行 python -m unittest discover -s spikes/spike-10-integration-evidence/tests -v，验收：失败点是预期行为断言而不是导入或语法错误。
-- [ ] 4.4 实现 spikes/spike-10-integration-evidence/src/校验与路径检查流水线.py 中处理“校验与路径检查流水线”的确定性逻辑；运行 python -m unittest discover -s spikes/spike-10-integration-evidence/tests -v，验收：前一项有效案例测试通过且结果与契约一致。
-- [ ] 4.5 新增 spikes/spike-10-integration-evidence/fixtures/校验与路径检查流水线-invalid.json 表示“校验与路径检查流水线”的一个明确无效输入，并记录预期拒绝原因；验收：python -m json.tool spikes/spike-10-integration-evidence/fixtures/校验与路径检查流水线-invalid.json 可解析且 README 指出无效字段。
-- [ ] 4.6 为“校验与路径检查流水线”定义稳定诊断码和可定位消息，并补充到 test_校验与路径检查流水线.py；运行 python -m unittest discover -s spikes/spike-10-integration-evidence/tests -v，验收：测试断言精确错误码、位置和稳定排序。
+- [x] 4.1 在 docs/research/spike-10-integration-evidence/topics/校验与路径检查流水线.md 建立“校验与路径检查流水线”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
+- [x] 4.2 为“校验与路径检查流水线”新增本地有效合成夹具 spikes/spike-10-integration-evidence/fixtures/校验与路径检查流水线-valid.json，并在 spikes/spike-10-integration-evidence/README.md 说明字段和关系；验收：python -m json.tool spikes/spike-10-integration-evidence/fixtures/校验与路径检查流水线-valid.json 可解析。
+- [x] 4.3 在 spikes/spike-10-integration-evidence/tests/test_校验与路径检查流水线.py 写预期行为测试，并在 spikes/spike-10-integration-evidence/src/校验与路径检查流水线.py 放置显式未实现 stub；运行 python -m unittest discover -s spikes/spike-10-integration-evidence/tests -v，验收：失败点是预期行为断言而不是导入或语法错误。
+- [x] 4.4 实现 spikes/spike-10-integration-evidence/src/校验与路径检查流水线.py 中处理“校验与路径检查流水线”的确定性逻辑；运行 python -m unittest discover -s spikes/spike-10-integration-evidence/tests -v，验收：前一项有效案例测试通过且结果与契约一致。
+- [x] 4.5 新增 spikes/spike-10-integration-evidence/fixtures/校验与路径检查流水线-invalid.json 表示“校验与路径检查流水线”的一个明确无效输入，并记录预期拒绝原因；验收：python -m json.tool spikes/spike-10-integration-evidence/fixtures/校验与路径检查流水线-invalid.json 可解析且 README 指出无效字段。
+- [x] 4.6 为“校验与路径检查流水线”定义稳定诊断码和可定位消息，并补充到 test_校验与路径检查流水线.py；运行 python -m unittest discover -s spikes/spike-10-integration-evidence/tests -v，验收：测试断言精确错误码、位置和稳定排序。
 - [ ] 4.7 增加“校验与路径检查流水线”至少两个边界值的合成案例并实现预期处理；运行 python -m unittest discover -s spikes/spike-10-integration-evidence/tests -v，验收：空值、上限或 Unicode 等边界由测试明确断言。
 - [ ] 4.8 在 docs/research/spike-10-integration-evidence/comparisons/校验与路径检查流水线.md 用同一组固定合成输入比较两种处理策略；验收：表格列出输入、观察、取舍和结论限制，且本地命令可重放。
 - [ ] 4.9 在 spikes/spike-10-integration-evidence/benchmarks/bench_校验与路径检查流水线.py 建立可重复规模阶梯并记录“校验与路径检查流水线”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。

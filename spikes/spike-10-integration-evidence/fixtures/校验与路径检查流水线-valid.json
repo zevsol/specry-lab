@@ -1,0 +1,21 @@
+{
+  "document": {
+    "ideas": [
+      {
+        "id": "",
+        "statement": "合成想法"
+      }
+    ],
+    "architecture": [],
+    "flows": [],
+    "tasks": []
+  },
+  "entries": [
+    {
+      "path": "alpha/four",
+      "identifier": "SK-1"
+    }
+  ],
+  "max_path_length": 9,
+  "ambiguous_names": []
+}
