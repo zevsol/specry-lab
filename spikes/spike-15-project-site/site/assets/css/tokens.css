@@ -1,0 +1,23 @@
+:root {
+  color-scheme: light;
+  --color-surface-page: #F5F7FB;
+  --color-surface-raised: #FFFFFF;
+  --color-text-primary: #172033;
+  --color-text-secondary: #445069;
+  --color-border-default: #748094;
+  --color-accent-primary: #1D4ED8;
+  --color-focus-visible: #9A3412;
+  --font-family-body: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-family-code: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace;
+  --font-size-body: 1rem;
+  --font-size-heading: clamp(1.75rem, 4vw, 3rem);
+  --line-height-body: 1.6;
+  --line-height-heading: 1.2;
+  --content-max-width: 72rem;
+  --space-unit: 0.25rem;
+  --border-width-default: 1px;
+  --radius-default: 0.75rem;
+  --shadow-raised: 0 0.5rem 1.5rem rgb(23 32 51 / 0.08);
+  --duration-normal: 160ms;
+  --duration-reduced: 0ms;
+}

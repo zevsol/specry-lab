@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spike 15 双 viewport 本地检查</title>
+  <style>
+    iframe { display: block; border: 0; }
+    output { white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h1>视觉 token 和品牌基线：双 viewport 检查</h1>
+  <output id="summary" data-status="pending">检查尚未完成。</output>
+  <section>
+    <h2>窄屏 320 × 800</h2>
+    <iframe id="narrow" src="../site/index.html" width="320" height="800" data-width="320" title="窄屏原型"></iframe>
+    <output id="narrow-result" data-status="pending">窄屏检查尚未运行。</output>
+  </section>
+  <section>
+    <h2>宽屏 1440 × 900</h2>
+    <iframe id="wide" src="../site/index.html" width="1440" height="900" data-width="1440" title="宽屏原型"></iframe>
+    <output id="wide-result" data-status="pending">宽屏检查尚未运行。</output>
+  </section>
+  <script>
+    const cases = [
+      { id: "narrow", label: "320 × 800", query: "(max-width: 47.99rem)", otherQuery: "(min-width: 64rem)" },
+      { id: "wide", label: "1440 × 900", query: "(min-width: 64rem)", otherQuery: "(max-width: 47.99rem)" },
+    ];
+    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function loaded(frame) {
+      return new Promise((resolve) => {
+        const expectedUrl = new URL(frame.getAttribute("src"), document.baseURI).href;
+        if (frame.contentDocument?.URL === expectedUrl && frame.contentDocument.readyState === "complete") {
+          resolve();
+        } else {
+          frame.addEventListener("load", resolve, { once: true });
+        }
+      });
+    }
+
+    async function inspect(testCase) {
+      const frame = document.getElementById(testCase.id);
+      await loaded(frame);
+      const page = frame.contentDocument;
+      const viewport = frame.contentWindow;
+      const root = page.documentElement;
+      const result = document.getElementById(`${testCase.id}-result`);
+      const checks = [];
+      const check = (name, condition) => checks.push({ name, passed: Boolean(condition) });
+      const title = page.querySelector("h1");
+      const source = page.querySelector(".source-link");
+      const tables = Array.from(page.querySelectorAll(".table-scroll"));
+
+      check("iframe 使用指定 viewport 宽度", viewport.innerWidth === Number(frame.dataset.width));
+      check("对应窄屏或宽屏媒体查询生效", viewport.matchMedia(testCase.query).matches);
+      check("另一档媒体查询未误命中", !viewport.matchMedia(testCase.otherQuery).matches);
+      check("页面无横向溢出", root.scrollWidth <= root.clientWidth && page.body.scrollWidth <= root.clientWidth);
+      check("主标题可见", title && title.getClientRects().length > 0);
+      check("来源链接可见", source && source.getClientRects().length > 0);
+      check("表格溢出局限于局部滚动容器", tables.length > 0 && tables.every((table) => viewport.getComputedStyle(table).overflowX === "auto"));
+      check("减少动态效果偏好传递到页面", viewport.matchMedia("(prefers-reduced-motion: reduce)").matches === reducedMotion);
+      check("动效 token 遵守偏好", viewport.getComputedStyle(root).getPropertyValue("--duration-normal").trim() === (reducedMotion ? "0ms" : "160ms"));
+      check("锚点滚动遵守偏好", viewport.getComputedStyle(root).scrollBehavior === (reducedMotion ? "auto" : "smooth"));
+
+      const report = {
+        viewport: testCase.label,
+        innerWidth: viewport.innerWidth,
+        clientWidth: root.clientWidth,
+        documentScrollWidth: root.scrollWidth,
+        bodyScrollWidth: page.body.scrollWidth,
+        reducedMotion,
+        checks,
+      };
+      result.dataset.status = checks.every((entry) => entry.passed) ? "pass" : "fail";
+      result.textContent = JSON.stringify(report, null, 2);
+      return report;
+    }
+
+    Promise.all(cases.map(inspect)).then((reports) => {
+      const summary = document.getElementById("summary");
+      const passed = reports.every((report) => report.checks.every((check) => check.passed));
+      summary.dataset.status = passed ? "pass" : "fail";
+      summary.textContent = `${passed ? "PASS" : "FAIL"}：${reports.map((report) => report.viewport).join("、")}`;
+    });
+  </script>
+</body>
+</html>

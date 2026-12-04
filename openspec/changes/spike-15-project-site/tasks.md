@@ -2,22 +2,22 @@
 
 ## 1. 视觉 token 和品牌基线
 
-- [ ] 1.1 在 docs/research/spike-15-project-site/topics/01-视觉-token-和品牌基线.md 建立“视觉 token 和品牌基线”事实和验收简报，引用本仓库来源并标明未知；验收：文件含 Source、Unknown、Acceptance。
-- [ ] 1.2 在 spikes/spike-15-project-site/site/assets/data/01-视觉-token-和品牌基线.json 建立“视觉 token 和品牌基线”的本地内容数据，并链接仓库材料；验收：python -m json.tool spikes/spike-15-project-site/site/assets/data/01-视觉-token-和品牌基线.json 可解析且每条事实有 source 字段。
-- [ ] 1.3 在 spikes/spike-15-project-site/site/ 中为“视觉 token 和品牌基线”实现语义化页面区块或模板，复用共享导航和设计 token；验收：页面有唯一标题、主 landmark 和可见来源链接。
-- [ ] 1.4 为“视觉 token 和品牌基线”添加渐进增强交互，优先使用原生链接/表单和无依赖 JavaScript；验收：脚本关闭时核心内容仍可读，交互状态可见。
-- [ ] 1.5 为“视觉 token 和品牌基线”补充窄屏与宽屏样式，并遵守 prefers-reduced-motion；验收：CSS 无横向溢出且检查清单列出两个 viewport。
-- [ ] 1.6 为“视觉 token 和品牌基线”实现空数据、无匹配和运行错误状态；验收：状态文案可读、可恢复，并且无 JavaScript 时提供静态说明。
-- [ ] 1.7 为“视觉 token 和品牌基线”补充键盘焦点、可访问名称、语义结构和对比度检查；验收：研究材料列出可逐步执行的键盘检查并注明未做屏幕阅读器实测。
-- [ ] 1.8 在 spikes/spike-15-project-site/tests/test_site_01-视觉-token-和品牌基线.py 增加 Python 标准库静态检查；运行 python -m unittest discover -s spikes/spike-15-project-site/tests -v，验收：断言页面标题、来源链接和本地资源存在。
-- [ ] 1.9 对“视觉 token 和品牌基线”执行静态安全与部署路径检查，确保不使用 eval、远程脚本或绝对站点根路径；运行该主题测试，验收：仓库源文件中检查项通过。
-- [ ] 1.10 在 docs/research/spike-15-project-site/findings/01-视觉-token-和品牌基线.md 记录实现边界、事实来源、复现命令和未验证事项；验收：站点测试全通过且所有链接可追溯到本地材料。
+- [x] 1.1 在 docs/research/spike-15-project-site/topics/01-视觉-token-和品牌基线.md 建立“视觉 token 和品牌基线”事实和验收简报，引用本仓库来源并标明未知；验收：文件含 Source、Unknown、Acceptance。
+- [x] 1.2 在 spikes/spike-15-project-site/site/assets/data/01-视觉-token-和品牌基线.json 建立“视觉 token 和品牌基线”的本地内容数据，并链接仓库材料；验收：python -m json.tool spikes/spike-15-project-site/site/assets/data/01-视觉-token-和品牌基线.json 可解析且每条事实有 source 字段。
+- [x] 1.3 在 spikes/spike-15-project-site/site/ 中为“视觉 token 和品牌基线”实现语义化页面区块或模板，复用共享导航和设计 token；验收：页面有唯一标题、主 landmark 和可见来源链接。
+- [x] 1.4 为“视觉 token 和品牌基线”添加渐进增强交互，优先使用原生链接/表单和无依赖 JavaScript；验收：脚本关闭时核心内容仍可读，交互状态可见。
+- [x] 1.5 为“视觉 token 和品牌基线”补充窄屏与宽屏样式，并遵守 prefers-reduced-motion；验收：CSS 无横向溢出且检查清单列出两个 viewport。
+- [x] 1.6 为“视觉 token 和品牌基线”实现空数据、无匹配和运行错误状态；验收：状态文案可读、可恢复，并且无 JavaScript 时提供静态说明。
+- [x] 1.7 为“视觉 token 和品牌基线”补充键盘焦点、可访问名称、语义结构和对比度检查；验收：研究材料列出可逐步执行的键盘检查并注明未做屏幕阅读器实测。
+- [x] 1.8 在 spikes/spike-15-project-site/tests/test_site_01-视觉-token-和品牌基线.py 增加 Python 标准库静态检查；运行 python -m unittest discover -s spikes/spike-15-project-site/tests -v，验收：断言页面标题、来源链接和本地资源存在。
+- [x] 1.9 对“视觉 token 和品牌基线”执行静态安全与部署路径检查，确保不使用 eval、远程脚本或绝对站点根路径；运行该主题测试，验收：仓库源文件中检查项通过。
+- [x] 1.10 在 docs/research/spike-15-project-site/findings/01-视觉-token-和品牌基线.md 记录实现边界、事实来源、复现命令和未验证事项；验收：站点测试全通过且所有链接可追溯到本地材料。
 
-- [ ] 1.11 为该站点主题的全部事实添加来源、状态标签和仓库链接；验收：本地内容 JSON 解析成功且没有无来源事实。
-- [ ] 1.12 把该主题接入本地搜索/筛选索引并测试组合条件；运行 python -m unittest discover -s spikes/spike-15-project-site/tests -v，验收：命中、无匹配和清除条件都可观察。
-- [ ] 1.13 为该主题验证深链接和项目页 base path 下的相对资源；运行 python -m unittest discover -s spikes/spike-15-project-site/tests -v，验收：站点不依赖以斜线开头的根路径。
-- [ ] 1.14 补充该主题的空、加载、错误或无 JavaScript fallback；验收：核心内容无需脚本仍可阅读。
-- [ ] 1.15 检查该主题控件的 keyboard order、focus visibility 和 accessible name；验收：逐项写入本地检查材料且无未声明实测。
+- [x] 1.11 为该站点主题的全部事实添加来源、状态标签和仓库链接；验收：本地内容 JSON 解析成功且没有无来源事实。
+- [x] 1.12 把该主题接入本地搜索/筛选索引并测试组合条件；运行 python -m unittest discover -s spikes/spike-15-project-site/tests -v，验收：命中、无匹配和清除条件都可观察。
+- [x] 1.13 为该主题验证深链接和项目页 base path 下的相对资源；运行 python -m unittest discover -s spikes/spike-15-project-site/tests -v，验收：站点不依赖以斜线开头的根路径。
+- [x] 1.14 补充该主题的空、加载、错误或无 JavaScript fallback；验收：核心内容无需脚本仍可阅读。
+- [x] 1.15 检查该主题控件的 keyboard order、focus visibility 和 accessible name；验收：逐项写入本地检查材料且无未声明实测。
 - [ ] 1.16 把该主题加入 Python 标准库静态 HTML/link 测试；运行 python -m unittest discover -s spikes/spike-15-project-site/tests -v，验收：标题、source、资源与内部链接断言通过。
 - [ ] 1.17 对该主题执行安全/轻量检查，禁止远程脚本、eval 和未经转义的 HTML 注入；验收：静态扫描报告和 source test 通过。
 - [ ] 1.18 在 docs/research/spike-15-project-site/findings/topic-01-closure.md 记录事实来源、交互限制和部署路径；运行全套静态测试，验收：所有内部链接可追溯且 site artifact 文件齐全。
