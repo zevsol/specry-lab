@@ -42,18 +42,26 @@ def load_project(
         document = json.load(stream)
     return LoadResult(
         document=document,
-        diagnostics=_validate_project(document, str(source)),
+        diagnostics=_validate_project(document, str(source), max_slice_lines),
     )
 
 
-def validate_project(document: Any) -> tuple[Diagnostic, ...]:
-    return _validate_project(document, None)
+def validate_project(
+    document: Any,
+    *,
+    max_slice_lines: int = DEFAULT_MAX_SLICE_LINES,
+) -> tuple[Diagnostic, ...]:
+    return _validate_project(document, None, max_slice_lines)
 
 
 def _validate_project(
     document: Any,
     source: str | None,
+    max_slice_lines: int,
 ) -> tuple[Diagnostic, ...]:
+    if type(max_slice_lines) is not int or max_slice_lines < 0:
+        raise ValueError("max_slice_lines must be a non-negative integer")
+
     if not isinstance(document, dict):
         return (
             Diagnostic(
@@ -180,12 +188,57 @@ def _validate_project(
                     source,
                 )
             )
+            diagnostics.extend(
+                _validate_slice_size(
+                    record,
+                    f"slices[{index}]",
+                    max_slice_lines,
+                    source,
+                )
+            )
 
     return tuple(
         sorted(
             diagnostics,
             key=lambda item: (item.path, item.code, item.message),
         )
+    )
+
+
+def _validate_slice_size(
+    record: dict[str, Any],
+    record_path: str,
+    max_slice_lines: int,
+    source: str | None,
+) -> tuple[Diagnostic, ...]:
+    if "line_count" not in record:
+        return ()
+
+    path = f"{record_path}.line_count"
+    line_count = record["line_count"]
+    if type(line_count) is not int or line_count < 0:
+        return (
+            Diagnostic(
+                code="invalid-schema",
+                path=path,
+                message="line_count must be a non-negative integer",
+                source=source,
+            ),
+        )
+    if line_count <= max_slice_lines:
+        return ()
+
+    slice_id = record.get("id")
+    owner = f" for slice {slice_id!r}" if isinstance(slice_id, str) else ""
+    return (
+        Diagnostic(
+            code="slice-too-large",
+            path=path,
+            message=(
+                f"slice has {line_count} lines; maximum is {max_slice_lines}{owner}"
+            ),
+            source=source,
+        ),
     )
 
 

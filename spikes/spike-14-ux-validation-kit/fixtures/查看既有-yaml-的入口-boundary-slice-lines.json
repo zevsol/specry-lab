@@ -1,0 +1,43 @@
+{
+  "operations": [
+    {
+      "id": "op.submit-order",
+      "name": "Submit order",
+      "parent_id": null,
+      "input_ids": [
+        "data.cart"
+      ],
+      "output_ids": [
+        "data.order"
+      ]
+    }
+  ],
+  "data_nodes": [
+    {
+      "id": "data.cart",
+      "name": "Cart"
+    },
+    {
+      "id": "data.order",
+      "name": "Order"
+    }
+  ],
+  "slices": [
+    {
+      "id": "slice.web-checkout",
+      "name": "Web checkout",
+      "operation_ids": [
+        "op.submit-order"
+      ],
+      "line_count": 50
+    },
+    {
+      "id": "slice.mobile-checkout",
+      "name": "Mobile checkout",
+      "operation_ids": [
+        "op.submit-order"
+      ],
+      "line_count": 51
+    }
+  ]
+}

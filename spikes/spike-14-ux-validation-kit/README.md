@@ -155,7 +155,7 @@ smoke check 的“链接可达”仅指上述本地文件解析与回环 HTTP �
 - `op.submit-order.input_ids` 引用 `data_nodes` 中定义的 `data.cart`，`output_ids` 引用同一数组中定义的 `data.order`；本夹具没有缺失的数据节点引用。
 - 两个切片的 `operation_ids` 都引用同一个 `op.submit-order`，表示共享操作定义，不表示创建两个操作副本。
 - 所有实体 `id` 在本夹具内唯一；`op.`、`data.`、`slice.` 前缀仅用于提高合成样例的可读性。
-- `slice.web-checkout.line_count` 的 `50` 是 Spike 01 默认阈值的上边界，`slice.mobile-checkout.line_count` 的 `12` 低于该阈值；这两个值不代表本任务验证了阈值配置或边界处理。
+- `slice.web-checkout.line_count` 的 `50` 是 Spike 01 默认阈值的上边界，`slice.mobile-checkout.line_count` 的 `12` 低于该阈值；任务 2.7 另用 50/51 行成对夹具和可配置阈值测试验证边界处理。
 - 夹具没有文件路径、原始 YAML 文本、页面状态或入口元数据，不能从这些记录推断文件发现、选择或展示行为。
 
 ### 观察结果
@@ -228,37 +228,53 @@ python -m json.tool spikes/spike-14-ux-validation-kit/fixtures/查看既有-yaml
 
 | 诊断码 | 结构位置 | 条件与消息模板 |
 | --- | --- | --- |
-| `invalid-schema` | `$`、集合名、记录路径或引用列表路径 | 分别使用 `top level must be a mapping`、`<name> must be a list`、`record must be a mapping` 或 `<field> must be a list`。 |
+| `invalid-schema` | `$`、集合名、记录路径、引用列表或 `line_count` 路径 | 分别使用 `top level must be a mapping`、`<name> must be a list`、`record must be a mapping`、`<field> must be a list` 或 `line_count must be a non-negative integer`。 |
 | `missing-id` | `<collection>[<index>].id` | 缺少 ID、ID 为 `null` 或空白字符串；消息指出对应记录路径及非空字符串 ID 要求。 |
 | `invalid-id` | `<collection>[<index>].id` | ID 不是字符串；消息固定为 `ID must be a string`。 |
 | `duplicate-id` | 后出现的 `<collection>[<index>].id` | 消息包含重复 ID 和首次定义的结构路径。 |
 | `invalid-reference` | 具体引用或引用列表项路径 | 引用不是非空字符串；消息指出目标类型及非空字符串 ID 要求。 |
 | `missing-reference` | 具体引用列表项或 `parent_id` 路径 | 引用目标未定义；消息包含缺失 ID，并在拥有者 ID 可用时包含拥有者。 |
+| `slice-too-large` | `slices[<index>].line_count` | `line_count` 超过 `max_slice_lines`；消息包含实际行数、上限和可用的切片 ID。 |
 
 诊断按 `(path, code, message)` 的字符串字典序排序，不依赖输入对象的键插入顺序；数组索引仍表示原输入中的记录位置。`source` 保存调用方给出的本地文件路径，`str(diagnostic)` 固定为 `<source>: <path>: <code>: <message>`；没有 `source` 时使用 `<input>`。当前 JSON 解析过程不建立物理行列索引，因此这些诊断的 `line` 和 `column` 均为 `None`，可定位性来自源路径和结构路径。
 
-无效夹具精确返回一个 `missing-reference`：`path` 为 `operations[0].input_ids[0]`，`message` 为 `missing data node ID 'data.missing' referenced by 'op.submit-order'`。`tests/test_查看既有_yaml_的入口.py` 对完整 `Diagnostic` 对象、字符串位置、六个诊断码、多错误排序和对象键重排后的相同结果进行精确断言。
+无效夹具精确返回一个 `missing-reference`：`path` 为 `operations[0].input_ids[0]`，`message` 为 `missing data node ID 'data.missing' referenced by 'op.submit-order'`。`tests/test_查看既有_yaml_的入口.py` 对完整 `Diagnostic` 对象、字符串位置、诊断码、多错误排序和对象键重排后的相同结果进行精确断言。
+
+### 边界合成夹具
+
+以下两个具名案例只验证当前 JSON 表示的只读校验行为，不表示已经实现 YAML 文件选择或用户可发现的查看入口。
+
+| 夹具 | 边界 | 预期处理与测试断言 |
+| --- | --- | --- |
+| `fixtures/查看既有-yaml-的入口-boundary-empty-reference.json` | `operations[0].input_ids[0]` 为空字符串 `""` | 返回且只返回 `invalid-reference`；路径为 `operations[0].input_ids[0]`，消息固定为 `data node reference must be a non-empty string ID`，并保留来源路径；调用前后文件字节相同。 |
+| `fixtures/查看既有-yaml-的入口-boundary-slice-lines.json` | 两个切片的 `line_count` 分别为 `50`、`51` | 默认 `max_slice_lines=50` 时，50 行切片无诊断，51 行切片返回且只返回一个 `slice-too-large`；路径为 `slices[1].line_count`，消息为 `slice has 51 lines; maximum is 50 for slice 'slice.mobile-checkout'`。显式 `validate_project(document, max_slice_lines=51)` 返回空诊断，输入对象保持不变。 |
+
+阈值规则与 `spikes/spike-01-yaml-projector/loader.py:95-96`、`:246-281` 一致：上限必须是非负整数，否则抛出 `ValueError`；`line_count` 必须是非负整数，超过上限才产生 `slice-too-large`。这些是当前可替换 Spike 的实验规则，不是已批准的 Specry 生产限制。
 
 ### 观察结果
 
 - 有效夹具仍返回空诊断并保持切片声明顺序；无效夹具返回上述一个诊断，同时保留解析后的 `document`，调用前后源文件字节相同。
 - 多错误合成案例按结构路径稳定排序；仅重排 JSON 对象键不改变完整诊断元组。
-- 在仓库根目录实际运行标准 `unittest` 命令，观测结果为 `Ran 36 tests`、`OK`；测试只使用本地合成数据，没有调用外部模型、付费 API 或公网服务。
+- 空引用边界由 `test_empty_reference_boundary_has_precise_diagnostic` 独立断言完整诊断和源文件不变；50/51 行边界由 `test_slice_line_limit_allows_fifty_and_rejects_fifty_one` 独立断言精确诊断、阈值可配置和输入对象不变。
+- 两个新增 JSON 夹具均已通过 `python -m json.tool` 本地语法检查；在仓库根目录实际运行标准 `unittest` 命令，观测结果为 `Ran 38 tests`、`OK`。测试只使用本地合成数据，没有调用外部模型、付费 API 或公网服务。
 
 ### 限制
 
 - 本原型读取的是既有 YAML 合成数据的 JSON 表示，不解析 YAML 语法，也不提供文件选择、原始文本展示或用户可发现的查看入口。
 - 结构路径不能替代物理行列号；当前结果未证明用户能据此定位源文本。
-- 文件不存在、UTF-8 或 JSON 解析失败不在本任务诊断覆盖范围内；`max_slice_lines` 与 `line_count` 阈值行为也未在本任务实现或验证，不能据此宣称与 Spike 01 的完整校验行为等价。
+- 文件不存在、UTF-8 或 JSON 解析失败不在本任务诊断覆盖范围内；上限实验只覆盖默认 50、相邻值 51 和显式上限 51，未覆盖其他阈值、全部 `line_count` 类型或性能边界，不能据此宣称与 Spike 01 的完整校验行为等价。
 - 稳定性结论只覆盖固定合成输入及对象键重排，不代表真实项目分布、并发修改或所有错误组合。
 
 ### 未验证假设
 
 - 错误码、结构路径和包含拥有者 ID 的消息可能有助于后续修复实验，但用户能否发现、理解并据此完成修复尚未验证。
 - 字典序适合可重复测试，但是否适合作为未来界面的展示顺序尚未验证，不构成产品排序决策。
+- 沿用 50 行默认上限便于与 Spike 01 做本地对照，但该值是否适合真实项目、是否应展示给用户以及如何配置，均未验证。
 
 ### 本地验收
 
 ```bash
+python -m json.tool spikes/spike-14-ux-validation-kit/fixtures/查看既有-yaml-的入口-boundary-empty-reference.json
+python -m json.tool spikes/spike-14-ux-validation-kit/fixtures/查看既有-yaml-的入口-boundary-slice-lines.json
 python -m unittest discover -s spikes/spike-14-ux-validation-kit/tests -v
 ```

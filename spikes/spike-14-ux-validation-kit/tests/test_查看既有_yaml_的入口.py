@@ -1,3 +1,4 @@
+import copy
 import json
 from pathlib import Path
 import sys
@@ -59,6 +60,55 @@ class ExistingYamlEntryTests(unittest.TestCase):
         )
         self.assertEqual(result, load_project(fixture_path))
         self.assertEqual(source_before, fixture_path.read_bytes())
+
+    def test_empty_reference_boundary_has_precise_diagnostic(self):
+        fixture_path = (
+            SPIKE_DIR / "fixtures" / "查看既有-yaml-的入口-boundary-empty-reference.json"
+        )
+        with fixture_path.open(encoding="utf-8") as stream:
+            expected_document = json.load(stream)
+        source_before = fixture_path.read_bytes()
+
+        result = load_project(fixture_path)
+
+        expected_diagnostic = Diagnostic(
+            code="invalid-reference",
+            path="operations[0].input_ids[0]",
+            message="data node reference must be a non-empty string ID",
+            source=str(fixture_path),
+        )
+        self.assertFalse(result.valid)
+        self.assertEqual(expected_document, result.document)
+        self.assertEqual((expected_diagnostic,), result.diagnostics)
+        self.assertEqual(source_before, fixture_path.read_bytes())
+
+    def test_slice_line_limit_allows_fifty_and_rejects_fifty_one(self):
+        fixture_path = (
+            SPIKE_DIR / "fixtures" / "查看既有-yaml-的入口-boundary-slice-lines.json"
+        )
+        with fixture_path.open(encoding="utf-8") as stream:
+            document = json.load(stream)
+        original = copy.deepcopy(document)
+        self.assertEqual(
+            [50, 51],
+            [record["line_count"] for record in document["slices"]],
+        )
+
+        result = load_project(fixture_path)
+
+        expected_diagnostic = Diagnostic(
+            code="slice-too-large",
+            path="slices[1].line_count",
+            message=(
+                "slice has 51 lines; maximum is 50 for slice 'slice.mobile-checkout'"
+            ),
+            source=str(fixture_path),
+        )
+        self.assertFalse(result.valid)
+        self.assertEqual((expected_diagnostic,), result.diagnostics)
+        self.assertEqual(original, result.document)
+        self.assertEqual((), validate_project(document, max_slice_lines=51))
+        self.assertEqual(original, document)
 
     def test_multiple_diagnostics_have_stable_sorted_order(self):
         document = {
