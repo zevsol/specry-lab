@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "fixture_id": "稳定-id-不变量-valid",
+  "description": "同一原始 unit.id 下仅改变显示名、范围和别名的本地合成有效例。",
+  "id_length": 12,
+  "snapshots": {
+    "before": {
+      "id": "search",
+      "scenario": "test",
+      "candidate_type": "custom-type",
+      "display_name": "Search",
+      "scope": "inbox",
+      "aliases": [
+        "search"
+      ],
+      "related_ids": []
+    },
+    "after": {
+      "id": "search",
+      "scenario": "test",
+      "candidate_type": "custom-type",
+      "display_name": "Lookup",
+      "scope": "archive",
+      "aliases": [
+        "Search",
+        "lookup"
+      ],
+      "related_ids": []
+    }
+  },
+  "expected": {
+    "before_identifier": "241932906782",
+    "after_identifier": "241932906782",
+    "after_index": {
+      "queries": {
+        "Search": [
+          "241932906782"
+        ],
+        "Lookup": [
+          "241932906782"
+        ],
+        "search": [
+          "241932906782"
+        ]
+      },
+      "collisions": []
+    },
+    "after_alias_removal": {
+      "removed_alias": "Search",
+      "query": "Search",
+      "identifiers": [],
+      "assignment_identifier": "241932906782"
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "fixture_id": "稳定-id-不变量-invalid",
+  "description": "after 快照的原始 unit.id 与 before 不一致，违反本稳定 ID 不变量合成例的固定 ID 前置条件。",
+  "id_length": 12,
+  "snapshots": {
+    "before": {
+      "id": "search",
+      "scenario": "test",
+      "candidate_type": "custom-type",
+      "display_name": "Search",
+      "scope": "inbox",
+      "aliases": [
+        "search"
+      ],
+      "related_ids": []
+    },
+    "after": {
+      "id": "lookup",
+      "scenario": "test",
+      "candidate_type": "custom-type",
+      "display_name": "Lookup",
+      "scope": "archive",
+      "aliases": [
+        "Search",
+        "lookup"
+      ],
+      "related_ids": []
+    }
+  },
+  "expected_rejection": {
+    "field": "snapshots.after.id",
+    "reason": "本合成例要求 snapshots.before.id 与 snapshots.after.id 相同，以隔离显示名、范围和别名变化；当前值分别为 \"search\" 和 \"lookup\"，应拒绝该输入。"
+  }
+}

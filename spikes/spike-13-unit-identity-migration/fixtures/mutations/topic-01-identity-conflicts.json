@@ -1,0 +1,318 @@
+{
+  "cases": [
+    {
+      "case_id": "merge-collision",
+      "expected": {
+        "active_aliases": {
+          "independent": [
+            "Gamma",
+            "Legacy"
+          ],
+          "retiring": [
+            "Beta",
+            "Legacy"
+          ],
+          "survivor": [
+            "Alpha",
+            "Archive"
+          ]
+        },
+        "active_unit_ids": [
+          "independent",
+          "retiring",
+          "survivor"
+        ],
+        "collisions": [
+          {
+            "normalized_alias": "legacy",
+            "unit_ids": [
+              "independent",
+              "retiring"
+            ]
+          }
+        ],
+        "diagnostics": [
+          {
+            "code": "MERGE_ALIAS_COLLISION",
+            "location": "units.retiring.aliases.Legacy",
+            "message": "alias 'Legacy' would merge into survivor while still resolving to active unit 'independent'"
+          }
+        ],
+        "outcome": "rejected",
+        "queries": {
+          "Archive": [
+            "survivor"
+          ],
+          "Beta": [
+            "retiring"
+          ],
+          "Legacy": [
+            "independent",
+            "retiring"
+          ]
+        },
+        "tombstone_unit_ids": []
+      },
+      "kind": "merge",
+      "queries": [
+        "Legacy",
+        "Archive",
+        "Beta"
+      ],
+      "retiring_unit_id": "retiring",
+      "survivor_unit_id": "survivor",
+      "tombstones": [],
+      "units": [
+        {
+          "aliases": [
+            "Archive"
+          ],
+          "display_name": "Alpha",
+          "id": "survivor"
+        },
+        {
+          "aliases": [
+            "Legacy"
+          ],
+          "display_name": "Beta",
+          "id": "retiring"
+        },
+        {
+          "aliases": [
+            "Legacy"
+          ],
+          "display_name": "Gamma",
+          "id": "independent"
+        }
+      ]
+    },
+    {
+      "case_id": "tombstone-restore-collision",
+      "expected": {
+        "active_aliases": {
+          "survivor": [
+            "Alpha",
+            "Legacy"
+          ]
+        },
+        "active_unit_ids": [
+          "survivor"
+        ],
+        "collisions": [],
+        "diagnostics": [
+          {
+            "code": "TOMBSTONE_RESTORE_ALIAS_COLLISION",
+            "location": "tombstones.retiring.aliases.Legacy",
+            "message": "alias 'Legacy' is already registered to active unit 'survivor'"
+          }
+        ],
+        "outcome": "rejected",
+        "queries": {
+          "Beta": [],
+          "Legacy": [
+            "survivor"
+          ],
+          "OldBeta": []
+        },
+        "tombstone_unit_ids": [
+          "retiring"
+        ]
+      },
+      "kind": "tombstone_restore",
+      "queries": [
+        "Legacy",
+        "OldBeta",
+        "Beta"
+      ],
+      "restore_unit_id": "retiring",
+      "tombstones": [
+        {
+          "aliases": [
+            "Legacy",
+            "OldBeta"
+          ],
+          "display_name": "Beta",
+          "id": "retiring"
+        }
+      ],
+      "units": [
+        {
+          "aliases": [
+            "Legacy"
+          ],
+          "display_name": "Alpha",
+          "id": "survivor"
+        }
+      ]
+    },
+    {
+      "case_id": "tombstone-restore-clean",
+      "expected": {
+        "active_aliases": {
+          "retiring": [
+            "Beta",
+            "Legacy",
+            "OldBeta"
+          ],
+          "survivor": [
+            "Alpha",
+            "Retained"
+          ]
+        },
+        "active_unit_ids": [
+          "retiring",
+          "survivor"
+        ],
+        "collisions": [],
+        "diagnostics": [],
+        "outcome": "restored",
+        "queries": {
+          "Beta": [
+            "retiring"
+          ],
+          "Legacy": [
+            "retiring"
+          ],
+          "OldBeta": [
+            "retiring"
+          ],
+          "Retained": [
+            "survivor"
+          ]
+        },
+        "tombstone_unit_ids": []
+      },
+      "kind": "tombstone_restore",
+      "queries": [
+        "Legacy",
+        "OldBeta",
+        "Retained",
+        "Beta"
+      ],
+      "restore_unit_id": "retiring",
+      "tombstones": [
+        {
+          "aliases": [
+            "Legacy",
+            "OldBeta"
+          ],
+          "display_name": "Beta",
+          "id": "retiring"
+        }
+      ],
+      "units": [
+        {
+          "aliases": [
+            "Retained"
+          ],
+          "display_name": "Alpha",
+          "id": "survivor"
+        }
+      ]
+    },
+    {
+      "case_id": "historical-alias-collision",
+      "claimed_alias": "Search",
+      "claimant_unit_id": "claimant",
+      "expected": {
+        "active_aliases": {
+          "claimant": [
+            "Finder"
+          ],
+          "original": [
+            "Locate",
+            "Search"
+          ]
+        },
+        "active_unit_ids": [
+          "claimant",
+          "original"
+        ],
+        "collisions": [],
+        "diagnostics": [
+          {
+            "code": "HISTORICAL_ALIAS_COLLISION",
+            "location": "units.claimant.claimed_alias",
+            "message": "historical alias 'Search' is already retained by unit 'original'"
+          }
+        ],
+        "outcome": "rejected",
+        "queries": {
+          "Finder": [
+            "claimant"
+          ],
+          "Search": [
+            "original"
+          ]
+        },
+        "tombstone_unit_ids": []
+      },
+      "kind": "claim_historical_alias",
+      "queries": [
+        "Search",
+        "Finder"
+      ],
+      "tombstones": [],
+      "units": [
+        {
+          "aliases": [
+            "Search"
+          ],
+          "display_name": "Locate",
+          "id": "original"
+        },
+        {
+          "aliases": [],
+          "display_name": "Finder",
+          "id": "claimant"
+        }
+      ]
+    },
+    {
+      "case_id": "historical-alias-same-owner",
+      "claimed_alias": "Search",
+      "claimant_unit_id": "original",
+      "expected": {
+        "active_aliases": {
+          "original": [
+            "Locate",
+            "Search"
+          ]
+        },
+        "active_unit_ids": [
+          "original"
+        ],
+        "collisions": [],
+        "diagnostics": [],
+        "outcome": "unchanged",
+        "queries": {
+          "Locate": [
+            "original"
+          ],
+          "Search": [
+            "original"
+          ]
+        },
+        "tombstone_unit_ids": []
+      },
+      "kind": "claim_historical_alias",
+      "queries": [
+        "Search",
+        "Locate"
+      ],
+      "tombstones": [],
+      "units": [
+        {
+          "aliases": [
+            "Search"
+          ],
+          "display_name": "Locate",
+          "id": "original"
+        }
+      ]
+    }
+  ],
+  "description": "任务 1.13 的本地合成冲突设计表；仅用于可替换 Phase-0 Spike，不定义生产 merge、restore 或 alias 策略。",
+  "fixture_id": "topic-01-identity-conflicts",
+  "schema_version": 1
+}
