@@ -1,4 +1,46 @@
+MISSING_NODE_CODE = "SHARED_DEPENDENCY_MISSING_NODE"
+
+
+def _diagnose_missing_nodes(nodes: list[dict], edges: list[dict]) -> list[dict]:
+    declared_names = {node["name"] for node in nodes}
+    located_diagnostics = []
+
+    for edge_index, edge in enumerate(edges):
+        for endpoint_index, endpoint in enumerate(("source", "target")):
+            name = edge[endpoint]
+            if name not in declared_names:
+                path = f"edges[{edge_index}].{endpoint}"
+                message = (
+                    f"{path} 引用了未声明节点 {name}；"
+                    "边的 source 和 target 必须引用 nodes 中已声明的节点"
+                )
+                located_diagnostics.append(
+                    (
+                        edge_index,
+                        endpoint_index,
+                        {
+                            "code": MISSING_NODE_CODE,
+                            "path": path,
+                            "message": message,
+                        },
+                    )
+                )
+
+    located_diagnostics.sort(
+        key=lambda item: (item[0], item[1], item[2]["code"])
+    )
+    return [diagnostic for _, _, diagnostic in located_diagnostics]
+
+
 def run_shared_dependency(graph: dict) -> dict:
+    diagnostics = _diagnose_missing_nodes(graph["nodes"], graph["edges"])
+    if diagnostics:
+        return {
+            "ok": False,
+            "error": diagnostics[0]["message"],
+            "diagnostics": diagnostics,
+        }
+
     nodes = graph["nodes"]
     nodes_by_name = {node["name"]: node for node in nodes}
     successors = {node["name"]: [] for node in nodes}
