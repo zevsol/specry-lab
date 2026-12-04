@@ -1,0 +1,107 @@
+{
+  "fixture": "共享依赖节点-valid",
+  "nodes": [
+    {
+      "name": "root",
+      "value": 2
+    },
+    {
+      "name": "shared"
+    },
+    {
+      "name": "left"
+    },
+    {
+      "name": "right"
+    },
+    {
+      "name": "join"
+    }
+  ],
+  "edges": [
+    {
+      "source": "root",
+      "target": "shared"
+    },
+    {
+      "source": "shared",
+      "target": "left"
+    },
+    {
+      "source": "shared",
+      "target": "right"
+    },
+    {
+      "source": "left",
+      "target": "join"
+    },
+    {
+      "source": "right",
+      "target": "join"
+    }
+  ],
+  "expected": {
+    "completion_sequence": [
+      "root",
+      "shared",
+      "left",
+      "right",
+      "join"
+    ],
+    "execution_counts": {
+      "root": 1,
+      "shared": 1,
+      "left": 1,
+      "right": 1,
+      "join": 1
+    },
+    "trajectory": [
+      {
+        "index": 0,
+        "name": "root",
+        "inputs": {},
+        "output": 2
+      },
+      {
+        "index": 1,
+        "name": "shared",
+        "inputs": {
+          "root": 2
+        },
+        "output": 2
+      },
+      {
+        "index": 2,
+        "name": "left",
+        "inputs": {
+          "shared": 2
+        },
+        "output": 2
+      },
+      {
+        "index": 3,
+        "name": "right",
+        "inputs": {
+          "shared": 2
+        },
+        "output": 2
+      },
+      {
+        "index": 4,
+        "name": "join",
+        "inputs": {
+          "left": 2,
+          "right": 2
+        },
+        "output": 4
+      }
+    ],
+    "final_values": {
+      "root": 2,
+      "shared": 2,
+      "left": 2,
+      "right": 2,
+      "join": 4
+    }
+  }
+}

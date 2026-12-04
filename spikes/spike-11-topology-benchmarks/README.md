@@ -270,3 +270,43 @@ python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v
 ```
 
 观察结果、限制和未验证假设见 `docs/research/spike-11-topology-benchmarks/topics/嵌套-subflow.md` 的“边界值实验（任务 3.7）”。
+
+## 共享依赖节点有效夹具
+
+`fixtures/共享依赖节点-valid.json` 表示 `root → shared → {left, right} → join` 的成功路径，其中 `shared` 自身由上游计算，并被两个直接消费者共享。所有输入和期望值均为本地合成整数，不调用外部模型、付费 API 或公网服务。
+
+### 字段
+
+| 字段 | 含义 |
+| --- | --- |
+| `fixture` | 夹具的本地名称。 |
+| `nodes` | 有序节点数组；本例依次声明 `root`、`shared`、`left`、`right`、`join`，节点名唯一。 |
+| `nodes[].name` | 节点名称，供边、执行计数、轨迹和完成序列引用。 |
+| `nodes[].value` | 可选静态整数值；声明时直接作为节点输出，本例仅 `root` 声明为 `2`。 |
+| `edges` | 有序有向边数组；成功路径要求节点和边构成无重复边的 DAG，且两端均引用已声明节点。 |
+| `edges[].source` / `edges[].target` | 边的直接前驱与直接后继节点名。 |
+| `expected` | 后续原型应与之一致的完整成功结果，不代表本任务已经执行了图。 |
+| `expected.completion_sequence` | 采用 FIFO 时的确定性节点完成顺序。 |
+| `expected.execution_counts` | 每个已声明节点在一次图调用中的执行次数；本成功路径中每项都为 `1`。 |
+| `expected.trajectory` | 按完成顺序记录节点轨迹；`index` 从 0 开始，`name`、`inputs`、`output` 分别记录节点名、全部直接前驱的值快照和唯一整数输出。 |
+| `expected.final_values` | 每个节点的最终整数值；对象键序不参与比较。 |
+
+### 字段间关系
+
+- `root` 的静态值是 `2`，经 `root → shared` 成为 `shared` 的唯一输入；未声明静态值的节点对全部直接前驱的值求和，因此 `shared` 输出 `2`。
+- `shared → left` 与 `shared → right` 让两个消费者读取同一个 `shared` 最终值。`shared` 只执行一次，`left` 和 `right` 的 `inputs` 均为 `{"shared": 2}`，各自输出 `2`。
+- `left → join` 与 `right → join` 使 `join` 等待两个直接前驱完成；其 `inputs` 为 `{"left": 2, "right": 2}`，输出为两者之和 `4`。
+- 初始 ready 节点和新就绪节点均按声明及边遍历顺序进入 FIFO；期望完成顺序为 `["root", "shared", "left", "right", "join"]`，`trajectory` 的名称顺序与之相同，索引连续为 0 至 4。
+- `expected.execution_counts` 中五个节点均为 `1`，尤其 `shared` 不得因有两个消费者而重复执行；`expected.final_values` 固定为 `{"root": 2, "shared": 2, "left": 2, "right": 2, "join": 4}`。
+
+### 本地解析验收
+
+```bash
+python -m json.tool spikes/spike-11-topology-benchmarks/fixtures/共享依赖节点-valid.json
+```
+
+### 观察结果、限制与未验证假设
+
+- **观察结果：** 夹具的 `nodes`、`edges` 和完整 `expected` 来自 `docs/research/spike-11-topology-benchmarks/topics/共享依赖节点.md` 中记录的未执行验收预言，显式固定了共享节点执行次数、消费者输入、FIFO 顺序和最终值。
+- **限制：** 本任务只新增 JSON 夹具和说明，没有实现执行器或行为单元测试；JSON 解析成功不证明 DAG 校验、依赖等待、共享节点去重、求和、确定性或失败处理正确，也不提供跨调用缓存、并发或性能结论。
+- **未验证假设：** 节点名作为单次调用内的依赖身份、每节点恰好执行一次、整数求和和 FIFO 均是供后续 Spike 验证的合成约定，不是已批准的 Specry 架构；下游单独重算或重试时共享依赖是否重新执行，以及持久缓存、并发去重和副作用语义仍未决定。
