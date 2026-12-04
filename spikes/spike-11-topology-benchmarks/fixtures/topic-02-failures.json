@@ -1,0 +1,79 @@
+{
+  "fixture": "topic-02-failures",
+  "graph": {
+    "nodes": [
+      {"name": "root"},
+      {"name": "recover"},
+      {"name": "terminal"},
+      {"name": "cancel_wins"},
+      {"name": "complete_wins"},
+      {"name": "cancel_retry"},
+      {"name": "join"}
+    ],
+    "edges": [
+      {"source": "root", "target": "recover"},
+      {"source": "root", "target": "terminal"},
+      {"source": "root", "target": "cancel_wins"},
+      {"source": "root", "target": "complete_wins"},
+      {"source": "root", "target": "cancel_retry"},
+      {"source": "recover", "target": "join"},
+      {"source": "terminal", "target": "join"},
+      {"source": "cancel_wins", "target": "join"},
+      {"source": "complete_wins", "target": "join"},
+      {"source": "cancel_retry", "target": "join"}
+    ]
+  },
+  "behaviors": {
+    "root": {
+      "outcomes": ["success"]
+    },
+    "recover": {
+      "outcomes": ["failure", "success"]
+    },
+    "terminal": {
+      "outcomes": ["failure", "failure"],
+      "cancellation": {"attempt": 2, "order": ["result", "cancel"]}
+    },
+    "cancel_wins": {
+      "outcomes": ["success"],
+      "cancellation": {"attempt": 1, "order": ["cancel", "result"]}
+    },
+    "complete_wins": {
+      "outcomes": ["success"],
+      "cancellation": {"attempt": 1, "order": ["result", "cancel"]}
+    },
+    "cancel_retry": {
+      "outcomes": ["failure", "success"],
+      "cancellation": {"attempt": 2, "order": ["cancel", "result"]}
+    },
+    "join": {
+      "outcomes": ["success"]
+    }
+  },
+  "expected": {
+    "final_states": {
+      "root": "succeeded",
+      "recover": "succeeded",
+      "terminal": "failed",
+      "cancel_wins": "cancelled",
+      "complete_wins": "succeeded",
+      "cancel_retry": "cancelled",
+      "join": "skipped"
+    },
+    "attempt_counts": {
+      "root": 1,
+      "recover": 2,
+      "terminal": 2,
+      "cancel_wins": 1,
+      "complete_wins": 1,
+      "cancel_retry": 2,
+      "join": 0
+    },
+    "ignored_events": [
+      {"node": "terminal", "attempt": 2, "event": "cancel"},
+      {"node": "cancel_wins", "attempt": 1, "event": "result", "outcome": "success"},
+      {"node": "complete_wins", "attempt": 1, "event": "cancel"},
+      {"node": "cancel_retry", "attempt": 2, "event": "result", "outcome": "success"}
+    ]
+  }
+}

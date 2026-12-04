@@ -1,0 +1,68 @@
+{
+  "fixture": "topic-01-backpressure-recompute",
+  "graph": {
+    "nodes": [
+      {"name": "source_a", "value": 2},
+      {"name": "source_b", "value": 3},
+      {"name": "source_c", "value": 5},
+      {"name": "join", "operation": "sum"}
+    ],
+    "edges": [
+      {"source": "source_a", "target": "join"},
+      {"source": "source_b", "target": "join"},
+      {"source": "source_c", "target": "join"}
+    ]
+  },
+  "pending_capacity": 2,
+  "recompute_target": "join",
+  "recompute_count": 2,
+  "expected": {
+    "submission_counts": {
+      "source_a": 1,
+      "source_b": 1,
+      "source_c": 1,
+      "join": 3
+    },
+    "submission_sequence": [
+      "source_a",
+      "source_b",
+      "source_c",
+      "join",
+      "join",
+      "join"
+    ],
+    "output_sequence": [
+      "source_a",
+      "source_b",
+      "source_c",
+      "join",
+      "join",
+      "join"
+    ],
+    "flushes": [
+      {"reason": "capacity", "nodes": ["source_a", "source_b"]},
+      {"reason": "dependency", "nodes": ["source_c"]},
+      {"reason": "wave_end", "nodes": ["join"]},
+      {"reason": "wave_end", "nodes": ["join"]},
+      {"reason": "wave_end", "nodes": ["join"]}
+    ],
+    "reused_dependencies": [
+      {
+        "wave": 1,
+        "target": "join",
+        "values": {"source_a": 2, "source_b": 3, "source_c": 5}
+      },
+      {
+        "wave": 2,
+        "target": "join",
+        "values": {"source_a": 2, "source_b": 3, "source_c": 5}
+      }
+    ],
+    "final_values": {
+      "source_a": 2,
+      "source_b": 3,
+      "source_c": 5,
+      "join": 10
+    }
+  }
+}

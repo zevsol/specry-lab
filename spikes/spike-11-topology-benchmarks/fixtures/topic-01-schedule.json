@@ -1,0 +1,24 @@
+{
+  "fixture": "topic-01-schedule",
+  "seed": 20261203,
+  "node_count": 6,
+  "node_cost": 1,
+  "expected": {
+    "completion_sequence": [
+      "node_004",
+      "node_002",
+      "node_003",
+      "node_005",
+      "node_000",
+      "node_001"
+    ],
+    "critical_path_ranks": [
+      6,
+      5,
+      4,
+      3,
+      2,
+      1
+    ]
+  }
+}

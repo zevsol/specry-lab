@@ -1,0 +1,83 @@
+{
+  "fixture": "fan-out-与-fan-in-valid",
+  "nodes": [
+    {
+      "name": "root",
+      "value": 1
+    },
+    {
+      "name": "left"
+    },
+    {
+      "name": "right"
+    },
+    {
+      "name": "join"
+    }
+  ],
+  "edges": [
+    {
+      "source": "root",
+      "target": "left"
+    },
+    {
+      "source": "root",
+      "target": "right"
+    },
+    {
+      "source": "left",
+      "target": "join"
+    },
+    {
+      "source": "right",
+      "target": "join"
+    }
+  ],
+  "expected": {
+    "completion_sequence": [
+      "root",
+      "left",
+      "right",
+      "join"
+    ],
+    "trajectory": [
+      {
+        "index": 0,
+        "name": "root",
+        "inputs": {},
+        "output": 1
+      },
+      {
+        "index": 1,
+        "name": "left",
+        "inputs": {
+          "root": 1
+        },
+        "output": 1
+      },
+      {
+        "index": 2,
+        "name": "right",
+        "inputs": {
+          "root": 1
+        },
+        "output": 1
+      },
+      {
+        "index": 3,
+        "name": "join",
+        "inputs": {
+          "left": 1,
+          "right": 1
+        },
+        "output": 2
+      }
+    ],
+    "final_values": {
+      "root": 1,
+      "left": 1,
+      "right": 1,
+      "join": 2
+    }
+  }
+}

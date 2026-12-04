@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "benchmark": "nested_subflow",
+  "workload": {
+    "kind": "synthetic_nested_unary_chain",
+    "root_value": 1,
+    "scale_dimension": "subflow_depth",
+    "scale_ladder": [
+      1,
+      10,
+      100
+    ]
+  },
+  "metric_kind": "deterministic_counts",
+  "results": [
+    {
+      "subflow_depth": 1,
+      "declared_node_count": 5,
+      "declared_edge_count": 3,
+      "declared_subflow_count": 1,
+      "ok": true,
+      "executed_node_count": 5,
+      "executed_subflow_count": 1,
+      "input_read_count": 3,
+      "final_output": 1
+    },
+    {
+      "subflow_depth": 10,
+      "declared_node_count": 23,
+      "declared_edge_count": 12,
+      "declared_subflow_count": 10,
+      "ok": true,
+      "executed_node_count": 23,
+      "executed_subflow_count": 10,
+      "input_read_count": 12,
+      "final_output": 1
+    },
+    {
+      "subflow_depth": 100,
+      "declared_node_count": 203,
+      "declared_edge_count": 102,
+      "declared_subflow_count": 100,
+      "ok": true,
+      "executed_node_count": 203,
+      "executed_subflow_count": 100,
+      "input_read_count": 102,
+      "final_output": 1
+    }
+  ]
+}

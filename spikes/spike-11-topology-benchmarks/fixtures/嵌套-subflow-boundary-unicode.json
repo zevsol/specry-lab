@@ -1,0 +1,149 @@
+{
+  "fixture": "嵌套-subflow-boundary-unicode",
+  "nodes": [
+    {
+      "name": "根🙂",
+      "value": 2
+    },
+    {
+      "name": "子流程🧩",
+      "subflow": {
+        "entry": "入口→一",
+        "output": "出口→一",
+        "nodes": [
+          {
+            "name": "入口→一"
+          },
+          {
+            "name": "内层∑",
+            "subflow": {
+              "entry": "入口→二",
+              "output": "出口→二",
+              "nodes": [
+                {
+                  "name": "入口→二"
+                },
+                {
+                  "name": "出口→二"
+                }
+              ],
+              "edges": [
+                {
+                  "source": "入口→二",
+                  "target": "出口→二"
+                }
+              ]
+            }
+          },
+          {
+            "name": "出口→一"
+          }
+        ],
+        "edges": [
+          {
+            "source": "入口→一",
+            "target": "内层∑"
+          },
+          {
+            "source": "内层∑",
+            "target": "出口→一"
+          }
+        ]
+      }
+    }
+  ],
+  "edges": [
+    {
+      "source": "根🙂",
+      "target": "子流程🧩"
+    }
+  ],
+  "expected": {
+    "completion_sequence": [
+      "根🙂",
+      "子流程🧩"
+    ],
+    "trajectory": [
+      {
+        "index": 0,
+        "name": "根🙂",
+        "inputs": {},
+        "output": 2
+      },
+      {
+        "index": 1,
+        "name": "子流程🧩",
+        "inputs": {
+          "根🙂": 2
+        },
+        "output": 2,
+        "subflow": {
+          "completion_sequence": [
+            "入口→一",
+            "内层∑",
+            "出口→一"
+          ],
+          "trajectory": [
+            {
+              "index": 0,
+              "name": "入口→一",
+              "inputs": {},
+              "output": 2
+            },
+            {
+              "index": 1,
+              "name": "内层∑",
+              "inputs": {
+                "入口→一": 2
+              },
+              "output": 2,
+              "subflow": {
+                "completion_sequence": [
+                  "入口→二",
+                  "出口→二"
+                ],
+                "trajectory": [
+                  {
+                    "index": 0,
+                    "name": "入口→二",
+                    "inputs": {},
+                    "output": 2
+                  },
+                  {
+                    "index": 1,
+                    "name": "出口→二",
+                    "inputs": {
+                      "入口→二": 2
+                    },
+                    "output": 2
+                  }
+                ],
+                "final_values": {
+                  "入口→二": 2,
+                  "出口→二": 2
+                }
+              }
+            },
+            {
+              "index": 2,
+              "name": "出口→一",
+              "inputs": {
+                "内层∑": 2
+              },
+              "output": 2
+            }
+          ],
+          "final_values": {
+            "入口→一": 2,
+            "内层∑": 2,
+            "出口→一": 2
+          }
+        }
+      }
+    ],
+    "final_values": {
+      "根🙂": 2,
+      "子流程🧩": 2
+    }
+  }
+}

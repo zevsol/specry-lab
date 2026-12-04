@@ -1,0 +1,85 @@
+{
+  "fixture": "topic-02-backpressure-recompute",
+  "graph": {
+    "nodes": [
+      {"name": "root", "value": 4},
+      {"name": "branch_left", "operation": "sum"},
+      {"name": "branch_middle", "operation": "sum"},
+      {"name": "branch_right", "operation": "sum"},
+      {"name": "join", "operation": "sum"}
+    ],
+    "edges": [
+      {"source": "root", "target": "branch_left"},
+      {"source": "root", "target": "branch_middle"},
+      {"source": "root", "target": "branch_right"},
+      {"source": "branch_left", "target": "join"},
+      {"source": "branch_middle", "target": "join"},
+      {"source": "branch_right", "target": "join"}
+    ]
+  },
+  "pending_capacity": 2,
+  "recompute_target": "join",
+  "recompute_count": 2,
+  "expected": {
+    "submission_counts": {
+      "root": 1,
+      "branch_left": 1,
+      "branch_middle": 1,
+      "branch_right": 1,
+      "join": 3
+    },
+    "submission_sequence": [
+      "root",
+      "branch_left",
+      "branch_middle",
+      "branch_right",
+      "join",
+      "join",
+      "join"
+    ],
+    "output_sequence": [
+      "root",
+      "branch_left",
+      "branch_middle",
+      "branch_right",
+      "join",
+      "join",
+      "join"
+    ],
+    "flushes": [
+      {"reason": "dependency", "nodes": ["root"]},
+      {"reason": "capacity", "nodes": ["branch_left", "branch_middle"]},
+      {"reason": "dependency", "nodes": ["branch_right"]},
+      {"reason": "wave_end", "nodes": ["join"]},
+      {"reason": "wave_end", "nodes": ["join"]},
+      {"reason": "wave_end", "nodes": ["join"]}
+    ],
+    "reused_dependencies": [
+      {
+        "wave": 1,
+        "target": "join",
+        "values": {
+          "branch_left": 4,
+          "branch_middle": 4,
+          "branch_right": 4
+        }
+      },
+      {
+        "wave": 2,
+        "target": "join",
+        "values": {
+          "branch_left": 4,
+          "branch_middle": 4,
+          "branch_right": 4
+        }
+      }
+    ],
+    "final_values": {
+      "root": 4,
+      "branch_left": 4,
+      "branch_middle": 4,
+      "branch_right": 4,
+      "join": 12
+    }
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "fixture": "topic-02-schedule-boundaries",
+  "node_cost": 1,
+  "cases": [
+    {
+      "name": "high-fan-in",
+      "kind": "high_fan_in",
+      "size": 16,
+      "resource_limit": 5,
+      "expected": {
+        "node_count": 17,
+        "edge_count": 16,
+        "initial_ready_count": 16,
+        "max_indegree": 16,
+        "depth": 2
+      }
+    },
+    {
+      "name": "wide",
+      "kind": "wide",
+      "size": 24,
+      "resource_limit": 7,
+      "expected": {
+        "node_count": 24,
+        "edge_count": 0,
+        "initial_ready_count": 24,
+        "max_indegree": 0,
+        "depth": 1
+      }
+    },
+    {
+      "name": "deep",
+      "kind": "deep",
+      "size": 96,
+      "resource_limit": 6,
+      "expected": {
+        "node_count": 96,
+        "edge_count": 95,
+        "initial_ready_count": 1,
+        "max_indegree": 1,
+        "depth": 96
+      }
+    }
+  ],
+  "cycle": {
+    "nodes": [
+      {"name": "cycle_a"},
+      {"name": "cycle_b"},
+      {"name": "cycle_c"}
+    ],
+    "edges": [
+      {"source": "cycle_a", "target": "cycle_b"},
+      {"source": "cycle_b", "target": "cycle_c"},
+      {"source": "cycle_c", "target": "cycle_a"}
+    ]
+  },
+  "expected_cycle_error": "TOPOLOGY_CYCLE: 调度拒绝环路；无法完成节点: cycle_a, cycle_b, cycle_c"
+}

@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "benchmark": "linear_pipeline",
+  "workload": {
+    "kind": "synthetic_append",
+    "raw": "x",
+    "stage_suffix": ".",
+    "scale_ladder": [
+      1,
+      10,
+      100
+    ]
+  },
+  "metric_kind": "deterministic_counts",
+  "results": [
+    {
+      "stage_count": 1,
+      "dependency_count": 0,
+      "ok": true,
+      "executed_stage_count": 1,
+      "input_read_count": 1,
+      "output_write_count": 1,
+      "final_output_character_count": 2
+    },
+    {
+      "stage_count": 10,
+      "dependency_count": 9,
+      "ok": true,
+      "executed_stage_count": 10,
+      "input_read_count": 10,
+      "output_write_count": 10,
+      "final_output_character_count": 11
+    },
+    {
+      "stage_count": 100,
+      "dependency_count": 99,
+      "ok": true,
+      "executed_stage_count": 100,
+      "input_read_count": 100,
+      "output_write_count": 100,
+      "final_output_character_count": 101
+    }
+  ]
+}
