@@ -221,3 +221,44 @@ python -m json.tool spikes/spike-14-ux-validation-kit/fixtures/查看既有-yaml
 ```
 
 该命令只验证 JSON 语法并格式化输出，不调用外部模型、付费 API 或公网服务，也不验证项目引用关系或 UX 入口。
+
+## 查看既有 YAML 的入口：稳定诊断
+
+`src/查看既有_yaml_的入口.py` 为当前可替换 Spike 定义以下实验性诊断码；它们沿用 Spike 01 的代码风格，但不是已批准的 Specry 生产错误码或架构契约。
+
+| 诊断码 | 结构位置 | 条件与消息模板 |
+| --- | --- | --- |
+| `invalid-schema` | `$`、集合名、记录路径或引用列表路径 | 分别使用 `top level must be a mapping`、`<name> must be a list`、`record must be a mapping` 或 `<field> must be a list`。 |
+| `missing-id` | `<collection>[<index>].id` | 缺少 ID、ID 为 `null` 或空白字符串；消息指出对应记录路径及非空字符串 ID 要求。 |
+| `invalid-id` | `<collection>[<index>].id` | ID 不是字符串；消息固定为 `ID must be a string`。 |
+| `duplicate-id` | 后出现的 `<collection>[<index>].id` | 消息包含重复 ID 和首次定义的结构路径。 |
+| `invalid-reference` | 具体引用或引用列表项路径 | 引用不是非空字符串；消息指出目标类型及非空字符串 ID 要求。 |
+| `missing-reference` | 具体引用列表项或 `parent_id` 路径 | 引用目标未定义；消息包含缺失 ID，并在拥有者 ID 可用时包含拥有者。 |
+
+诊断按 `(path, code, message)` 的字符串字典序排序，不依赖输入对象的键插入顺序；数组索引仍表示原输入中的记录位置。`source` 保存调用方给出的本地文件路径，`str(diagnostic)` 固定为 `<source>: <path>: <code>: <message>`；没有 `source` 时使用 `<input>`。当前 JSON 解析过程不建立物理行列索引，因此这些诊断的 `line` 和 `column` 均为 `None`，可定位性来自源路径和结构路径。
+
+无效夹具精确返回一个 `missing-reference`：`path` 为 `operations[0].input_ids[0]`，`message` 为 `missing data node ID 'data.missing' referenced by 'op.submit-order'`。`tests/test_查看既有_yaml_的入口.py` 对完整 `Diagnostic` 对象、字符串位置、六个诊断码、多错误排序和对象键重排后的相同结果进行精确断言。
+
+### 观察结果
+
+- 有效夹具仍返回空诊断并保持切片声明顺序；无效夹具返回上述一个诊断，同时保留解析后的 `document`，调用前后源文件字节相同。
+- 多错误合成案例按结构路径稳定排序；仅重排 JSON 对象键不改变完整诊断元组。
+- 在仓库根目录实际运行标准 `unittest` 命令，观测结果为 `Ran 36 tests`、`OK`；测试只使用本地合成数据，没有调用外部模型、付费 API 或公网服务。
+
+### 限制
+
+- 本原型读取的是既有 YAML 合成数据的 JSON 表示，不解析 YAML 语法，也不提供文件选择、原始文本展示或用户可发现的查看入口。
+- 结构路径不能替代物理行列号；当前结果未证明用户能据此定位源文本。
+- 文件不存在、UTF-8 或 JSON 解析失败不在本任务诊断覆盖范围内；`max_slice_lines` 与 `line_count` 阈值行为也未在本任务实现或验证，不能据此宣称与 Spike 01 的完整校验行为等价。
+- 稳定性结论只覆盖固定合成输入及对象键重排，不代表真实项目分布、并发修改或所有错误组合。
+
+### 未验证假设
+
+- 错误码、结构路径和包含拥有者 ID 的消息可能有助于后续修复实验，但用户能否发现、理解并据此完成修复尚未验证。
+- 字典序适合可重复测试，但是否适合作为未来界面的展示顺序尚未验证，不构成产品排序决策。
+
+### 本地验收
+
+```bash
+python -m unittest discover -s spikes/spike-14-ux-validation-kit/tests -v
+```

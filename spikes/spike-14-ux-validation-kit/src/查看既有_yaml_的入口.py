@@ -15,6 +15,12 @@ class Diagnostic:
     line: int | None = None
     column: int | None = None
 
+    def __str__(self) -> str:
+        location = self.source or "<input>"
+        if self.line is not None:
+            location += f":{self.line}:{self.column}"
+        return f"{location}: {self.path}: {self.code}: {self.message}"
+
 
 @dataclass(frozen=True)
 class LoadResult:
@@ -31,6 +37,226 @@ def load_project(
     *,
     max_slice_lines: int = DEFAULT_MAX_SLICE_LINES,
 ) -> LoadResult:
-    with Path(path).open(encoding="utf-8") as stream:
+    source = Path(path)
+    with source.open(encoding="utf-8") as stream:
         document = json.load(stream)
-    return LoadResult(document=document, diagnostics=())
+    return LoadResult(
+        document=document,
+        diagnostics=_validate_project(document, str(source)),
+    )
+
+
+def validate_project(document: Any) -> tuple[Diagnostic, ...]:
+    return _validate_project(document, None)
+
+
+def _validate_project(
+    document: Any,
+    source: str | None,
+) -> tuple[Diagnostic, ...]:
+    if not isinstance(document, dict):
+        return (
+            Diagnostic(
+                code="invalid-schema",
+                path="$",
+                message="top level must be a mapping",
+                source=source,
+            ),
+        )
+
+    diagnostics: list[Diagnostic] = []
+    collections: dict[str, list[Any]] = {}
+    for name in ("operations", "data_nodes", "slices"):
+        records = document.get(name)
+        if not isinstance(records, list):
+            diagnostics.append(
+                Diagnostic(
+                    code="invalid-schema",
+                    path=name,
+                    message=f"{name} must be a list",
+                    source=source,
+                )
+            )
+            collections[name] = []
+        else:
+            collections[name] = records
+
+    defined_ids = {name: set() for name in collections}
+    first_definitions: dict[str, str] = {}
+
+    for name, records in collections.items():
+        for index, record in enumerate(records):
+            record_path = f"{name}[{index}]"
+            if not isinstance(record, dict):
+                diagnostics.append(
+                    Diagnostic(
+                        code="invalid-schema",
+                        path=record_path,
+                        message="record must be a mapping",
+                        source=source,
+                    )
+                )
+                continue
+
+            id_path = f"{record_path}.id"
+            record_id = record.get("id")
+            if record_id is None or (
+                isinstance(record_id, str) and not record_id.strip()
+            ):
+                diagnostics.append(
+                    Diagnostic(
+                        code="missing-id",
+                        path=id_path,
+                        message=f"record {record_path} requires a non-empty string ID",
+                        source=source,
+                    )
+                )
+                continue
+            if not isinstance(record_id, str):
+                diagnostics.append(
+                    Diagnostic(
+                        code="invalid-id",
+                        path=id_path,
+                        message="ID must be a string",
+                        source=source,
+                    )
+                )
+                continue
+
+            defined_ids[name].add(record_id)
+            if record_id in first_definitions:
+                diagnostics.append(
+                    Diagnostic(
+                        code="duplicate-id",
+                        path=id_path,
+                        message=(
+                            f"duplicate ID {record_id!r}; first defined at "
+                            f"{first_definitions[record_id]}"
+                        ),
+                        source=source,
+                    )
+                )
+            else:
+                first_definitions[record_id] = id_path
+
+    for index, record in enumerate(collections["operations"]):
+        if not isinstance(record, dict):
+            continue
+        if "parent_id" in record and record["parent_id"] is not None:
+            diagnostics.extend(
+                _validate_reference(
+                    record,
+                    record["parent_id"],
+                    f"operations[{index}].parent_id",
+                    "operations",
+                    "operation",
+                    defined_ids,
+                    source,
+                )
+            )
+        for field in ("input_ids", "output_ids"):
+            diagnostics.extend(
+                _validate_reference_list(
+                    record,
+                    field,
+                    f"operations[{index}]",
+                    "data_nodes",
+                    "data node",
+                    defined_ids,
+                    source,
+                )
+            )
+
+    for index, record in enumerate(collections["slices"]):
+        if isinstance(record, dict):
+            diagnostics.extend(
+                _validate_reference_list(
+                    record,
+                    "operation_ids",
+                    f"slices[{index}]",
+                    "operations",
+                    "operation",
+                    defined_ids,
+                    source,
+                )
+            )
+
+    return tuple(
+        sorted(
+            diagnostics,
+            key=lambda item: (item.path, item.code, item.message),
+        )
+    )
+
+
+def _validate_reference_list(
+    record: dict[str, Any],
+    field: str,
+    record_path: str,
+    target_collection: str,
+    target_label: str,
+    defined_ids: dict[str, set[str]],
+    source: str | None,
+) -> tuple[Diagnostic, ...]:
+    if field not in record:
+        return ()
+
+    field_path = f"{record_path}.{field}"
+    references = record[field]
+    if not isinstance(references, list):
+        return (
+            Diagnostic(
+                code="invalid-schema",
+                path=field_path,
+                message=f"{field} must be a list",
+                source=source,
+            ),
+        )
+
+    diagnostics: list[Diagnostic] = []
+    for index, reference_id in enumerate(references):
+        diagnostics.extend(
+            _validate_reference(
+                record,
+                reference_id,
+                f"{field_path}[{index}]",
+                target_collection,
+                target_label,
+                defined_ids,
+                source,
+            )
+        )
+    return tuple(diagnostics)
+
+
+def _validate_reference(
+    record: dict[str, Any],
+    reference_id: Any,
+    path: str,
+    target_collection: str,
+    target_label: str,
+    defined_ids: dict[str, set[str]],
+    source: str | None,
+) -> tuple[Diagnostic, ...]:
+    if not isinstance(reference_id, str) or not reference_id:
+        return (
+            Diagnostic(
+                code="invalid-reference",
+                path=path,
+                message=f"{target_label} reference must be a non-empty string ID",
+                source=source,
+            ),
+        )
+    if reference_id in defined_ids[target_collection]:
+        return ()
+
+    owner_id = record.get("id")
+    owner = f" referenced by {owner_id!r}" if isinstance(owner_id, str) else ""
+    return (
+        Diagnostic(
+            code="missing-reference",
+            path=path,
+            message=f"missing {target_label} ID {reference_id!r}{owner}",
+            source=source,
+        ),
+    )
