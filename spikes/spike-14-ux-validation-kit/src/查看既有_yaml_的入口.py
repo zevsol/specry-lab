@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+import json
 from pathlib import Path
 from typing import Any
 
@@ -30,14 +31,6 @@ def load_project(
     *,
     max_slice_lines: int = DEFAULT_MAX_SLICE_LINES,
 ) -> LoadResult:
-    return LoadResult(
-        document=None,
-        diagnostics=(
-            Diagnostic(
-                code="not_implemented",
-                path="$",
-                message="查看既有 YAML 的入口尚未实现。",
-                source=str(Path(path)),
-            ),
-        ),
-    )
+    with Path(path).open(encoding="utf-8") as stream:
+        document = json.load(stream)
+    return LoadResult(document=document, diagnostics=())
