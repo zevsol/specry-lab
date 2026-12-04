@@ -1,0 +1,63 @@
+{
+  "name": "unit-node-source-link-vertical-trace",
+  "chain": [
+    "JSON",
+    "YAML",
+    "Markdown fenced YAML",
+    "JSON"
+  ],
+  "source": "{\n  \"units\": [\n    {\"id\": \"unit.publish\"},\n    {\"id\": \"unit.collect\"}\n  ],\n  \"nodes\": [\n    {\"id\": \"node.write\", \"unit_id\": \"unit.publish\"},\n    {\"id\": \"node.read\", \"unit_id\": \"unit.collect\"},\n    {\"id\": \"node.audit\", \"unit_id\": \"unit.publish\"},\n    {\"id\": \"node.normalize\", \"unit_id\": \"unit.collect\"}\n  ],\n  \"links\": [\n    {\"id\": \"link.write_audit\", \"source\": \"node.write\", \"target\": \"node.audit\"},\n    {\"id\": \"link.normalize_write\", \"source\": \"node.normalize\", \"target\": \"node.write\"},\n    {\"id\": \"link.read_normalize\", \"source\": \"node.read\", \"target\": \"node.normalize\"}\n  ]\n}\n",
+  "expected_trace": {
+    "unit_to_nodes": {
+      "unit.collect": [
+        "node.normalize",
+        "node.read"
+      ],
+      "unit.publish": [
+        "node.audit",
+        "node.write"
+      ]
+    },
+    "node_to_unit": {
+      "node.audit": "unit.publish",
+      "node.normalize": "unit.collect",
+      "node.read": "unit.collect",
+      "node.write": "unit.publish"
+    },
+    "node_to_source_links": {
+      "node.audit": [],
+      "node.normalize": [
+        "link.normalize_write"
+      ],
+      "node.read": [
+        "link.read_normalize"
+      ],
+      "node.write": [
+        "link.write_audit"
+      ]
+    },
+    "source_link_traces": [
+      {
+        "link_id": "link.normalize_write",
+        "source_node_id": "node.normalize",
+        "source_unit_id": "unit.collect",
+        "target_node_id": "node.write",
+        "target_unit_id": "unit.publish"
+      },
+      {
+        "link_id": "link.read_normalize",
+        "source_node_id": "node.read",
+        "source_unit_id": "unit.collect",
+        "target_node_id": "node.normalize",
+        "target_unit_id": "unit.collect"
+      },
+      {
+        "link_id": "link.write_audit",
+        "source_node_id": "node.write",
+        "source_unit_id": "unit.publish",
+        "target_node_id": "node.audit",
+        "target_unit_id": "unit.publish"
+      }
+    ]
+  }
+}
