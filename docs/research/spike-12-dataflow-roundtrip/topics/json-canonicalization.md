@@ -168,3 +168,48 @@ python -m unittest discover -s spikes/spike-12-dataflow-roundtrip/tests -v
 - 假设解析后数据等价、未知字段原样通过和表现层损失的显式断言足以作为本轮 JSON round-trip 的观察标准；它是否满足真实 authoring 与前向兼容需求尚未验证。
 - 假设把非标准注释和字符串内字面换行拒绝，与合法字符串数据的保留分开记录，有助于后续损失分类；是否需要支持带注释 JSON 或其他多行 authoring 形式仍待独立决策。
 - 本实验不批准 Specry 架构、生产 API、schema 演进策略、外部 canonical JSON 标准兼容性或 JSON 作为最终格式。
+
+## 任务 2.13：JSON→YAML→Markdown→JSON 多格式链边界
+
+本节只记录可替换 Phase-0 原型的本地合成实验。新增实现是 `spikes/spike-12-dataflow-roundtrip/src/json_multiformat_roundtrip.py`，命名夹具是 `spikes/spike-12-dataflow-roundtrip/fixtures/json-multiformat-roundtrip.json`，断言位于 `spikes/spike-12-dataflow-roundtrip/tests/test_json_multiformat_roundtrip.py`。链固定为 **JSON（A）→ YAML（B）→ 固定 Markdown fenced YAML（C）→ JSON（A）**；Markdown 仅由标题 `# Dataflow document` 和一个 `yaml` code fence 包装完整 YAML，不是任意 Markdown 数据流语法。
+
+`round_trip()` 先复用任务 2.2 的 `canonicalize()` 做 JSON 语法及重复 key 检查，再以 `yaml.safe_dump()` / `yaml.safe_load()` 经过 B/C，最后发射紧凑、排序键的 JSON。返回的 `RoundTripResult.differences` 复用本 Spike 的 `compare_semantics()` 比较 A 的解析后文档和 C 返回的文档；它不把文本排版差异计入语义差异。非有限浮点数在生成 YAML 前以 `non-finite-number` 拒绝。
+
+### 观察结果（本地合成实验）
+
+| 案例 | 实际观察 | 分类或差异结果 |
+| --- | --- | --- |
+| `scalar-containers-unicode-and-markdown-fence` | 空 object、空 array、空字符串、`null`、布尔、整数、浮点数、字面量 `雪😀`、分解序列 `e\u0301`、字符串 `"true"` 以及含换行和 `` ```yaml `` 标记文本的字符串均通过完整链；测试逐字断言 B 的 YAML、C 的 Markdown 和最终 A 的 JSON，并验证重复调用相等。 | `differences == ()`；最终文档等于 `expected_data`。多行字符串里的 fence 样文本没有被当成外包装结束符。 |
+| `numeric-type-and-value-boundaries` | `1` 保持 `int`，`1.0`、`1e0`、`-0.0`、`5e-324` 和 `1.7976931348623157e308` 保持 `float`；`9007199254740993` 在当前 Python 链中逐值保持；另以 `math.copysign()` 断言负零符号未变成正零。 | `differences == ()`；最终 JSON 逐字等于夹具 `expected_json`。这只是当前运行时结果，不是跨语言数值精度保证。 |
+| `escaped-equivalent-duplicate-key` | 输入同时含 `"a"` 和 `"\u0061"`。直接 `json.loads()` 的合成对照只保留后值 `{"a":"second"}`，而 `round_trip()` 不返回部分链结果。 | 稳定拒绝为 `duplicate-key`，路径 `$`，消息 `duplicate object key "a"`，位置 `1:14`；没有静默以后值覆盖前值。 |
+| `non-finite-number` | 当前标准库把 `1e400` 解析为正无穷。新链在进入 YAML/Markdown 前拒绝该运行时值，不发射 `Infinity` 或 `.inf` 作为成功往返结果。 | 稳定拒绝为 `non-finite-number`，路径 `$["value"]`，没有源行列；该分类发生在初始 JSON 解析之后。 |
+| `semantic_difference_probe` | 测试用 `unittest.mock` 只替换 C→A 的 `yaml.safe_load()` 返回值，使完整 `round_trip()` 收到夹具中的合成异常文档；A→B→C 仍由真实原型执行。 | `RoundTripResult.differences` 精确包含 7 条分类：各 1 条 `mapping-key-added`、`mapping-key-removed`、`sequence-item-added`、`sequence-item-removed`、`value-changed`，以及 2 条 `type-changed`（含 `bool`→`int` 和 `int`→`str`）。最终 JSON 与异常返回文档一致，差异没有被因“链成功返回”而隐藏。 |
+
+**故障注入边界：** 最后一行是诊断路径的合成故障注入，不是观察到 PyYAML 或固定 Markdown 包装会自然增删这些字段。前两个成功链案例的零差异只覆盖所列输入；重复 key 和非有限数案例是拒绝行为，不能与成功往返后的差异条数混算。
+
+2026-12-04 从仓库根目录实际执行：
+
+```bash
+python -m json.tool spikes/spike-12-dataflow-roundtrip/fixtures/json-multiformat-roundtrip.json >/dev/null
+python -m unittest discover -s spikes/spike-12-dataflow-roundtrip/tests -p test_json_multiformat_roundtrip.py -v
+python -m unittest discover -s spikes/spike-12-dataflow-roundtrip/tests -v
+```
+
+夹具语法检查退出码为 0；专项测试执行 **5 项**，结果为 **`OK`**；完整验收命令实际执行 **67 项**，结果为 **`Ran 67 tests in 0.105s`、`OK`**。耗时只是本次记录，不是性能门槛。所有输入均来自本地合成夹具，未调用外部模型、付费 API 或公网服务。
+
+### 限制
+
+- 成功链证据只有两个小型文档和当前本地 Python/PyYAML 组合；没有覆盖真实项目分布、深层嵌套、损坏 UTF-8、所有 JSON number、所有 Unicode 边界或跨解析器行为。大整数在当前 Python 中保持，不表示 JavaScript 等运行时也安全；负零、最小正次正规数和最大有限浮点数的文本也未做跨版本比较。
+- Markdown 只包装完整 YAML，没有实现自然语言段落、表格、多个 code block、任意 fence 或从外部 Markdown 提取数据。不能由本实验推出通用 YAML、Markdown 或 JSON 转换无损。
+- `1e400` 的无穷值已在初始标准库 JSON 解析时产生，后续分类没有恢复原始十进制精度；本任务没有裁决任意精度十进制表示，也没有修改既有 `canonicalize()` 的完整数值契约。
+- 重复 key 拒绝复用现有 JSON canonicalization 路径；本任务没有扩展为多次重复、嵌套重复或恢复策略实验。语法与重复 key 检查先用标准库解析再进行，测试只证明这个固定入口不返回覆盖后的成功结果。
+- 故障注入只验证差异会进入返回结果并按稳定类别、路径和消息断言；它不证明真实转换器会产生这些差异，也不构成故障恢复或任意外部 Markdown 输入验证。
+- `compare_semantics()` 比较的是解析后的 Python 数据，不含原始键序、CRLF、空白、引号、YAML block 样式或 JSON 转义书写。精确中间文本另有断言，但表现层变化不计入上述 7 条语义差异。
+- 语义比较与 YAML 解析使用同一本地运行时，不是独立语义 oracle；测试没有验证跨实现的类型、路径或消息稳定性。
+
+### 未验证假设
+
+- 假设“完整链解析后比较 + 稳定差异分类 + 对拒绝和表现层变化分别记账”足以作为本轮研究口径；真实 authoring 需要保留哪些数值、排版和 Markdown 信息尚未裁决。
+- 假设严格区分 `bool`/`int`、保留负零符号以及拒绝非有限运行时浮点数适合后续实验；长期 JSON number 等价与互操作规则仍未验证。
+- 假设固定 fenced YAML 是有用的中间格式对照，以及重复 key 和非有限数应在当前原型中硬拒绝；这些都不是已批准的产品恢复策略。
+- 是否需要把当前函数、诊断码、路径格式或差异 schema 移入长期 Specry 设计，仍需独立架构与产品决策。本实验不批准 Specry 数据模型、生产 API、最终格式或外部标准兼容性。
