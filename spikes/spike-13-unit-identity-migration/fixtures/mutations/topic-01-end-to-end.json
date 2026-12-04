@@ -1,0 +1,250 @@
+{
+  "schema_version": 1,
+  "fixture_id": "topic-01-end-to-end",
+  "description": "本地合成导入、迁移、引用更新与逐步撤销序列；仅用于可替换 Phase-0 Spike。",
+  "source": {
+    "project": "synthetic-source",
+    "unit": {
+      "id": "search",
+      "display_name": "Search",
+      "scope": "inbox",
+      "aliases": []
+    }
+  },
+  "initial_state": {
+    "unit": null,
+    "references": {
+      "readme": {
+        "unit_id": "search",
+        "alias": "Search"
+      },
+      "roadmap": {
+        "unit_id": "search",
+        "alias": "Search"
+      }
+    }
+  },
+  "operations": [
+    {
+      "sequence": 1,
+      "kind": "import",
+      "source_project": "synthetic-source",
+      "source_unit_id": "search",
+      "target_project": "spike-13-local",
+      "target_unit_id": "search"
+    },
+    {
+      "sequence": 2,
+      "kind": "migrate",
+      "unit_id": "search",
+      "from_display_name": "Search",
+      "to_display_name": "Lookup",
+      "from_scope": "inbox",
+      "to_scope": "archive"
+    },
+    {
+      "sequence": 3,
+      "kind": "reference_update",
+      "unit_id": "search",
+      "from_alias": "Search",
+      "to_alias": "Lookup",
+      "reference_ids": [
+        "readme",
+        "roadmap"
+      ]
+    },
+    {
+      "sequence": 4,
+      "kind": "undo",
+      "undoes_sequence": 3
+    },
+    {
+      "sequence": 5,
+      "kind": "undo",
+      "undoes_sequence": 2
+    },
+    {
+      "sequence": 6,
+      "kind": "undo",
+      "undoes_sequence": 1
+    }
+  ],
+  "expected": {
+    "identifier": "241932906782",
+    "states": [
+      {
+        "unit": null,
+        "references": {
+          "readme": {
+            "unit_id": "search",
+            "alias": "Search",
+            "targets": []
+          },
+          "roadmap": {
+            "unit_id": "search",
+            "alias": "Search",
+            "targets": []
+          }
+        }
+      },
+      {
+        "unit": {
+          "id": "search",
+          "identifier": "241932906782",
+          "project": "spike-13-local",
+          "display_name": "Search",
+          "scope": "inbox",
+          "aliases": [
+            "Search"
+          ]
+        },
+        "references": {
+          "readme": {
+            "unit_id": "search",
+            "alias": "Search",
+            "targets": [
+              "241932906782"
+            ]
+          },
+          "roadmap": {
+            "unit_id": "search",
+            "alias": "Search",
+            "targets": [
+              "241932906782"
+            ]
+          }
+        }
+      },
+      {
+        "unit": {
+          "id": "search",
+          "identifier": "241932906782",
+          "project": "spike-13-local",
+          "display_name": "Lookup",
+          "scope": "archive",
+          "aliases": [
+            "Search",
+            "Lookup"
+          ]
+        },
+        "references": {
+          "readme": {
+            "unit_id": "search",
+            "alias": "Search",
+            "targets": [
+              "241932906782"
+            ]
+          },
+          "roadmap": {
+            "unit_id": "search",
+            "alias": "Search",
+            "targets": [
+              "241932906782"
+            ]
+          }
+        }
+      },
+      {
+        "unit": {
+          "id": "search",
+          "identifier": "241932906782",
+          "project": "spike-13-local",
+          "display_name": "Lookup",
+          "scope": "archive",
+          "aliases": [
+            "Search",
+            "Lookup"
+          ]
+        },
+        "references": {
+          "readme": {
+            "unit_id": "search",
+            "alias": "Lookup",
+            "targets": [
+              "241932906782"
+            ]
+          },
+          "roadmap": {
+            "unit_id": "search",
+            "alias": "Lookup",
+            "targets": [
+              "241932906782"
+            ]
+          }
+        }
+      },
+      {
+        "unit": {
+          "id": "search",
+          "identifier": "241932906782",
+          "project": "spike-13-local",
+          "display_name": "Lookup",
+          "scope": "archive",
+          "aliases": [
+            "Search",
+            "Lookup"
+          ]
+        },
+        "references": {
+          "readme": {
+            "unit_id": "search",
+            "alias": "Search",
+            "targets": [
+              "241932906782"
+            ]
+          },
+          "roadmap": {
+            "unit_id": "search",
+            "alias": "Search",
+            "targets": [
+              "241932906782"
+            ]
+          }
+        }
+      },
+      {
+        "unit": {
+          "id": "search",
+          "identifier": "241932906782",
+          "project": "spike-13-local",
+          "display_name": "Search",
+          "scope": "inbox",
+          "aliases": [
+            "Search"
+          ]
+        },
+        "references": {
+          "readme": {
+            "unit_id": "search",
+            "alias": "Search",
+            "targets": [
+              "241932906782"
+            ]
+          },
+          "roadmap": {
+            "unit_id": "search",
+            "alias": "Search",
+            "targets": [
+              "241932906782"
+            ]
+          }
+        }
+      },
+      {
+        "unit": null,
+        "references": {
+          "readme": {
+            "unit_id": "search",
+            "alias": "Search",
+            "targets": []
+          },
+          "roadmap": {
+            "unit_id": "search",
+            "alias": "Search",
+            "targets": []
+          }
+        }
+      }
+    ]
+  }
+}
