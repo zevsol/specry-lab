@@ -2,92 +2,92 @@
 
 ## 1. root object 与 additional properties
 
-- [ ] 1.1 在 docs/research/spike-08-decomposer-validator/topics/root-object-与-additional-properties.md 建立“root object 与 additional properties”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
-- [ ] 1.2 为“root object 与 additional properties”新增本地有效合成夹具 spikes/spike-08-decomposer-validator/fixtures/root-object-与-additional-properties-valid.json，并在 spikes/spike-08-decomposer-validator/README.md 说明字段和关系；验收：python -m json.tool spikes/spike-08-decomposer-validator/fixtures/root-object-与-additional-properties-valid.json 可解析。
-- [ ] 1.3 在 spikes/spike-08-decomposer-validator/tests/test_root_object_与_additional_properties.py 写预期行为测试，并在 spikes/spike-08-decomposer-validator/src/root_object_与_additional_properties.py 放置显式未实现 stub；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：失败点是预期行为断言而不是导入或语法错误。
-- [ ] 1.4 实现 spikes/spike-08-decomposer-validator/src/root_object_与_additional_properties.py 中处理“root object 与 additional properties”的确定性逻辑；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：前一项有效案例测试通过且结果与契约一致。
-- [ ] 1.5 新增 spikes/spike-08-decomposer-validator/fixtures/root-object-与-additional-properties-invalid.json 表示“root object 与 additional properties”的一个明确无效输入，并记录预期拒绝原因；验收：python -m json.tool spikes/spike-08-decomposer-validator/fixtures/root-object-与-additional-properties-invalid.json 可解析且 README 指出无效字段。
-- [ ] 1.6 为“root object 与 additional properties”定义稳定诊断码和可定位消息，并补充到 test_root_object_与_additional_properties.py；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：测试断言精确错误码、位置和稳定排序。
-- [ ] 1.7 增加“root object 与 additional properties”至少两个边界值的合成案例并实现预期处理；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：空值、上限或 Unicode 等边界由测试明确断言。
-- [ ] 1.8 在 docs/research/spike-08-decomposer-validator/comparisons/root-object-与-additional-properties.md 用同一组固定合成输入比较两种处理策略；验收：表格列出输入、观察、取舍和结论限制，且本地命令可重放。
-- [ ] 1.9 在 spikes/spike-08-decomposer-validator/benchmarks/bench_root_object_与_additional_properties.py 建立可重复规模阶梯并记录“root object 与 additional properties”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
-- [ ] 1.10 在 docs/research/spike-08-decomposer-validator/findings/root-object-与-additional-properties.md 总结“root object 与 additional properties”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
+- [x] 1.1 在 docs/research/spike-08-decomposer-validator/topics/root-object-与-additional-properties.md 建立“root object 与 additional properties”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
+- [x] 1.2 为“root object 与 additional properties”新增本地有效合成夹具 spikes/spike-08-decomposer-validator/fixtures/root-object-与-additional-properties-valid.json，并在 spikes/spike-08-decomposer-validator/README.md 说明字段和关系；验收：python -m json.tool spikes/spike-08-decomposer-validator/fixtures/root-object-与-additional-properties-valid.json 可解析。
+- [x] 1.3 在 spikes/spike-08-decomposer-validator/tests/test_root_object_与_additional_properties.py 写预期行为测试，并在 spikes/spike-08-decomposer-validator/src/root_object_与_additional_properties.py 放置显式未实现 stub；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：失败点是预期行为断言而不是导入或语法错误。
+- [x] 1.4 实现 spikes/spike-08-decomposer-validator/src/root_object_与_additional_properties.py 中处理“root object 与 additional properties”的确定性逻辑；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：前一项有效案例测试通过且结果与契约一致。
+- [x] 1.5 新增 spikes/spike-08-decomposer-validator/fixtures/root-object-与-additional-properties-invalid.json 表示“root object 与 additional properties”的一个明确无效输入，并记录预期拒绝原因；验收：python -m json.tool spikes/spike-08-decomposer-validator/fixtures/root-object-与-additional-properties-invalid.json 可解析且 README 指出无效字段。
+- [x] 1.6 为“root object 与 additional properties”定义稳定诊断码和可定位消息，并补充到 test_root_object_与_additional_properties.py；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：测试断言精确错误码、位置和稳定排序。
+- [x] 1.7 增加“root object 与 additional properties”至少两个边界值的合成案例并实现预期处理；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：空值、上限或 Unicode 等边界由测试明确断言。
+- [x] 1.8 在 docs/research/spike-08-decomposer-validator/comparisons/root-object-与-additional-properties.md 用同一组固定合成输入比较两种处理策略；验收：表格列出输入、观察、取舍和结论限制，且本地命令可重放。
+- [x] 1.9 在 spikes/spike-08-decomposer-validator/benchmarks/bench_root_object_与_additional_properties.py 建立可重复规模阶梯并记录“root object 与 additional properties”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
+- [x] 1.10 在 docs/research/spike-08-decomposer-validator/findings/root-object-与-additional-properties.md 总结“root object 与 additional properties”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
-- [ ] 1.11 为该主题生成固定种子的 JSON mutation corpus，覆盖字段缺失/额外字段/类型改变；验收：spikes/spike-08-decomposer-validator/fixtures/mutations/topic-01.json 可重复生成。
-- [ ] 1.12 组合该主题与引用/依赖图约束，新增 cross-field 回归测试；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：错误路径能指向触发字段。
-- [ ] 1.13 加入深度、数组长度和多错误聚合的边界组合；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：无递归崩溃且诊断顺序稳定。
-- [ ] 1.14 在 docs/research/spike-08-decomposer-validator/comparisons/topic-01-schema-parity.md 比较 JSON Schema 与手写 validator；验收：有效和无效样例逐项对应。
-- [ ] 1.15 在 spikes/spike-08-decomposer-validator/benchmarks/topic-01-scale.py 对 10、100、1000 个 unit 执行校验；验收：记录耗时和诊断数量，不虚构 SLA。
-- [ ] 1.16 加入错误码、行列定位及 CLI exit code 的联合回归；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：相同错误在 JSON 与文本输出保持同一分类。
-- [ ] 1.17 新增包含 schema、图检查和迁移步骤的本地纵向 fixture；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：迁移前后关键 ID 与边关系一致。
-- [ ] 1.18 在 docs/research/spike-08-decomposer-validator/findings/topic-01-closure.md 记录 schema/validator 差异关闭情况；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：每条结论有 fixture 证据且全 suite 通过。
+- [x] 1.11 为该主题生成固定种子的 JSON mutation corpus，覆盖字段缺失/额外字段/类型改变；验收：spikes/spike-08-decomposer-validator/fixtures/mutations/topic-01.json 可重复生成。
+- [x] 1.12 组合该主题与引用/依赖图约束，新增 cross-field 回归测试；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：错误路径能指向触发字段。
+- [x] 1.13 加入深度、数组长度和多错误聚合的边界组合；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：无递归崩溃且诊断顺序稳定。
+- [x] 1.14 在 docs/research/spike-08-decomposer-validator/comparisons/topic-01-schema-parity.md 比较 JSON Schema 与手写 validator；验收：有效和无效样例逐项对应。
+- [x] 1.15 在 spikes/spike-08-decomposer-validator/benchmarks/topic-01-scale.py 对 10、100、1000 个 unit 执行校验；验收：记录耗时和诊断数量，不虚构 SLA。
+- [x] 1.16 加入错误码、行列定位及 CLI exit code 的联合回归；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：相同错误在 JSON 与文本输出保持同一分类。
+- [x] 1.17 新增包含 schema、图检查和迁移步骤的本地纵向 fixture；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：迁移前后关键 ID 与边关系一致。
+- [x] 1.18 在 docs/research/spike-08-decomposer-validator/findings/topic-01-closure.md 记录 schema/validator 差异关闭情况；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：每条结论有 fixture 证据且全 suite 通过。
 ## 2. 嵌套必填字段
 
-- [ ] 2.1 在 docs/research/spike-08-decomposer-validator/topics/嵌套必填字段.md 建立“嵌套必填字段”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
-- [ ] 2.2 为“嵌套必填字段”新增本地有效合成夹具 spikes/spike-08-decomposer-validator/fixtures/嵌套必填字段-valid.json，并在 spikes/spike-08-decomposer-validator/README.md 说明字段和关系；验收：python -m json.tool spikes/spike-08-decomposer-validator/fixtures/嵌套必填字段-valid.json 可解析。
-- [ ] 2.3 在 spikes/spike-08-decomposer-validator/tests/test_嵌套必填字段.py 写预期行为测试，并在 spikes/spike-08-decomposer-validator/src/嵌套必填字段.py 放置显式未实现 stub；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：失败点是预期行为断言而不是导入或语法错误。
-- [ ] 2.4 实现 spikes/spike-08-decomposer-validator/src/嵌套必填字段.py 中处理“嵌套必填字段”的确定性逻辑；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：前一项有效案例测试通过且结果与契约一致。
-- [ ] 2.5 新增 spikes/spike-08-decomposer-validator/fixtures/嵌套必填字段-invalid.json 表示“嵌套必填字段”的一个明确无效输入，并记录预期拒绝原因；验收：python -m json.tool spikes/spike-08-decomposer-validator/fixtures/嵌套必填字段-invalid.json 可解析且 README 指出无效字段。
-- [ ] 2.6 为“嵌套必填字段”定义稳定诊断码和可定位消息，并补充到 test_嵌套必填字段.py；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：测试断言精确错误码、位置和稳定排序。
-- [ ] 2.7 增加“嵌套必填字段”至少两个边界值的合成案例并实现预期处理；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：空值、上限或 Unicode 等边界由测试明确断言。
-- [ ] 2.8 在 docs/research/spike-08-decomposer-validator/comparisons/嵌套必填字段.md 用同一组固定合成输入比较两种处理策略；验收：表格列出输入、观察、取舍和结论限制，且本地命令可重放。
-- [ ] 2.9 在 spikes/spike-08-decomposer-validator/benchmarks/bench_嵌套必填字段.py 建立可重复规模阶梯并记录“嵌套必填字段”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
-- [ ] 2.10 在 docs/research/spike-08-decomposer-validator/findings/嵌套必填字段.md 总结“嵌套必填字段”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
+- [x] 2.1 在 docs/research/spike-08-decomposer-validator/topics/嵌套必填字段.md 建立“嵌套必填字段”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
+- [x] 2.2 为“嵌套必填字段”新增本地有效合成夹具 spikes/spike-08-decomposer-validator/fixtures/嵌套必填字段-valid.json，并在 spikes/spike-08-decomposer-validator/README.md 说明字段和关系；验收：python -m json.tool spikes/spike-08-decomposer-validator/fixtures/嵌套必填字段-valid.json 可解析。
+- [x] 2.3 在 spikes/spike-08-decomposer-validator/tests/test_嵌套必填字段.py 写预期行为测试，并在 spikes/spike-08-decomposer-validator/src/嵌套必填字段.py 放置显式未实现 stub；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：失败点是预期行为断言而不是导入或语法错误。
+- [x] 2.4 实现 spikes/spike-08-decomposer-validator/src/嵌套必填字段.py 中处理“嵌套必填字段”的确定性逻辑；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：前一项有效案例测试通过且结果与契约一致。
+- [x] 2.5 新增 spikes/spike-08-decomposer-validator/fixtures/嵌套必填字段-invalid.json 表示“嵌套必填字段”的一个明确无效输入，并记录预期拒绝原因；验收：python -m json.tool spikes/spike-08-decomposer-validator/fixtures/嵌套必填字段-invalid.json 可解析且 README 指出无效字段。
+- [x] 2.6 为“嵌套必填字段”定义稳定诊断码和可定位消息，并补充到 test_嵌套必填字段.py；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：测试断言精确错误码、位置和稳定排序。
+- [x] 2.7 增加“嵌套必填字段”至少两个边界值的合成案例并实现预期处理；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：空值、上限或 Unicode 等边界由测试明确断言。
+- [x] 2.8 在 docs/research/spike-08-decomposer-validator/comparisons/嵌套必填字段.md 用同一组固定合成输入比较两种处理策略；验收：表格列出输入、观察、取舍和结论限制，且本地命令可重放。
+- [x] 2.9 在 spikes/spike-08-decomposer-validator/benchmarks/bench_嵌套必填字段.py 建立可重复规模阶梯并记录“嵌套必填字段”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
+- [x] 2.10 在 docs/research/spike-08-decomposer-validator/findings/嵌套必填字段.md 总结“嵌套必填字段”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
-- [ ] 2.11 为该主题生成固定种子的 JSON mutation corpus，覆盖字段缺失/额外字段/类型改变；验收：spikes/spike-08-decomposer-validator/fixtures/mutations/topic-02.json 可重复生成。
-- [ ] 2.12 组合该主题与引用/依赖图约束，新增 cross-field 回归测试；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：错误路径能指向触发字段。
-- [ ] 2.13 加入深度、数组长度和多错误聚合的边界组合；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：无递归崩溃且诊断顺序稳定。
-- [ ] 2.14 在 docs/research/spike-08-decomposer-validator/comparisons/topic-02-schema-parity.md 比较 JSON Schema 与手写 validator；验收：有效和无效样例逐项对应。
-- [ ] 2.15 在 spikes/spike-08-decomposer-validator/benchmarks/topic-02-scale.py 对 10、100、1000 个 unit 执行校验；验收：记录耗时和诊断数量，不虚构 SLA。
-- [ ] 2.16 加入错误码、行列定位及 CLI exit code 的联合回归；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：相同错误在 JSON 与文本输出保持同一分类。
-- [ ] 2.17 新增包含 schema、图检查和迁移步骤的本地纵向 fixture；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：迁移前后关键 ID 与边关系一致。
-- [ ] 2.18 在 docs/research/spike-08-decomposer-validator/findings/topic-02-closure.md 记录 schema/validator 差异关闭情况；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：每条结论有 fixture 证据且全 suite 通过。
+- [x] 2.11 为该主题生成固定种子的 JSON mutation corpus，覆盖字段缺失/额外字段/类型改变；验收：spikes/spike-08-decomposer-validator/fixtures/mutations/topic-02.json 可重复生成。
+- [x] 2.12 组合该主题与引用/依赖图约束，新增 cross-field 回归测试；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：错误路径能指向触发字段。
+- [x] 2.13 加入深度、数组长度和多错误聚合的边界组合；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：无递归崩溃且诊断顺序稳定。
+- [x] 2.14 在 docs/research/spike-08-decomposer-validator/comparisons/topic-02-schema-parity.md 比较 JSON Schema 与手写 validator；验收：有效和无效样例逐项对应。
+- [x] 2.15 在 spikes/spike-08-decomposer-validator/benchmarks/topic-02-scale.py 对 10、100、1000 个 unit 执行校验；验收：记录耗时和诊断数量，不虚构 SLA。
+- [x] 2.16 加入错误码、行列定位及 CLI exit code 的联合回归；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：相同错误在 JSON 与文本输出保持同一分类。
+- [x] 2.17 新增包含 schema、图检查和迁移步骤的本地纵向 fixture；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：迁移前后关键 ID 与边关系一致。
+- [x] 2.18 在 docs/research/spike-08-decomposer-validator/findings/topic-02-closure.md 记录 schema/validator 差异关闭情况；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：每条结论有 fixture 证据且全 suite 通过。
 ## 3. unit ID 全局唯一性
 
-- [ ] 3.1 在 docs/research/spike-08-decomposer-validator/topics/unit-id-全局唯一性.md 建立“unit ID 全局唯一性”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
-- [ ] 3.2 为“unit ID 全局唯一性”新增本地有效合成夹具 spikes/spike-08-decomposer-validator/fixtures/unit-id-全局唯一性-valid.json，并在 spikes/spike-08-decomposer-validator/README.md 说明字段和关系；验收：python -m json.tool spikes/spike-08-decomposer-validator/fixtures/unit-id-全局唯一性-valid.json 可解析。
-- [ ] 3.3 在 spikes/spike-08-decomposer-validator/tests/test_unit_id_全局唯一性.py 写预期行为测试，并在 spikes/spike-08-decomposer-validator/src/unit_id_全局唯一性.py 放置显式未实现 stub；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：失败点是预期行为断言而不是导入或语法错误。
-- [ ] 3.4 实现 spikes/spike-08-decomposer-validator/src/unit_id_全局唯一性.py 中处理“unit ID 全局唯一性”的确定性逻辑；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：前一项有效案例测试通过且结果与契约一致。
-- [ ] 3.5 新增 spikes/spike-08-decomposer-validator/fixtures/unit-id-全局唯一性-invalid.json 表示“unit ID 全局唯一性”的一个明确无效输入，并记录预期拒绝原因；验收：python -m json.tool spikes/spike-08-decomposer-validator/fixtures/unit-id-全局唯一性-invalid.json 可解析且 README 指出无效字段。
-- [ ] 3.6 为“unit ID 全局唯一性”定义稳定诊断码和可定位消息，并补充到 test_unit_id_全局唯一性.py；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：测试断言精确错误码、位置和稳定排序。
-- [ ] 3.7 增加“unit ID 全局唯一性”至少两个边界值的合成案例并实现预期处理；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：空值、上限或 Unicode 等边界由测试明确断言。
-- [ ] 3.8 在 docs/research/spike-08-decomposer-validator/comparisons/unit-id-全局唯一性.md 用同一组固定合成输入比较两种处理策略；验收：表格列出输入、观察、取舍和结论限制，且本地命令可重放。
-- [ ] 3.9 在 spikes/spike-08-decomposer-validator/benchmarks/bench_unit_id_全局唯一性.py 建立可重复规模阶梯并记录“unit ID 全局唯一性”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
-- [ ] 3.10 在 docs/research/spike-08-decomposer-validator/findings/unit-id-全局唯一性.md 总结“unit ID 全局唯一性”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
+- [x] 3.1 在 docs/research/spike-08-decomposer-validator/topics/unit-id-全局唯一性.md 建立“unit ID 全局唯一性”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
+- [x] 3.2 为“unit ID 全局唯一性”新增本地有效合成夹具 spikes/spike-08-decomposer-validator/fixtures/unit-id-全局唯一性-valid.json，并在 spikes/spike-08-decomposer-validator/README.md 说明字段和关系；验收：python -m json.tool spikes/spike-08-decomposer-validator/fixtures/unit-id-全局唯一性-valid.json 可解析。
+- [x] 3.3 在 spikes/spike-08-decomposer-validator/tests/test_unit_id_全局唯一性.py 写预期行为测试，并在 spikes/spike-08-decomposer-validator/src/unit_id_全局唯一性.py 放置显式未实现 stub；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：失败点是预期行为断言而不是导入或语法错误。
+- [x] 3.4 实现 spikes/spike-08-decomposer-validator/src/unit_id_全局唯一性.py 中处理“unit ID 全局唯一性”的确定性逻辑；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：前一项有效案例测试通过且结果与契约一致。
+- [x] 3.5 新增 spikes/spike-08-decomposer-validator/fixtures/unit-id-全局唯一性-invalid.json 表示“unit ID 全局唯一性”的一个明确无效输入，并记录预期拒绝原因；验收：python -m json.tool spikes/spike-08-decomposer-validator/fixtures/unit-id-全局唯一性-invalid.json 可解析且 README 指出无效字段。
+- [x] 3.6 为“unit ID 全局唯一性”定义稳定诊断码和可定位消息，并补充到 test_unit_id_全局唯一性.py；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：测试断言精确错误码、位置和稳定排序。
+- [x] 3.7 增加“unit ID 全局唯一性”至少两个边界值的合成案例并实现预期处理；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：空值、上限或 Unicode 等边界由测试明确断言。
+- [x] 3.8 在 docs/research/spike-08-decomposer-validator/comparisons/unit-id-全局唯一性.md 用同一组固定合成输入比较两种处理策略；验收：表格列出输入、观察、取舍和结论限制，且本地命令可重放。
+- [x] 3.9 在 spikes/spike-08-decomposer-validator/benchmarks/bench_unit_id_全局唯一性.py 建立可重复规模阶梯并记录“unit ID 全局唯一性”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
+- [x] 3.10 在 docs/research/spike-08-decomposer-validator/findings/unit-id-全局唯一性.md 总结“unit ID 全局唯一性”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
-- [ ] 3.11 为该主题生成固定种子的 JSON mutation corpus，覆盖字段缺失/额外字段/类型改变；验收：spikes/spike-08-decomposer-validator/fixtures/mutations/topic-03.json 可重复生成。
-- [ ] 3.12 组合该主题与引用/依赖图约束，新增 cross-field 回归测试；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：错误路径能指向触发字段。
-- [ ] 3.13 加入深度、数组长度和多错误聚合的边界组合；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：无递归崩溃且诊断顺序稳定。
-- [ ] 3.14 在 docs/research/spike-08-decomposer-validator/comparisons/topic-03-schema-parity.md 比较 JSON Schema 与手写 validator；验收：有效和无效样例逐项对应。
-- [ ] 3.15 在 spikes/spike-08-decomposer-validator/benchmarks/topic-03-scale.py 对 10、100、1000 个 unit 执行校验；验收：记录耗时和诊断数量，不虚构 SLA。
-- [ ] 3.16 加入错误码、行列定位及 CLI exit code 的联合回归；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：相同错误在 JSON 与文本输出保持同一分类。
-- [ ] 3.17 新增包含 schema、图检查和迁移步骤的本地纵向 fixture；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：迁移前后关键 ID 与边关系一致。
-- [ ] 3.18 在 docs/research/spike-08-decomposer-validator/findings/topic-03-closure.md 记录 schema/validator 差异关闭情况；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：每条结论有 fixture 证据且全 suite 通过。
+- [x] 3.11 为该主题生成固定种子的 JSON mutation corpus，覆盖字段缺失/额外字段/类型改变；验收：spikes/spike-08-decomposer-validator/fixtures/mutations/topic-03.json 可重复生成。
+- [x] 3.12 组合该主题与引用/依赖图约束，新增 cross-field 回归测试；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：错误路径能指向触发字段。
+- [x] 3.13 加入深度、数组长度和多错误聚合的边界组合；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：无递归崩溃且诊断顺序稳定。
+- [x] 3.14 在 docs/research/spike-08-decomposer-validator/comparisons/topic-03-schema-parity.md 比较 JSON Schema 与手写 validator；验收：有效和无效样例逐项对应。
+- [x] 3.15 在 spikes/spike-08-decomposer-validator/benchmarks/topic-03-scale.py 对 10、100、1000 个 unit 执行校验；验收：记录耗时和诊断数量，不虚构 SLA。
+- [x] 3.16 加入错误码、行列定位及 CLI exit code 的联合回归；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：相同错误在 JSON 与文本输出保持同一分类。
+- [x] 3.17 新增包含 schema、图检查和迁移步骤的本地纵向 fixture；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：迁移前后关键 ID 与边关系一致。
+- [x] 3.18 在 docs/research/spike-08-decomposer-validator/findings/topic-03-closure.md 记录 schema/validator 差异关闭情况；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：每条结论有 fixture 证据且全 suite 通过。
 ## 4. 引用目标存在性
 
-- [ ] 4.1 在 docs/research/spike-08-decomposer-validator/topics/引用目标存在性.md 建立“引用目标存在性”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
-- [ ] 4.2 为“引用目标存在性”新增本地有效合成夹具 spikes/spike-08-decomposer-validator/fixtures/引用目标存在性-valid.json，并在 spikes/spike-08-decomposer-validator/README.md 说明字段和关系；验收：python -m json.tool spikes/spike-08-decomposer-validator/fixtures/引用目标存在性-valid.json 可解析。
-- [ ] 4.3 在 spikes/spike-08-decomposer-validator/tests/test_引用目标存在性.py 写预期行为测试，并在 spikes/spike-08-decomposer-validator/src/引用目标存在性.py 放置显式未实现 stub；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：失败点是预期行为断言而不是导入或语法错误。
-- [ ] 4.4 实现 spikes/spike-08-decomposer-validator/src/引用目标存在性.py 中处理“引用目标存在性”的确定性逻辑；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：前一项有效案例测试通过且结果与契约一致。
-- [ ] 4.5 新增 spikes/spike-08-decomposer-validator/fixtures/引用目标存在性-invalid.json 表示“引用目标存在性”的一个明确无效输入，并记录预期拒绝原因；验收：python -m json.tool spikes/spike-08-decomposer-validator/fixtures/引用目标存在性-invalid.json 可解析且 README 指出无效字段。
-- [ ] 4.6 为“引用目标存在性”定义稳定诊断码和可定位消息，并补充到 test_引用目标存在性.py；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：测试断言精确错误码、位置和稳定排序。
-- [ ] 4.7 增加“引用目标存在性”至少两个边界值的合成案例并实现预期处理；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：空值、上限或 Unicode 等边界由测试明确断言。
-- [ ] 4.8 在 docs/research/spike-08-decomposer-validator/comparisons/引用目标存在性.md 用同一组固定合成输入比较两种处理策略；验收：表格列出输入、观察、取舍和结论限制，且本地命令可重放。
-- [ ] 4.9 在 spikes/spike-08-decomposer-validator/benchmarks/bench_引用目标存在性.py 建立可重复规模阶梯并记录“引用目标存在性”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
-- [ ] 4.10 在 docs/research/spike-08-decomposer-validator/findings/引用目标存在性.md 总结“引用目标存在性”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
+- [x] 4.1 在 docs/research/spike-08-decomposer-validator/topics/引用目标存在性.md 建立“引用目标存在性”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
+- [x] 4.2 为“引用目标存在性”新增本地有效合成夹具 spikes/spike-08-decomposer-validator/fixtures/引用目标存在性-valid.json，并在 spikes/spike-08-decomposer-validator/README.md 说明字段和关系；验收：python -m json.tool spikes/spike-08-decomposer-validator/fixtures/引用目标存在性-valid.json 可解析。
+- [x] 4.3 在 spikes/spike-08-decomposer-validator/tests/test_引用目标存在性.py 写预期行为测试，并在 spikes/spike-08-decomposer-validator/src/引用目标存在性.py 放置显式未实现 stub；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：失败点是预期行为断言而不是导入或语法错误。
+- [x] 4.4 实现 spikes/spike-08-decomposer-validator/src/引用目标存在性.py 中处理“引用目标存在性”的确定性逻辑；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：前一项有效案例测试通过且结果与契约一致。
+- [x] 4.5 新增 spikes/spike-08-decomposer-validator/fixtures/引用目标存在性-invalid.json 表示“引用目标存在性”的一个明确无效输入，并记录预期拒绝原因；验收：python -m json.tool spikes/spike-08-decomposer-validator/fixtures/引用目标存在性-invalid.json 可解析且 README 指出无效字段。
+- [x] 4.6 为“引用目标存在性”定义稳定诊断码和可定位消息，并补充到 test_引用目标存在性.py；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：测试断言精确错误码、位置和稳定排序。
+- [x] 4.7 增加“引用目标存在性”至少两个边界值的合成案例并实现预期处理；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：空值、上限或 Unicode 等边界由测试明确断言。
+- [x] 4.8 在 docs/research/spike-08-decomposer-validator/comparisons/引用目标存在性.md 用同一组固定合成输入比较两种处理策略；验收：表格列出输入、观察、取舍和结论限制，且本地命令可重放。
+- [x] 4.9 在 spikes/spike-08-decomposer-validator/benchmarks/bench_引用目标存在性.py 建立可重复规模阶梯并记录“引用目标存在性”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
+- [x] 4.10 在 docs/research/spike-08-decomposer-validator/findings/引用目标存在性.md 总结“引用目标存在性”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
-- [ ] 4.11 为该主题生成固定种子的 JSON mutation corpus，覆盖字段缺失/额外字段/类型改变；验收：spikes/spike-08-decomposer-validator/fixtures/mutations/topic-04.json 可重复生成。
-- [ ] 4.12 组合该主题与引用/依赖图约束，新增 cross-field 回归测试；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：错误路径能指向触发字段。
-- [ ] 4.13 加入深度、数组长度和多错误聚合的边界组合；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：无递归崩溃且诊断顺序稳定。
-- [ ] 4.14 在 docs/research/spike-08-decomposer-validator/comparisons/topic-04-schema-parity.md 比较 JSON Schema 与手写 validator；验收：有效和无效样例逐项对应。
-- [ ] 4.15 在 spikes/spike-08-decomposer-validator/benchmarks/topic-04-scale.py 对 10、100、1000 个 unit 执行校验；验收：记录耗时和诊断数量，不虚构 SLA。
-- [ ] 4.16 加入错误码、行列定位及 CLI exit code 的联合回归；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：相同错误在 JSON 与文本输出保持同一分类。
-- [ ] 4.17 新增包含 schema、图检查和迁移步骤的本地纵向 fixture；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：迁移前后关键 ID 与边关系一致。
-- [ ] 4.18 在 docs/research/spike-08-decomposer-validator/findings/topic-04-closure.md 记录 schema/validator 差异关闭情况；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：每条结论有 fixture 证据且全 suite 通过。
+- [x] 4.11 为该主题生成固定种子的 JSON mutation corpus，覆盖字段缺失/额外字段/类型改变；验收：spikes/spike-08-decomposer-validator/fixtures/mutations/topic-04.json 可重复生成。
+- [x] 4.12 组合该主题与引用/依赖图约束，新增 cross-field 回归测试；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：错误路径能指向触发字段。
+- [x] 4.13 加入深度、数组长度和多错误聚合的边界组合；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：无递归崩溃且诊断顺序稳定。
+- [x] 4.14 在 docs/research/spike-08-decomposer-validator/comparisons/topic-04-schema-parity.md 比较 JSON Schema 与手写 validator；验收：有效和无效样例逐项对应。
+- [x] 4.15 在 spikes/spike-08-decomposer-validator/benchmarks/topic-04-scale.py 对 10、100、1000 个 unit 执行校验；验收：记录耗时和诊断数量，不虚构 SLA。
+- [x] 4.16 加入错误码、行列定位及 CLI exit code 的联合回归；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：相同错误在 JSON 与文本输出保持同一分类。
+- [x] 4.17 新增包含 schema、图检查和迁移步骤的本地纵向 fixture；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：迁移前后关键 ID 与边关系一致。
+- [x] 4.18 在 docs/research/spike-08-decomposer-validator/findings/topic-04-closure.md 记录 schema/validator 差异关闭情况；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：每条结论有 fixture 证据且全 suite 通过。
 ## 5. 依赖 DAG 环路
 
-- [ ] 5.1 在 docs/research/spike-08-decomposer-validator/topics/依赖-dag-环路.md 建立“依赖 DAG 环路”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
-- [ ] 5.2 为“依赖 DAG 环路”新增本地有效合成夹具 spikes/spike-08-decomposer-validator/fixtures/依赖-dag-环路-valid.json，并在 spikes/spike-08-decomposer-validator/README.md 说明字段和关系；验收：python -m json.tool spikes/spike-08-decomposer-validator/fixtures/依赖-dag-环路-valid.json 可解析。
+- [x] 5.1 在 docs/research/spike-08-decomposer-validator/topics/依赖-dag-环路.md 建立“依赖 DAG 环路”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
+- [x] 5.2 为“依赖 DAG 环路”新增本地有效合成夹具 spikes/spike-08-decomposer-validator/fixtures/依赖-dag-环路-valid.json，并在 spikes/spike-08-decomposer-validator/README.md 说明字段和关系；验收：python -m json.tool spikes/spike-08-decomposer-validator/fixtures/依赖-dag-环路-valid.json 可解析。
 - [ ] 5.3 在 spikes/spike-08-decomposer-validator/tests/test_依赖_dag_环路.py 写预期行为测试，并在 spikes/spike-08-decomposer-validator/src/依赖_dag_环路.py 放置显式未实现 stub；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：失败点是预期行为断言而不是导入或语法错误。
 - [ ] 5.4 实现 spikes/spike-08-decomposer-validator/src/依赖_dag_环路.py 中处理“依赖 DAG 环路”的确定性逻辑；运行 python -m unittest discover -s spikes/spike-08-decomposer-validator/tests -v，验收：前一项有效案例测试通过且结果与契约一致。
 - [ ] 5.5 新增 spikes/spike-08-decomposer-validator/fixtures/依赖-dag-环路-invalid.json 表示“依赖 DAG 环路”的一个明确无效输入，并记录预期拒绝原因；验收：python -m json.tool spikes/spike-08-decomposer-validator/fixtures/依赖-dag-环路-invalid.json 可解析且 README 指出无效字段。

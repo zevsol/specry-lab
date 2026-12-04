@@ -1,0 +1,43 @@
+{
+  "ideas": [
+    {
+      "id": "unit.é.雪",
+      "statement": "Synthetic idea."
+    }
+  ],
+  "architecture": [
+    {
+      "id": "unit.é.雪",
+      "ideaRefs": [
+        "unit.é.雪"
+      ],
+      "kind": "decision",
+      "status": "confirmed",
+      "statement": "Synthetic architecture decision."
+    }
+  ],
+  "flows": [
+    {
+      "id": "流程.雪.🧪",
+      "architectureRefs": [
+        "unit.é.雪"
+      ],
+      "description": "Synthetic flow."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "流程.雪.🧪",
+      "flowRefs": [
+        "流程.雪.🧪"
+      ],
+      "description": "Synthetic task.",
+      "assertions": [
+        {
+          "description": "Run a synthetic local check.",
+          "expected": "The synthetic check passes."
+        }
+      ]
+    }
+  ]
+}

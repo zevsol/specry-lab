@@ -1,0 +1,59 @@
+{
+  "ideas": [
+    {
+      "id": "idea.synthetic.unique",
+      "statement": "Synthetic idea."
+    }
+  ],
+  "architecture": [
+    {
+      "id": "architecture.synthetic.unique",
+      "ideaRefs": [
+        "idea.synthetic.missing-source"
+      ],
+      "kind": "decision",
+      "status": "confirmed",
+      "statement": "Synthetic architecture decision."
+    }
+  ],
+  "flows": [
+    {
+      "id": "flow.synthetic.unique",
+      "architectureRefs": [
+        "architecture.synthetic.unique"
+      ],
+      "description": "Synthetic flow."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "flow.synthetic.unique",
+      "flowRefs": [
+        "flow.synthetic.unique"
+      ],
+      "description": "Synthetic prerequisite task.",
+      "assertions": [
+        {
+          "description": "Run a synthetic local prerequisite check.",
+          "expected": "The synthetic prerequisite check passes."
+        }
+      ]
+    },
+    {
+      "id": "task.synthetic.unique-follow-up",
+      "flowRefs": [
+        "flow.synthetic.unique"
+      ],
+      "description": "Synthetic dependent task.",
+      "dependsOn": [
+        "task.synthetic.missing-prerequisite"
+      ],
+      "assertions": [
+        {
+          "description": "Run a synthetic local dependent check.",
+          "expected": "The synthetic dependent check passes."
+        }
+      ]
+    }
+  ]
+}

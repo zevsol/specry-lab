@@ -1,0 +1,206 @@
+{
+  "base_fixture": "spikes/spike-08-decomposer-validator/fixtures/root-object-与-additional-properties-valid.json",
+  "format": "spike-08-json-mutation-corpus-v1",
+  "mutations": [
+    {
+      "document": {
+        "architecture": [],
+        "flows": [],
+        "tasks": []
+      },
+      "id": "missing-ideas",
+      "kind": "missing_field",
+      "path": "/ideas"
+    },
+    {
+      "document": {
+        "flows": [],
+        "ideas": [
+          {
+            "id": "idea.synthetic.root",
+            "statement": "Synthetic root contract probe."
+          }
+        ],
+        "tasks": []
+      },
+      "id": "missing-architecture",
+      "kind": "missing_field",
+      "path": "/architecture"
+    },
+    {
+      "document": {
+        "architecture": [],
+        "ideas": [
+          {
+            "id": "idea.synthetic.root",
+            "statement": "Synthetic root contract probe."
+          }
+        ],
+        "tasks": []
+      },
+      "id": "missing-flows",
+      "kind": "missing_field",
+      "path": "/flows"
+    },
+    {
+      "document": {
+        "architecture": [],
+        "flows": [],
+        "ideas": [
+          {
+            "id": "idea.synthetic.root",
+            "statement": "Synthetic root contract probe."
+          }
+        ]
+      },
+      "id": "missing-tasks",
+      "kind": "missing_field",
+      "path": "/tasks"
+    },
+    {
+      "document": {
+        "architecture": [],
+        "flows": [],
+        "ideas": [
+          {
+            "id": "idea.synthetic.root",
+            "statement": "Synthetic root contract probe."
+          }
+        ],
+        "synthetic_0_c41c7404": {
+          "synthetic_mutation": 0
+        },
+        "tasks": []
+      },
+      "id": "additional-00",
+      "kind": "additional_field",
+      "path": "/synthetic_0_c41c7404"
+    },
+    {
+      "document": {
+        "architecture": [],
+        "flows": [],
+        "ideas": [
+          {
+            "id": "idea.synthetic.root",
+            "statement": "Synthetic root contract probe."
+          }
+        ],
+        "synthetic_1_a3473629": {
+          "synthetic_mutation": 1
+        },
+        "tasks": []
+      },
+      "id": "additional-01",
+      "kind": "additional_field",
+      "path": "/synthetic_1_a3473629"
+    },
+    {
+      "document": {
+        "architecture": [],
+        "flows": [],
+        "ideas": [
+          {
+            "id": "idea.synthetic.root",
+            "statement": "Synthetic root contract probe."
+          }
+        ],
+        "synthetic_2_1280883f": {
+          "synthetic_mutation": 2
+        },
+        "tasks": []
+      },
+      "id": "additional-02",
+      "kind": "additional_field",
+      "path": "/synthetic_2_1280883f"
+    },
+    {
+      "document": {
+        "architecture": [],
+        "flows": [],
+        "ideas": [
+          {
+            "id": "idea.synthetic.root",
+            "statement": "Synthetic root contract probe."
+          }
+        ],
+        "synthetic_3_454868de": {
+          "synthetic_mutation": 3
+        },
+        "tasks": []
+      },
+      "id": "additional-03",
+      "kind": "additional_field",
+      "path": "/synthetic_3_454868de"
+    },
+    {
+      "document": {
+        "architecture": [],
+        "flows": [],
+        "ideas": "not-an-array",
+        "tasks": []
+      },
+      "from_type": "array",
+      "id": "type-ideas",
+      "kind": "type_changed",
+      "path": "/ideas",
+      "to_type": "string"
+    },
+    {
+      "document": {
+        "architecture": "not-an-array",
+        "flows": [],
+        "ideas": [
+          {
+            "id": "idea.synthetic.root",
+            "statement": "Synthetic root contract probe."
+          }
+        ],
+        "tasks": []
+      },
+      "from_type": "array",
+      "id": "type-architecture",
+      "kind": "type_changed",
+      "path": "/architecture",
+      "to_type": "string"
+    },
+    {
+      "document": {
+        "architecture": [],
+        "flows": false,
+        "ideas": [
+          {
+            "id": "idea.synthetic.root",
+            "statement": "Synthetic root contract probe."
+          }
+        ],
+        "tasks": []
+      },
+      "from_type": "array",
+      "id": "type-flows",
+      "kind": "type_changed",
+      "path": "/flows",
+      "to_type": "boolean"
+    },
+    {
+      "document": {
+        "architecture": [],
+        "flows": [],
+        "ideas": [
+          {
+            "id": "idea.synthetic.root",
+            "statement": "Synthetic root contract probe."
+          }
+        ],
+        "tasks": 17
+      },
+      "from_type": "array",
+      "id": "type-tasks",
+      "kind": "type_changed",
+      "path": "/tasks",
+      "to_type": "number"
+    }
+  ],
+  "seed": 80111,
+  "topic": "topic-01"
+}
