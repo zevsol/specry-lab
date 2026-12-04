@@ -4,12 +4,12 @@ on:
   workflow_dispatch:
     inputs:
       max_tasks:
-        description: "Maximum tasks in this run; 0 drains this worker queue"
+        description: "Maximum tasks in this run; 0 drains the queue until it is complete or the seat is unavailable."
         required: false
         type: number
         default: 0
       start_pool_slot:
-        description: "First credential slot in this worker's pool (1-8)"
+        description: "Use slot 1 for this worker's assigned QQ seat."
         required: false
         type: number
         default: 1
@@ -40,7 +40,7 @@ jobs:
         with:
           worker-id: "09"
           change-name: spike-14-ux-validation-kit
-          work-branch: feat/qoder-worker-09-ux-validation-kit
+          work-branch: feat/qoder-worker-09-ux-validation-kit-four-seat
           workflow-file: qoder-spike-14-ux-validation-kit.yml
           research-path: docs/research/spike-14-ux-validation-kit
           spike-path: spikes/spike-14-ux-validation-kit
@@ -48,11 +48,4 @@ jobs:
           max-tasks: ${{ inputs.max_tasks }}
           start-pool-slot: ${{ inputs.start_pool_slot }}
           gh-token: ${{ secrets.GITHUB_TOKEN }}
-          qoder-token-1: ${{ secrets.QODER_TOKEN_41 }}
-          qoder-token-2: ${{ secrets.QODER_TOKEN_42 }}
-          qoder-token-3: ${{ secrets.QODER_TOKEN_43 }}
-          qoder-token-4: ${{ secrets.QODER_TOKEN_44 }}
-          qoder-token-5: ${{ secrets.QODER_TOKEN_45 }}
-          qoder-token-6: ${{ secrets.Q32 }}
-          qoder-token-7: ${{ secrets.Q33 }}
-          qoder-token-8: ${{ secrets.Q34 }}
+          qoder-token-1: ${{ secrets.QQ13 }}

@@ -4,10 +4,10 @@ on:
   workflow_dispatch:
     inputs:
       max_tasks:
-        description: "Maximum tasks in this run; 0 drains the queue. Default 1 for controlled batches."
+        description: "Maximum tasks in this run; 0 drains the queue until it is complete or the seat is unavailable."
         required: false
         type: number
-        default: 1
+        default: 0
       start_pool_slot:
         description: "Use slot 1 for this worker's assigned QQ seat."
         required: false
@@ -40,7 +40,7 @@ jobs:
         with:
           worker-id: "06"
           change-name: spike-11-topology-benchmarks
-          work-branch: feat/qoder-worker-06-topology-benchmarks
+          work-branch: feat/qoder-worker-06-topology-benchmarks-four-seat
           workflow-file: qoder-spike-11-topology-benchmarks.yml
           research-path: docs/research/spike-11-topology-benchmarks
           spike-path: spikes/spike-11-topology-benchmarks
@@ -48,4 +48,4 @@ jobs:
           max-tasks: ${{ inputs.max_tasks }}
           start-pool-slot: ${{ inputs.start_pool_slot }}
           gh-token: ${{ secrets.GITHUB_TOKEN }}
-          qoder-token-1: ${{ secrets.QQ1 }}
+          qoder-token-1: ${{ secrets.QQ3 }}
