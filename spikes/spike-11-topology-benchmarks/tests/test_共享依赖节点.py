@@ -66,6 +66,46 @@ class SharedDependencyTest(unittest.TestCase):
         self.assertEqual(first["diagnostics"][0]["message"], first["error"])
         self.assertNotIn("trajectory", first)
 
+    def test_empty_graph_boundary_returns_empty_results(self):
+        fixture_path = SPIKE_ROOT / "fixtures" / "共享依赖节点-boundary-empty.json"
+        with fixture_path.open(encoding="utf-8") as fixture_file:
+            fixture = json.load(fixture_file)
+        graph = {"nodes": fixture["nodes"], "edges": fixture["edges"]}
+
+        actual = run_shared_dependency(graph)
+
+        self.assertEqual([], graph["nodes"])
+        self.assertEqual([], graph["edges"])
+        self.assertEqual(fixture["expected"], actual)
+        self.assertEqual([], actual["completion_sequence"])
+        self.assertEqual({}, actual["execution_counts"])
+        self.assertEqual([], actual["trajectory"])
+        self.assertEqual({}, actual["final_values"])
+        self.assertEqual(actual, run_shared_dependency(graph))
+
+    def test_unicode_names_are_preserved_through_shared_dependency(self):
+        fixture_path = SPIKE_ROOT / "fixtures" / "共享依赖节点-boundary-unicode.json"
+        with fixture_path.open(encoding="utf-8") as fixture_file:
+            fixture = json.load(fixture_file)
+        graph = {"nodes": fixture["nodes"], "edges": fixture["edges"]}
+
+        actual = run_shared_dependency(graph)
+
+        self.assertEqual(fixture["expected"], actual)
+        self.assertEqual(
+            ["根🙂", "共享🧩", "左→枝", "右→枝", "汇合∑"],
+            actual["completion_sequence"],
+        )
+        self.assertEqual(1, actual["execution_counts"]["共享🧩"])
+        self.assertEqual({"共享🧩": 2}, actual["trajectory"][2]["inputs"])
+        self.assertEqual({"共享🧩": 2}, actual["trajectory"][3]["inputs"])
+        self.assertEqual(
+            {"左→枝": 2, "右→枝": 2},
+            actual["trajectory"][4]["inputs"],
+        )
+        self.assertEqual(4, actual["final_values"]["汇合∑"])
+        self.assertEqual(actual, run_shared_dependency(graph))
+
 
 if __name__ == "__main__":
     unittest.main()

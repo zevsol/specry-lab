@@ -334,3 +334,19 @@ python -m json.tool spikes/spike-11-topology-benchmarks/fixtures/共享依赖节
 - **观察结果：** 与有效夹具相比，唯一输入差异是 `edges[2].source` 的值由 `shared` 改为 `missing`；节点声明保持不变，因此缺陷可定位到该边端点字段。
 - **限制：** 本任务只新增 JSON 夹具和说明，没有实现无效图校验、诊断或对应行为测试；JSON 解析成功只证明语法有效，不证明执行器已按预期拒绝该图。
 - **未验证假设：** 将未声明边端点视为执行前拒绝条件，以及上述诊断码和失败结果结构，仅是本合成案例的实验契约，不代表已批准的 Specry 架构；真实系统采用拒绝、阻塞、跳过或其他恢复语义仍未决定。
+
+## 共享依赖节点边界夹具
+
+- `fixtures/共享依赖节点-boundary-empty.json` 将 `nodes` 和 `edges` 都设为空数组。本原型把它视为零节点 DAG，预期 `completion_sequence`、`trajectory` 均为空数组，`execution_counts`、`final_values` 均为空对象；这不等同于 JSON `null` 或缺失字段。
+- `fixtures/共享依赖节点-boundary-unicode.json` 使用 `根🙂 → 共享🧩 → {左→枝, 右→枝} → 汇合∑`，根值为 `2`。节点名和 `inputs` 键必须精确保留 Unicode，`共享🧩` 只执行一次，两个消费者各输出 `2`，汇合输出 `4`，FIFO 完成序列保持声明及边遍历顺序。
+- 两个夹具均以完整 `expected` 固定结果；`tests/test_共享依赖节点.py` 额外断言空数组/空对象、Unicode 完成序列、共享节点执行次数、消费者与汇合输入，以及重复运行一致性。现有通用 FIFO 和求和实现已经满足这些预期，无需增加边界专用分支。
+
+### 本地验收
+
+```bash
+python -m json.tool spikes/spike-11-topology-benchmarks/fixtures/共享依赖节点-boundary-empty.json
+python -m json.tool spikes/spike-11-topology-benchmarks/fixtures/共享依赖节点-boundary-unicode.json
+python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v
+```
+
+观察结果、限制和未验证假设见 `docs/research/spike-11-topology-benchmarks/topics/共享依赖节点.md` 的“边界值实验（任务 4.7）”。

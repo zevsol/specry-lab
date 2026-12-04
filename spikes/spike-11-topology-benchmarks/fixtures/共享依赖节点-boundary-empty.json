@@ -1,0 +1,11 @@
+{
+  "fixture": "共享依赖节点-boundary-empty",
+  "nodes": [],
+  "edges": [],
+  "expected": {
+    "completion_sequence": [],
+    "execution_counts": {},
+    "trajectory": [],
+    "final_values": {}
+  }
+}
