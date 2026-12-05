@@ -19,23 +19,23 @@
 - [x] 1.14 为该主题定义键盘路径和焦点顺序清单；验收：docs/research/spike-14-ux-validation-kit/accessibility/topic-01-keyboard.md 列出逐步按键和预期焦点。
 - [x] 1.15 建立两种交互方案的同任务比较表；验收：docs/research/spike-14-ux-validation-kit/comparisons/topic-01-variants.md 用相同任务和观察指标，不写未进行的用户研究结论。
 - [x] 1.16 检查语义标签、表单说明、状态播报和对比度；验收：逐项列出已检查项与尚未实测项。
-- [ ] 1.17 把该主题接入本地 prototype index 和 smoke check；运行 python -m unittest discover -s spikes/spike-14-ux-validation-kit/tests -v，验收：页面链接可达、文案状态可识别。
-- [ ] 1.18 在 docs/research/spike-14-ux-validation-kit/findings/topic-01-closure.md 汇总可观察证据与待用户验证问题；验收：测试材料完整且明确未执行真实用户研究。
+- [x] 1.17 把该主题接入本地 prototype index 和 smoke check；运行 python -m unittest discover -s spikes/spike-14-ux-validation-kit/tests -v，验收：页面链接可达、文案状态可识别。
+- [x] 1.18 在 docs/research/spike-14-ux-validation-kit/findings/topic-01-closure.md 汇总可观察证据与待用户验证问题；验收：测试材料完整且明确未执行真实用户研究。
 ## 2. 查看既有 YAML 的入口
 
-- [ ] 2.1 在 docs/research/spike-14-ux-validation-kit/topics/查看既有-yaml-的入口.md 建立“查看既有 YAML 的入口”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
-- [ ] 2.2 为“查看既有 YAML 的入口”新增本地有效合成夹具 spikes/spike-14-ux-validation-kit/fixtures/查看既有-yaml-的入口-valid.json，并在 spikes/spike-14-ux-validation-kit/README.md 说明字段和关系；验收：python -m json.tool spikes/spike-14-ux-validation-kit/fixtures/查看既有-yaml-的入口-valid.json 可解析。
-- [ ] 2.3 在 spikes/spike-14-ux-validation-kit/tests/test_查看既有_yaml_的入口.py 写预期行为测试，并在 spikes/spike-14-ux-validation-kit/src/查看既有_yaml_的入口.py 放置显式未实现 stub；运行 python -m unittest discover -s spikes/spike-14-ux-validation-kit/tests -v，验收：失败点是预期行为断言而不是导入或语法错误。
-- [ ] 2.4 实现 spikes/spike-14-ux-validation-kit/src/查看既有_yaml_的入口.py 中处理“查看既有 YAML 的入口”的确定性逻辑；运行 python -m unittest discover -s spikes/spike-14-ux-validation-kit/tests -v，验收：前一项有效案例测试通过且结果与契约一致。
-- [ ] 2.5 新增 spikes/spike-14-ux-validation-kit/fixtures/查看既有-yaml-的入口-invalid.json 表示“查看既有 YAML 的入口”的一个明确无效输入，并记录预期拒绝原因；验收：python -m json.tool spikes/spike-14-ux-validation-kit/fixtures/查看既有-yaml-的入口-invalid.json 可解析且 README 指出无效字段。
-- [ ] 2.6 为“查看既有 YAML 的入口”定义稳定诊断码和可定位消息，并补充到 test_查看既有_yaml_的入口.py；运行 python -m unittest discover -s spikes/spike-14-ux-validation-kit/tests -v，验收：测试断言精确错误码、位置和稳定排序。
-- [ ] 2.7 增加“查看既有 YAML 的入口”至少两个边界值的合成案例并实现预期处理；运行 python -m unittest discover -s spikes/spike-14-ux-validation-kit/tests -v，验收：空值、上限或 Unicode 等边界由测试明确断言。
-- [ ] 2.8 在 docs/research/spike-14-ux-validation-kit/comparisons/查看既有-yaml-的入口.md 用同一组固定合成输入比较两种处理策略；验收：表格列出输入、观察、取舍和结论限制，且本地命令可重放。
-- [ ] 2.9 在 spikes/spike-14-ux-validation-kit/benchmarks/bench_查看既有_yaml_的入口.py 建立可重复规模阶梯并记录“查看既有 YAML 的入口”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
-- [ ] 2.10 在 docs/research/spike-14-ux-validation-kit/findings/查看既有-yaml-的入口.md 总结“查看既有 YAML 的入口”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-14-ux-validation-kit/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
+- [x] 2.1 在 docs/research/spike-14-ux-validation-kit/topics/查看既有-yaml-的入口.md 建立“查看既有 YAML 的入口”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
+- [x] 2.2 为“查看既有 YAML 的入口”新增本地有效合成夹具 spikes/spike-14-ux-validation-kit/fixtures/查看既有-yaml-的入口-valid.json，并在 spikes/spike-14-ux-validation-kit/README.md 说明字段和关系；验收：python -m json.tool spikes/spike-14-ux-validation-kit/fixtures/查看既有-yaml-的入口-valid.json 可解析。
+- [x] 2.3 在 spikes/spike-14-ux-validation-kit/tests/test_查看既有_yaml_的入口.py 写预期行为测试，并在 spikes/spike-14-ux-validation-kit/src/查看既有_yaml_的入口.py 放置显式未实现 stub；运行 python -m unittest discover -s spikes/spike-14-ux-validation-kit/tests -v，验收：失败点是预期行为断言而不是导入或语法错误。
+- [x] 2.4 实现 spikes/spike-14-ux-validation-kit/src/查看既有_yaml_的入口.py 中处理“查看既有 YAML 的入口”的确定性逻辑；运行 python -m unittest discover -s spikes/spike-14-ux-validation-kit/tests -v，验收：前一项有效案例测试通过且结果与契约一致。
+- [x] 2.5 新增 spikes/spike-14-ux-validation-kit/fixtures/查看既有-yaml-的入口-invalid.json 表示“查看既有 YAML 的入口”的一个明确无效输入，并记录预期拒绝原因；验收：python -m json.tool spikes/spike-14-ux-validation-kit/fixtures/查看既有-yaml-的入口-invalid.json 可解析且 README 指出无效字段。
+- [x] 2.6 为“查看既有 YAML 的入口”定义稳定诊断码和可定位消息，并补充到 test_查看既有_yaml_的入口.py；运行 python -m unittest discover -s spikes/spike-14-ux-validation-kit/tests -v，验收：测试断言精确错误码、位置和稳定排序。
+- [x] 2.7 增加“查看既有 YAML 的入口”至少两个边界值的合成案例并实现预期处理；运行 python -m unittest discover -s spikes/spike-14-ux-validation-kit/tests -v，验收：空值、上限或 Unicode 等边界由测试明确断言。
+- [x] 2.8 在 docs/research/spike-14-ux-validation-kit/comparisons/查看既有-yaml-的入口.md 用同一组固定合成输入比较两种处理策略；验收：表格列出输入、观察、取舍和结论限制，且本地命令可重放。
+- [x] 2.9 在 spikes/spike-14-ux-validation-kit/benchmarks/bench_查看既有_yaml_的入口.py 建立可重复规模阶梯并记录“查看既有 YAML 的入口”的计数或耗时；运行脚本，验收：至少三个规模产生机器可读结果，不虚构性能目标。
+- [x] 2.10 在 docs/research/spike-14-ux-validation-kit/findings/查看既有-yaml-的入口.md 总结“查看既有 YAML 的入口”的支持证据、假设、未决项和复现命令；运行 python -m unittest discover -s spikes/spike-14-ux-validation-kit/tests -v，验收：全套单测通过且引用的夹具与代码文件存在。
 
-- [ ] 2.11 为该 UX 主题补充可执行任务卡和观察字段，不填写虚构用户结果；验收：docs/research/spike-14-ux-validation-kit/evaluation/topic-02-script.md 明确目标、步骤、观察点。
-- [ ] 2.12 组合该主题与相邻关键流程，写出恢复/返回路径原型；验收：spikes/spike-14-ux-validation-kit/prototypes/topic-02.html 每个状态都有可见入口。
+- [x] 2.11 为该 UX 主题补充可执行任务卡和观察字段，不填写虚构用户结果；验收：docs/research/spike-14-ux-validation-kit/evaluation/topic-02-script.md 明确目标、步骤、观察点。
+- [x] 2.12 组合该主题与相邻关键流程，写出恢复/返回路径原型；验收：spikes/spike-14-ux-validation-kit/prototypes/topic-02.html 每个状态都有可见入口。
 - [ ] 2.13 新增空状态、失败状态和取消流程检查；验收：原型每个状态都能回到可继续的主流程。
 - [ ] 2.14 为该主题定义键盘路径和焦点顺序清单；验收：docs/research/spike-14-ux-validation-kit/accessibility/topic-02-keyboard.md 列出逐步按键和预期焦点。
 - [ ] 2.15 建立两种交互方案的同任务比较表；验收：docs/research/spike-14-ux-validation-kit/comparisons/topic-02-variants.md 用相同任务和观察指标，不写未进行的用户研究结论。

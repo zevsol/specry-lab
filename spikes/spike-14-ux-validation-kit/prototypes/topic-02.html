@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Topic 02：既有 YAML 入口恢复/返回路径原型</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: #17202a;
+      background: #f4f6f8;
+      line-height: 1.6;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    header, main, footer { width: min(1000px, calc(100% - 32px)); margin: 0 auto; }
+    header { padding: 32px 0 16px; }
+    h1, h2, h3 { line-height: 1.25; }
+    h1 { margin: 4px 0 12px; font-size: clamp(1.65rem, 4vw, 2.35rem); }
+    h2 { margin-top: 0; }
+    p { margin: 8px 0 16px; }
+    a { color: #174a73; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+    a:focus-visible { outline: 3px solid #9a5b00; outline-offset: 4px; }
+    .eyebrow { color: #425466; font-weight: 700; letter-spacing: .04em; }
+    .boundary { border-left: 4px solid #8a4b08; padding: 8px 14px; background: #fff7e8; }
+    .state-nav, .adjacent-nav, #prototype, .evidence-note {
+      background: #ffffff;
+      border: 1px solid #c7d0d9;
+      border-radius: 12px;
+      padding: 20px;
+      margin: 16px 0;
+    }
+    .state-nav ul, .slice-tabs { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 12px 0 0; }
+    .adjacent-nav h2 { font-size: 1.1rem; margin-bottom: 6px; }
+    .adjacent-nav p { margin-bottom: 0; }
+    button {
+      appearance: none;
+      border: 1px solid #174a73;
+      border-radius: 7px;
+      background: #174a73;
+      color: #ffffff;
+      font: inherit;
+      font-weight: 650;
+      padding: 9px 14px;
+      cursor: pointer;
+    }
+    button.secondary { background: #ffffff; color: #174a73; }
+    button[aria-current="step"], button[aria-pressed="true"] { outline: 3px solid #9a5b00; outline-offset: 2px; }
+    button:focus-visible { outline: 3px solid #9a5b00; outline-offset: 3px; }
+    button:hover { filter: brightness(1.08); }
+    [hidden] { display: none !important; }
+    #prototype { min-height: 420px; }
+    #state-position { color: #425466; font-size: .95rem; font-weight: 700; }
+    #state-description { max-width: 76ch; }
+    #source-summary { display: grid; grid-template-columns: minmax(140px, .35fr) 1fr; gap: 6px 16px; padding: 14px 16px; background: #edf1f4; border-radius: 8px; }
+    #source-summary dt { font-weight: 700; }
+    #source-summary dd { margin: 0; overflow-wrap: anywhere; }
+    #diagnostic { background: #fff0f0; border: 1px solid #a62525; border-radius: 8px; padding: 12px 16px; margin: 16px 0; }
+    #diagnostic h3 { margin: 0; color: #7d1c1c; }
+    #diagnostic code { overflow-wrap: anywhere; }
+    #document-view, #slice-view, #fixture-picker { margin-top: 20px; }
+    #document-view h3, #slice-view h3, #fixture-picker h3 { margin-bottom: 8px; }
+    #slices-summary, #fixture-list { display: grid; gap: 8px; padding-left: 22px; }
+    #slices-summary li, #fixture-list li { padding-left: 4px; }
+    #operation-summary, #slice-detail { border-left: 3px solid #174a73; padding: 8px 14px; background: #edf1f4; overflow-wrap: anywhere; }
+    .slice-tabs { margin: 12px 0; }
+    .slice-tabs button { min-height: 44px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+    .actions button { min-height: 44px; max-width: 100%; overflow-wrap: anywhere; }
+    .note { color: #425466; font-size: .94rem; }
+    footer { padding: 8px 0 32px; }
+    .evidence-note h2 { font-size: 1.1rem; margin-bottom: 6px; }
+    .evidence-note p { margin-bottom: 0; }
+    code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; overflow-wrap: anywhere; }
+    @media (max-width: 620px) {
+      #source-summary { grid-template-columns: 1fr; }
+      #source-summary dd { margin-bottom: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <p class="eyebrow">SPECRY / SPIKE 14 / TOPIC 02</p>
+    <h1>查看既有 YAML 的入口：恢复与返回路径</h1>
+    <p>组合既有文件查看、Topic 01 的返回入口，以及借用 Topic 03 方向构造的只读切片定位探针，覆盖入口、文件选择、有效、无效和切片定位五个状态。</p>
+    <p class="boundary"><strong>Phase-0 可替换研究原型：</strong>只使用页面内置的本地合成 JSON 快照和内存状态，不读取磁盘文件，不解析 YAML，不编辑、修复或保存项目，不代表已批准的 Specry 架构或产品流程。</p>
+  </header>
+
+  <main>
+    <nav class="state-nav" aria-labelledby="state-nav-title">
+      <h2 id="state-nav-title">状态直接入口（始终可见）</h2>
+      <p>供本地审阅直接进入每个状态；直接入口会重置为对应的固定合成快照。面板内的返回与继续操作保留当前内存快照。</p>
+      <ul>
+        <li><button type="button" class="secondary" data-enter-state="entry">进入：查看入口</button></li>
+        <li><button type="button" class="secondary" data-enter-state="selecting">进入：文件选择</button></li>
+        <li><button type="button" class="secondary" data-enter-state="valid">进入：结构有效</button></li>
+        <li><button type="button" class="secondary" data-enter-state="invalid">进入：结构无效</button></li>
+        <li><button type="button" class="secondary" data-enter-state="slice">进入：切片定位</button></li>
+      </ul>
+    </nav>
+
+    <nav class="adjacent-nav" aria-labelledby="adjacent-title">
+      <h2 id="adjacent-title">相邻流程返回入口</h2>
+      <p><a href="topic-01.html">返回 Topic 01：首次创建项目流程（topic-01.html）</a>。该链接只打开既有本地原型，不交接或保存当前快照。</p>
+    </nav>
+
+    <section id="prototype" data-state="entry" aria-labelledby="state-title">
+      <p id="state-position">状态 1 / 5</p>
+      <h2 id="state-title">查看入口</h2>
+      <p id="state-description">进入合成文件选择，或在已有内存快照时继续查看。这里不提供磁盘文件发现。</p>
+
+      <dl id="source-summary">
+        <dt>文件身份</dt>
+        <dd id="source-name">尚未选择</dd>
+        <dt>内容形态</dt>
+        <dd id="content-shape">尚未打开</dd>
+        <dt>打开状态</dt>
+        <dd id="open-status">未打开</dd>
+        <dt>校验状态</dt>
+        <dd id="validation-status">未校验</dd>
+      </dl>
+
+      <section id="fixture-picker" aria-labelledby="fixture-title" hidden>
+        <h3 id="fixture-title">选择一份内置合成快照</h3>
+        <p>按钮按文件名打开页面内置快照，模拟显式文件交接；不会读取该路径的磁盘内容。</p>
+        <ul id="fixture-list">
+          <li><code>查看既有-yaml-的入口-valid.json</code>：引用完整的有效结构快照。</li>
+          <li><code>查看既有-yaml-的入口-invalid.json</code>：包含 <code>data.missing</code> 缺失引用的快照。</li>
+        </ul>
+      </section>
+
+      <div id="diagnostic" role="alert" hidden>
+        <h3>结构校验未通过；文件已打开但问题未修复</h3>
+        <ul id="diagnostic-list"></ul>
+        <p class="note">位置是结构路径，不是原始 YAML 的物理行列；此原型没有源文本行号。</p>
+      </div>
+
+      <section id="document-view" aria-labelledby="document-title" hidden>
+        <h3 id="document-title">解析后的 JSON 投影（不是原始 YAML 文本）</h3>
+        <p id="operation-summary"></p>
+        <h4>切片及共享操作</h4>
+        <ul id="slices-summary"></ul>
+      </section>
+
+      <section id="slice-view" aria-labelledby="slice-view-title" hidden>
+        <h3 id="slice-view-title">只读切片定位预览</h3>
+        <p>借用“大型项目导航”的相邻方向，仅在当前两个合成切片间切换；没有实现大型项目搜索、层级或性能能力。</p>
+        <div class="slice-tabs" role="group" aria-label="选择合成切片">
+          <button type="button" class="secondary" data-slice-id="slice.web-checkout">Web checkout</button>
+          <button type="button" class="secondary" data-slice-id="slice.mobile-checkout">Mobile checkout</button>
+        </div>
+        <div id="slice-detail">
+          <h4 id="slice-title"></h4>
+          <p id="slice-operation"></p>
+          <p id="slice-lines"></p>
+        </div>
+      </section>
+
+      <div class="actions" aria-label="当前状态可用操作">
+        <button type="button" data-action="choose" data-states="entry valid invalid slice">选择或更换既有文件</button>
+        <button type="button" data-action="resume" data-states="entry selecting">继续查看当前快照</button>
+        <button type="button" data-action="open-valid" data-states="selecting">打开：查看既有-yaml-的入口-valid.json</button>
+        <button type="button" data-action="open-invalid" data-states="selecting">打开：查看既有-yaml-的入口-invalid.json</button>
+        <button type="button" data-action="open-slice" data-states="valid invalid">定位切片（相邻导航探针）</button>
+        <button type="button" class="secondary" data-action="back-viewer" data-states="slice">返回当前文件视图</button>
+        <button type="button" class="secondary" data-action="home" data-states="selecting valid invalid slice">返回查看入口</button>
+      </div>
+    </section>
+
+    <noscript><p class="boundary">此离线原型需要浏览器启用本地 JavaScript；不会加载任何远程脚本或服务。</p></noscript>
+  </main>
+
+  <footer>
+    <section class="evidence-note" aria-labelledby="observed-title">
+      <h2 id="observed-title">观察结果</h2>
+      <p>页面代码为五个状态提供常驻直接入口和至少一个面板操作。有效快照可往返切片定位；无效快照可返回文件视图、返回入口继续，或换开另一份快照。普通返回与继续保留当前内存快照，直接入口则重置固定场景。这些是待本地测试核查的页面行为，不是用户观察。</p>
+    </section>
+    <section class="evidence-note" aria-labelledby="limits-title">
+      <h2 id="limits-title">限制</h2>
+      <p>页面打开的是与具名夹具对应的内置 JSON 快照，不读取磁盘文件、不解析 YAML，也不展示原始 YAML 文本。结构有效不等于项目已创建或保存；结构无效只表示当前快照的已知诊断。换开有效快照不代表修复原文件。两个切片不能用于推断大型项目导航体验。</p>
+    </section>
+    <section class="evidence-note" aria-labelledby="assumptions-title">
+      <h2 id="assumptions-title">未验证假设</h2>
+      <p>常驻状态入口、按文件名选择快照、从切片返回先前文件视图，以及入口页继续当前快照是否便于发现和理解，均未通过真实用户研究验证；它们不构成 Specry 导航、路由、文件交接或恢复架构决策。</p>
+    </section>
+  </footer>
+
+  <script id="state-model">
+    (function (root) {
+      const STATE_ORDER = ["entry", "selecting", "valid", "invalid", "slice"];
+      const STATES = {
+        entry: {
+          title: "查看入口",
+          description: "进入合成文件选择，或在已有内存快照时继续查看。这里不提供磁盘文件发现。"
+        },
+        selecting: {
+          title: "选择既有文件（合成快照）",
+          description: "按明确文件名打开一份内置 JSON 表示。可返回查看入口；若已有快照，也可继续查看而不更换。"
+        },
+        valid: {
+          title: "已打开：结构校验通过",
+          description: "文件身份与结构有效是两个独立状态。这里只显示解析后的 JSON 投影，可进入切片定位、换开文件或返回入口。"
+        },
+        invalid: {
+          title: "已打开：结构校验未通过",
+          description: "文件已经打开，但当前结构有诊断且未修复。可返回选择换开文件、查看只读切片，或返回入口后继续。"
+        },
+        slice: {
+          title: "切片定位预览",
+          description: "在当前内存快照的两个合成切片之间只读切换；返回到进入前的有效或无效文件视图，不表示问题已修复。"
+        }
+      };
+      const FIXTURES = {
+        valid: {
+          source: "fixtures/查看既有-yaml-的入口-valid.json",
+          document: {
+            operations: [
+              {
+                id: "op.submit-order",
+                name: "Submit order",
+                parent_id: null,
+                input_ids: ["data.cart"],
+                output_ids: ["data.order"]
+              }
+            ],
+            data_nodes: [
+              { id: "data.cart", name: "Cart" },
+              { id: "data.order", name: "Order" }
+            ],
+            slices: [
+              {
+                id: "slice.web-checkout",
+                name: "Web checkout",
+                operation_ids: ["op.submit-order"],
+                line_count: 50
+              },
+              {
+                id: "slice.mobile-checkout",
+                name: "Mobile checkout",
+                operation_ids: ["op.submit-order"],
+                line_count: 12
+              }
+            ]
+          },
+          diagnostics: []
+        },
+        invalid: {
+          source: "fixtures/查看既有-yaml-的入口-invalid.json",
+          document: {
+            operations: [
+              {
+                id: "op.submit-order",
+                name: "Submit order",
+                parent_id: null,
+                input_ids: ["data.missing"],
+                output_ids: ["data.order"]
+              }
+            ],
+            data_nodes: [
+              { id: "data.cart", name: "Cart" },
+              { id: "data.order", name: "Order" }
+            ],
+            slices: [
+              {
+                id: "slice.web-checkout",
+                name: "Web checkout",
+                operation_ids: ["op.submit-order"],
+                line_count: 50
+              },
+              {
+                id: "slice.mobile-checkout",
+                name: "Mobile checkout",
+                operation_ids: ["op.submit-order"],
+                line_count: 12
+              }
+            ]
+          },
+          diagnostics: [
+            {
+              code: "missing-reference",
+              path: "operations[0].input_ids[0]",
+              message: "missing data node ID 'data.missing' referenced by 'op.submit-order'",
+              source: "fixtures/查看既有-yaml-的入口-invalid.json",
+              line: null,
+              column: null
+            }
+          ]
+        }
+      };
+
+      function clone(value) {
+        return JSON.parse(JSON.stringify(value));
+      }
+
+      function createModel() {
+        return {
+          state: "entry",
+          source: null,
+          document: null,
+          diagnostics: [],
+          returnState: "valid",
+          selectedSliceId: "slice.web-checkout"
+        };
+      }
+
+      function viewerState(model) {
+        if (!model.document) {
+          return "selecting";
+        }
+        return model.diagnostics.length === 0 ? "valid" : "invalid";
+      }
+
+      function openFixture(model, kind) {
+        const fixture = clone(FIXTURES[kind]);
+        return {
+          ...model,
+          state: kind,
+          source: fixture.source,
+          document: fixture.document,
+          diagnostics: fixture.diagnostics,
+          returnState: kind,
+          selectedSliceId: fixture.document.slices[0].id
+        };
+      }
+
+      function enterState(model, state) {
+        if (!STATE_ORDER.includes(state)) {
+          return { ...model, state: "entry" };
+        }
+        if (state === "entry" || state === "selecting") {
+          return { ...createModel(), state };
+        }
+        const opened = openFixture(model, state === "invalid" ? "invalid" : "valid");
+        if (state === "slice") {
+          return { ...opened, state: "slice", returnState: "valid" };
+        }
+        return opened;
+      }
+
+      function reduce(model, action) {
+        switch (action) {
+          case "choose":
+            return { ...model, state: "selecting" };
+          case "resume":
+            return { ...model, state: viewerState(model) };
+          case "open-valid":
+            return openFixture(model, "valid");
+          case "open-invalid":
+            return openFixture(model, "invalid");
+          case "home":
+            return { ...model, state: "entry" };
+          case "open-slice":
+            if (!model.document) {
+              return { ...model, state: "selecting" };
+            }
+            if (model.state !== "valid" && model.state !== "invalid") {
+              return model;
+            }
+            return { ...model, state: "slice", returnState: model.state };
+          case "back-viewer": {
+            if (!model.document) {
+              return { ...model, state: "selecting" };
+            }
+            const actual = viewerState(model);
+            const requested = model.returnState === "valid" || model.returnState === "invalid"
+              ? model.returnState
+              : actual;
+            return { ...model, state: requested === actual ? requested : actual };
+          }
+          default:
+            return model;
+        }
+      }
+
+      function selectSlice(model, sliceId) {
+        if (model.state !== "slice" || !model.document) {
+          return model;
+        }
+        if (!model.document.slices.some((slice) => slice.id === sliceId)) {
+          return model;
+        }
+        return { ...model, selectedSliceId: sliceId };
+      }
+
+      root.Topic02Model = Object.freeze({
+        STATE_ORDER,
+        STATES,
+        createModel,
+        viewerState,
+        enterState,
+        reduce,
+        selectSlice
+      });
+    })(globalThis);
+  </script>
+
+  <script id="state-view">
+    (function () {
+      const api = globalThis.Topic02Model;
+      const prototype = document.getElementById("prototype");
+      const position = document.getElementById("state-position");
+      const title = document.getElementById("state-title");
+      const description = document.getElementById("state-description");
+      const sourceName = document.getElementById("source-name");
+      const contentShape = document.getElementById("content-shape");
+      const openStatus = document.getElementById("open-status");
+      const validationStatus = document.getElementById("validation-status");
+      const fixturePicker = document.getElementById("fixture-picker");
+      const diagnostic = document.getElementById("diagnostic");
+      const diagnosticList = document.getElementById("diagnostic-list");
+      const documentView = document.getElementById("document-view");
+      const operationSummary = document.getElementById("operation-summary");
+      const slicesSummary = document.getElementById("slices-summary");
+      const sliceView = document.getElementById("slice-view");
+      const sliceTitle = document.getElementById("slice-title");
+      const sliceOperation = document.getElementById("slice-operation");
+      const sliceLines = document.getElementById("slice-lines");
+      const actionButtons = Array.from(document.querySelectorAll("[data-action]"));
+      const stateButtons = Array.from(document.querySelectorAll("[data-enter-state]"));
+      const sliceButtons = Array.from(document.querySelectorAll("[data-slice-id]"));
+      const chooseButton = document.querySelector('[data-action="choose"]');
+      const backViewerButton = document.querySelector('[data-action="back-viewer"]');
+      let model = api.createModel();
+
+      function renderDocument() {
+        const operation = model.document.operations[0];
+        operationSummary.textContent = "操作 " + operation.id + "（" + operation.name + "）· 输入 "
+          + operation.input_ids.join(", ") + " · 输出 " + operation.output_ids.join(", ");
+        const items = model.document.slices.map((slice) => {
+          const item = document.createElement("li");
+          item.textContent = slice.id + " · operation_ids: " + slice.operation_ids.join(", ")
+            + " · line_count: " + slice.line_count;
+          return item;
+        });
+        slicesSummary.replaceChildren(...items);
+      }
+
+      function renderDiagnostic() {
+        const items = model.diagnostics.map((item) => {
+          const li = document.createElement("li");
+          li.textContent = item.code + " · " + item.path + " · " + item.message
+            + " · 来源 " + item.source + " · 行列：未提供";
+          return li;
+        });
+        diagnosticList.replaceChildren(...items);
+      }
+
+      function renderSlice() {
+        const selected = model.document.slices.find((slice) => slice.id === model.selectedSliceId)
+          || model.document.slices[0];
+        sliceTitle.textContent = selected.id + "（" + selected.name + "）";
+        sliceOperation.textContent = "引用操作：" + selected.operation_ids.join(", ");
+        sliceLines.textContent = "合成 line_count：" + selected.line_count + "；不是源文本物理行号。";
+        sliceButtons.forEach((button) => {
+          button.setAttribute("aria-pressed", button.dataset.sliceId === selected.id ? "true" : "false");
+        });
+      }
+
+      function render() {
+        const state = model.state;
+        const definition = api.STATES[state];
+        const hasDocument = Boolean(model.document);
+        prototype.dataset.state = state;
+        position.textContent = "状态 " + (api.STATE_ORDER.indexOf(state) + 1) + " / " + api.STATE_ORDER.length;
+        title.textContent = definition.title;
+        description.textContent = definition.description;
+        sourceName.textContent = model.source || "尚未选择";
+        contentShape.textContent = hasDocument
+          ? "内置 JSON 快照的解析后投影；不是原始 YAML 文本"
+          : "尚未打开";
+        openStatus.textContent = hasDocument ? "已打开（仅页面内存）" : "未打开";
+        validationStatus.textContent = !hasDocument
+          ? "未校验"
+          : model.diagnostics.length === 0
+            ? "通过：仅限当前结构快照"
+            : "未通过：" + model.diagnostics.length + " 条诊断；未修复";
+
+        fixturePicker.hidden = state !== "selecting";
+        diagnostic.hidden = state !== "invalid";
+        if (state === "invalid") {
+          renderDiagnostic();
+        } else {
+          diagnosticList.replaceChildren();
+        }
+        documentView.hidden = state !== "valid" && state !== "invalid";
+        if (hasDocument && (state === "valid" || state === "invalid")) {
+          renderDocument();
+        }
+        sliceView.hidden = state !== "slice";
+        if (hasDocument && state === "slice") {
+          renderSlice();
+        }
+
+        const actualReturn = api.viewerState(model);
+        const returnState = model.returnState === actualReturn ? model.returnState : actualReturn;
+        backViewerButton.textContent = "返回：" + (api.STATES[returnState] || api.STATES.selecting).title;
+        chooseButton.textContent = hasDocument ? "选择或更换既有文件" : "查看既有 YAML（JSON 表示）";
+        actionButtons.forEach((button) => {
+          const available = button.dataset.states.split(" ").includes(state);
+          button.hidden = !available || (button.dataset.action === "resume" && !hasDocument);
+        });
+        stateButtons.forEach((button) => {
+          if (button.dataset.enterState === state) {
+            button.setAttribute("aria-current", "step");
+          } else {
+            button.removeAttribute("aria-current");
+          }
+        });
+      }
+
+      stateButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+          model = api.enterState(model, button.dataset.enterState);
+          render();
+        });
+      });
+      actionButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+          model = api.reduce(model, button.dataset.action);
+          render();
+        });
+      });
+      sliceButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+          model = api.selectSlice(model, button.dataset.sliceId);
+          render();
+        });
+      });
+      render();
+    })();
+  </script>
+</body>
+</html>
