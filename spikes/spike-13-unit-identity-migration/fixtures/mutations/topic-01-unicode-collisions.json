@@ -1,0 +1,208 @@
+{
+  "schema_version": 1,
+  "fixture_id": "topic-01-unicode-collisions",
+  "description": "本地合成 Unicode 输入；平台名称仅表示 NFC、NFD 或混合字符串输入 profile，不是真实操作系统或文件系统测试。",
+  "profiles": {
+    "synthetic-macos-nfd": "NFD",
+    "synthetic-windows-nfc": "NFC",
+    "synthetic-linux-mixed": null
+  },
+  "cases": [
+    {
+      "case_id": "canonical-and-casefold-collision",
+      "units": [
+        {
+          "id": "nfd-owner",
+          "display_name": "Café",
+          "aliases": []
+        },
+        {
+          "id": "upper-owner",
+          "display_name": "CAFÉ",
+          "aliases": []
+        },
+        {
+          "id": "nfc-owner",
+          "display_name": "Café",
+          "aliases": []
+        }
+      ],
+      "queries": [
+        "café",
+        "CAFÉ",
+        "ＣＡＦＥ́"
+      ],
+      "expected": {
+        "alias_counts": {
+          "nfd-owner": 1,
+          "nfc-owner": 1,
+          "upper-owner": 1
+        },
+        "collisions": [
+          {
+            "normalized_alias": "café",
+            "unit_ids": [
+              "nfc-owner",
+              "nfd-owner",
+              "upper-owner"
+            ]
+          }
+        ],
+        "queries": {
+          "café": [
+            "nfc-owner",
+            "nfd-owner",
+            "upper-owner"
+          ],
+          "CAFÉ": [
+            "nfc-owner",
+            "nfd-owner",
+            "upper-owner"
+          ],
+          "ＣＡＦＥ́": [
+            "nfc-owner",
+            "nfd-owner",
+            "upper-owner"
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "compatibility-and-casefold-expansion-collision",
+      "units": [
+        {
+          "id": "sharp-s-owner",
+          "display_name": "Straße",
+          "aliases": []
+        },
+        {
+          "id": "fullwidth-owner",
+          "display_name": "Ｓｔｒａｓｓｅ",
+          "aliases": []
+        },
+        {
+          "id": "upper-expanded-owner",
+          "display_name": "STRASSE",
+          "aliases": []
+        }
+      ],
+      "queries": [
+        "strasse",
+        "STRAẞE",
+        "ＳＴＲＡＳＳＥ"
+      ],
+      "expected": {
+        "alias_counts": {
+          "fullwidth-owner": 1,
+          "sharp-s-owner": 1,
+          "upper-expanded-owner": 1
+        },
+        "collisions": [
+          {
+            "normalized_alias": "strasse",
+            "unit_ids": [
+              "fullwidth-owner",
+              "sharp-s-owner",
+              "upper-expanded-owner"
+            ]
+          }
+        ],
+        "queries": {
+          "strasse": [
+            "fullwidth-owner",
+            "sharp-s-owner",
+            "upper-expanded-owner"
+          ],
+          "STRAẞE": [
+            "fullwidth-owner",
+            "sharp-s-owner",
+            "upper-expanded-owner"
+          ],
+          "ＳＴＲＡＳＳＥ": [
+            "fullwidth-owner",
+            "sharp-s-owner",
+            "upper-expanded-owner"
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "same-owner-variants-are-idempotent",
+      "units": [
+        {
+          "id": "single-owner",
+          "display_name": "Café",
+          "aliases": [
+            "Café",
+            "CAFÉ",
+            "ＣＡＦÉ"
+          ]
+        }
+      ],
+      "queries": [
+        "CAFÉ",
+        "café",
+        "ＣＡＦＥ́"
+      ],
+      "expected": {
+        "alias_counts": {
+          "single-owner": 1
+        },
+        "collisions": [],
+        "queries": {
+          "CAFÉ": [
+            "single-owner"
+          ],
+          "café": [
+            "single-owner"
+          ],
+          "ＣＡＦＥ́": [
+            "single-owner"
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "accents-remain-significant",
+      "units": [
+        {
+          "id": "accented-owner",
+          "display_name": "Café",
+          "aliases": []
+        },
+        {
+          "id": "ascii-owner",
+          "display_name": "Cafe",
+          "aliases": []
+        }
+      ],
+      "queries": [
+        "CAFÉ",
+        "CAFÉ",
+        "Cafe",
+        "CAFE"
+      ],
+      "expected": {
+        "alias_counts": {
+          "accented-owner": 1,
+          "ascii-owner": 1
+        },
+        "collisions": [],
+        "queries": {
+          "CAFÉ": [
+            "accented-owner"
+          ],
+          "CAFÉ": [
+            "accented-owner"
+          ],
+          "Cafe": [
+            "ascii-owner"
+          ],
+          "CAFE": [
+            "ascii-owner"
+          ]
+        }
+      }
+    }
+  ]
+}

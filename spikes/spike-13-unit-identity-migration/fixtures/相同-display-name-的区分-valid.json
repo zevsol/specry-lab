@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "fixture_id": "相同-display-name-的区分-valid",
+  "description": "两个原始 unit ID 不同但 display_name 完全相同的本地合成有效例。",
+  "id_length": 12,
+  "units": [
+    {
+      "id": "first",
+      "scenario": "test",
+      "candidate_type": "custom-type",
+      "display_name": "Search",
+      "scope": "inbox",
+      "aliases": [],
+      "related_ids": []
+    },
+    {
+      "id": "second",
+      "scenario": "test",
+      "candidate_type": "custom-type",
+      "display_name": "Search",
+      "scope": "team/catalog",
+      "aliases": [],
+      "related_ids": []
+    }
+  ],
+  "expected": {
+    "assignments": [
+      {
+        "unit_id": "first",
+        "identifier": "a7937b64b8ca"
+      },
+      {
+        "unit_id": "second",
+        "identifier": "16367aacb67a"
+      }
+    ],
+    "index": {
+      "queries": {
+        "Search": [
+          "a7937b64b8ca",
+          "16367aacb67a"
+        ],
+        "SEARCH": [
+          "a7937b64b8ca",
+          "16367aacb67a"
+        ],
+        "missing": []
+      },
+      "collisions": [
+        {
+          "normalized_alias": "search",
+          "unit_ids": [
+            "first",
+            "second"
+          ],
+          "identifiers": [
+            "a7937b64b8ca",
+            "16367aacb67a"
+          ],
+          "raw_aliases": [
+            "Search",
+            "Search"
+          ]
+        }
+      ]
+    }
+  }
+}
