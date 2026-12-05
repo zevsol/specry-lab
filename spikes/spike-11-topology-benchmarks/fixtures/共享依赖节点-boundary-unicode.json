@@ -1,0 +1,107 @@
+{
+  "fixture": "共享依赖节点-boundary-unicode",
+  "nodes": [
+    {
+      "name": "根🙂",
+      "value": 2
+    },
+    {
+      "name": "共享🧩"
+    },
+    {
+      "name": "左→枝"
+    },
+    {
+      "name": "右→枝"
+    },
+    {
+      "name": "汇合∑"
+    }
+  ],
+  "edges": [
+    {
+      "source": "根🙂",
+      "target": "共享🧩"
+    },
+    {
+      "source": "共享🧩",
+      "target": "左→枝"
+    },
+    {
+      "source": "共享🧩",
+      "target": "右→枝"
+    },
+    {
+      "source": "左→枝",
+      "target": "汇合∑"
+    },
+    {
+      "source": "右→枝",
+      "target": "汇合∑"
+    }
+  ],
+  "expected": {
+    "completion_sequence": [
+      "根🙂",
+      "共享🧩",
+      "左→枝",
+      "右→枝",
+      "汇合∑"
+    ],
+    "execution_counts": {
+      "根🙂": 1,
+      "共享🧩": 1,
+      "左→枝": 1,
+      "右→枝": 1,
+      "汇合∑": 1
+    },
+    "trajectory": [
+      {
+        "index": 0,
+        "name": "根🙂",
+        "inputs": {},
+        "output": 2
+      },
+      {
+        "index": 1,
+        "name": "共享🧩",
+        "inputs": {
+          "根🙂": 2
+        },
+        "output": 2
+      },
+      {
+        "index": 2,
+        "name": "左→枝",
+        "inputs": {
+          "共享🧩": 2
+        },
+        "output": 2
+      },
+      {
+        "index": 3,
+        "name": "右→枝",
+        "inputs": {
+          "共享🧩": 2
+        },
+        "output": 2
+      },
+      {
+        "index": 4,
+        "name": "汇合∑",
+        "inputs": {
+          "左→枝": 2,
+          "右→枝": 2
+        },
+        "output": 4
+      }
+    ],
+    "final_values": {
+      "根🙂": 2,
+      "共享🧩": 2,
+      "左→枝": 2,
+      "右→枝": 2,
+      "汇合∑": 4
+    }
+  }
+}

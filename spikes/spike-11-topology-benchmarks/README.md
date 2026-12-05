@@ -270,3 +270,83 @@ python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v
 ```
 
 观察结果、限制和未验证假设见 `docs/research/spike-11-topology-benchmarks/topics/嵌套-subflow.md` 的“边界值实验（任务 3.7）”。
+
+## 共享依赖节点有效夹具
+
+`fixtures/共享依赖节点-valid.json` 表示 `root → shared → {left, right} → join` 的成功路径，其中 `shared` 自身由上游计算，并被两个直接消费者共享。所有输入和期望值均为本地合成整数，不调用外部模型、付费 API 或公网服务。
+
+### 字段
+
+| 字段 | 含义 |
+| --- | --- |
+| `fixture` | 夹具的本地名称。 |
+| `nodes` | 有序节点数组；本例依次声明 `root`、`shared`、`left`、`right`、`join`，节点名唯一。 |
+| `nodes[].name` | 节点名称，供边、执行计数、轨迹和完成序列引用。 |
+| `nodes[].value` | 可选静态整数值；声明时直接作为节点输出，本例仅 `root` 声明为 `2`。 |
+| `edges` | 有序有向边数组；成功路径要求节点和边构成无重复边的 DAG，且两端均引用已声明节点。 |
+| `edges[].source` / `edges[].target` | 边的直接前驱与直接后继节点名。 |
+| `expected` | 后续原型应与之一致的完整成功结果，不代表本任务已经执行了图。 |
+| `expected.completion_sequence` | 采用 FIFO 时的确定性节点完成顺序。 |
+| `expected.execution_counts` | 每个已声明节点在一次图调用中的执行次数；本成功路径中每项都为 `1`。 |
+| `expected.trajectory` | 按完成顺序记录节点轨迹；`index` 从 0 开始，`name`、`inputs`、`output` 分别记录节点名、全部直接前驱的值快照和唯一整数输出。 |
+| `expected.final_values` | 每个节点的最终整数值；对象键序不参与比较。 |
+
+### 字段间关系
+
+- `root` 的静态值是 `2`，经 `root → shared` 成为 `shared` 的唯一输入；未声明静态值的节点对全部直接前驱的值求和，因此 `shared` 输出 `2`。
+- `shared → left` 与 `shared → right` 让两个消费者读取同一个 `shared` 最终值。`shared` 只执行一次，`left` 和 `right` 的 `inputs` 均为 `{"shared": 2}`，各自输出 `2`。
+- `left → join` 与 `right → join` 使 `join` 等待两个直接前驱完成；其 `inputs` 为 `{"left": 2, "right": 2}`，输出为两者之和 `4`。
+- 初始 ready 节点和新就绪节点均按声明及边遍历顺序进入 FIFO；期望完成顺序为 `["root", "shared", "left", "right", "join"]`，`trajectory` 的名称顺序与之相同，索引连续为 0 至 4。
+- `expected.execution_counts` 中五个节点均为 `1`，尤其 `shared` 不得因有两个消费者而重复执行；`expected.final_values` 固定为 `{"root": 2, "shared": 2, "left": 2, "right": 2, "join": 4}`。
+
+### 本地解析验收
+
+```bash
+python -m json.tool spikes/spike-11-topology-benchmarks/fixtures/共享依赖节点-valid.json
+```
+
+### 观察结果、限制与未验证假设
+
+- **观察结果：** 夹具的 `nodes`、`edges` 和完整 `expected` 来自 `docs/research/spike-11-topology-benchmarks/topics/共享依赖节点.md` 中记录的未执行验收预言，显式固定了共享节点执行次数、消费者输入、FIFO 顺序和最终值。
+- **限制：** 本任务只新增 JSON 夹具和说明，没有实现执行器或行为单元测试；JSON 解析成功不证明 DAG 校验、依赖等待、共享节点去重、求和、确定性或失败处理正确，也不提供跨调用缓存、并发或性能结论。
+- **未验证假设：** 节点名作为单次调用内的依赖身份、每节点恰好执行一次、整数求和和 FIFO 均是供后续 Spike 验证的合成约定，不是已批准的 Specry 架构；下游单独重算或重试时共享依赖是否重新执行，以及持久缓存、并发去重和副作用语义仍未决定。
+
+## 共享依赖节点无效夹具
+
+`fixtures/共享依赖节点-invalid.json` 保留有效夹具的节点和其他边，仅把第三条边的 `source` 从 `shared` 改为未声明的 `missing`。所有数据均为本地合成数据，不调用外部模型、付费 API 或公网服务。
+
+### 无效字段与预期拒绝原因
+
+| 字段 | 无效值 | 预期拒绝原因 |
+| --- | --- | --- |
+| `edges[2].source` | `"missing"` | `nodes` 只声明 `root`、`shared`、`left`、`right` 和 `join`，没有 `missing`；每条边的 `source` 和 `target` 都必须引用已声明节点，因此该边无效，图应在任何节点执行前被拒绝。 |
+
+夹具的 `expected.ok` 为 `false`，`expected.error` 是首条预期诊断消息，`expected.diagnostics` 记录完整预期诊断列表。其中诊断码为 `SHARED_DEPENDENCY_MISSING_NODE`，`path` 精确定位到 `edges[2].source`。这些 `expected` 字段是后续原型的验收预言，不表示当前执行器已经产出该结果。
+
+### 本地解析验收
+
+```bash
+python -m json.tool spikes/spike-11-topology-benchmarks/fixtures/共享依赖节点-invalid.json
+```
+
+### 观察结果、限制与未验证假设
+
+- **观察结果：** 与有效夹具相比，唯一输入差异是 `edges[2].source` 的值由 `shared` 改为 `missing`；节点声明保持不变，因此缺陷可定位到该边端点字段。
+- **限制：** 本任务只新增 JSON 夹具和说明，没有实现无效图校验、诊断或对应行为测试；JSON 解析成功只证明语法有效，不证明执行器已按预期拒绝该图。
+- **未验证假设：** 将未声明边端点视为执行前拒绝条件，以及上述诊断码和失败结果结构，仅是本合成案例的实验契约，不代表已批准的 Specry 架构；真实系统采用拒绝、阻塞、跳过或其他恢复语义仍未决定。
+
+## 共享依赖节点边界夹具
+
+- `fixtures/共享依赖节点-boundary-empty.json` 将 `nodes` 和 `edges` 都设为空数组。本原型把它视为零节点 DAG，预期 `completion_sequence`、`trajectory` 均为空数组，`execution_counts`、`final_values` 均为空对象；这不等同于 JSON `null` 或缺失字段。
+- `fixtures/共享依赖节点-boundary-unicode.json` 使用 `根🙂 → 共享🧩 → {左→枝, 右→枝} → 汇合∑`，根值为 `2`。节点名和 `inputs` 键必须精确保留 Unicode，`共享🧩` 只执行一次，两个消费者各输出 `2`，汇合输出 `4`，FIFO 完成序列保持声明及边遍历顺序。
+- 两个夹具均以完整 `expected` 固定结果；`tests/test_共享依赖节点.py` 额外断言空数组/空对象、Unicode 完成序列、共享节点执行次数、消费者与汇合输入，以及重复运行一致性。现有通用 FIFO 和求和实现已经满足这些预期，无需增加边界专用分支。
+
+### 本地验收
+
+```bash
+python -m json.tool spikes/spike-11-topology-benchmarks/fixtures/共享依赖节点-boundary-empty.json
+python -m json.tool spikes/spike-11-topology-benchmarks/fixtures/共享依赖节点-boundary-unicode.json
+python -m unittest discover -s spikes/spike-11-topology-benchmarks/tests -v
+```
+
+观察结果、限制和未验证假设见 `docs/research/spike-11-topology-benchmarks/topics/共享依赖节点.md` 的“边界值实验（任务 4.7）”。
