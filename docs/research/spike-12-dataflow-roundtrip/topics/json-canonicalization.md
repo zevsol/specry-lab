@@ -168,3 +168,113 @@ python -m unittest discover -s spikes/spike-12-dataflow-roundtrip/tests -v
 - 假设解析后数据等价、未知字段原样通过和表现层损失的显式断言足以作为本轮 JSON round-trip 的观察标准；它是否满足真实 authoring 与前向兼容需求尚未验证。
 - 假设把非标准注释和字符串内字面换行拒绝，与合法字符串数据的保留分开记录，有助于后续损失分类；是否需要支持带注释 JSON 或其他多行 authoring 形式仍待独立决策。
 - 本实验不批准 Specry 架构、生产 API、schema 演进策略、外部 canonical JSON 标准兼容性或 JSON 作为最终格式。
+
+## 任务 2.13：JSON→YAML→Markdown→JSON 多格式链边界
+
+本节只记录可替换 Phase-0 原型的本地合成实验。新增实现是 `spikes/spike-12-dataflow-roundtrip/src/json_multiformat_roundtrip.py`，命名夹具是 `spikes/spike-12-dataflow-roundtrip/fixtures/json-multiformat-roundtrip.json`，断言位于 `spikes/spike-12-dataflow-roundtrip/tests/test_json_multiformat_roundtrip.py`。链固定为 **JSON（A）→ YAML（B）→ 固定 Markdown fenced YAML（C）→ JSON（A）**；Markdown 仅由标题 `# Dataflow document` 和一个 `yaml` code fence 包装完整 YAML，不是任意 Markdown 数据流语法。
+
+`round_trip()` 先复用任务 2.2 的 `canonicalize()` 做 JSON 语法及重复 key 检查，再以 `yaml.safe_dump()` / `yaml.safe_load()` 经过 B/C，最后发射紧凑、排序键的 JSON。返回的 `RoundTripResult.differences` 复用本 Spike 的 `compare_semantics()` 比较 A 的解析后文档和 C 返回的文档；它不把文本排版差异计入语义差异。非有限浮点数在生成 YAML 前以 `non-finite-number` 拒绝。
+
+### 观察结果（本地合成实验）
+
+| 案例 | 实际观察 | 分类或差异结果 |
+| --- | --- | --- |
+| `scalar-containers-unicode-and-markdown-fence` | 空 object、空 array、空字符串、`null`、布尔、整数、浮点数、字面量 `雪😀`、分解序列 `e\u0301`、字符串 `"true"` 以及含换行和 `` ```yaml `` 标记文本的字符串均通过完整链；测试逐字断言 B 的 YAML、C 的 Markdown 和最终 A 的 JSON，并验证重复调用相等。 | `differences == ()`；最终文档等于 `expected_data`。多行字符串里的 fence 样文本没有被当成外包装结束符。 |
+| `numeric-type-and-value-boundaries` | `1` 保持 `int`，`1.0`、`1e0`、`-0.0`、`5e-324` 和 `1.7976931348623157e308` 保持 `float`；`9007199254740993` 在当前 Python 链中逐值保持；另以 `math.copysign()` 断言负零符号未变成正零。 | `differences == ()`；最终 JSON 逐字等于夹具 `expected_json`。这只是当前运行时结果，不是跨语言数值精度保证。 |
+| `escaped-equivalent-duplicate-key` | 输入同时含 `"a"` 和 `"\u0061"`。直接 `json.loads()` 的合成对照只保留后值 `{"a":"second"}`，而 `round_trip()` 不返回部分链结果。 | 稳定拒绝为 `duplicate-key`，路径 `$`，消息 `duplicate object key "a"`，位置 `1:14`；没有静默以后值覆盖前值。 |
+| `non-finite-number` | 当前标准库把 `1e400` 解析为正无穷。新链在进入 YAML/Markdown 前拒绝该运行时值，不发射 `Infinity` 或 `.inf` 作为成功往返结果。 | 稳定拒绝为 `non-finite-number`，路径 `$["value"]`，没有源行列；该分类发生在初始 JSON 解析之后。 |
+| `semantic_difference_probe` | 测试用 `unittest.mock` 只替换 C→A 的 `yaml.safe_load()` 返回值，使完整 `round_trip()` 收到夹具中的合成异常文档；A→B→C 仍由真实原型执行。 | `RoundTripResult.differences` 精确包含 7 条分类：各 1 条 `mapping-key-added`、`mapping-key-removed`、`sequence-item-added`、`sequence-item-removed`、`value-changed`，以及 2 条 `type-changed`（含 `bool`→`int` 和 `int`→`str`）。最终 JSON 与异常返回文档一致，差异没有被因“链成功返回”而隐藏。 |
+
+**故障注入边界：** 最后一行是诊断路径的合成故障注入，不是观察到 PyYAML 或固定 Markdown 包装会自然增删这些字段。前两个成功链案例的零差异只覆盖所列输入；重复 key 和非有限数案例是拒绝行为，不能与成功往返后的差异条数混算。
+
+2026-12-04 从仓库根目录实际执行：
+
+```bash
+python -m json.tool spikes/spike-12-dataflow-roundtrip/fixtures/json-multiformat-roundtrip.json >/dev/null
+python -m unittest discover -s spikes/spike-12-dataflow-roundtrip/tests -p test_json_multiformat_roundtrip.py -v
+python -m unittest discover -s spikes/spike-12-dataflow-roundtrip/tests -v
+```
+
+夹具语法检查退出码为 0；专项测试执行 **5 项**，结果为 **`OK`**；完整验收命令实际执行 **67 项**，结果为 **`Ran 67 tests in 0.105s`、`OK`**。耗时只是本次记录，不是性能门槛。所有输入均来自本地合成夹具，未调用外部模型、付费 API 或公网服务。
+
+### 限制
+
+- 成功链证据只有两个小型文档和当前本地 Python/PyYAML 组合；没有覆盖真实项目分布、深层嵌套、损坏 UTF-8、所有 JSON number、所有 Unicode 边界或跨解析器行为。大整数在当前 Python 中保持，不表示 JavaScript 等运行时也安全；负零、最小正次正规数和最大有限浮点数的文本也未做跨版本比较。
+- Markdown 只包装完整 YAML，没有实现自然语言段落、表格、多个 code block、任意 fence 或从外部 Markdown 提取数据。不能由本实验推出通用 YAML、Markdown 或 JSON 转换无损。
+- `1e400` 的无穷值已在初始标准库 JSON 解析时产生，后续分类没有恢复原始十进制精度；本任务没有裁决任意精度十进制表示，也没有修改既有 `canonicalize()` 的完整数值契约。
+- 重复 key 拒绝复用现有 JSON canonicalization 路径；本任务没有扩展为多次重复、嵌套重复或恢复策略实验。语法与重复 key 检查先用标准库解析再进行，测试只证明这个固定入口不返回覆盖后的成功结果。
+- 故障注入只验证差异会进入返回结果并按稳定类别、路径和消息断言；它不证明真实转换器会产生这些差异，也不构成故障恢复或任意外部 Markdown 输入验证。
+- `compare_semantics()` 比较的是解析后的 Python 数据，不含原始键序、CRLF、空白、引号、YAML block 样式或 JSON 转义书写。精确中间文本另有断言，但表现层变化不计入上述 7 条语义差异。
+- 语义比较与 YAML 解析使用同一本地运行时，不是独立语义 oracle；测试没有验证跨实现的类型、路径或消息稳定性。
+
+### 未验证假设
+
+- 假设“完整链解析后比较 + 稳定差异分类 + 对拒绝和表现层变化分别记账”足以作为本轮研究口径；真实 authoring 需要保留哪些数值、排版和 Markdown 信息尚未裁决。
+- 假设严格区分 `bool`/`int`、保留负零符号以及拒绝非有限运行时浮点数适合后续实验；长期 JSON number 等价与互操作规则仍未验证。
+- 假设固定 fenced YAML 是有用的中间格式对照，以及重复 key 和非有限数应在当前原型中硬拒绝；这些都不是已批准的产品恢复策略。
+- 是否需要把当前函数、诊断码、路径格式或差异 schema 移入长期 Specry 设计，仍需独立架构与产品决策。本实验不批准 Specry 数据模型、生产 API、最终格式或外部标准兼容性。
+
+## 任务 2.16：损坏编码、重复 key 与错误 link 恢复
+
+本节记录可替换 Phase-0 原型的本地合成恢复实验。新增 `spikes/spike-12-dataflow-roundtrip/src/json_roundtrip_recovery.py`、`spikes/spike-12-dataflow-roundtrip/fixtures/json-roundtrip-recovery.json` 和 `spikes/spike-12-dataflow-roundtrip/tests/test_json_roundtrip_recovery.py`；字段说明另见 `spikes/spike-12-dataflow-roundtrip/README.md`。`recover_round_trip(source: bytes)` 先严格解码 UTF-8，再复用 `canonicalize()` 检查 JSON 语法和重复 key，随后检查 `links[*].source/target` 是否存在于非空字符串 node ID 集合，最后才进入任务 2.13 的 JSON→YAML→Markdown fenced YAML→JSON 链。这里的“恢复”是带稳定诊断的预检和整体拒绝，不是修复输入或返回部分结果。
+
+### 观察结果（本地合成实验）
+
+| 案例 | 合成输入与对照观察 | 精确候选诊断或结果 |
+| --- | --- | --- |
+| `corrupted-encoding` | 在有效 JSON 的 UTF-8 字节前添加 `0xff`；测试先独立确认标准 `bytes.decode("utf-8")` 抛出 `UnicodeDecodeError`。 | `RecoveryError` 含 `invalid-utf8`、路径 `$`、消息 `input is not valid UTF-8 at zero-based byte offset 0`，行列均为 `null`。 |
+| `duplicate-key` | 第一个 node object 依次包含 `\"id\":\"source\"` 和 `\"id\":\"alias\"`；直接 `json.loads()` 的对照结果是后值 `alias` 静默覆盖前值。 | `duplicate-key`，路径 `$[\"nodes\"][0]`，消息 `duplicate object key \"id\"`，第二个 key 的位置为 `1:26`；不进入成功链。 |
+| `wrong-source-link` | 唯一 link 的 `source` 为 `missing`，测试确认它不在两个合成 node ID 中。 | `missing-link-source`，路径 `$[\"links\"][0][\"source\"]`，消息指出 `missing` 不匹配任何 node ID；行列均为 `null`。 |
+| `wrong-target-link` | 唯一 link 的 `target` 为 `missing`，其余引用有效。 | `missing-link-target`，路径 `$[\"links\"][0][\"target\"]`，消息指出 `missing` 不匹配任何 node ID；行列均为 `null`。 |
+| `valid-local-control` | 两个 node `source`/`sink` 和一条从 source 到 sink 的 link。 | 完整链返回文档及最终 JSON 的解析数据均等于 `expected_data`，`differences == ()`，重复调用结果相等。 |
+
+每个无效案例都连续调用两次，逐字段比较 `Diagnostic` 的 `code/path/message/line/column` 与夹具预言，并比较两次诊断元组和格式化异常文本；有效案例也比较两次完整 `RoundTripResult`。每个调用都保存并复查原输入 `bytes`，且测试用 `unittest.mock` 将 `socket.socket.connect` 和 `connect_ex` 替换为直接失败的本地断言。所有源数据来自上述检入夹具并在内存中处理；实验没有调用外部模型、付费 API 或公网服务，也不需要网络凭据。
+
+2026-12-04 从仓库根目录实际执行：
+
+```bash
+python -m json.tool spikes/spike-12-dataflow-roundtrip/fixtures/json-roundtrip-recovery.json >/dev/null
+python -m unittest discover -s spikes/spike-12-dataflow-roundtrip/tests -p test_json_roundtrip_recovery.py -v
+python -m unittest discover -s spikes/spike-12-dataflow-roundtrip/tests -v
+```
+
+夹具语法检查退出码为 0；专项 discovery 实际运行 **4 项测试**（错误 link 方法内含两个子案例），结果为 **`Ran 4 tests in 0.005s`、`OK`**；完整验收命令实际运行 **75 项测试**，结果为 **`Ran 75 tests in 0.117s`、`OK`**。耗时只是本次记录，不是性能门槛。修改前同一完整命令运行 71 项并通过，因此本次净增 4 个测试方法；该计数不表示覆盖了所有恢复场景。
+
+### 限制
+
+- 证据只覆盖字节偏移 0 的单个 `0xff` 前缀、嵌套 object 中一个 key 重复两次、各一个缺失 source/target 字符串引用和一个两节点有效图；没有覆盖其他非法字节序列、UTF-8 BOM、多次或转义等价重复 key、重复 node ID、缺失/空/非字符串引用、多个错误同时出现或真实项目分布。
+- 当前实现对上述无效案例整体拒绝，没有自动修复、错误恢复后继续转换、部分结果、诊断聚合策略或用户修复建议。JSON 语法诊断仍由既有 canonicalization 测试覆盖，本任务没有新增语法错误样本。
+- 重复 key 的行列来自本 Spike 既有源文本扫描器；标准库解析后的 object 不保留 link 值的源标记，因此本任务的错误 link 诊断只提供稳定逻辑路径，`line/column` 为 `null`，没有声称定位到原 JSON 的行列。
+- 网络限制只是当前进程内对 `connect`/`connect_ex` 的 mock，不是操作系统沙箱，也不能证明任意未审查代码不存在其他 I/O；它只验证本次原型路径没有通过这两个入口联网。原输入是不可变 `bytes`，相等断言不表示已经测试所有可变输入或文件系统写入。
+- 结果只对应本地 Python/PyYAML 运行时和固定合成数据，不证明跨解析器、跨版本诊断稳定性、恢复有效性、性能或真实项目适用性。
+
+### 未验证假设
+
+- 假设严格 UTF-8、重复 key 和缺失 link 都应在 round-trip 前硬拒绝，适合本轮可判定实验；真实 authoring 是否需要替代编码、先值/后值策略、悬空引用保留或修复流程尚未验证。
+- 假设 `invalid-utf8`、`duplicate-key`、`missing-link-source`、`missing-link-target` 及当前逻辑路径足以支持后续对照；错误细分、源位置需求、诊断聚合和长期兼容性仍未裁决。
+- 假设在两个 socket 连接入口施加 mock 加本地夹具足以验证本任务的“输入保持本地”口径；若未来引入文件、子进程或其他传输适配器，需要重新设计边界测试。
+- 本任务只是可替换的合成 Spike，不批准 Specry 数据模型、生产 API、诊断 schema、恢复策略、最终格式或架构；是否进入长期设计仍需独立决策。
+
+## 任务 2.17：跨格式引用一致性纵向用例
+
+本节只记录任务 2.17 的本地合成实验。命名夹具为 `spikes/spike-12-dataflow-roundtrip/fixtures/json-reference-consistency.json`，测试为 `spikes/spike-12-dataflow-roundtrip/tests/test_json_reference_consistency.py`；转换沿用 `spikes/spike-12-dataflow-roundtrip/src/json_multiformat_roundtrip.py` 的 JSON→YAML→Markdown fenced YAML→JSON 链，没有新增生产 API 或修改既有转换行为。
+
+### 观察结果（合成实验）
+
+- `unit-node-source-link-vertical-trace` 使用两个合成 unit、四个合成 node 和三条合成 link。node 以 `unit_id` 指向 unit，link 以 `source`/`target` 指向 node；`link.normalize_write` 跨 unit 连接 `unit.collect` 与 `unit.publish`，另外两条 link 覆盖 unit 内部引用。输入故意采用非排序的 sequence 声明次序，追溯表则按 ID 排序，以便把引用检查与文本顺序分开。
+- 测试分别解析 JSON 输入、YAML 文本、Markdown fenced YAML payload 和返回 JSON，而不是只检查最终 `document`。每个阶段都与同一份夹具 `expected_trace` 精确比较：`unit_to_nodes`、`node_to_unit`、`node_to_source_links`，以及逐 link 的 `source_node_id`、`source_unit_id`、`target_node_id`、`target_unit_id`。因此可从 unit 找到 node 和 outgoing source link，也可从 source link 找回 source/target node 及所属 unit。
+- 测试断言各阶段 ID 数量与原始列表长度一致，避免索引构造静默覆盖重复 ID；对 node 所属 unit、link 两端 node 及其 unit 反向成员关系也逐项断言。四个阶段的解析后文档相等，完整链 `differences` 为空，重复调用结果相等。
+- 2026-12-04 从仓库根目录运行 `python -m json.tool spikes/spike-12-dataflow-roundtrip/fixtures/json-reference-consistency.json >/dev/null`，退出码为 0；专项 discovery 实际执行 **1 项测试**，结果为 **`Ran 1 test in 0.007s`、`OK`**；运行 `python -m unittest discover -s spikes/spike-12-dataflow-roundtrip/tests -v`，实际执行 **76 项测试**，结果为 **`Ran 76 tests in 0.125s`、`OK`**。耗时只是本次记录，不是性能门槛。输入和代码均在本地，本任务未调用外部模型、付费 API 或公网服务。
+
+### 限制
+
+- 这是一个有效输入的纵向案例，不证明无效 unit 引用、重复 ID、缺失 source/target、跨文件引用或自动恢复行为；任务 2.16 的错误链接诊断也不因本测试而扩展到 unit 引用。
+- 本例的 `source link` 仅指合成数据流图中的 `links[].source` 关系，不是文件系统路径、URI、源码位置或外部资源链接；测试没有读取或解析任何外部链接目标。
+- Markdown 阶段仍是固定标题中的完整 YAML payload，不是自然语言 Markdown、表格或任意 Markdown 引用语法。四个阶段由同一原型生成和解析，不能推出其他转换器、解析器、运行时或真实项目具有相同行为。
+- 追溯帮助函数位于单元测试中，仅服务于该固定合成结构；它不是通用图索引、schema 校验器或 Specry 数据模型。ID 数量检查只防止本例索引覆盖，不构成全局身份或命名空间方案。
+
+### 未验证假设
+
+- 假设 `units[].id`、`nodes[].id/unit_id`、`links[].id/source/target` 足以表达本轮引用一致性实验；这些字段只是合成夹具约定，真实 Specry 是否需要相同结构尚未裁决。
+- 假设由 `unit_to_nodes` 与 `node_to_source_links` 组合出的反向追溯满足本阶段验收；长期模型是否需要显式反向字段、稳定链接身份或跨文档作用域仍未验证。
+- 尚未验证真实 authoring 数据中的引用分布、ID 迁移、别名、版本升级及跨解析器一致性。本实验不批准 Specry 架构、生产 API、引用 schema 或任何格式作为最终格式。

@@ -1,0 +1,129 @@
+{
+  "name": "json-yaml-markdown-json-boundaries",
+  "chain": [
+    "JSON",
+    "YAML",
+    "Markdown fenced YAML",
+    "JSON"
+  ],
+  "cases": [
+    {
+      "name": "scalar-containers-unicode-and-markdown-fence",
+      "source": "{\r\n  \"metadata\": {\r\n    \"empty_mapping\": {},\r\n    \"empty_sequence\": [],\r\n    \"empty_text\": \"\",\r\n    \"null_value\": null,\r\n    \"boolean\": true,\r\n    \"integer\": 1,\r\n    \"float\": 1.0,\r\n    \"decomposed\": \"e\\u0301\",\r\n    \"text\": \"\\u96ea\\ud83d\\ude00\",\r\n    \"multiline\": \"first line\\nsecond line\\n```yaml\\n{}\",\r\n    \"yaml_like\": \"true\"\r\n  },\r\n  \"nodes\": []\r\n}\r\n",
+      "expected_data": {
+        "metadata": {
+          "boolean": true,
+          "decomposed": "é",
+          "empty_mapping": {},
+          "empty_sequence": [],
+          "empty_text": "",
+          "float": 1.0,
+          "integer": 1,
+          "multiline": "first line\nsecond line\n```yaml\n{}",
+          "null_value": null,
+          "text": "雪😀",
+          "yaml_like": "true"
+        },
+        "nodes": []
+      },
+      "expected_yaml": "metadata:\n  boolean: true\n  decomposed: é\n  empty_mapping: {}\n  empty_sequence: []\n  empty_text: ''\n  float: 1.0\n  integer: 1\n  multiline: 'first line\n\n    second line\n\n    ```yaml\n\n    {}'\n  null_value: null\n  text: 雪😀\n  yaml_like: 'true'\nnodes: []\n",
+      "expected_json": "{\"metadata\":{\"boolean\":true,\"decomposed\":\"é\",\"empty_mapping\":{},\"empty_sequence\":[],\"empty_text\":\"\",\"float\":1.0,\"integer\":1,\"multiline\":\"first line\\nsecond line\\n```yaml\\n{}\",\"null_value\":null,\"text\":\"雪😀\",\"yaml_like\":\"true\"},\"nodes\":[]}\n",
+      "expected_differences": []
+    },
+    {
+      "name": "numeric-type-and-value-boundaries",
+      "source": "{\n  \"integer\": 1,\n  \"float\": 1.0,\n  \"exponent\": 1e0,\n  \"negative_zero\": -0.0,\n  \"large_integer\": 9007199254740993,\n  \"small_float\": 5e-324,\n  \"large_float\": 1.7976931348623157e308\n}\n",
+      "expected_data": {
+        "exponent": 1.0,
+        "float": 1.0,
+        "integer": 1,
+        "large_float": 1.7976931348623157e+308,
+        "large_integer": 9007199254740993,
+        "negative_zero": -0.0,
+        "small_float": 5e-324
+      },
+      "expected_yaml": "exponent: 1.0\nfloat: 1.0\ninteger: 1\nlarge_float: 1.7976931348623157e+308\nlarge_integer: 9007199254740993\nnegative_zero: -0.0\nsmall_float: 5.0e-324\n",
+      "expected_json": "{\"exponent\":1.0,\"float\":1.0,\"integer\":1,\"large_float\":1.7976931348623157e+308,\"large_integer\":9007199254740993,\"negative_zero\":-0.0,\"small_float\":5e-324}\n",
+      "expected_differences": []
+    },
+    {
+      "name": "escaped-equivalent-duplicate-key",
+      "source": "{\"a\":\"first\",\"\\u0061\":\"second\"}\n",
+      "expected_rejection": {
+        "code": "duplicate-key",
+        "path": "$",
+        "message": "duplicate object key \"a\"",
+        "line": 1,
+        "column": 14
+      }
+    },
+    {
+      "name": "non-finite-number",
+      "source": "{\"value\":1e400}\n",
+      "expected_rejection": {
+        "code": "non-finite-number",
+        "path": "$[\"value\"]",
+        "message": "non-finite numbers are not supported by this round-trip prototype"
+      }
+    }
+  ],
+  "semantic_difference_probe": {
+    "before": {
+      "added_list": [1],
+      "bool": true,
+      "nested": {
+        "text": "before"
+      },
+      "remove": null,
+      "removed_list": [1, 2],
+      "type": 1
+    },
+    "after": {
+      "add": false,
+      "added_list": [1, 2],
+      "bool": 1,
+      "nested": {
+        "text": "after"
+      },
+      "removed_list": [1],
+      "type": "1"
+    },
+    "expected_differences": [
+      {
+        "code": "mapping-key-added",
+        "path": "$[\"add\"]",
+        "message": "mapping key was added to the returned document"
+      },
+      {
+        "code": "sequence-item-added",
+        "path": "$[\"added_list\"][1]",
+        "message": "sequence item was added to the returned document"
+      },
+      {
+        "code": "type-changed",
+        "path": "$[\"bool\"]",
+        "message": "value type changed from bool to int"
+      },
+      {
+        "code": "value-changed",
+        "path": "$[\"nested\"][\"text\"]",
+        "message": "value changed from 'before' to 'after'"
+      },
+      {
+        "code": "mapping-key-removed",
+        "path": "$[\"remove\"]",
+        "message": "mapping key was removed from the returned document"
+      },
+      {
+        "code": "sequence-item-removed",
+        "path": "$[\"removed_list\"][1]",
+        "message": "sequence item was removed from the returned document"
+      },
+      {
+        "code": "type-changed",
+        "path": "$[\"type\"]",
+        "message": "value type changed from int to str"
+      }
+    ]
+  }
+}

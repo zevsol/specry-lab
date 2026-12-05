@@ -1,0 +1,7 @@
+{
+  "source": "# Synthetic dataflow\n\n```yaml\nnodes:\n  - id: 雪\n",
+  "invalid_field": "source",
+  "expected_rejection": {
+    "reason": "`source` 第 3 行的 ```yaml opening fence 在输入结束前没有 closing fence；提取器必须拒绝整个输入，不能返回该 block 的部分 payload。"
+  }
+}

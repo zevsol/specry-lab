@@ -1,0 +1,17 @@
+{
+  "source": "# Synthetic dataflow\n\n```text\nignore\n```\n\n```yaml\nnodes:\n  - id: 雪\n```\n",
+  "expected": [
+    {
+      "info": "text",
+      "content": "ignore\n",
+      "start_line": 3,
+      "end_line": 5
+    },
+    {
+      "info": "yaml",
+      "content": "nodes:\n  - id: 雪\n",
+      "start_line": 7,
+      "end_line": 10
+    }
+  ]
+}

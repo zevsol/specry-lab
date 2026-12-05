@@ -319,3 +319,104 @@ python -m unittest discover -s spikes/spike-12-dataflow-roundtrip/tests -v
 ```
 
 `tests/test_topic_02_mutations.py` 逐字节比较磁盘夹具与两次内存生成结果，并断言缩进、object 键序、CRLF 和 Unicode 覆盖、array 顺序、解析后数据等价及 canonical 文本收敛。实际观察、限制和未验证假设记录在 `docs/research/spike-12-dataflow-roundtrip/topics/json-canonicalization.md` 的任务 2.11 小节；该生成器不是生产 API 或 Specry 架构决定。
+
+## JSON round-trip 恢复合成夹具
+
+`fixtures/json-roundtrip-recovery.json` 为任务 2.16 提供本地合成字节输入及精确诊断预言。`source` 是内嵌 JSON 文本；可选 `source_hex_prefix` 以十六进制附加无法按 UTF-8 解码的前缀；`expected_rejection` 固定诊断的 `code`、`path`、`message`、`line` 和 `column`；有效对照使用 `expected_data` 固定完整链返回的数据。
+
+| `name` | 缺陷或对照 | 候选结果 |
+| --- | --- | --- |
+| `corrupted-encoding` | JSON 字节前添加 `0xff`。 | `invalid-utf8`，根路径 `$`，报告零起始字节偏移 `0`。 |
+| `duplicate-key` | 第一个 node object 重复定义 `id`。 | `duplicate-key`，路径 `$["nodes"][0]`，第二个 key 位于 `1:26`。 |
+| `wrong-source-link` | link 的 `source` 为不存在的 `missing`。 | `missing-link-source`，路径 `$["links"][0]["source"]`。 |
+| `wrong-target-link` | link 的 `target` 为不存在的 `missing`。 | `missing-link-target`，路径 `$["links"][0]["target"]`。 |
+| `valid-local-control` | 两个 node 和一条有效 link。 | 完成 JSON→YAML→Markdown fenced YAML→JSON 链，数据等于 `expected_data` 且语义差异为空。 |
+
+`src/json_roundtrip_recovery.py` 的 `recover_round_trip()` 接收 `bytes`，严格解码 UTF-8，复用 JSON canonicalization 拒绝重复 key，检查 link 引用后执行现有多格式链。测试重复调用并比较完整诊断及格式化文本；同时在调用期间禁止 `socket.connect`/`connect_ex`，断言输入 bytes 未改变。可用 `python -m json.tool spikes/spike-12-dataflow-roundtrip/fixtures/json-roundtrip-recovery.json` 验证外层夹具语法。
+
+### 观察结果
+
+- `tests/test_json_roundtrip_recovery.py` 的 4 项测试覆盖上述 5 个案例，其中错误 link 测试包含 source/target 两个子案例；无效输入整体拒绝，不返回部分 round-trip 结果。
+- 实际测试命令、完整套件结果以及更详细边界见 `docs/research/spike-12-dataflow-roundtrip/topics/json-canonicalization.md` 的任务 2.16 小节。
+
+### 限制
+
+- 样本只覆盖一个损坏字节、一个嵌套重复 key、两种缺失引用和一个微型有效图，不表示自动修复、真实项目恢复率或跨运行时保证。
+- 错误 link 诊断只有稳定逻辑路径，没有源行列；socket mock 不是操作系统网络沙箱，只约束本次调用的两个连接入口。
+
+### 未验证假设
+
+- 严格 UTF-8、重复 key 和缺失 link 均采用硬拒绝是否适合真实恢复需求尚未裁决；这些候选诊断码和路径不是已批准的 Specry 生产 API、诊断 schema 或架构决定。
+
+## Markdown fenced block 提取有效合成夹具
+
+`fixtures/markdown-fenced-block-提取-valid.json` 包装证据基线 A1 的本地合成 Markdown 及其候选提取结果。输入含标题、空行和两个 fenced block，不包含真实项目数据。
+
+### 字段
+
+| 字段 | 类型 | 含义 |
+| --- | --- | --- |
+| `source` | string | 使用 LF 的 Markdown 文本；第 3–5 行是 info 为 `text` 的 block，第 7–10 行是 info 为 `yaml`、payload 含两空格缩进和 `雪` 的 block。 |
+| `expected` | array | 按源顺序排列的两个预期 block mapping；JSON array 对应候选提取结果 tuple 的顺序。 |
+| `expected[].info` | string | opening fence 的 info string 去除首尾空格和 tab 后的值；本例分别为 `text` 和 `yaml`，不按语言过滤。 |
+| `expected[].content` | string | 两条 fence 行之间的精确 payload，不含 fence 行，保留缩进、字符和末尾 LF；本例分别为 `ignore\n` 和 `nodes:\n  - id: 雪\n`。 |
+| `expected[].start_line` | integer | opening fence 的一起始行号；本例分别为 `3` 和 `7`。 |
+| `expected[].end_line` | integer | closing fence 的一起始行号；本例分别为 `5` 和 `10`。 |
+
+### 字段关系
+
+记候选提取操作为 `E`。后续原型和测试应以精确等式判定：
+
+- `E(source)` 按源顺序产生与 `expected` 逐项相等的两个 block；第一项不会被当作非 YAML 内容而丢弃。
+- 第一项只提取第 4 行，第二项只提取第 8–9 行；标题、空行和 fence 行均不混入 `content`。
+- 第二项 `content` 必须保留 `nodes:`、两空格缩进、`雪` 和最后一个 LF；不能用 YAML 解析后的数据等价代替文本相等。
+- 连续两次 `E(source)` 的结果应相等，且调用不得修改 `source`。该操作只提取文本与位置，不解析 payload。
+
+这些关系是供后续任务判定的候选契约，不是本任务已经观察到的提取器行为。
+
+### 观察结果
+
+- 静态输入包含两个不同 info 的 block，其 opening/closing 行号与 `expected` 中记录的位置一致；本任务只新增夹具和说明，没有实现 `E` 或运行提取行为测试。
+- 可用 `python -m json.tool spikes/spike-12-dataflow-roundtrip/fixtures/markdown-fenced-block-提取-valid.json` 验证外层夹具的 JSON 语法。
+
+### 限制
+
+- 该正例只覆盖 LF、列 1 的三个反引号、两个不同 info、短 payload 和一个 Unicode 字符；不覆盖零 block、空 block、同 info 多 block、CRLF、缩进或长 fence、tilde fence、info 属性、未闭合 fence 或 fence 样散文。
+- JSON 解析命令只验证夹具包装可解析，不验证提取顺序、payload 保真、行号、重复调用或输入不变性，也不证明完整 CommonMark、真实项目或无损 Markdown 往返行为。
+
+### 未验证假设
+
+- “按源顺序返回全部 block”只是候选实验口径；消费者是否应按 info 选择唯一 block，以及无匹配或多个匹配时的行为仍未裁决。
+- 精确 payload 与一起始行列是否满足后续 round-trip 比较，以及提取阶段是否应始终与 payload 解析分离，均待后续实验验证；本夹具不构成生产 API、Markdown 方言或 Specry 架构决定。
+
+## Markdown fenced block 提取无效合成夹具
+
+`fixtures/markdown-fenced-block-提取-invalid.json` 包装一个 opening fence 未闭合的本地合成 Markdown 输入及其候选拒绝原因，不包含真实项目数据。
+
+### 字段与预期拒绝
+
+| 字段 | 类型 | 含义 |
+| --- | --- | --- |
+| `source` | string | 无效 Markdown 文本；第 3 行以 ```yaml 开启 block，payload 含两空格缩进和 `雪`，但输入结束前没有 closing fence。 |
+| `invalid_field` | string | 固定为 `source`，明确指出缺陷位于该字段的 Markdown 文本，而不是外层 JSON fixture。 |
+| `expected_rejection` | object | 候选拒绝信息。 |
+| `expected_rejection.reason` | string | 第 3 行的 opening fence 未闭合；提取器必须拒绝整个输入，不能返回该 block 的部分 payload。 |
+
+无效字段是 `source`，外层 fixture 本身仍是有效 JSON。记候选提取操作为 `E`，本反例的候选契约是 `E(source)` 整体拒绝输入，不把未闭合 block 的 `nodes:\n  - id: 雪\n` 当作完整 payload 返回。这里只记录拒绝原因；稳定诊断码、精确诊断消息、结果信封和多诊断排序不在本任务范围内。
+
+### 观察结果
+
+- 静态输入在 LF 文本的第 3 行包含列 1 的三个反引号及 info `yaml`，其后只有 payload，没有 closing fence。
+- 本任务只新增静态反例和 README 说明，没有修改提取实现或新增行为测试，因此不声明拒绝行为已经由本任务测试验证。
+- 可用 `python -m json.tool spikes/spike-12-dataflow-roundtrip/fixtures/markdown-fenced-block-提取-invalid.json` 验证外层 fixture 的 JSON 语法。
+
+### 限制
+
+- 该反例只覆盖 LF、列 1 的三个反引号、一个未闭合 block、短 payload 和一个 Unicode 字符；不覆盖多个错误、其他 fence 语法、CRLF、损坏编码或其他无效输入。
+- JSON 解析命令只验证 fixture 包装可解析，不验证拒绝行为、opening fence 位置、payload 不外泄或任何诊断内容。
+- 把未闭合 fence 视为无效是当前窄子集的候选约定，不能据此推断完整 CommonMark、其他 Markdown 解析器或真实项目的行为。
+
+### 未验证假设
+
+- 假设整体拒绝且不返回部分 payload 适合后续 round-trip 实验；是否应恢复、自动闭合或保留错误前结果尚未验证。
+- 假设拒绝原因中的第 3 行足以为后续可定位诊断提供合成预言；精确诊断 schema 及其跨实现稳定性均未裁决。本夹具不构成生产 API、Markdown 方言、诊断 schema 或 Specry 架构决定。

@@ -36,19 +36,19 @@
 
 - [x] 2.11 生成该主题的固定种子格式变体，覆盖缩进、顺序、CRLF 和 Unicode；验收：spikes/spike-12-dataflow-roundtrip/fixtures/mutations/topic-02.json 可重复生成。
 - [x] 2.12 组合该格式与注释/未知字段/多行字符串行为，新增 round-trip 测试；运行 python -m unittest discover -s spikes/spike-12-dataflow-roundtrip/tests -v，验收：保留项和丢失项被精确断言。
-- [ ] 2.13 加入多格式转换链 A→B→C→A 的边界案例；运行 python -m unittest discover -s spikes/spike-12-dataflow-roundtrip/tests -v，验收：语义差异被归类而非静默丢弃。
-- [ ] 2.14 在 docs/research/spike-12-dataflow-roundtrip/comparisons/topic-02-loss-matrix.md 比较格式转换损失；验收：每种格式有可执行 fixture 和明确损失栏。
-- [ ] 2.15 在 spikes/spike-12-dataflow-roundtrip/benchmarks/topic-02-scale.py 测量 10、100、1000 个节点的往返过程；验收：报告行数和损失计数。
-- [ ] 2.16 加入损坏编码、重复 key 和错误链接的恢复测试；运行 python -m unittest discover -s spikes/spike-12-dataflow-roundtrip/tests -v，验收：诊断带稳定分类且输入保持本地。
-- [ ] 2.17 新增跨格式引用一致性的纵向用例；运行 python -m unittest discover -s spikes/spike-12-dataflow-roundtrip/tests -v，验收：unit ID、node ID 与 source link 可互相追溯。
-- [ ] 2.18 在 docs/research/spike-12-dataflow-roundtrip/findings/topic-02-closure.md 归纳该主题的 round-trip 保证和边界；验收：所有结论链接 fixture 且完整 suite 通过。
+- [x] 2.13 加入多格式转换链 A→B→C→A 的边界案例；运行 python -m unittest discover -s spikes/spike-12-dataflow-roundtrip/tests -v，验收：语义差异被归类而非静默丢弃。
+- [x] 2.14 在 docs/research/spike-12-dataflow-roundtrip/comparisons/topic-02-loss-matrix.md 比较格式转换损失；验收：每种格式有可执行 fixture 和明确损失栏。
+- [x] 2.15 在 spikes/spike-12-dataflow-roundtrip/benchmarks/topic-02-scale.py 测量 10、100、1000 个节点的往返过程；验收：报告行数和损失计数。
+- [x] 2.16 加入损坏编码、重复 key 和错误链接的恢复测试；运行 python -m unittest discover -s spikes/spike-12-dataflow-roundtrip/tests -v，验收：诊断带稳定分类且输入保持本地。
+- [x] 2.17 新增跨格式引用一致性的纵向用例；运行 python -m unittest discover -s spikes/spike-12-dataflow-roundtrip/tests -v，验收：unit ID、node ID 与 source link 可互相追溯。
+- [x] 2.18 在 docs/research/spike-12-dataflow-roundtrip/findings/topic-02-closure.md 归纳该主题的 round-trip 保证和边界；验收：所有结论链接 fixture 且完整 suite 通过。
 ## 3. Markdown fenced block 提取
 
-- [ ] 3.1 在 docs/research/spike-12-dataflow-roundtrip/topics/markdown-fenced-block-提取.md 建立“Markdown fenced block 提取”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
-- [ ] 3.2 为“Markdown fenced block 提取”新增本地有效合成夹具 spikes/spike-12-dataflow-roundtrip/fixtures/markdown-fenced-block-提取-valid.json，并在 spikes/spike-12-dataflow-roundtrip/README.md 说明字段和关系；验收：python -m json.tool spikes/spike-12-dataflow-roundtrip/fixtures/markdown-fenced-block-提取-valid.json 可解析。
-- [ ] 3.3 在 spikes/spike-12-dataflow-roundtrip/tests/test_markdown_fenced_block_提取.py 写预期行为测试，并在 spikes/spike-12-dataflow-roundtrip/src/markdown_fenced_block_提取.py 放置显式未实现 stub；运行 python -m unittest discover -s spikes/spike-12-dataflow-roundtrip/tests -v，验收：失败点是预期行为断言而不是导入或语法错误。
-- [ ] 3.4 实现 spikes/spike-12-dataflow-roundtrip/src/markdown_fenced_block_提取.py 中处理“Markdown fenced block 提取”的确定性逻辑；运行 python -m unittest discover -s spikes/spike-12-dataflow-roundtrip/tests -v，验收：前一项有效案例测试通过且结果与契约一致。
-- [ ] 3.5 新增 spikes/spike-12-dataflow-roundtrip/fixtures/markdown-fenced-block-提取-invalid.json 表示“Markdown fenced block 提取”的一个明确无效输入，并记录预期拒绝原因；验收：python -m json.tool spikes/spike-12-dataflow-roundtrip/fixtures/markdown-fenced-block-提取-invalid.json 可解析且 README 指出无效字段。
+- [x] 3.1 在 docs/research/spike-12-dataflow-roundtrip/topics/markdown-fenced-block-提取.md 建立“Markdown fenced block 提取”证据基线，列出仓库来源路径、输入输出契约、一个未知项和可判定验收例；验收：Evidence、Unknown、Acceptance 三项齐全且路径可定位。
+- [x] 3.2 为“Markdown fenced block 提取”新增本地有效合成夹具 spikes/spike-12-dataflow-roundtrip/fixtures/markdown-fenced-block-提取-valid.json，并在 spikes/spike-12-dataflow-roundtrip/README.md 说明字段和关系；验收：python -m json.tool spikes/spike-12-dataflow-roundtrip/fixtures/markdown-fenced-block-提取-valid.json 可解析。
+- [x] 3.3 在 spikes/spike-12-dataflow-roundtrip/tests/test_markdown_fenced_block_提取.py 写预期行为测试，并在 spikes/spike-12-dataflow-roundtrip/src/markdown_fenced_block_提取.py 放置显式未实现 stub；运行 python -m unittest discover -s spikes/spike-12-dataflow-roundtrip/tests -v，验收：失败点是预期行为断言而不是导入或语法错误。
+- [x] 3.4 实现 spikes/spike-12-dataflow-roundtrip/src/markdown_fenced_block_提取.py 中处理“Markdown fenced block 提取”的确定性逻辑；运行 python -m unittest discover -s spikes/spike-12-dataflow-roundtrip/tests -v，验收：前一项有效案例测试通过且结果与契约一致。
+- [x] 3.5 新增 spikes/spike-12-dataflow-roundtrip/fixtures/markdown-fenced-block-提取-invalid.json 表示“Markdown fenced block 提取”的一个明确无效输入，并记录预期拒绝原因；验收：python -m json.tool spikes/spike-12-dataflow-roundtrip/fixtures/markdown-fenced-block-提取-invalid.json 可解析且 README 指出无效字段。
 - [ ] 3.6 为“Markdown fenced block 提取”定义稳定诊断码和可定位消息，并补充到 test_markdown_fenced_block_提取.py；运行 python -m unittest discover -s spikes/spike-12-dataflow-roundtrip/tests -v，验收：测试断言精确错误码、位置和稳定排序。
 - [ ] 3.7 增加“Markdown fenced block 提取”至少两个边界值的合成案例并实现预期处理；运行 python -m unittest discover -s spikes/spike-12-dataflow-roundtrip/tests -v，验收：空值、上限或 Unicode 等边界由测试明确断言。
 - [ ] 3.8 在 docs/research/spike-12-dataflow-roundtrip/comparisons/markdown-fenced-block-提取.md 用同一组固定合成输入比较两种处理策略；验收：表格列出输入、观察、取舍和结论限制，且本地命令可重放。

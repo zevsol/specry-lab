@@ -1,0 +1,70 @@
+{
+  "name": "json-roundtrip-recovery",
+  "cases": [
+    {
+      "name": "corrupted-encoding",
+      "source_hex_prefix": "ff",
+      "source": "{\"nodes\":[{\"id\":\"source\"}],\"links\":[]}",
+      "expected_rejection": {
+        "code": "invalid-utf8",
+        "path": "$",
+        "message": "input is not valid UTF-8 at zero-based byte offset 0",
+        "line": null,
+        "column": null
+      }
+    },
+    {
+      "name": "duplicate-key",
+      "source": "{\"nodes\":[{\"id\":\"source\",\"id\":\"alias\"}],\"links\":[]}",
+      "expected_rejection": {
+        "code": "duplicate-key",
+        "path": "$[\"nodes\"][0]",
+        "message": "duplicate object key \"id\"",
+        "line": 1,
+        "column": 26
+      }
+    },
+    {
+      "name": "wrong-source-link",
+      "source": "{\"nodes\":[{\"id\":\"source\"},{\"id\":\"sink\"}],\"links\":[{\"source\":\"missing\",\"target\":\"sink\"}]}",
+      "expected_rejection": {
+        "code": "missing-link-source",
+        "path": "$[\"links\"][0][\"source\"]",
+        "message": "link source \"missing\" does not match any node ID",
+        "line": null,
+        "column": null
+      }
+    },
+    {
+      "name": "wrong-target-link",
+      "source": "{\"nodes\":[{\"id\":\"source\"},{\"id\":\"sink\"}],\"links\":[{\"source\":\"source\",\"target\":\"missing\"}]}",
+      "expected_rejection": {
+        "code": "missing-link-target",
+        "path": "$[\"links\"][0][\"target\"]",
+        "message": "link target \"missing\" does not match any node ID",
+        "line": null,
+        "column": null
+      }
+    },
+    {
+      "name": "valid-local-control",
+      "source": "{\"nodes\":[{\"id\":\"source\"},{\"id\":\"sink\"}],\"links\":[{\"source\":\"source\",\"target\":\"sink\"}]}",
+      "expected_data": {
+        "nodes": [
+          {
+            "id": "source"
+          },
+          {
+            "id": "sink"
+          }
+        ],
+        "links": [
+          {
+            "source": "source",
+            "target": "sink"
+          }
+        ]
+      }
+    }
+  ]
+}
